@@ -17,11 +17,21 @@ const KEYS = {
 
 const canUse = () => typeof window !== "undefined" && !!window.localStorage;
 
+/**
+ * Parsed values are memoized per key so repeated reads return a stable
+ * identity (required by useSyncExternalStore snapshots).
+ */
+const cache = new Map<string, { raw: string | null; value: unknown }>();
+
 function read<T>(key: string, fallback: T): T {
   if (!canUse()) return fallback;
   try {
     const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    const hit = cache.get(key);
+    if (hit && hit.raw === raw) return hit.value as T;
+    const value = raw ? (JSON.parse(raw) as T) : fallback;
+    cache.set(key, { raw, value });
+    return value;
   } catch {
     return fallback;
   }
@@ -30,12 +40,15 @@ function read<T>(key: string, fallback: T): T {
 function write<T>(key: string, value: T) {
   if (!canUse()) return;
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    const raw = JSON.stringify(value);
+    window.localStorage.setItem(key, raw);
+    cache.set(key, { raw, value });
     window.dispatchEvent(new Event("prop:store"));
   } catch {
     /* ignore quota errors in the demo */
   }
 }
+
 
 export function subscribe(listener: () => void) {
   if (typeof window === "undefined") return () => {};
