@@ -193,6 +193,76 @@ describe("headline metrics reconcile with the asset explorer", () => {
   });
 });
 
+describe("entity resolution", () => {
+  it("resolves an exact company name with a stated reason", async () => {
+    const candidates = await demoSource.entities.resolve("Veyra OpCo, LLC");
+    expect(candidates[0]!.entityId).toBe("veyra-opco");
+    expect(candidates[0]!.matchStrength).toBe("high");
+    expect(candidates[0]!.matchReason).toMatch(/Exact match/);
+  });
+
+  it("offers both unrelated owners for an ambiguous query", async () => {
+    const candidates = await demoSource.entities.resolve("Halcyon");
+    const ids = candidates.map((c) => c.entityId);
+    expect(ids).toContain("halcyon-labs");
+    expect(ids).toContain("halcyon-brewing");
+  });
+
+  it("returns nothing rather than a bad guess", async () => {
+    expect(await demoSource.entities.resolve("zzzznotarealthing")).toHaveLength(0);
+    expect(await demoSource.entities.resolve("   ")).toHaveLength(0);
+  });
+
+  it("resolves a trademark string to the entity that holds it", async () => {
+    const candidates = await demoSource.entities.resolve("TIDEGLASS");
+    const opco = candidates.find((c) => c.entityId === "veyra-opco");
+    expect(opco).toBeDefined();
+    expect(opco!.matchReason).toMatch(/trademark record/);
+  });
+
+  it("resolves a patent title to the entity that holds it", async () => {
+    const candidates = await demoSource.entities.resolve("Compliant actuator");
+    const labs = candidates.find((c) => c.entityId === "halcyon-labs");
+    expect(labs).toBeDefined();
+    expect(labs!.matchReason).toMatch(/patent record/);
+  });
+
+  it("resolves a register identifier regardless of punctuation", async () => {
+    for (const query of ["DEMO-RG-612088", "demo rg 612088"]) {
+      const candidates = await demoSource.entities.resolve(query);
+      const opco = candidates.find((c) => c.entityId === "veyra-opco");
+      expect(opco, `query "${query}" did not resolve`).toBeDefined();
+      expect(opco!.matchReason).toMatch(/register identifier/);
+    }
+  });
+
+  it("ranks a match on the entity's own name above one on a name it mentions", async () => {
+    // veyra-group names "Veyra OpCo, LLC" as a relationship; the company itself must win.
+    const candidates = await demoSource.entities.resolve("Veyra OpCo, LLC");
+    expect(candidates[0]!.entityId).toBe("veyra-opco");
+  });
+
+  it("surfaces the ecosystem alongside the owning entity for a record match", async () => {
+    const ids = (await demoSource.entities.resolve("ORBWEAVE")).map((c) => c.entityId);
+    expect(ids).toContain("veyra-opco");
+    expect(ids).toContain("veyra-group");
+  });
+
+  it("lists one candidate per entity, never a duplicate", async () => {
+    for (const query of ["Veyra", "Halcyon", "LUMENFLOW"]) {
+      const ids = (await demoSource.entities.resolve(query)).map((c) => c.entityId);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  it("keeps every documented example query working", async () => {
+    for (const example of await demoSource.entities.examples()) {
+      const candidates = await demoSource.entities.resolve(example.query);
+      expect(candidates.length, `example "${example.query}" resolved nothing`).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("filtering and sorting", () => {
   it("filters to unresolved conflicts only", async () => {
     const profile = await demoSource.profile("veyra-opco");

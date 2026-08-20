@@ -30,7 +30,7 @@ import type {
   SourceRecord,
 } from "@/domain/types";
 import { canonicalize } from "./canonicalize";
-import { normalizeOwnerName } from "./normalize";
+import { normalizeIdentifier, normalizeOwnerName } from "./normalize";
 import type { AdapterMeta, IpSourceAdapter, RegisterQuery } from "./ports";
 import {
   computeMetrics,
@@ -98,21 +98,42 @@ const normalizeQuery = (value: string) =>
 
 interface Match {
   entity: Entity;
+  /** Display strength: 3 exact, 2 prefix, 1 substring. */
   score: number;
+  /** Sort key. Strength dominates, then how directly the field identifies the entity. */
+  rank: number;
   reason: string;
 }
 
+/**
+ * How directly a matched field identifies the entity itself. An exact hit on an
+ * entity's own name must outrank an exact hit on a name it merely mentions as a
+ * relationship, otherwise searching "Veyra OpCo, LLC" surfaces the ecosystem
+ * that names it rather than the company itself.
+ */
+const FIELD_WEIGHT = { own: 3, alias: 2, indirect: 1 } as const;
+
+const rankOf = (score: number, weight: number) => score * 10 + weight;
+
 function scoreEntity(entity: Entity, q: string): Match | undefined {
-  const candidates: Array<{ value: string; label: string }> = [
-    { value: entity.displayName, label: "entity name" },
-    { value: entity.canonicalName, label: "canonical name" },
-    ...entity.aliases.map((a) => ({ value: a.value, label: `${a.kind} alias` })),
-    ...entity.relationships.map((r) => ({ value: r.relatedName, label: "related name on record" })),
+  const fields: Array<{ value: string; label: string; weight: number }> = [
+    { value: entity.displayName, label: "entity name", weight: FIELD_WEIGHT.own },
+    { value: entity.canonicalName, label: "canonical name", weight: FIELD_WEIGHT.own },
+    ...entity.aliases.map((a) => ({
+      value: a.value,
+      label: `${a.kind} alias`,
+      weight: FIELD_WEIGHT.alias,
+    })),
+    ...entity.relationships.map((r) => ({
+      value: r.relatedName,
+      label: "related name on record",
+      weight: FIELD_WEIGHT.indirect,
+    })),
   ];
 
   let best: Match | undefined;
-  for (const candidate of candidates) {
-    const value = normalizeQuery(candidate.value);
+  for (const field of fields) {
+    const value = normalizeQuery(field.value);
     if (!value) continue;
     let score = 0;
     if (value === q) score = 3;
@@ -120,11 +141,18 @@ function scoreEntity(entity: Entity, q: string): Match | undefined {
     else if (value.includes(q) || q.includes(value)) score = 1;
     if (score === 0) continue;
 
-    const reason =
-      score === 3
-        ? `Exact match on ${candidate.label} “${candidate.value}”.`
-        : `Partial match on ${candidate.label} “${candidate.value}”.`;
-    if (!best || score > best.score) best = { entity, score, reason };
+    const rank = rankOf(score, field.weight);
+    if (best && rank <= best.rank) continue;
+
+    best = {
+      entity,
+      score,
+      rank,
+      reason:
+        score === 3
+          ? `Exact match on ${field.label} “${field.value}”.`
+          : `Partial match on ${field.label} “${field.value}”.`,
+    };
   }
   return best;
 }
@@ -139,16 +167,75 @@ const entityTypeLabel: Record<Entity["entityType"], string> = {
   person: "Individual",
 };
 
+/**
+ * Entities whose profile contains this asset: the owning entity, plus any
+ * ecosystem view that rolls it up.
+ */
+const entitiesHolding = (asset: IpAsset): Entity[] =>
+  demoEntities.filter(
+    (entity) =>
+      entity.id === asset.entityId ||
+      (entity.memberEntityIds.length > 0 && entity.memberEntityIds.includes(asset.entityId)),
+  );
+
+/**
+ * Resolution by RECORD rather than by owner name: a mark, a patent title or a
+ * register identifier points at whoever holds it. This is what lets a user
+ * search a trademark or a patent, not just a company.
+ */
+function scoreByRecord(q: string, rawQuery: string): Match[] {
+  const identifier = normalizeIdentifier(rawQuery);
+  const matches: Match[] = [];
+
+  for (const asset of allAssets) {
+    const title = normalizeQuery(asset.title);
+    const titleScore = title === q ? 3 : title.includes(q) || q.includes(title) ? 1 : 0;
+
+    const numberHit =
+      identifier.length >= 6 &&
+      [asset.applicationNumber, asset.registrationNumber, asset.publicationNumber].some(
+        (value) => value && normalizeIdentifier(value) === identifier,
+      );
+
+    const score = numberHit ? 3 : titleScore;
+    if (score === 0) continue;
+
+    const label = asset.type === "trademark" ? "trademark record" : "patent record";
+    const reason = numberHit
+      ? `Matched register identifier ${asset.authoritativeIdentifier} on ${label} “${asset.title}”.`
+      : `Matched ${label} “${asset.title}”.`;
+
+    // A record points at its holder indirectly, so it never outranks an
+    // equally strong match on the entity's own name.
+    for (const entity of entitiesHolding(asset)) {
+      matches.push({ entity, score, rank: rankOf(score, FIELD_WEIGHT.indirect), reason });
+    }
+  }
+  return matches;
+}
+
 async function resolve(query: string): Promise<Candidate[]> {
   const q = normalizeQuery(query);
   if (!q) return [];
 
-  return demoEntities
-    .map((entity) => scoreEntity(entity, q))
-    .filter((m): m is Match => !!m)
+  // Keep the strongest reason per entity; owner-name matches outrank record
+  // matches at equal score because they identify the entity directly.
+  const best = new Map<string, Match>();
+  const consider = (match: Match) => {
+    const existing = best.get(match.entity.id);
+    if (!existing || match.rank > existing.rank) best.set(match.entity.id, match);
+  };
+
+  for (const entity of demoEntities) {
+    const match = scoreEntity(entity, q);
+    if (match) consider(match);
+  }
+  for (const match of scoreByRecord(q, query)) consider(match);
+
+  return [...best.values()]
     .sort(
       (a, b) =>
-        b.score - a.score ||
+        b.rank - a.rank ||
         Number(b.entity.memberEntityIds.length > 0) - Number(a.entity.memberEntityIds.length > 0) ||
         a.entity.displayName.localeCompare(b.entity.displayName),
     )
@@ -275,10 +362,11 @@ export const demoSource: IpSourceAdapter = {
     },
     async examples() {
       return [
-        { query: "Veyra", note: "One brand, several recorded owners" },
-        { query: "Halcyon", note: "Two unrelated companies share the name" },
-        { query: "Lumenflow", note: "Product name with an ownership conflict" },
-        { query: "Paperkite", note: "Discontinued line — all records inactive" },
+        { query: "Veyra", note: "Company — one brand, several recorded owners" },
+        { query: "Halcyon", note: "Ambiguous — two unrelated companies share the name" },
+        { query: "Lumenflow", note: "Trademark — the record with an ownership conflict" },
+        { query: "Adaptive sampling", note: "Patent — resolves to the entity that holds it" },
+        { query: "DEMO-RG-612088", note: "Register number — resolves to the owning entity" },
       ];
     },
   },
