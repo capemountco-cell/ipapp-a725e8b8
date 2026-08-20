@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as SavedRouteImport } from './routes/saved'
+import { Route as AssetAssetIdRouteImport } from './routes/asset.$assetId'
+import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
+import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
+import { Route as ShareTokenRouteImport } from './routes/share.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssetAssetIdRoute = AssetAssetIdRouteImport.update({
+  id: '/asset/$assetId',
+  path: '/asset/$assetId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileEntityIdRoute = ProfileEntityIdRouteImport.update({
+  id: '/profile/$entityId',
+  path: '/profile/$entityId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchResearchIdRoute = ResearchResearchIdRouteImport.update({
+  id: '/research/$researchId',
+  path: '/research/$researchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareTokenRoute = ShareTokenRouteImport.update({
+  id: '/share/$token',
+  path: '/share/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/register': typeof RegisterRoute
+  '/saved': typeof SavedRoute
+  '/asset/$assetId': typeof AssetAssetIdRoute
+  '/profile/$entityId': typeof ProfileEntityIdRoute
+  '/research/$researchId': typeof ResearchResearchIdRoute
+  '/share/$token': typeof ShareTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/register': typeof RegisterRoute
+  '/saved': typeof SavedRoute
+  '/asset/$assetId': typeof AssetAssetIdRoute
+  '/profile/$entityId': typeof ProfileEntityIdRoute
+  '/research/$researchId': typeof ResearchResearchIdRoute
+  '/share/$token': typeof ShareTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/register': typeof RegisterRoute
+  '/saved': typeof SavedRoute
+  '/asset/$assetId': typeof AssetAssetIdRoute
+  '/profile/$entityId': typeof ProfileEntityIdRoute
+  '/research/$researchId': typeof ResearchResearchIdRoute
+  '/share/$token': typeof ShareTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/register'
+    | '/saved'
+    | '/asset/$assetId'
+    | '/profile/$entityId'
+    | '/research/$researchId'
+    | '/share/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/register'
+    | '/saved'
+    | '/asset/$assetId'
+    | '/profile/$entityId'
+    | '/research/$researchId'
+    | '/share/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/register'
+    | '/saved'
+    | '/asset/$assetId'
+    | '/profile/$entityId'
+    | '/research/$researchId'
+    | '/share/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RegisterRoute: typeof RegisterRoute
+  SavedRoute: typeof SavedRoute
+  AssetAssetIdRoute: typeof AssetAssetIdRoute
+  ProfileEntityIdRoute: typeof ProfileEntityIdRoute
+  ResearchResearchIdRoute: typeof ResearchResearchIdRoute
+  ShareTokenRoute: typeof ShareTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/asset/$assetId': {
+      id: '/asset/$assetId'
+      path: '/asset/$assetId'
+      fullPath: '/asset/$assetId'
+      preLoaderRoute: typeof AssetAssetIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$entityId': {
+      id: '/profile/$entityId'
+      path: '/profile/$entityId'
+      fullPath: '/profile/$entityId'
+      preLoaderRoute: typeof ProfileEntityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research/$researchId': {
+      id: '/research/$researchId'
+      path: '/research/$researchId'
+      fullPath: '/research/$researchId'
+      preLoaderRoute: typeof ResearchResearchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share/$token': {
+      id: '/share/$token'
+      path: '/share/$token'
+      fullPath: '/share/$token'
+      preLoaderRoute: typeof ShareTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RegisterRoute: RegisterRoute,
+  SavedRoute: SavedRoute,
+  AssetAssetIdRoute: AssetAssetIdRoute,
+  ProfileEntityIdRoute: ProfileEntityIdRoute,
+  ResearchResearchIdRoute: ResearchResearchIdRoute,
+  ShareTokenRoute: ShareTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
