@@ -123,7 +123,13 @@ function Home() {
         </form>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">Try</span>
+          {(examples ?? []).length ? (
+            <span className="text-xs text-muted-foreground">Try</span>
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              Search any company recorded as an applicant on a US patent.
+            </span>
+          )}
           {(examples ?? []).map((example) => (
             <button
               key={example.query}
@@ -168,28 +174,43 @@ function Home() {
               title="Which entity should prop research?"
               hint={
                 candidates.length === 0
-                  ? `No demo entity matched “${submitted}”.`
+                  ? `Nothing matched “${submitted}” in the sources prop can currently search.`
                   : `“${submitted}” matches ${candidates.length} candidate${candidates.length > 1 ? "s" : ""}. Pick one — prop never combines unrelated entities on its own.`
               }
             />
             {candidates.length === 0 ? (
               <Panel>
-                <p className="text-sm text-muted-foreground">
-                  This build ships a seeded demo dataset. Try{" "}
-                  {(examples ?? []).map((example, i) => (
-                    <span key={example.query}>
-                      {i > 0 ? ", " : ""}
-                      <button
-                        type="button"
-                        onClick={() => runSearch(example.query)}
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {example.query}
-                      </button>
-                    </span>
-                  ))}{" "}
-                  to walk the full research flow.
-                </p>
+                {(examples ?? []).length ? (
+                  <p className="text-sm text-muted-foreground">
+                    This build ships a seeded demo dataset. Try{" "}
+                    {(examples ?? []).map((example, i) => (
+                      <span key={example.query}>
+                        {i > 0 ? ", " : ""}
+                        <button
+                          type="button"
+                          onClick={() => runSearch(example.query)}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {example.query}
+                        </button>
+                      </span>
+                    ))}{" "}
+                    to walk the full research flow.
+                  </p>
+                ) : (
+                  /* Live-only: an empty result is a real statement about
+                     coverage, so it has to say what was and was not searched. */
+                  <div className="space-y-2 text-sm text-muted-foreground">
+                    <p>
+                      No applicant matching “{submitted}” is recorded on a US patent application.
+                    </p>
+                    <p className="text-xs leading-relaxed">
+                      That is not evidence the company holds no IP. Entities are resolved from
+                      patent applicants only — a company holding trademarks but no patents cannot
+                      appear here, because no trademark index is connected.
+                    </p>
+                  </div>
+                )}
               </Panel>
             ) : (
               <ul className="space-y-2">

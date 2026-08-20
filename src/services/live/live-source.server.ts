@@ -38,7 +38,7 @@ import {
   fetchAssignments,
   resolveApplicants,
 } from "./uspto-patents.server";
-import { applicantKeyFromEntityId, isLiveEntityId } from "./uspto-patents";
+import { UNCHECKED_ASSET_TYPES, applicantKeyFromEntityId, isLiveEntityId } from "./uspto-patents";
 
 const LIVE_REGISTERS: Register[] = [
   {
@@ -227,6 +227,9 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     coverage: coverage(assets, registers),
     lastCheckedAt: retrievedAt,
     provenance,
+    // Without this the profile would headline "Trademarks 0" for a register
+    // that was never searched.
+    uncheckedAssetTypes: UNCHECKED_ASSET_TYPES,
     isDemo: provenance.mode === "demo",
   };
 }

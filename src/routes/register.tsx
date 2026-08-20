@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RegistrationDraft } from "@/domain/types";
 import { emptyRegistrationDraft } from "@/domain/types";
 import { useSimilarMarks } from "@/hooks/use-ip-data";
+import { demoDataEnabled } from "@/services/data-mode";
 import { downloadFile } from "@/services/export";
 import {
   buildPacket,
@@ -500,9 +501,24 @@ function RegisterPage() {
           <div className="space-y-4">
             <SectionHeading
               title="Preliminary research summary"
-              hint="Prepared from the seeded demo dataset. Not a clearance search and not an opinion."
+              hint={
+                demoDataEnabled
+                  ? "Prepared from the seeded demo dataset. Not a clearance search and not an opinion."
+                  : "No trademark index is connected, so no comparison was run. Not a clearance search."
+              }
             />
-            {draft.mark.trim().length < 2 ? (
+            {!demoDataEnabled ? (
+              /* Live-only: showing "no similar marks" here would read as a
+                 clearance result. Nothing was searched, and it has to say so. */
+              <div className="space-y-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground">
+                <p className="font-medium">No similarity check was performed.</p>
+                <p className="text-xs leading-relaxed">
+                  prop has no connected trademark register, so “{draft.mark || "your mark"}” was not
+                  compared against anything. Treat this step as unavailable, not as a clear result —
+                  an existing conflicting mark would look identical to this screen.
+                </p>
+              </div>
+            ) : draft.mark.trim().length < 2 ? (
               <p className="text-sm text-muted-foreground">
                 Enter a proposed mark in step 1 to see similar demo records.
               </p>

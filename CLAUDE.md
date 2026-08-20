@@ -214,6 +214,25 @@ Token` means it does not.
 `bun run test` stays offline. `uspto-patents.live.test.ts` skips unless
 `USPTO_ODP_API_KEY` is set — run it deliberately after changing the adapter.
 
+## Live-only mode
+
+`VITE_DEMO_DATA=off` runs the app against live registers only — nothing seeded
+is searched, resolved or displayed. It exists so gaps are visible, and the rules
+follow from that:
+
+- An unsearched source is stated, never left empty. `data-mode.ts` holds the
+  wording; `LIVE_ONLY_NOTES` covers trademarks, international registers and the
+  limits of patent-applicant entity resolution.
+- A headline metric for an unsearched source renders **Not checked**, not `0`,
+  and is not clickable. `IpProfile.uncheckedAssetTypes` carries the fact from
+  the adapter (`UNCHECKED_ASSET_TYPES` in `uspto-patents.ts`) to the card.
+- The registration flow's similarity step says no check was performed. An empty
+  result there would read as a clearance result, which is the most consequential
+  thing this product could get wrong.
+- The `VITE_` prefix on this one flag is deliberate — it is a public display
+  toggle and the UI needs it synchronously. `scripts/server-only.test.ts` pins
+  the allowed public list; never add a secret to it.
+
 ## Deferred integrations
 
 Trademark and international adapters are **not** implemented. `ports.ts` defines

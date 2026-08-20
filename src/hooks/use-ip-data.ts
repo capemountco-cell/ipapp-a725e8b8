@@ -6,6 +6,7 @@
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
+import { demoDataEnabled } from "@/services/data-mode";
 import { demoSource, searchSimilarMarks } from "@/services/demo-source";
 import type { SourceStatus } from "@/services/live/source-status";
 import {
@@ -32,10 +33,13 @@ export function useProfile(entityId: string) {
     // Live entity ids are namespaced, so the branch is unambiguous: a live
     // profile is assembled on the server (where the credential lives) and a
     // seeded one stays in the browser.
-    queryFn: async () =>
-      isLiveEntityId(entityId)
-        ? await getLiveProfile({ data: entityId })
-        : ((await source.profile(entityId)) ?? null),
+    queryFn: async () => {
+      if (isLiveEntityId(entityId)) return await getLiveProfile({ data: entityId });
+      // In live-only mode a seeded id resolves to nothing, exactly as an
+      // unknown company would. The route's not-found state explains it.
+      if (!demoDataEnabled) return null;
+      return (await source.profile(entityId)) ?? null;
+    },
     enabled: entityId.length > 0,
     staleTime: 60_000,
   });
@@ -57,6 +61,7 @@ export function useAsset(assetId: string, fromEntityId?: string | undefined) {
         const profile = await getLiveProfile({ data: fromEntityId });
         return profile?.assets.find((a) => a.id === assetId) ?? null;
       }
+      if (!demoDataEnabled) return null;
       return (await source.asset(assetId)) ?? null;
     },
     enabled: assetId.length > 0,
@@ -77,7 +82,7 @@ export function useCandidates(query: string) {
     queryFn: async () => {
       const [live, demo] = await Promise.all([
         searchLiveCandidates({ data: query }).catch(() => [] as Candidate[]),
-        source.entities.resolve(query),
+        demoDataEnabled ? source.entities.resolve(query) : Promise.resolve([] as Candidate[]),
       ]);
       return [...live, ...demo];
     },
@@ -88,8 +93,10 @@ export function useCandidates(query: string) {
 
 export function useSearchExamples() {
   return useQuery({
-    queryKey: ["search-examples"],
-    queryFn: () => source.entities.examples(),
+    queryKey: ["search-examples", demoDataEnabled],
+    // The seeded examples only work against seeded data; offering them in
+    // live-only mode would send every first search to a dead end.
+    queryFn: () => (demoDataEnabled ? source.entities.examples() : []),
     staleTime: Infinity,
   });
 }
@@ -112,8 +119,10 @@ export function useRefreshProfile() {
  */
 export function useSimilarMarks(mark: string) {
   return useQuery<IpAsset[]>({
-    queryKey: ["similar-marks", mark],
-    queryFn: () => searchSimilarMarks(mark),
+    queryKey: ["similar-marks", mark, demoDataEnabled],
+    // No trademark index is connected, so live-only mode has nothing to compare
+    // against. The step says so rather than returning a reassuring empty list.
+    queryFn: () => (demoDataEnabled ? searchSimilarMarks(mark) : []),
     enabled: mark.trim().length >= 2,
     staleTime: 60_000,
   });
@@ -142,9 +151,9 @@ export function useSourceStatus() {
  * Branches on the id the same way `useProfile` does — a saved live entity must
  * export live records, not fail to resolve against the seeded dataset.
  */
-export const loadProfile = async (entityId: string): Promise<IpProfile | undefined> =>
-  isLiveEntityId(entityId)
-    ? ((await getLiveProfile({ data: entityId })) ?? undefined)
-    : source.profile(entityId);
+export const loadProfile = async (entityId: string): Promise<IpProfile | undefined> => {
+  if (isLiveEntityId(entityId)) return (await getLiveProfile({ data: entityId })) ?? undefined;
+  return demoDataEnabled ? source.profile(entityId) : undefined;
+};
 
 export const adapterMeta = source.meta;

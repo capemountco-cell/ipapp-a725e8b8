@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useSourceStatus } from "@/hooks/use-ip-data";
+import { demoDataEnabled } from "@/services/data-mode";
 import { Wordmark } from "./primitives";
 
 const nav = [
@@ -55,9 +56,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="border-t border-border bg-surface/50">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 text-xs leading-relaxed text-muted-foreground sm:px-6">
           <Wordmark className="text-xs" /> ·{" "}
-          {mode === "demo"
-            ? "Every entity, mark, invention and identifier in this build is fictional demo data seeded for interface evaluation. It is not live USPTO, EUIPO, UKIPO or WIPO data, and nothing here is legal advice."
-            : "Some records in this build come from live registers and some are seeded demo data — each screen states which. Register data may lag the register itself, and nothing here is legal advice."}
+          {!demoDataEnabled
+            ? "Records come from live registers only — US patents and their recorded assignments. Trademarks and non-US registers are not searched at all, so their absence is a coverage gap rather than a finding. Register data may lag the register itself, and nothing here is legal advice."
+            : mode === "demo"
+              ? "Every entity, mark, invention and identifier in this build is fictional demo data seeded for interface evaluation. It is not live USPTO, EUIPO, UKIPO or WIPO data, and nothing here is legal advice."
+              : "Some records in this build come from live registers and some are seeded demo data — each screen states which. Register data may lag the register itself, and nothing here is legal advice."}
         </div>
       </footer>
     </div>

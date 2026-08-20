@@ -21,6 +21,8 @@ interface MetricDef {
   /** How the number is calculated — shown on the card, not hidden in a tooltip. */
   hint: string;
   filter?: Partial<AssetFilters>;
+  /** No source was searched for this. The card shows a state, not a number. */
+  notChecked?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ interface MetricDef {
  */
 function metricDefs(profile: IpProfile): MetricDef[] {
   const m = profile.metrics;
+  const unchecked = new Set(profile.uncheckedAssetTypes ?? []);
   return [
     {
       key: "assets",
@@ -42,15 +45,21 @@ function metricDefs(profile: IpProfile): MetricDef[] {
       key: "trademarks",
       label: "Trademarks",
       value: m.trademarks,
-      hint: "Canonical trademark rights",
+      hint: unchecked.has("trademark")
+        ? "No trademark register was searched — this is not a count of zero"
+        : "Canonical trademark rights",
       filter: { type: "trademark" },
+      notChecked: unchecked.has("trademark") && m.trademarks === 0,
     },
     {
       key: "patents",
       label: "Patents",
       value: m.patents,
-      hint: "Granted patents and published applications",
+      hint: unchecked.has("patent")
+        ? "No patent register was searched — this is not a count of zero"
+        : "Granted patents and published applications",
       filter: { type: "patent" },
+      notChecked: unchecked.has("patent") && m.patents === 0,
     },
     {
       key: "active",
@@ -112,7 +121,9 @@ export function MetricGrid({
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
       {metricDefs(profile).map((metric) => {
-        const clickable = !!metric.filter && !!onDrill;
+        // An unchecked source has no records to drill into, and a zero there is
+        // not a number the user should be invited to reconcile.
+        const clickable = !!metric.filter && !!onDrill && !metric.notChecked;
         const Wrapper = clickable ? "button" : "div";
         return (
           <Wrapper
@@ -123,13 +134,21 @@ export function MetricGrid({
             className={cn(
               "print-keep rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
               clickable && "hover:border-primary/40 hover:bg-accent/40",
+              metric.notChecked && "border-dashed bg-surface/60",
             )}
           >
             <p className="label-eyebrow leading-4">{metric.label}</p>
-            <p className="num mt-1.5 text-2xl font-semibold text-foreground">
-              {metric.value}
-              {metric.suffix ?? ""}
-            </p>
+            {metric.notChecked ? (
+              // Never "0". A source that was not searched has no count.
+              <p className="mt-1.5 text-base font-semibold leading-8 text-muted-foreground">
+                Not checked
+              </p>
+            ) : (
+              <p className="num mt-1.5 text-2xl font-semibold text-foreground">
+                {metric.value}
+                {metric.suffix ?? ""}
+              </p>
+            )}
             <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{metric.hint}</p>
             {clickable ? (
               <p className="print-hidden mt-1 text-[11px] font-medium text-primary">

@@ -11,6 +11,7 @@ import assignmentFixture from "./__fixtures__/uspto-patent-assignment.json";
 import searchFixture from "./__fixtures__/uspto-patent-search.json";
 import type { OdpAssignmentResponse, OdpSearchResponse } from "./uspto-patents";
 import {
+  UNCHECKED_ASSET_TYPES,
   groupApplicants,
   isLiveEntityId,
   liveEntityId,
@@ -265,5 +266,21 @@ describe("live records through the existing pipeline", () => {
 
   it("has no unknown-status asset, which would be reported as a dead right", () => {
     for (const asset of result.assets) expect(asset.status).not.toBe("unknown");
+  });
+});
+
+describe("what the adapter does not search", () => {
+  it("declares trademarks unchecked, so a zero is never shown as a count", () => {
+    // USPTO has no owner-name trademark search. If this ever silently empties,
+    // a live profile headlines "Trademarks 0" for a register nobody queried.
+    expect(UNCHECKED_ASSET_TYPES).toContain("trademark");
+  });
+
+  it("does not declare patents unchecked — those really are searched", () => {
+    expect(UNCHECKED_ASSET_TYPES).not.toContain("patent");
+  });
+
+  it("never emits a trademark record", () => {
+    expect(mapped.records.every((r) => r.assetType === "patent")).toBe(true);
   });
 });

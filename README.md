@@ -271,6 +271,24 @@ These hold for the demo adapter and would need revisiting against live data:
   dropped rather than padded with a guess, and the number dropped is reported.
   A fabricated identifier or date would flow straight into the headline figures.
 
+## Seeing the real coverage
+
+Demo data is on by default, which is right for a first run but hides gaps: a
+seeded record sits exactly where nothing real exists, so a missing source looks
+like a present one.
+
+```sh
+VITE_DEMO_DATA=off bun run dev
+```
+
+Nothing seeded is searched, resolved or displayed. What remains is only what a
+live register returns, and every screen names what it could not reach — the
+home disclosure, the research activity, the profile's coverage notes and the
+footer. A headline metric for an unsearched source reads **Not checked**, never
+`0`, and it is not clickable, because there is nothing to reconcile against.
+
+Needs `USPTO_ODP_API_KEY`, or there is nothing left to search at all.
+
 ## Demo limitations
 
 - **Persistence** is `localStorage` (`src/services/store.ts`) — saved profiles,

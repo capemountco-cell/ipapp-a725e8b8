@@ -386,6 +386,12 @@ export interface IpProfile {
    * rather than a single flag.
    */
   provenance: SourceProvenance;
+  /**
+   * Asset types no source was searched for. A count of zero for one of these is
+   * "not checked", NOT "none found" — the two are indistinguishable in the
+   * number alone, so the distinction has to travel with the profile.
+   */
+  uncheckedAssetTypes?: AssetType[] | undefined;
   /** True only when EVERY record in the profile is demo data. */
   isDemo: boolean;
 }

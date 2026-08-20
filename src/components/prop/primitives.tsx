@@ -117,10 +117,14 @@ export function SourceDisclosure({
   status,
   className,
 }: {
-  status: { mode: SourceMode; notes: string[] };
+  status: { mode: SourceMode; notes: string[]; demoData?: boolean };
   className?: string;
 }) {
   const isDemo = status.mode === "demo";
+  // Live-only is the mode that shows real coverage: nothing seeded fills a gap,
+  // so what is missing here is genuinely missing.
+  const isLiveOnly = status.demoData === false;
+
   return (
     <div
       className={cn(
@@ -131,10 +135,14 @@ export function SourceDisclosure({
         className,
       )}
     >
-      <strong className="font-semibold">{isDemo ? "Demo data." : "Partial live coverage."}</strong>{" "}
+      <strong className="font-semibold">
+        {isDemo ? "Demo data." : isLiveOnly ? "Live sources only." : "Partial live coverage."}
+      </strong>{" "}
       {isDemo
         ? "Every entity, mark, invention and identifier in this build is fictional and seeded for interface evaluation. Identifiers use a DEMO- prefix, no live register search runs, and nothing here is legal advice."
-        : "Some sources are live and some are seeded. Nothing here is legal advice."}
+        : isLiveOnly
+          ? "Seeded demo data is switched off, so only what a live register returns is shown. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."
+          : "Some sources are live and some are seeded. Nothing here is legal advice."}
       {status.notes.length ? (
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
           {status.notes.map((note) => (
