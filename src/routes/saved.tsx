@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
+import { isLiveEntityId } from "@/services/live/uspto-patents";
 import { listJobs, listRecent, listSaved, unsaveProfile } from "@/services/store";
 
 export const Route = createFileRoute("/saved")({
@@ -34,9 +35,12 @@ function SavedPage() {
   const { data: sourceStatus } = useSourceStatus();
 
   async function handleRefresh(entityId: string, displayName: string) {
+    const live = isLiveEntityId(entityId);
     await refresh(entityId);
-    toast.success("Re-ran the demo research pipeline", {
-      description: `${displayName} re-checked against the seeded adapter.`,
+    toast.success(live ? "Re-queried the USPTO register" : "Re-ran the demo research pipeline", {
+      description: live
+        ? `${displayName} re-checked against the USPTO Open Data Portal.`
+        : `${displayName} re-checked against the seeded adapter.`,
     });
   }
 

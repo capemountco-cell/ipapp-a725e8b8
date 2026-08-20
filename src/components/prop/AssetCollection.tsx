@@ -24,6 +24,8 @@ interface Props {
   onSort: (key: AssetSortKey) => void;
   onReset: () => void;
   onExport?: (() => void) | undefined;
+  /** Owning entity, carried on record links so a live asset can be found again. */
+  fromEntityId: string;
 }
 
 const ownerLabel = (owners: Owner[], id: string | undefined) =>
@@ -79,6 +81,7 @@ export function AssetCollection({
   onSort,
   onReset,
   onExport,
+  fromEntityId,
 }: Props) {
   const jurisdictions = [...new Set(assets.map((a) => a.jurisdiction))].sort();
   const years = [...new Set(assets.map((a) => a.filingYear))].sort((a, b) => b - a);
@@ -247,6 +250,7 @@ export function AssetCollection({
                 <Link
                   to="/asset/$assetId"
                   params={{ assetId: asset.id }}
+                  search={{ from: fromEntityId }}
                   className="block rounded-lg border border-border bg-card p-4 shadow-panel transition-colors hover:border-border-strong"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -324,6 +328,7 @@ export function AssetCollection({
                       <Link
                         to="/asset/$assetId"
                         params={{ assetId: asset.id }}
+                        search={{ from: fromEntityId }}
                         className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
                       >
                         {asset.title}

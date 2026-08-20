@@ -37,21 +37,31 @@ src/domain/
 
 src/services/
   ports.ts          Typed integration interfaces. Every external source enters here.
-  demo-source.ts    The only adapter today. Implements every port.
+  demo-source.ts    Seeded adapter. Implements every port.
   normalize.ts      Status / owner-name / jurisdiction / identifier normalization.
   canonicalize.ts   Source records -> canonical assets. Dedup + derived conflicts.
   quantify.ts       Pure selectors. The ONLY place headline numbers are produced.
-  research.ts       Deterministic research-job engine.
+  research.ts       Research-job engine: seeded timeline + live request lifecycle.
   registration.ts   Trademark preparation helpers (class hints, packet, gaps).
-  export.ts         CSV / JSON export.
+  export.ts         CSV / JSON export. Origin is stamped per record.
   store.ts          localStorage persistence boundary (saved, shares, jobs).
+
+src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
+  credentials.server.ts     The ONLY module that reads a secret.
+  http.server.ts            Retry / timeout / redaction.
+  uspto-patents.ts          PURE mappers — importable anywhere, no I/O.
+  uspto-patents.server.ts   The requests. Caps live in `LIMITS`.
+  live-source.server.ts     Assembles a live IpProfile through the same pipeline.
+  source-status.ts          Server functions. Returns booleans, never a credential.
 
 src/hooks/use-ip-data.ts   React Query bindings. Components use these, not the adapter.
 src/components/prop/       App-specific UI (AppShell, primitives, profile, explorer).
 src/components/ui/         shadcn/Radix primitives — treat as vendored.
 ```
 
-Data flow: `demo-data → canonicalize → quantify → useProfile → route`.
+Data flow: `demo-data | live adapter → canonicalize → quantify → useProfile → route`.
+There is no live-only counting path; both go through the same normalization,
+canonicalization and quantification, so every invariant holds for both.
 
 ## Routes
 
@@ -142,8 +152,9 @@ records, keep the `DEMO-` prefix and keep the entities fictional.
 
 ## Live sources and the credential boundary
 
-No live adapter is implemented yet. The foundation they plug into is, and it has
-rules that must not be relaxed:
+The USPTO **patent** adapter is implemented and runs against the real register
+when `USPTO_ODP_API_KEY` is set. With no key the app is wholly seeded and no
+screen claims otherwise. Rules that must not be relaxed:
 
 1. **Only `*.server.ts` modules read credentials.** `credentials.server.ts` is
    the single place an API key is read, and it never exports a secret value —
@@ -158,18 +169,32 @@ rules that must not be relaxed:
    demo / live / mixed from the records themselves. An `IpAsset` is demo only if
    EVERY contributing source record is demo, so one live record can never be
    presented as illustrative. Use `SourceBadge`, not a hard-coded `DemoBadge`,
-   anywhere records are shown.
+   anywhere records are shown, and stamp export origin per row.
 5. **All live HTTP goes through `http.server.ts`**, which retries only transient
    failures and redacts credentials from errors. Never retry a 401 or a metered
    POST.
+6. **A source that was not searched is `not-checked`, never `0`.** That job
+   state and the `coverage` discrepancies exist precisely for this. Reporting an
+   unchecked register as an empty result is the most misleading thing this
+   product could do.
+7. **Live entity ids are namespaced `usp:`**, so a route always knows which
+   adapter owns an id. `isLiveEntityId` is the only test for it — never sniff
+   the id shape inline.
+8. **Keep I/O out of the mappers.** `uspto-patents.ts` is pure and testable
+   anywhere; `uspto-patents.server.ts` holds every request. Never invent a value
+   the register did not supply — drop the row and count it.
 
 ### What the sources can actually do
 
 Verified by probing: a `401` means the route exists, `403 Missing Authentication
 Token` means it does not.
 
-- **Patents: available.** `POST api.uspto.gov/api/v1/patent/applications/search`
-  supports assignee search; `/{id}/assignment` returns chain of title.
+- **Patents: implemented.** `POST api.uspto.gov/api/v1/patent/applications/search`
+  by applicant name; `/{id}/assignment` returns chain of title, one application
+  per call — hence `LIMITS` and the coverage notes that state what was capped.
+- **Entity resolution: implemented**, from that endpoint's
+  `firstApplicantName` facet grouped by owner key. Real IP holders, ranked by
+  the register's own counts.
 - **Trademarks: no official search API.** TSDR retrieves a mark BY NUMBER. USPTO
   publishes nothing that turns an owner name into a portfolio, so trademark
   records stay seeded until bulk data, assignment-search or a third-party
@@ -177,12 +202,24 @@ Token` means it does not.
 - **DataForSEO holds no IP data at all** — it is wired to `EntityResolutionPort`
   only. It must never be used to populate a trademark, patent or owner record.
 
+### Two live behaviours the adapter absorbs
+
+- A search matching nothing answers **`404 "No matching records found"`**, not an
+  empty set. It must not surface as an error.
+- Status text is the real prosecution vocabulary, not the seeded set. Unmatched
+  text buckets as inactive, which would report live applications as dead rights;
+  `uspto-status-vocabulary.test.ts` pins the normalizer to the register's actual
+  list. Extend `STATUS_RULES` when the live smoke test reports an unknown.
+
+`bun run test` stays offline. `uspto-patents.live.test.ts` skips unless
+`USPTO_ODP_API_KEY` is set — run it deliberately after changing the adapter.
+
 ## Deferred integrations
 
-Live adapters are **not** implemented. `ports.ts` defines the interfaces;
-`README.md § Integrations` records the credentials, normalization assumptions
-and data-quality limits each one needs. Do not add API keys to client code and
-do not add scraping.
+Trademark and international adapters are **not** implemented. `ports.ts` defines
+the interfaces; `README.md § Integrations` records the credentials, normalization
+assumptions and data-quality limits each one needs. Do not add API keys to client
+code and do not add scraping.
 
 Also deferred: a server-side share store (tokens live in the browser that
 created them), a production database, and authentication.

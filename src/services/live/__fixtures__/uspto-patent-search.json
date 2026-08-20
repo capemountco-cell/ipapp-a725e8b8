@@ -1,0 +1,88 @@
+{
+  "_comment": "Captured from the live USPTO Open Data Portal on 2026-08-20 and trimmed to a few records. Real public register data, kept verbatim so the mapper is tested against what the API actually returns rather than an idealised shape.",
+  "count": 24,
+  "facets": {
+    "applicationMetaData.firstApplicantName": [
+      {
+        "value": "Halcyon Tech, Inc.",
+        "count": 21
+      },
+      {
+        "value": "HALCYON TECH, INC.",
+        "count": 3
+      }
+    ]
+  },
+  "patentFileWrapperDataBag": [
+    {
+      "applicationNumberText": "19423919",
+      "applicationMetaData": {
+        "inventionTitle": "Suspension and Characterization of Running Processes for Countering Ransomware",
+        "firstApplicantName": "Halcyon Tech, Inc.",
+        "applicationStatusDescriptionText": "Patented Case",
+        "applicationStatusDate": "2026-06-10",
+        "filingDate": "2025-12-17",
+        "effectiveFilingDate": "2025-12-17",
+        "grantDate": "2026-06-23",
+        "patentNumber": "12664279",
+        "cpcClassificationBag": [
+          "G06F  21/554",
+          "G06F  21/566",
+          "G06N  20/00",
+          "G06F   9/485",
+          "G06F   9/542",
+          "G06F   9/545",
+          "G06F  21/53",
+          "G06F  21/602",
+          "G06F  21/64",
+          "G06F2209/508",
+          "G06N   3/08"
+        ]
+      }
+    },
+    {
+      "applicationNumberText": "19336382",
+      "applicationMetaData": {
+        "inventionTitle": "Signatureless Key Material Capture",
+        "firstApplicantName": "Halcyon Tech, Inc.",
+        "applicationStatusDescriptionText": "Patented Case",
+        "applicationStatusDate": "2025-12-23",
+        "filingDate": "2025-09-22",
+        "effectiveFilingDate": "2025-09-22",
+        "grantDate": "2026-01-06",
+        "patentNumber": "12519609",
+        "cpcClassificationBag": ["H04L   9/002", "H04L  63/1425"]
+      }
+    },
+    {
+      "applicationNumberText": "19391684",
+      "applicationMetaData": {
+        "inventionTitle": "Agent Message Bus",
+        "firstApplicantName": "Halcyon Tech, Inc.",
+        "applicationStatusDescriptionText": "Docketed New Case - Ready for Examination",
+        "applicationStatusDate": "2025-12-04",
+        "filingDate": "2025-11-17",
+        "effectiveFilingDate": "2025-11-17",
+        "earliestPublicationNumber": "US20260073048A1",
+        "cpcClassificationBag": [
+          "G06F  21/554",
+          "G06F  21/566",
+          "G06F  21/577",
+          "H04L  63/1416",
+          "H04L  63/145"
+        ]
+      }
+    },
+    {
+      "applicationNumberText": "PCTUS2025033277",
+      "applicationMetaData": {
+        "inventionTitle": "AGENT MESSAGE BUS",
+        "firstApplicantName": "HALCYON TECH, INC.",
+        "applicationStatusDescriptionText": "RO PROCESSING COMPLETED-PLACED IN STORAGE",
+        "applicationStatusDate": "2026-06-01",
+        "filingDate": "2025-06-12",
+        "effectiveFilingDate": "2025-06-12"
+      }
+    }
+  ]
+}

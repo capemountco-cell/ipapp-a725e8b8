@@ -13,19 +13,14 @@ import {
 } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { summarizeProvenance } from "@/domain/types";
-import { useAsset } from "@/hooks/use-ip-data";
-import {
-  getAsset,
-  getAssignment,
-  getDiscrepancy,
-  getEntitySync,
-  getFamily,
-  getOwner,
-  getRegister,
-  getSourceRecord,
-} from "@/services/demo-source";
+import { useProfile } from "@/hooks/use-ip-data";
+import { getAsset, getRegister } from "@/services/demo-source";
 
 export const Route = createFileRoute("/asset/$assetId")({
+  validateSearch: (search: Record<string, unknown>): { from?: string | undefined } => {
+    const from = search["from"];
+    return from === undefined || from === null || from === "" ? {} : { from: String(from) };
+  },
   head: () => ({
     meta: [
       { title: "Record detail — prop" },
@@ -46,9 +41,23 @@ export const Route = createFileRoute("/asset/$assetId")({
 
 function AssetPage() {
   const { assetId } = Route.useParams();
-  const { data: asset, isPending } = useAsset(assetId);
+  const { from } = Route.useSearch();
 
-  if (isPending) {
+  /*
+   * Everything on this page is derived from the owning entity's profile rather
+   * than from per-id lookups. A live record only exists inside its applicant's
+   * portfolio — the register has no "fetch one application by prop's canonical
+   * id" endpoint — and deriving provenance from an empty lookup would label a
+   * live record as demo data.
+   *
+   * `from` carries the entity on links out of a profile. A bare deep link falls
+   * back to the seeded dataset, which can resolve an asset's entity locally.
+   */
+  const entityId = from ?? getAsset(assetId)?.entityId ?? "";
+  const { data: profile, isPending } = useProfile(entityId);
+  const asset = profile?.assets.find((a) => a.id === assetId);
+
+  if (entityId && isPending) {
     return (
       <AppShell>
         <p className="text-sm text-muted-foreground" role="status">
@@ -58,12 +67,12 @@ function AssetPage() {
     );
   }
 
-  if (!asset) {
+  if (!profile || !asset) {
     return (
       <AppShell>
         <EmptyState
           title="Record not found"
-          body="This record id is not part of the seeded demo dataset."
+          body="This record could not be resolved. Open it from a profile so prop knows which portfolio it belongs to."
           action={
             <Button asChild size="sm">
               <Link to="/">Back to search</Link>
@@ -74,31 +83,24 @@ function AssetPage() {
     );
   }
 
-  const recordedOwner = asset.recordedOwnerId ? getOwner(asset.recordedOwnerId) : undefined;
-  const originalOwner = asset.originalOwnerId ? getOwner(asset.originalOwnerId) : undefined;
-  const assignments = asset.assignmentIds
-    .map(getAssignment)
-    .filter((x): x is NonNullable<typeof x> => !!x)
-    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
-  const sourceRecords = asset.sourceRecordIds
-    .map(getSourceRecord)
-    .filter((x): x is NonNullable<typeof x> => !!x);
-  const discrepancies = asset.discrepancyIds
-    .map(getDiscrepancy)
-    .filter((x): x is NonNullable<typeof x> => !!x);
-  const family = asset.familyId ? getFamily(asset.familyId) : undefined;
-  const entity = getEntitySync(asset.entityId);
-  const related = asset.relatedAssetIds
-    .map(getAsset)
-    .filter((x): x is NonNullable<typeof x> => !!x);
+  const byId = <T extends { id: string }>(items: T[], ids: string[]): T[] =>
+    ids.map((id) => items.find((item) => item.id === id)).filter((x): x is T => !!x);
+
+  const recordedOwner = profile.owners.find((o) => o.id === asset.recordedOwnerId);
+  const originalOwner = profile.owners.find((o) => o.id === asset.originalOwnerId);
+  const assignments = byId(profile.assignments, asset.assignmentIds).sort((a, b) =>
+    b.recordedAt.localeCompare(a.recordedAt),
+  );
+  const sourceRecords = byId(profile.sourceRecords, asset.sourceRecordIds);
+  const discrepancies = byId(profile.discrepancies, asset.discrepancyIds);
+  const family = profile.families.find((f) => f.id === asset.familyId);
+  const entity = profile.entity;
+  const related = byId(profile.assets, asset.relatedAssetIds);
   const classes = [...(asset.niceClasses ?? []), ...(asset.cpcClasses ?? [])];
 
   return (
     <AppShell>
-      <BackLink
-        to={entity ? `/profile/${asset.entityId}` : "/"}
-        label={entity ? `Back to ${entity.displayName}` : "Back to search"}
-      />
+      <BackLink to={`/profile/${asset.entityId}`} label={`Back to ${entity.displayName}`} />
 
       <header className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -114,7 +116,7 @@ function AssetPage() {
             <SourceBadge provenance={summarizeProvenance(sourceRecords)} />
           </div>
         </div>
-        {entity ? (
+        {entity.id ? (
           <Button asChild size="sm" variant="outline">
             <Link to="/profile/$entityId" params={{ entityId: asset.entityId }}>
               View {entity.displayName}
@@ -334,6 +336,7 @@ function AssetPage() {
                   <Link
                     to="/asset/$assetId"
                     params={{ assetId: sibling.id }}
+                    search={{ from }}
                     className="text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
                   >
                     {sibling.title}

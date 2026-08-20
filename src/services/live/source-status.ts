@@ -10,7 +10,7 @@
  * Nothing here returns a secret — only booleans and human-readable labels.
  */
 import { createServerFn } from "@tanstack/react-start";
-import type { SourceMode } from "@/domain/types";
+import type { Candidate, IpProfile, SourceMode } from "@/domain/types";
 
 export interface SourceStatus {
   /** What the app as a whole can currently reach. */
@@ -55,10 +55,10 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
     );
 
     return {
-      // Records are only ever live once a live adapter actually contributes
-      // them. Configuration alone does not make a profile live, so this stays
-      // "demo" until an adapter is wired in.
-      mode: "demo",
+      // Configuration alone never makes a profile live — a profile is live only
+      // if live records went into it. "mixed" here means the app can reach a
+      // live register but still ships seeded data for what it cannot.
+      mode: caps.usptoPatents ? "mixed" : "demo",
       usptoPatents: caps.usptoPatents,
       usptoTrademarkStatus: caps.usptoTrademarkStatus,
       entityResolution: caps.entityResolution,
@@ -66,3 +66,35 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
     };
   },
 );
+
+/**
+ * Live applicant candidates from the USPTO register.
+ *
+ * Returns an empty list rather than throwing when USPTO is unconfigured or
+ * unreachable, so search degrades to the seeded dataset instead of breaking.
+ */
+export const searchLiveCandidates = createServerFn({ method: "GET" })
+  .inputValidator((query: string) => query)
+  .handler(async ({ data: query }): Promise<Candidate[]> => {
+    const { capabilities } = await import("./credentials.server");
+    if (!capabilities().usptoPatents) return [];
+
+    try {
+      const { resolveLiveCandidates } = await import("./live-source.server");
+      return await resolveLiveCandidates(query);
+    } catch (error) {
+      console.error("live candidate search failed", error);
+      return [];
+    }
+  });
+
+/** A full profile for a live applicant entity, or null when unavailable. */
+export const getLiveProfile = createServerFn({ method: "GET" })
+  .inputValidator((entityId: string) => entityId)
+  .handler(async ({ data: entityId }): Promise<IpProfile | null> => {
+    const { capabilities } = await import("./credentials.server");
+    if (!capabilities().usptoPatents) return null;
+
+    const { buildLiveProfile } = await import("./live-source.server");
+    return (await buildLiveProfile(entityId)) ?? null;
+  });

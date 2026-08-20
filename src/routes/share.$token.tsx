@@ -79,7 +79,7 @@ function SharePage() {
       <AppShell>
         <EmptyState
           title="Shared profile not found"
-          body="The entity behind this share token is not in the seeded demo dataset."
+          body="No records could be retrieved for the entity behind this share token."
           action={
             <Button asChild size="sm">
               <Link to="/">Go to search</Link>

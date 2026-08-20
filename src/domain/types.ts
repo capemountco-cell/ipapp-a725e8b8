@@ -283,7 +283,13 @@ export type JobStepId =
   | "reconcile"
   | "quantify";
 
-export type JobStepState = "queued" | "running" | "complete" | "partial" | "failed";
+/**
+ * `not-checked` is distinct from `failed` and from a zero result: it means no
+ * search of that kind was performed at all, so the absence of records says
+ * nothing about the register. Presenting an unchecked source as "0 found" would
+ * be the single most misleading thing this product could do.
+ */
+export type JobStepState = "queued" | "running" | "complete" | "partial" | "failed" | "not-checked";
 
 export interface ResearchStep {
   id: JobStepId;

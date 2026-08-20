@@ -6,10 +6,17 @@ Search a company, person, brand, product, trademark or patent. prop resolves the
 legal entity, retrieves register records, normalizes them, and returns a
 quantified IP profile where every number is traceable to the records behind it.
 
-> **This build runs on seeded demo data.** Every entity, mark, invention, owner
-> and identifier is fictional and exists only to exercise the interface.
-> Identifiers carry a `DEMO-` prefix. No live USPTO, EUIPO, UKIPO or WIPO search
-> is performed, and nothing in the product is legal advice.
+> **Out of the box this runs on seeded demo data.** Every seeded entity, mark,
+> invention, owner and identifier is fictional and exists only to exercise the
+> interface; those identifiers carry a `DEMO-` prefix.
+>
+> Set `USPTO_ODP_API_KEY` and US patent records become real, retrieved live from
+> the USPTO Open Data Portal. Trademarks and international records stay seeded
+> either way — USPTO publishes no owner-name trademark search (see
+> [§ Integrations](#integrations)).
+>
+> Every screen states which of the two it is showing, per record. Nothing in the
+> product is legal advice.
 
 ## Getting started
 
@@ -39,15 +46,15 @@ bunx vite dev --host 127.0.0.1 --port 8080
 
 ## What you can do
 
-| Route                   | Screen                                                               |
-| ----------------------- | -------------------------------------------------------------------- |
-| `/`                     | Universal search, entity-resolution candidates, recent and saved     |
-| `/research/$researchId` | Deterministic research activity stream with a retryable failure step |
-| `/profile/$entityId`    | Quantified IP profile and the asset explorer                         |
-| `/asset/$assetId`       | One record: numbers, dates, ownership, chain of title, provenance    |
-| `/saved`                | Saved profiles, research jobs, recent searches                       |
-| `/share/$token`         | Read-only shared profile view                                        |
-| `/register`             | Trademark application preparation flow                               |
+| Route                   | Screen                                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `/`                     | Universal search, entity-resolution candidates, recent and saved                                                  |
+| `/research/$researchId` | Research activity stream — a deterministic timeline for seeded entities, the real request lifecycle for live ones |
+| `/profile/$entityId`    | Quantified IP profile and the asset explorer                                                                      |
+| `/asset/$assetId`       | One record: numbers, dates, ownership, chain of title, provenance                                                 |
+| `/saved`                | Saved profiles, research jobs, recent searches                                                                    |
+| `/share/$token`         | Read-only shared profile view                                                                                     |
+| `/register`             | Trademark application preparation flow                                                                            |
 
 Try **Veyra** (one brand, several recorded owners), **Halcyon** (two unrelated
 companies sharing a name), **Lumenflow** (a record with an ownership conflict),
@@ -125,9 +132,16 @@ capabilities only.
 
 ### Current adapter
 
-| Adapter                                      | Status             | Notes                                                                                                                                   |
-| -------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `demoSource` (`src/services/demo-source.ts`) | Live in this build | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. `meta.isDemo === true`, and every record is `isDemo: true`. |
+| Adapter                                                     | Status        | Notes                                                                                                                                              |
+| ----------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `demoSource` (`src/services/demo-source.ts`)                | Always on     | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. Every record is `isDemo: true`.                                        |
+| USPTO patents (`src/services/live/uspto-patents.server.ts`) | On with a key | Real US patent applications and recorded assignments from the Open Data Portal. Records are `isDemo: false`. Patents only — see the trademark gap. |
+
+Both are offered at once. A search returns live applicants and seeded entities
+side by side, each card saying which it is, and a live entity id is namespaced
+`usp:` so no route can confuse the two. Provenance is **counted, not flagged**:
+`summarizeProvenance` derives demo / live / mixed from the records themselves,
+so a screen can never inherit a stale label.
 
 Every external source enters through the typed interfaces in
 `src/services/ports.ts`: `TrademarkSearchPort`, `PatentSearchPort`,
@@ -139,10 +153,13 @@ there.
 
 ### Live sources
 
-Adapters are **not implemented yet**. The server-side foundation they plug into
-is: credentials are read only by `src/services/live/credentials.server.ts`,
-requests go through `http.server.ts`, and the client learns nothing but booleans
-via the `getSourceStatus` server function.
+Credentials are read only by `src/services/live/credentials.server.ts`, requests
+go through `http.server.ts`, and the client learns nothing but booleans via the
+`getSourceStatus` server function. With no key set the app runs entirely on
+seeded data — nothing breaks, and no screen claims a live source.
+
+The USPTO patent adapter is implemented and verified against the live API. The
+remaining adapters are not; the table below says which is which.
 
 Configure with `.env` (copy `.env.example`). Every live variable is
 **server-only** — none may be prefixed `VITE_`, because Vite inlines `VITE_*`
@@ -163,13 +180,29 @@ which needs a USPTO.gov account with MFA. The legacy Developer Hub was
 Verified by probing the live endpoints — a `401` means the route exists and
 needs a key, a `403 Missing Authentication Token` means there is no such route.
 
-| Port                          | Status                 | Endpoint                                                                          |
-| ----------------------------- | ---------------------- | --------------------------------------------------------------------------------- |
-| `PatentSearchPort`            | ✅ available           | `POST api.uspto.gov/api/v1/patent/applications/search` — supports assignee search |
-| `AssignmentSearchPort`        | ✅ available (patents) | `GET api.uspto.gov/api/v1/patent/applications/{id}/assignment`                    |
-| `TrademarkSearchPort`         | ⚠️ **no official API** | See below                                                                         |
-| `InternationalEnrichmentPort` | ❌ not started         | EUIPO needs registered credentials; WIPO's bulk interface is licence-gated        |
-| `EntityResolutionPort`        | 🟡 vendor selected     | DataForSEO Business Data + WHOIS                                                  |
+| Port                          | Status                 | Endpoint                                                                                  |
+| ----------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| `PatentSearchPort`            | ✅ **implemented**     | `POST api.uspto.gov/api/v1/patent/applications/search`, queried by applicant name         |
+| `AssignmentSearchPort`        | ✅ **implemented**     | `GET api.uspto.gov/api/v1/patent/applications/{id}/assignment` — one call per application |
+| `EntityResolutionPort`        | ✅ **implemented**     | The same search endpoint's `firstApplicantName` facet, grouped by owner key               |
+| `TrademarkSearchPort`         | ⚠️ **no official API** | See below                                                                                 |
+| `InternationalEnrichmentPort` | ❌ not started         | EUIPO needs registered credentials; WIPO's bulk interface is licence-gated                |
+
+Entity resolution uses the register's own facet counts rather than a third-party
+business directory, so candidates are ranked by who actually holds patents. It
+also demonstrates the product's premise directly: the register really does carry
+one company under several spellings, and the owner key is what collapses them.
+
+Two API behaviours the adapter has to absorb, both verified live:
+
+- A search matching nothing answers **`404 "No matching records found"`**, not an
+  empty result set. That is a legitimate empty answer and must not surface as an
+  error, or searching for a company with no US patents would break the screen.
+- Status text is the real prosecution vocabulary (`Docketed New Case`,
+  `Non Final Action Mailed`, `RO PROCESSING COMPLETED`, …), not the tidy set the
+  seeded data uses. Unmatched text buckets as inactive, which would report live
+  applications as dead rights — so `uspto-status-vocabulary.test.ts` pins the
+  normalizer against the register's actual status list.
 
 **The trademark gap.** USPTO publishes no API that turns an owner name into that
 company's list of marks. TSDR retrieves a mark you can already identify by
@@ -184,7 +217,10 @@ needs one of:
 3. **A third-party wrapper** — paid, with licensing and quality to assess.
 
 Until one is chosen, trademark records stay seeded, and the app says so on
-screen rather than only in this file.
+screen rather than only in this file. On a live profile the research activity
+marks the trademark step **Not checked** rather than "0 found", and a coverage
+note on the profile states that a trademark count of zero there means _not
+checked_, not _none_. The same applies to the international step.
 
 **DataForSEO carries no IP data.** Its catalogue is SERP, keywords, backlinks,
 on-page, merchant, app and business data. There is no trademark, patent, USPTO,
@@ -226,6 +262,14 @@ These hold for the demo adapter and would need revisiting against live data:
   title can be incomplete, out of date, or contradicted by unrecorded agreements.
 - Coverage is limited to what the retrieved registers return. Absence of a record
   is not evidence that no right exists.
+- Live retrieval is capped (`LIMITS` in `uspto-patents.server.ts`): 100
+  applications per profile, and recorded assignments checked for the first 20 of
+  them, because assignments are only retrievable one application at a time. Both
+  caps surface in the product as coverage notes with the exact numbers — the
+  assignment count is a floor, not a total.
+- A live row missing an application number, title, applicant or filing date is
+  dropped rather than padded with a guess, and the number dropped is reported.
+  A fabricated identifier or date would flow straight into the headline figures.
 
 ## Demo limitations
 

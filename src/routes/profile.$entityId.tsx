@@ -325,6 +325,7 @@ function ProfilePage() {
             onSort={(key) => patch({ sort: key })}
             onReset={() => patch({ ...emptyFilters, sort: "filed-desc" })}
             onExport={() => exportProfile(profile, visible, "csv")}
+            fromEntityId={entityId}
           />
         </div>
       )}

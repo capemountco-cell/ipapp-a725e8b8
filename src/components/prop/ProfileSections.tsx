@@ -393,6 +393,7 @@ export function ActivityPanel({ profile }: { profile: IpProfile }) {
                     <Link
                       to="/asset/$assetId"
                       params={{ assetId: item.assetId }}
+                      search={{ from: profile.entity.id }}
                       className="underline-offset-4 hover:text-primary hover:underline"
                     >
                       {item.label}
@@ -463,7 +464,8 @@ export function ConflictsPanel({
               <p className="text-sm font-medium text-foreground">{d.summary}</p>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{d.detail}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            {/* Portfolio-level notes carry no asset ids — nothing to link. */}
+            <div className={cn("mt-2 flex flex-wrap gap-1.5", !d.assetIds.length && "hidden")}>
               {d.assetIds.map((id) => {
                 const asset = profile.assets.find((a) => a.id === id);
                 if (!asset) return null;
@@ -472,6 +474,7 @@ export function ConflictsPanel({
                     key={id}
                     to="/asset/$assetId"
                     params={{ assetId: id }}
+                    search={{ from: profile.entity.id }}
                     className="rounded border border-border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:border-primary/40 hover:text-primary"
                   >
                     {asset.title}
@@ -486,16 +489,50 @@ export function ConflictsPanel({
   );
 }
 
+/**
+ * Where the records came from.
+ *
+ * Every label here is derived from the records themselves, per register, because
+ * a profile can be seeded, live, or a mix. Calling a live record "demo" is as
+ * damaging as the reverse: it tells the user that an application they could open
+ * in Patent Center right now is fictional.
+ */
 export function SourcesPanel({ profile }: { profile: IpProfile }) {
+  const { mode } = profile.provenance;
+
   return (
     <Panel className="print-keep">
       <SectionHeading
         title="Sources"
-        hint="Registers these records were modelled on. Demo records are not filed in them."
+        hint={
+          mode === "live"
+            ? "Registers these records were retrieved from."
+            : mode === "mixed"
+              ? "Registers these records came from. Demo records are modelled on them, not filed in them."
+              : "Registers these records were modelled on. Demo records are not filed in them."
+        }
       />
       <ul className="space-y-2">
         {profile.registers.map((register) => {
-          const count = profile.sourceRecords.filter((r) => r.register === register.id).length;
+          const records = profile.sourceRecords.filter((r) => r.register === register.id);
+          const demo = records.filter((r) => r.isDemo).length;
+          const live = records.length - demo;
+
+          // The assignment register supplies conveyance events, not source
+          // records, so counting records alone would print "0" beside a
+          // register that in fact returned the whole chain of title.
+          const events = records.length
+            ? 0
+            : profile.assignments.filter((a) => a.register === register.id).length;
+
+          const label = events
+            ? `${events} assignment record${events === 1 ? "" : "s"}`
+            : demo && live
+              ? `${live} live · ${demo} demo`
+              : demo
+                ? `${demo} demo record${demo === 1 ? "" : "s"}`
+                : `${live} record${live === 1 ? "" : "s"}`;
+
           return (
             <li key={register.id} className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="min-w-0">
@@ -509,17 +546,18 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
                 </a>
                 <p className="text-xs text-muted-foreground">{register.authority}</p>
               </div>
-              <span className="num text-xs text-muted-foreground">
-                {count} demo record{count === 1 ? "" : "s"}
-              </span>
+              <span className="num text-xs text-muted-foreground">{label}</span>
             </li>
           );
         })}
       </ul>
       <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-        Links open each register&apos;s real search page. The records in this build are fictional
-        and are not present there. Retrieved{" "}
-        <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
+        {mode === "live"
+          ? "Links open each register’s real search page, where these records can be verified."
+          : mode === "mixed"
+            ? "Links open each register’s real search page. Live records can be verified there; the demo records in this build are fictional and are not present."
+            : "Links open each register’s real search page. The records in this build are fictional and are not present there."}{" "}
+        Retrieved <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
       </p>
     </Panel>
   );

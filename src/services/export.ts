@@ -2,13 +2,30 @@
  * Export service.
  *
  * CSV and JSON exports are generated from exactly the rows the user is looking
- * at, so an exported total always matches the on-screen result count. Every
- * export carries an explicit demo-data origin column/field.
+ * at, so an exported total always matches the on-screen result count.
+ *
+ * Every row carries its own origin. An export is the artifact most likely to be
+ * read away from the app — in a spreadsheet, months later — so it cannot rely on
+ * the screen it came from to say whether a record is real.
  */
-import type { IpAsset, IpProfile, Owner } from "@/domain/types";
+import type { IpAsset, IpProfile, Owner, SourceMode } from "@/domain/types";
 
 export const DEMO_ORIGIN_NOTE =
   "DEMO DATA — illustrative records seeded for interface evaluation. Not live USPTO, EUIPO, UKIPO or WIPO data.";
+
+export const LIVE_ORIGIN_NOTE =
+  "LIVE REGISTER DATA — retrieved from the USPTO Open Data Portal. Coverage is limited to what that API exposes; see the profile's coverage notes.";
+
+/** Per-record origin, from the record's own provenance. */
+export const originNote = (asset: IpAsset): string =>
+  asset.isDemo ? DEMO_ORIGIN_NOTE : LIVE_ORIGIN_NOTE;
+
+const fileOriginNote = (mode: SourceMode): string =>
+  mode === "demo"
+    ? DEMO_ORIGIN_NOTE
+    : mode === "live"
+      ? LIVE_ORIGIN_NOTE
+      : `MIXED — this export contains both live register records and seeded demo records. The data_origin field on each record states which. ${LIVE_ORIGIN_NOTE}`;
 
 const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
@@ -68,7 +85,7 @@ export function assetsToCsv(assets: IpAsset[], owners: Owner[]): string {
       a.sourceRecordIds.length,
       a.confidence,
       a.lastVerifiedAt,
-      DEMO_ORIGIN_NOTE,
+      originNote(a),
     ]
       .map(escape)
       .join(","),
@@ -98,7 +115,8 @@ const slug = (value: string) =>
 
 /** Exports the CURRENTLY FILTERED asset list, not the whole portfolio. */
 export function exportProfile(profile: IpProfile, assets: IpAsset[], format: "csv" | "json") {
-  const name = `prop-demo-${slug(profile.entity.displayName)}`;
+  const { mode } = profile.provenance;
+  const name = `prop-${mode === "demo" ? "demo" : "export"}-${slug(profile.entity.displayName)}`;
 
   if (format === "csv") {
     downloadFile(`${name}.csv`, assetsToCsv(assets, profile.owners), "text/csv;charset=utf-8");
@@ -109,7 +127,8 @@ export function exportProfile(profile: IpProfile, assets: IpAsset[], format: "cs
     `${name}.json`,
     JSON.stringify(
       {
-        dataOrigin: DEMO_ORIGIN_NOTE,
+        dataOrigin: fileOriginNote(mode),
+        provenance: profile.provenance,
         disclaimer:
           "General research output based on available records. Not a legal opinion and not a determination of ownership.",
         exportedAt: new Date().toISOString(),
