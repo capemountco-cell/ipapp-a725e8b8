@@ -1,21 +1,40 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
-import { BackLink, DemoBadge, EmptyState, Panel, SectionHeading } from "@/components/prop/primitives";
+import {
+  BackLink,
+  DemoBadge,
+  EmptyState,
+  Panel,
+  SectionHeading,
+} from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { useNow, useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import type { ResearchStep } from "@/domain/types";
-import { getEntity } from "@/services/registers";
-import { hydrateJob, progressPct, retryInternational, skipInternational } from "@/services/research";
+import { useProfile } from "@/hooks/use-ip-data";
+import { useNow, useStoreSnapshot } from "@/hooks/use-store-snapshot";
+import {
+  hydrateJob,
+  progressPct,
+  retryInternational,
+  skipInternational,
+  stepSummaries,
+} from "@/services/research";
 import { listJobs } from "@/services/store";
 
 export const Route = createFileRoute("/research/$researchId")({
   head: () => ({
     meta: [
       { title: "Research in progress — prop" },
-      { name: "description", content: "Live research activity: register searches, alias resolution, assignment review, normalization and quantification." },
+      {
+        name: "description",
+        content:
+          "Structured research activity: alias resolution, register searches, assignment review, normalization, discrepancy checks and quantification.",
+      },
       { property: "og:title", content: "Research in progress — prop" },
-      { property: "og:description", content: "Follow each research step as prop retrieves and normalizes IP records." },
+      {
+        property: "og:description",
+        content: "Follow each step as prop retrieves and normalizes IP records.",
+      },
     ],
   }),
   component: ResearchPage,
@@ -41,8 +60,12 @@ function ResearchPage() {
   const { researchId } = Route.useParams();
   const jobs = useStoreSnapshot(listJobs, []);
   const stored = jobs.find((j) => j.id === researchId);
+
+  const { data: profile } = useProfile(stored?.entityId ?? "");
   const now = useNow(500, !!stored);
-  const job = stored ? hydrateJob(stored, now || stored.startedAt) : undefined;
+  const job = stored
+    ? hydrateJob(stored, now || stored.startedAt, stepSummaries(profile))
+    : undefined;
 
   if (!job) {
     return (
@@ -60,29 +83,42 @@ function ResearchPage() {
     );
   }
 
-  const entity = getEntity(job.entityId);
   const pct = progressPct(job);
 
   return (
     <AppShell>
       <BackLink to="/" label="New search" />
+
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="label-eyebrow">Research job</p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{entity?.displayName ?? job.query}</h1>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            {profile?.entity.displayName ?? job.query}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Query “{job.query}” · scope {job.scope === "ecosystem" ? "brand ecosystem" : "single legal entity"} · started{" "}
+            Query “{job.query}” · scope{" "}
+            {job.scope === "ecosystem" ? "brand ecosystem" : "single legal entity"} · started{" "}
             {new Date(job.createdAt).toLocaleTimeString()}
           </p>
         </div>
         <DemoBadge />
       </div>
 
+      <p className="mt-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
+        <strong className="font-semibold">Demonstration pipeline.</strong> These steps run against
+        the seeded demo adapter. No live USPTO, EUIPO, UKIPO or WIPO search is performed. The counts
+        in each result line are real totals from the demo record set.
+      </p>
+
       <Panel className="mt-5">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-foreground">
-              {job.state === "done" ? "Research complete" : job.state === "needs-attention" ? "Needs attention" : "Researching…"}
+              {job.state === "done"
+                ? "Research complete"
+                : job.state === "needs-attention"
+                  ? "Needs attention"
+                  : "Researching…"}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               You can leave this page — the job resumes where it left off.
@@ -90,7 +126,7 @@ function ResearchPage() {
           </div>
           <span className="num text-2xl font-semibold text-foreground">{pct}%</span>
         </div>
-        <Progress value={pct} className="mt-3 h-1.5" />
+        <Progress value={pct} className="mt-3 h-1.5" aria-label="Research progress" />
 
         {job.state === "done" ? (
           <div className="mt-4 flex flex-wrap gap-2">
@@ -107,9 +143,9 @@ function ResearchPage() {
       </Panel>
 
       <div className="mt-6">
-        <SectionHeading title="Activity" hint="Structured job events, newest step last." />
+        <SectionHeading title="Activity" hint="Structured job events, in execution order." />
         <ol className="space-y-2">
-          {job.steps.map((step, i) => (
+          {job.steps.map((step, index) => (
             <li
               key={step.id}
               className="rounded-lg border border-border bg-card p-4 shadow-panel"
@@ -118,10 +154,13 @@ function ResearchPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="num text-[11px] text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="truncate text-sm font-medium text-foreground">{step.label}</p>
+                    <span className="num text-[11px] text-muted-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <p className="text-sm font-medium text-foreground">{step.label}</p>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{step.detail}</p>
+
                   {step.resultSummary ? (
                     <p
                       className={
@@ -133,6 +172,7 @@ function ResearchPage() {
                       {step.resultSummary}
                     </p>
                   ) : null}
+
                   {step.state === "failed" && step.retryable ? (
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Button size="sm" onClick={() => retryInternational(job.id)}>
@@ -144,11 +184,11 @@ function ResearchPage() {
                     </div>
                   ) : null}
                 </div>
+
                 <span
                   className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium ${stateStyles[step.state]}`}
                 >
                   {stateLabel[step.state]}
-                  {step.state === "running" ? <span className="ml-1 animate-pulse">•</span> : null}
                 </span>
               </div>
             </li>

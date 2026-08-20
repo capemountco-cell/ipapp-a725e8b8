@@ -1,100 +1,179 @@
-# Prop Intel
+# prop
 
-Create a new full-stack Lovable app named "prop" (display name must be exactly prop) in this workspace.
+Research and quantify intellectual property.
 
-PRODUCT PURPOSE
-prop is a mobile-first intellectual-property research and quantification product. Its primary promise is: search a company, person, brand, product, trademark, or patent and receive a researched, normalized, quantified IP profile with clickable supporting evidence.
+Search a company, person, brand, product, trademark or patent. prop resolves the
+legal entity, retrieves register records, normalizes them, and returns a
+quantified IP profile where every number is traceable to the records behind it.
 
-This is a focused v0.5 MVP. Do not build AI payment, Mercury card handling, a browser extension, automatic USPTO filing, automated signatures, or automated checkout. The existing "Register a Trademark" concept should be a lightweight secondary manual handoff only.
+> **This build runs on seeded demo data.** Every entity, mark, invention, owner
+> and identifier is fictional and exists only to exercise the interface.
+> Identifiers carry a `DEMO-` prefix. No live USPTO, EUIPO, UKIPO or WIPO search
+> is performed, and nothing in the product is legal advice.
 
-CORE EXPERIENCE
-1. Home/search
-- Lowercase "prop" wordmark.
-- One prominent universal search input with placeholder: "Search a company, person, trademark, patent, or product".
-- Example searches such as OpenAI, Nike, Zune.
-- A compact explanation of what the product researches: trademarks, patents, ownership, assignments, jurisdictions, status.
-- Recent/saved research section.
+## Getting started
 
-2. Entity resolution
-- If a query is ambiguous, present candidate owner/entity cards and let the user choose a specific legal entity or "research the broader brand ecosystem".
-- Show aliases and relationship hints without claiming certainty.
+Requires [Bun](https://bun.sh).
 
-3. Research activity
-- Create a genuine-looking asynchronous research screen driven by structured local job events, not a fake looping loader.
-- Events include searching USPTO trademark records, searching patent records, resolving owner aliases, reviewing assignments, checking international records, normalizing statuses, and calculating totals.
-- Include completed, running, partial, retryable failure, and done states.
-- The user can leave and resume a research job.
+```sh
+bun install
+bun run dev
+```
 
-4. IP profile results
-- Header with entity name, canonical/legal name, aliases, last checked, save, refresh, share/export actions.
-- Quantified overview cards: identifiable assets, trademarks, patents, active, pending, inactive, jurisdictions, recorded owner entities, assignment events, ownership clarity.
-- Counts must visually drill into a corresponding filtered record list.
-- Include ownership structure, filing trend, asset distribution, geographic footprint, recent activity, and unresolved ownership conflicts.
-- Do not invent subjective "portfolio strength", valuation, or legal-risk scores. Clearly label demo/sample data.
+The dev server listens on port 8080. On hosts without IPv6, bind explicitly:
 
-5. Asset explorer
-- Searchable/filterable table/list with asset type, title/mark, status, owner, jurisdiction, filing/registration numbers, filing date, class/family, and confidence.
-- Filters for type, status, owner, jurisdiction, filing year, class, assignment history, and confidence.
-- Excellent responsive mobile cards and a useful desktop table.
+```sh
+bunx vite dev --host 127.0.0.1 --port 8080
+```
 
-6. Asset detail
-- Record page or drawer containing official title/mark, numbers, dates, recorded status, current and original owners, assignment chain, classes or patent family, jurisdiction, source links, last verified timestamp, confidence, and unresolved discrepancies.
-- Clearly use wording such as "Recorded owner", not an unconditional legal conclusion.
+| Command              | What it does                    |
+| -------------------- | ------------------------------- |
+| `bun run dev`        | Dev server with HMR             |
+| `bun run build`      | Production build (vite + nitro) |
+| `bun run preview`    | Serve the production build      |
+| `bun run test`       | Vitest suite                    |
+| `bun run test:watch` | Vitest in watch mode            |
+| `bun run typecheck`  | `tsc --noEmit`                  |
+| `bun run lint`       | ESLint                          |
+| `bun run format`     | Prettier                        |
 
-7. Save/share
-- Save a profile, manually refresh it, produce a shareable read-only view, and include export UI. These can use local demo persistence initially but should have clean service boundaries for a database later.
+## What you can do
 
-8. Register a Trademark
-- Keep this as a secondary CTA, not the home page’s dominant action.
-- Route to a concise assisted flow: proposed mark, owner, goods/services, current use vs intent to use, specimen details, AI-prepared preliminary research summary, and an application-preparation packet.
-- End with "Continue to USPTO" and "Continue with an attorney".
-- State clearly that the customer or attorney manually logs in, signs, pays, and submits. No payment integration or official-form automation.
+| Route                   | Screen                                                               |
+| ----------------------- | -------------------------------------------------------------------- |
+| `/`                     | Universal search, entity-resolution candidates, recent and saved     |
+| `/research/$researchId` | Deterministic research activity stream with a retryable failure step |
+| `/profile/$entityId`    | Quantified IP profile and the asset explorer                         |
+| `/asset/$assetId`       | One record: numbers, dates, ownership, chain of title, provenance    |
+| `/saved`                | Saved profiles, research jobs, recent searches                       |
+| `/share/$token`         | Read-only shared profile view                                        |
+| `/register`             | Trademark application preparation flow                               |
 
-ROUTES
-Use clean routes such as:
-- /
-- /research/:researchId
-- /profile/:entityId
-- /asset/:assetId
-- /saved
-- /share/:token
-- /register
+Try **Veyra** (one brand, several recorded owners), **Halcyon** (two unrelated
+companies sharing a name), **Lumenflow** (a record with an ownership conflict),
+or **Paperkite** (a discontinued line, entirely inactive).
 
-DATA AND ARCHITECTURE
-- Build typed domain models for research jobs, entities, aliases, relationships, IP assets, owners, assignments, patent families, sources, status events, findings, and saved profiles.
-- Create service interfaces/adapters for USPTO trademarks, USPTO patents, assignments, WIPO enrichment, entity resolution, record normalization, quantification, and source confidence.
-- For this first generated build, use a coherent seeded demo dataset for OpenAI and clearly mark it as demo data. Never present invented records as live official data.
-- All metrics must be calculated from the same underlying demo asset collection so filter totals reconcile.
-- Structure the code so live APIs and a real database can replace demo adapters without rebuilding the UI.
+## How the numbers are produced
 
-DESIGN
-- Premium, contemporary, restrained, and highly legible—closer to a modern financial research terminal simplified for consumers than a legal-services website.
-- Mobile-first, excellent on iPhone, tablet, and desktop.
-- Neutral light surfaces, near-black typography, restrained cool blue/indigo accent, subtle borders, generous whitespace, strong hierarchy.
-- Avoid heavy gradients, neon, glassmorphism, cartoon imagery, game imagery, excessive green, and oversized rounded cards.
-- Use a compact navigation system, polished empty/loading/error states, accessible contrast, and consistent spacing.
-- Do not add unrelated marketing sections, pricing, testimonials, or bloated landing-page content.
-- Make all visible controls functional in the demo: search, candidate selection, filters, drill-down, save, refresh simulation, share page, export trigger, and the manual registration flow.
+A **source record** is a raw row from one register. An **IP asset** is the
+canonical right that one or more source records describe. Duplicates collapse on
+asset type + normalized jurisdiction + authoritative identifier; every
+contributing row is kept as provenance.
 
-Deliver a polished working MVP scaffold, not merely a static landing page.
+- Type and status totals split back to the asset total exactly.
+- Jurisdictions and recorded owners are counted after normalization.
+- **Ownership clarity** is the share of assets with exactly one resolved current
+  recorded owner and no unresolved ownership conflict.
+- **Field completeness** is the share of six checked fields present across all
+  assets.
+- **Source confidence** is derived from how many registers corroborate a record
+  and whether they agree on the owner.
 
-This project was built with [Lovable](https://lovable.dev).
+prop does not produce portfolio-strength, valuation, legal-risk or
+registrability scores. Ownership conflicts are derived from disagreeing source
+records, never hand-authored — so a stated conflict always has records behind it.
+
+Totals, charts, filters and CSV exports reconcile exactly; `bun run test`
+asserts this for every entity in the dataset.
+
+## Integrations
+
+### Current adapter
+
+| Adapter                                      | Status             | Notes                                                                                                                                   |
+| -------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `demoSource` (`src/services/demo-source.ts`) | Live in this build | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. `meta.isDemo === true`, and every record is `isDemo: true`. |
+
+Every external source enters through the typed interfaces in
+`src/services/ports.ts`: `TrademarkSearchPort`, `PatentSearchPort`,
+`AssignmentSearchPort`, `InternationalEnrichmentPort`, `EntityResolutionPort`,
+`OwnerNormalizationPort`, `ConfidenceAnalysisPort` and `QuantificationPort`.
+Components never import an adapter directly — they go through
+`src/hooks/use-ip-data.ts`, so swapping in a live adapter is a one-line change
+there.
+
+### Intended official-source adapters
+
+All are **deferred**; none is implemented.
+
+| Port                          | Intended source                                      | Access required                                                                                   |
+| ----------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `TrademarkSearchPort`         | USPTO Trademark Search / TSDR API                    | USPTO API key; TSDR is rate-limited and returns per-serial documents rather than bulk result sets |
+| `PatentSearchPort`            | USPTO Patent Center / Open Data Portal / PatentsView | PatentsView API key; Patent Center bulk data is large and versioned                               |
+| `AssignmentSearchPort`        | USPTO Patent and Trademark Assignment APIs           | Public, but conveyance text is free-form and reel/frame is the only stable key                    |
+| `InternationalEnrichmentPort` | WIPO Global Brand Database, EUIPO, UKIPO             | EUIPO requires registered API credentials; WIPO's bulk interface is licence-gated                 |
+| `EntityResolutionPort`        | Register owner strings plus a company registry       | A company-registry source (state filings, Companies House, or a commercial provider)              |
+
+Keys must live server-side. Do not expose credentials in the client, and do not
+add scraping as a substitute for a documented API.
+
+### Normalization assumptions
+
+These hold for the demo adapter and would need revisiting against live data:
+
+- **Status.** Register status text is matched against keyword rules
+  (`src/services/normalize.ts`) and mapped to one of: registered, granted,
+  pending, allowed, abandoned, expired, cancelled, unknown — then bucketed to
+  active / pending / inactive. Unmatched text becomes `unknown` rather than a
+  guess. A terminal status from any register wins over an active one.
+- **Owner names.** Lowercased, punctuation stripped, trailing legal-form
+  suffixes removed (`Inc`, `LLC`, `Ltd`, `GmbH`, …). This collapses formatting
+  variants of one owner but deliberately keeps distinct legal persons apart — it
+  will **not** merge a parent and its subsidiary, and it will not catch
+  misspellings or transliterations.
+- **Jurisdictions.** A small alias table maps register codes (`US`, `EU`, `GB`,
+  `PCT`) to canonical labels. Unknown codes pass through unchanged.
+- **Identifiers.** Compared as uppercase alphanumerics, so `17/902,441` and
+  `17902441` match. Registration and publication numbers are preferred over
+  application numbers because they are assigned once and not reused.
+
+### Data-quality limitations
+
+- Register status text varies far more in the wild than the seeded set; expect a
+  long tail landing in `unknown` until the rules are extended.
+- Owner normalization cannot detect corporate-family relationships. Relationship
+  hints in this build are asserted by the dataset, not inferred.
+- Assignment records reference serial and registration numbers, not canonical
+  rights; an assignment naming an identifier prop has not retrieved is dropped.
+- Recorded ownership is a register entry, not a determination of title. Chain of
+  title can be incomplete, out of date, or contradicted by unrecorded agreements.
+- Coverage is limited to what the retrieved registers return. Absence of a record
+  is not evidence that no right exists.
+
+## Demo limitations
+
+- **Persistence** is `localStorage` (`src/services/store.ts`) — saved profiles,
+  research jobs and share tokens live in one browser and do not sync.
+- **Share links** resolve only in the browser that created them, because the
+  token is stored client-side. Production sharing needs a server-side share
+  record; the route and read-only view are already built for it.
+- **Refresh** re-runs the demo pipeline and stamps a new "last verified" time;
+  the seeded adapter returns the same records.
+- **Research jobs** are timed against a fixed script and derived from
+  `startedAt`, so they survive a reload — but the international step fails once
+  by design to exercise the retryable path. Retry or skip it to continue.
+- **No database, no authentication, no server-side persistence of user data.**
+
+## Not implemented, by design
+
+USPTO account login · browser automation or extensions · automated form filing ·
+automated signatures · payment collection · automatic submission · an attorney
+marketplace.
+
+The `/register` flow prepares a packet. You or your attorney log in to USPTO,
+review every value, sign the declaration, pay the government fee and submit.
+
+## Stack
+
+React 19 · TypeScript · TanStack Start & Router · TanStack Query · Tailwind CSS
+v4 · shadcn/Radix · Recharts · Lucide · Zod · React Hook Form · Vitest · Bun.
+
+Architecture, domain invariants and quantification rules are documented in
+[CLAUDE.md](./CLAUDE.md).
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/685d6b01-307d-468a-a54d-027bdb376983).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+Continue developing this project in the
+[Lovable editor](https://lovable.dev/projects/685d6b01-307d-468a-a54d-027bdb376983).
+Commits pushed to the connected branch sync back into Lovable, so keep the
+branch in a working state and avoid rewriting published history.

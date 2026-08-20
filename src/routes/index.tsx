@@ -1,36 +1,37 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/prop/AppShell";
 import { DemoBadge, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import type { Candidate } from "@/domain/types";
-import { exampleSearches, resolveCandidates } from "@/services/resolution";
+import { useCandidates, useSearchExamples } from "@/hooks/use-ip-data";
+import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { createResearchJob } from "@/services/research";
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "prop — research any company, brand, trademark or patent" },
+      { title: "prop — research and quantify intellectual property" },
       {
         name: "description",
         content:
-          "prop researches trademarks, patents, ownership, assignments, jurisdictions and status, then returns a quantified IP profile with clickable supporting evidence.",
+          "Search a company, person, brand, product, trademark or patent. prop resolves the entity, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
       },
-      { property: "og:title", content: "prop — quantified IP research" },
+      { property: "og:title", content: "prop — research and quantify intellectual property" },
       {
         property: "og:description",
-        content: "Search a company, person, trademark, patent or product and get a normalized, quantified IP profile.",
+        content:
+          "Search a company, brand, trademark or patent and get a normalized, quantified IP profile.",
       },
     ],
   }),
   component: Home,
 });
 
-const researchList = [
-  "USPTO trademark records",
+const researchScope = [
+  "Trademark records",
   "Patent records & families",
   "Recorded ownership",
   "Assignment chains",
@@ -38,11 +39,19 @@ const researchList = [
   "Register status",
 ];
 
+const strengthLabel: Record<Candidate["matchStrength"], string> = {
+  high: "Strong match",
+  medium: "Partial match",
+  low: "Weak match",
+};
+
 function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [candidates, setCandidates] = useState<Candidate[] | null>(null);
   const [submitted, setSubmitted] = useState("");
+
+  const { data: candidates, isFetching } = useCandidates(submitted);
+  const { data: examples } = useSearchExamples();
 
   const recent = useStoreSnapshot(listRecent, []);
   const saved = useStoreSnapshot(listSaved, []);
@@ -50,18 +59,28 @@ function Home() {
   const openJob = jobs.find((j) => j.state !== "done");
 
   function runSearch(value: string) {
-    const q = value.trim();
-    if (!q) return;
+    const trimmed = value.trim();
+    if (!trimmed) return;
     setQuery(value);
-    setSubmitted(q);
-    setCandidates(resolveCandidates(q));
+    setSubmitted(trimmed);
   }
 
   function startResearch(candidate: Candidate) {
-    const job = createResearchJob(submitted || query, candidate.entityId, candidate.kind === "ecosystem" ? "ecosystem" : "legal-entity");
-    pushRecent({ query: submitted || query, entityId: candidate.entityId, at: new Date().toISOString(), researchId: job.id });
+    const job = createResearchJob(
+      submitted,
+      candidate.entityId,
+      candidate.kind === "ecosystem" ? "ecosystem" : "legal-entity",
+    );
+    pushRecent({
+      query: submitted,
+      entityId: candidate.entityId,
+      at: new Date().toISOString(),
+      researchId: job.id,
+    });
     void navigate({ to: "/research/$researchId", params: { researchId: job.id } });
   }
+
+  const showResults = submitted.length > 0 && !isFetching && candidates !== undefined;
 
   return (
     <AppShell>
@@ -71,11 +90,12 @@ function Home() {
           <DemoBadge />
         </div>
         <h1 className="mt-3 text-balance text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-          Research and quantify intellectual property in one search.
+          Research and quantify intellectual property.
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Search a company, person, brand, product, trademark or patent. prop resolves the legal entity, retrieves register
-          records, normalizes them and returns a quantified profile with clickable supporting evidence.
+          Search a company, person, brand, product, trademark or patent. prop resolves the legal
+          entity, retrieves register records, normalizes them and returns a quantified profile with
+          clickable supporting evidence.
         </p>
 
         <form
@@ -84,15 +104,19 @@ function Home() {
             e.preventDefault();
             runSearch(query);
           }}
+          role="search"
         >
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search a company, person, trademark, patent, or product"
-            className="h-12 text-base"
-            aria-label="Universal IP search"
-            autoComplete="off"
-          />
+          <label className="flex-1">
+            <span className="sr-only">Search a company, person, trademark, patent or product</span>
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search a company, person, trademark, patent, or product"
+              className="h-12 text-base"
+              autoComplete="off"
+              type="search"
+            />
+          </label>
           <Button type="submit" size="lg" className="h-12 sm:w-32">
             Research
           </Button>
@@ -100,69 +124,119 @@ function Home() {
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">Try</span>
-          {exampleSearches.map((example) => (
+          {(examples ?? []).map((example) => (
             <button
-              key={example}
+              key={example.query}
               type="button"
-              onClick={() => runSearch(example)}
+              onClick={() => runSearch(example.query)}
+              title={example.note}
               className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-secondary"
             >
-              {example}
+              {example.query}
             </button>
           ))}
-          <Link to="/register" className="ml-auto text-xs font-medium text-primary underline-offset-4 hover:underline">
+          <Link
+            to="/register"
+            className="ml-auto text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
             Register a trademark →
           </Link>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {researchList.map((item) => (
-            <span key={item} className="rounded-md bg-surface px-2 py-1 text-[11px] text-muted-foreground">
+          {researchScope.map((item) => (
+            <span
+              key={item}
+              className="rounded-md bg-surface px-2 py-1 text-[11px] text-muted-foreground"
+            >
               {item}
             </span>
           ))}
         </div>
 
-        {candidates ? (
-          <div className="mt-8">
+        <p className="mt-4 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
+          <strong className="font-semibold">Demo data.</strong> Every entity, mark, invention and
+          identifier in this build is fictional and seeded for interface evaluation. Identifiers use
+          a <span className="num">DEMO-</span> prefix. No live USPTO, EUIPO, UKIPO or WIPO search
+          runs, and nothing here is legal advice.
+        </p>
+
+        {isFetching && submitted ? (
+          <p className="mt-8 text-sm text-muted-foreground" role="status">
+            Resolving “{submitted}”…
+          </p>
+        ) : null}
+
+        {showResults ? (
+          <section className="mt-8">
             <SectionHeading
-              title={`Which entity should prop research?`}
+              title="Which entity should prop research?"
               hint={
                 candidates.length === 0
                   ? `No demo entity matched “${submitted}”.`
-                  : `“${submitted}” matches ${candidates.length} recorded owner candidate${candidates.length > 1 ? "s" : ""}. Aliases and relationships are shown as recorded, not as verified fact.`
+                  : `“${submitted}” matches ${candidates.length} candidate${candidates.length > 1 ? "s" : ""}. Pick one — prop never combines unrelated entities on its own.`
               }
             />
             {candidates.length === 0 ? (
               <Panel>
                 <p className="text-sm text-muted-foreground">
-                  This build ships a seeded demo dataset covering OpenAI, Nike and Zune. Try one of those to walk the full
-                  research flow.
+                  This build ships a seeded demo dataset. Try{" "}
+                  {(examples ?? []).map((example, i) => (
+                    <span key={example.query}>
+                      {i > 0 ? ", " : ""}
+                      <button
+                        type="button"
+                        onClick={() => runSearch(example.query)}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {example.query}
+                      </button>
+                    </span>
+                  ))}{" "}
+                  to walk the full research flow.
                 </p>
               </Panel>
             ) : (
               <ul className="space-y-2">
-                {candidates.map((c) => (
-                  <li key={c.entityId}>
+                {candidates.map((candidate) => (
+                  <li key={candidate.entityId}>
                     <button
                       type="button"
-                      onClick={() => startResearch(c)}
+                      onClick={() => startResearch(candidate)}
                       className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-colors hover:border-primary/40 hover:bg-accent/40"
                     >
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-foreground">{c.title}</p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">{c.subtitle}</p>
+                          <p className="text-sm font-semibold text-foreground">{candidate.title}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {candidate.entityTypeLabel} · {candidate.jurisdiction}
+                          </p>
                         </div>
-                        <span className="shrink-0 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] capitalize text-muted-foreground">
-                          {c.matchStrength} match
+                        <span className="shrink-0 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] text-muted-foreground">
+                          {strengthLabel[candidate.matchStrength]}
                         </span>
                       </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                        {c.aliasPreview.length ? <span>Aliases: {c.aliasPreview.join(", ")}</span> : null}
-                        <span className="num">{c.recordHint}</span>
+
+                      <p className="mt-2 text-xs leading-relaxed text-foreground">
+                        {candidate.summary}
+                      </p>
+
+                      {candidate.aliases.length ? (
+                        <p className="mt-1.5 text-[11px] text-muted-foreground">
+                          Known aliases: {candidate.aliases.join(" · ")}
+                        </p>
+                      ) : null}
+
+                      <p className="mt-1.5 text-[11px] italic text-muted-foreground">
+                        {candidate.matchReason}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2 text-[11px] text-muted-foreground">
+                        <span className="num">{candidate.recordHint}</span>
                         <span className="ml-auto font-medium text-primary">
-                          {c.kind === "ecosystem" ? "Research brand ecosystem →" : "Research this entity →"}
+                          {candidate.kind === "ecosystem"
+                            ? "Research brand ecosystem →"
+                            : "Research this entity →"}
                         </span>
                       </div>
                     </button>
@@ -170,12 +244,15 @@ function Home() {
                 ))}
               </ul>
             )}
-          </div>
+          </section>
         ) : null}
 
         {openJob ? (
-          <div className="mt-8">
-            <SectionHeading title="Resume research" hint="A research job from this device is still in progress." />
+          <section className="mt-8">
+            <SectionHeading
+              title="Resume research"
+              hint="A research job started on this device has not finished."
+            />
             <Link
               to="/research/$researchId"
               params={{ researchId: openJob.id }}
@@ -184,52 +261,68 @@ function Home() {
               <span className="font-medium text-foreground">{openJob.query}</span>
               <span className="text-xs font-medium text-primary">Resume →</span>
             </Link>
-          </div>
+          </section>
         ) : null}
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <div>
+          <section>
             <SectionHeading title="Recent research" />
             {recent.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing yet — run your first search above.</p>
+              <p className="text-sm text-muted-foreground">
+                Nothing yet — run your first search above.
+              </p>
             ) : (
               <ul className="space-y-2">
-                {recent.map((r) => (
-                  <li key={r.entityId}>
+                {recent.map((entry) => (
+                  <li key={entry.entityId}>
                     <Link
                       to="/profile/$entityId"
-                      params={{ entityId: r.entityId }}
+                      params={{ entityId: entry.entityId }}
                       className="flex items-center justify-between rounded-md border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-border-strong"
                     >
-                      <span className="truncate text-foreground">{r.query}</span>
-                      <span className="num shrink-0 pl-3 text-[11px] text-muted-foreground">{r.at.slice(0, 10)}</span>
+                      <span className="truncate text-foreground">{entry.query}</span>
+                      <span className="num shrink-0 pl-3 text-[11px] text-muted-foreground">
+                        {entry.at.slice(0, 10)}
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </div>
-          <div>
-            <SectionHeading title="Saved profiles" action={<Link to="/saved" className="text-xs text-primary hover:underline">All</Link>} />
+          </section>
+
+          <section>
+            <SectionHeading
+              title="Saved profiles"
+              action={
+                <Link to="/saved" className="text-xs text-primary hover:underline">
+                  All
+                </Link>
+              }
+            />
             {saved.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Save a profile to pin it here for quick refreshes.</p>
+              <p className="text-sm text-muted-foreground">
+                Save a profile to pin it here for quick refreshes.
+              </p>
             ) : (
               <ul className="space-y-2">
-                {saved.slice(0, 4).map((s) => (
-                  <li key={s.entityId}>
+                {saved.slice(0, 4).map((entry) => (
+                  <li key={entry.entityId}>
                     <Link
                       to="/profile/$entityId"
-                      params={{ entityId: s.entityId }}
+                      params={{ entityId: entry.entityId }}
                       className="flex items-center justify-between rounded-md border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-border-strong"
                     >
-                      <span className="truncate text-foreground">{s.displayName}</span>
-                      <span className="num shrink-0 pl-3 text-[11px] text-muted-foreground">{s.assetCount} records</span>
+                      <span className="truncate text-foreground">{entry.displayName}</span>
+                      <span className="num shrink-0 pl-3 text-[11px] text-muted-foreground">
+                        {entry.assetCount} records
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </div>
+          </section>
         </div>
       </div>
     </AppShell>

@@ -1,58 +1,138 @@
 /**
  * prop — typed domain models.
  *
- * These models are transport-agnostic. Demo adapters in src/services/* produce
- * them today; live USPTO / patent / assignment adapters and a database can
- * produce the same shapes later without any UI change.
+ * These models are transport-agnostic. The seeded demo adapter in
+ * src/services/demo-source.ts produces them today; live USPTO / WIPO adapters
+ * can produce the same shapes later without any UI change.
+ *
+ * The central invariant: a SourceRecord is a raw row retrieved from ONE
+ * register. An IpAsset is the CANONICAL right that one or more source records
+ * describe. Every displayed number is counted over canonical assets; every
+ * contributing source record is preserved as provenance.
  */
 
 export type AssetType = "trademark" | "patent";
 
+/** Normalized status, derived from the source-native status text. */
 export type AssetStatus =
   | "registered"
+  | "granted"
   | "pending"
   | "allowed"
   | "abandoned"
   | "expired"
   | "cancelled"
-  | "granted";
+  | "unknown";
 
 export type StatusBucket = "active" | "pending" | "inactive";
 
 export type Confidence = "high" | "medium" | "low";
 
-export interface Source {
-  id: string;
+export type RegisterId =
+  | "uspto-tsdr"
+  | "uspto-patent-center"
+  | "uspto-assignments"
+  | "wipo-brand-db"
+  | "euipo-esearch"
+  | "ipo-uk";
+
+export interface Register {
+  id: RegisterId;
+  /** Register name as a person would cite it. */
   label: string;
-  register: "USPTO TSDR" | "USPTO Patent Center" | "USPTO Assignments" | "WIPO Global Brand DB" | "EUIPO" | "Company disclosure";
-  url: string;
-  retrievedAt: string;
-  isDemo: boolean;
+  /** Search entry point for the real register. Demo records are NOT filed there. */
+  searchUrl: string;
+  authority: string;
 }
+
+/* ---------- provenance ---------- */
+
+/**
+ * One raw row as retrieved from a single register.
+ *
+ * Several source records may describe the same canonical right — for example
+ * a US mark appears in both USPTO TSDR and the WIPO Global Brand Database.
+ * Canonicalization collapses them; nothing is discarded.
+ */
+export interface SourceRecord {
+  id: string;
+  register: RegisterId;
+  retrievedAt: string;
+  /** Deep link to the register's search entry point. */
+  url: string;
+
+  /* --- dedup key components --- */
+  assetType: AssetType;
+  /** Jurisdiction exactly as the source states it, before normalization. */
+  nativeJurisdiction: string;
+  applicationNumber?: string | undefined;
+  registrationNumber?: string | undefined;
+  publicationNumber?: string | undefined;
+
+  /* --- payload, as stated by the source --- */
+  title: string;
+  /** Owner string exactly as the source states it, before normalization. */
+  nativeOwnerName: string;
+  /** Status text exactly as the source states it, before normalization. */
+  nativeStatus: string;
+  filingDate: string;
+  registrationDate?: string | undefined;
+  priorityDate?: string | undefined;
+  /** When the source dates a status change (abandonment, cancellation, lapse). */
+  statusChangedOn?: string | undefined;
+  niceClasses?: string[] | undefined;
+  cpcClasses?: string[] | undefined;
+  goodsAndServices?: string | undefined;
+  abstract?: string | undefined;
+  familyId?: string | undefined;
+  /** Foreign filing this record claims priority from, when stated. */
+  foreignPriority?: ForeignPriority | undefined;
+  /** Entity this record was retrieved under. */
+  entityId: string;
+  isDemo: true;
+}
+
+export interface ForeignPriority {
+  jurisdiction: string;
+  applicationNumber: string;
+  filedOn: string;
+}
+
+/* ---------- ownership ---------- */
 
 export interface Owner {
   id: string;
   name: string;
+  /** Normalization key that every alias of this owner collapses to. */
+  normalizedKey: string;
   legalForm?: string | undefined;
   jurisdictionOfFormation?: string | undefined;
   aliases: string[];
-  role: "recorded-owner" | "original-applicant" | "assignee" | "assignor";
 }
 
 export interface AssignmentEvent {
   id: string;
+  /**
+   * Register identifiers the conveyance names, exactly as printed on the
+   * assignment record. Canonicalization resolves these to canonical assets.
+   */
+  appliesToIdentifiers: string[];
+  /** Canonical assets resolved from `appliesToIdentifiers`. */
+  assetIds: string[];
   recordedAt: string;
   executedAt?: string | undefined;
   conveyance: string;
   assignorName: string;
   assigneeName: string;
   reelFrame?: string | undefined;
-  sourceId: string;
+  sourceRecordId?: string | undefined;
+  register: RegisterId;
 }
 
 export interface StatusEvent {
   id: string;
   at: string;
+  /** Source-native status code. */
   code: string;
   description: string;
 }
@@ -60,45 +140,87 @@ export interface StatusEvent {
 export interface PatentFamily {
   id: string;
   label: string;
-  memberCount: number;
 }
 
+/* ---------- discrepancies ---------- */
+
+export type DiscrepancyKind = "ownership" | "coverage" | "alias" | "status";
+
+/**
+ * A recorded inconsistency between sources. Descriptive only — prop states what
+ * the records disagree about and never resolves it as a legal conclusion.
+ */
 export interface Discrepancy {
   id: string;
+  kind: DiscrepancyKind;
   severity: "info" | "warning";
   summary: string;
   detail: string;
+  assetIds: string[];
 }
 
+/* ---------- canonical assets ---------- */
+
+/**
+ * One canonical asset = one jurisdictional application or right.
+ *
+ * Related international counterparts and patent-family members are LINKED via
+ * `relatedAssetIds` / `familyId`, never collapsed into one another, so headline
+ * counts stay honest.
+ */
 export interface IpAsset {
   id: string;
   entityId: string;
   type: AssetType;
   title: string;
+
+  /** Normalized status derived from `nativeStatuses`. */
   status: AssetStatus;
   statusBucket: StatusBucket;
-  recordedOwnerId: string;
-  originalOwnerId: string;
+  /** Every source-native status string that contributed, for transparency. */
+  nativeStatuses: Array<{ register: RegisterId; value: string }>;
+
+  /** Normalized jurisdiction. */
   jurisdiction: string;
-  serialNumber?: string | undefined;
-  registrationNumber?: string | undefined;
+  /** Resolved recorded owner, or undefined when sources disagree irreconcilably. */
+  recordedOwnerId: string | undefined;
+  /** Every distinct normalized owner key the sources assert for this asset. */
+  assertedOwnerIds: string[];
+  originalOwnerId: string | undefined;
+
   applicationNumber?: string | undefined;
+  registrationNumber?: string | undefined;
   publicationNumber?: string | undefined;
+  /** The identifier used as the dedup key. */
+  authoritativeIdentifier: string;
+
   filingDate: string;
-  registrationDate?: string | undefined;
   filingYear: number;
+  registrationDate?: string | undefined;
+  priorityDate?: string | undefined;
+
   niceClasses?: string[] | undefined;
+  cpcClasses?: string[] | undefined;
   goodsAndServices?: string | undefined;
-  familyId?: string | undefined;
   abstract?: string | undefined;
+  familyId?: string | undefined;
+  foreignPriority?: ForeignPriority | undefined;
+  /** Counterparts in other jurisdictions / same family. Never merged. */
+  relatedAssetIds: string[];
+
   confidence: Confidence;
   lastVerifiedAt: string;
-  sourceIds: string[];
+  /** Every contributing source record, in retrieval order. */
+  sourceRecordIds: string[];
   assignmentIds: string[];
   statusEvents: StatusEvent[];
   discrepancyIds: string[];
+  /** True when sources assert more than one distinct current recorded owner. */
+  hasOwnershipConflict: boolean;
   isDemo: true;
 }
+
+/* ---------- entities ---------- */
 
 export interface EntityAlias {
   value: string;
@@ -117,22 +239,29 @@ export interface Entity {
   id: string;
   displayName: string;
   canonicalName: string;
+  entityType: "company" | "brand-ecosystem" | "product-line" | "person";
   legalForm?: string | undefined;
   jurisdictionOfFormation?: string | undefined;
   aliases: EntityAlias[];
   relationships: EntityRelationship[];
+  /** Short identifying context shown on the candidate card. */
   summary: string;
   ownerIds: string[];
-  isEcosystem: boolean;
+  /** Member entity ids when this is a combined ecosystem view. */
+  memberEntityIds: string[];
 }
 
 export interface Candidate {
   entityId: string;
   title: string;
-  subtitle: string;
-  aliasPreview: string[];
+  entityTypeLabel: string;
+  jurisdiction: string;
+  aliases: string[];
+  summary: string;
   recordHint: string;
   matchStrength: Confidence;
+  /** Why this candidate matched — shown verbatim on the card. */
+  matchReason: string;
   kind: "legal-entity" | "ecosystem";
 }
 
@@ -145,6 +274,7 @@ export type JobStepId =
   | "assignments"
   | "international"
   | "normalize"
+  | "reconcile"
   | "quantify";
 
 export type JobStepState = "queued" | "running" | "complete" | "partial" | "failed";
@@ -156,6 +286,7 @@ export interface ResearchStep {
   state: JobStepState;
   startedAt?: string | undefined;
   finishedAt?: string | undefined;
+  /** Real counts produced by the demo adapter for this step. */
   resultSummary?: string | undefined;
   retryable?: boolean | undefined;
 }
@@ -175,14 +306,6 @@ export interface ResearchJob {
   state: JobState;
 }
 
-export interface Finding {
-  id: string;
-  kind: "conflict" | "gap" | "note";
-  title: string;
-  detail: string;
-  assetIds: string[];
-}
-
 /* ---------- quantification ---------- */
 
 export interface Metrics {
@@ -195,8 +318,15 @@ export interface Metrics {
   jurisdictions: number;
   recordedOwnerEntities: number;
   assignmentEvents: number;
+  /** % of canonical assets with one resolved owner and no ownership conflict. */
   ownershipClarityPct: number;
+  /** % of canonical assets carrying a registration/publication identifier. */
+  dataCompletenessPct: number;
   highConfidence: number;
+  /** Raw source rows retrieved before deduplication. */
+  sourceRecords: number;
+  /** Source rows collapsed into an existing canonical asset. */
+  deduplicatedRecords: number;
 }
 
 export interface FilingTrendPoint {
@@ -211,21 +341,32 @@ export interface DistributionSlice {
   count: number;
 }
 
+export interface ActivityItem {
+  id: string;
+  at: string;
+  label: string;
+  detail: string;
+  assetId?: string | undefined;
+}
+
 export interface IpProfile {
   entity: Entity;
   owners: Owner[];
   assets: IpAsset[];
+  sourceRecords: SourceRecord[];
   assignments: AssignmentEvent[];
   families: PatentFamily[];
-  sources: Source[];
+  registers: Register[];
   discrepancies: Discrepancy[];
-  findings: Finding[];
   metrics: Metrics;
   filingTrend: FilingTrendPoint[];
   typeDistribution: DistributionSlice[];
+  statusDistribution: DistributionSlice[];
   jurisdictionFootprint: DistributionSlice[];
   ownerBreakdown: DistributionSlice[];
-  recentActivity: Array<{ id: string; at: string; label: string; detail: string; assetId?: string }>;
+  recentActivity: ActivityItem[];
+  /** Earliest and latest filing year covered by the retrieved records. */
+  coverage: { fromYear: number; toYear: number; registers: number };
   lastCheckedAt: string;
   isDemo: true;
 }
@@ -252,6 +393,8 @@ export interface ShareLink {
   scope: "overview" | "full";
 }
 
+/* ---------- asset explorer ---------- */
+
 export interface AssetFilters {
   q: string;
   type: "all" | AssetType;
@@ -259,9 +402,10 @@ export interface AssetFilters {
   ownerId: "all" | string;
   jurisdiction: "all" | string;
   filingYear: "all" | string;
-  niceClass: "all" | string;
+  classification: "all" | string;
   assignmentHistory: "all" | "with" | "without";
   confidence: "all" | Confidence;
+  conflicts: "all" | "unresolved";
 }
 
 export const emptyFilters: AssetFilters = {
@@ -271,37 +415,66 @@ export const emptyFilters: AssetFilters = {
   ownerId: "all",
   jurisdiction: "all",
   filingYear: "all",
-  niceClass: "all",
+  classification: "all",
   assignmentHistory: "all",
   confidence: "all",
+  conflicts: "all",
 };
+
+export type AssetSortKey = "filed-desc" | "filed-asc" | "title-asc" | "status" | "type";
 
 /* ---------- registration handoff ---------- */
 
 export interface RegistrationDraft {
   mark: string;
-  markType: "standard-character" | "design";
+  markType: "standard-character" | "design" | "sound" | "trade-dress";
+  designDescription: string;
   ownerName: string;
-  ownerType: "individual" | "llc" | "corporation" | "partnership";
-  ownerState: string;
+  ownerType: "individual" | "llc" | "corporation" | "partnership" | "nonprofit";
+  ownerDomicile: string;
+  contactName: string;
+  email: string;
+  phone: string;
   goodsServices: string;
   niceClass: string;
   basis: "use" | "intent";
-  firstUseDate: string;
+  firstUseAnywhere: string;
+  firstUseInCommerce: string;
   specimenDescription: string;
-  email: string;
+  hasForeignFiling: boolean;
+  foreignJurisdiction: string;
+  foreignApplicationNumber: string;
+  foreignFilingDate: string;
+  isRepresented: boolean;
+  attorneyName: string;
+  attorneyFirm: string;
+  attorneyEmail: string;
+  attorneyBarState: string;
 }
 
 export const emptyRegistrationDraft: RegistrationDraft = {
   mark: "",
   markType: "standard-character",
+  designDescription: "",
   ownerName: "",
   ownerType: "llc",
-  ownerState: "",
+  ownerDomicile: "",
+  contactName: "",
+  email: "",
+  phone: "",
   goodsServices: "",
   niceClass: "",
   basis: "use",
-  firstUseDate: "",
+  firstUseAnywhere: "",
+  firstUseInCommerce: "",
   specimenDescription: "",
-  email: "",
+  hasForeignFiling: false,
+  foreignJurisdiction: "",
+  foreignApplicationNumber: "",
+  foreignFilingDate: "",
+  isRepresented: false,
+  attorneyName: "",
+  attorneyFirm: "",
+  attorneyEmail: "",
+  attorneyBarState: "",
 };

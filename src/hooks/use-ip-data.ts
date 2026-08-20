@@ -1,0 +1,84 @@
+/**
+ * React Query bindings for the integration ports.
+ *
+ * Components never import the demo adapter directly — they go through these
+ * hooks, so swapping `demoSource` for a live adapter is a one-line change here.
+ */
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
+import { demoSource, searchSimilarMarks } from "@/services/demo-source";
+import { markRefreshed } from "@/services/store";
+
+const source = demoSource;
+
+export const profileKey = (entityId: string) => ["profile", entityId] as const;
+
+/**
+ * "Not found" is a legitimate answer, so queries resolve to `null` rather than
+ * `undefined` — React Query treats an undefined result as a query-function bug.
+ * An empty id means no selection has been made yet, so the query stays idle.
+ */
+export function useProfile(entityId: string) {
+  return useQuery<IpProfile | null>({
+    queryKey: profileKey(entityId),
+    queryFn: async () => (await source.profile(entityId)) ?? null,
+    enabled: entityId.length > 0,
+    staleTime: 60_000,
+  });
+}
+
+export function useAsset(assetId: string) {
+  return useQuery<IpAsset | null>({
+    queryKey: ["asset", assetId],
+    queryFn: async () => (await source.asset(assetId)) ?? null,
+    enabled: assetId.length > 0,
+    staleTime: 60_000,
+  });
+}
+
+export function useCandidates(query: string) {
+  return useQuery<Candidate[]>({
+    queryKey: ["candidates", query],
+    queryFn: () => source.entities.resolve(query),
+    enabled: query.trim().length > 0,
+    staleTime: 60_000,
+  });
+}
+
+export function useSearchExamples() {
+  return useQuery({
+    queryKey: ["search-examples"],
+    queryFn: () => source.entities.examples(),
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * Re-runs the demo research pipeline for an entity and stamps a new
+ * "last checked" time. A live adapter would re-query the registers here.
+ */
+export function useRefreshProfile() {
+  const queryClient = useQueryClient();
+  return async (entityId: string) => {
+    markRefreshed(entityId);
+    await queryClient.invalidateQueries({ queryKey: profileKey(entityId) });
+  };
+}
+
+/**
+ * Similar seeded marks for the registration flow's preliminary summary.
+ * Not a clearance search.
+ */
+export function useSimilarMarks(mark: string) {
+  return useQuery<IpAsset[]>({
+    queryKey: ["similar-marks", mark],
+    queryFn: () => searchSimilarMarks(mark),
+    enabled: mark.trim().length >= 2,
+    staleTime: 60_000,
+  });
+}
+
+/** One-off profile fetch for imperative handlers (exports, refreshes). */
+export const loadProfile = (entityId: string) => source.profile(entityId);
+
+export const adapterMeta = source.meta;

@@ -1,35 +1,103 @@
 import { Link } from "@tanstack/react-router";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { AssetFilters, DistributionSlice, IpProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { Panel, SectionHeading } from "./primitives";
 
-export interface MetricDef {
+interface MetricDef {
   key: string;
   label: string;
   value: number;
   suffix?: string;
+  /** How the number is calculated — shown on the card, not hidden in a tooltip. */
   hint: string;
   filter?: Partial<AssetFilters>;
 }
 
-export function metricDefs(profile: IpProfile): MetricDef[] {
+/**
+ * Every headline number, with the rule that produced it. All of them read off
+ * `profile.metrics`, which is computed from the same canonical asset list the
+ * asset explorer filters — so a drill-down always reconciles.
+ */
+function metricDefs(profile: IpProfile): MetricDef[] {
   const m = profile.metrics;
   return [
-    { key: "assets", label: "Identifiable assets", value: m.identifiableAssets, hint: "Distinct records retrieved", filter: {} },
-    { key: "trademarks", label: "Trademarks", value: m.trademarks, hint: "Brand records", filter: { type: "trademark" } },
-    { key: "patents", label: "Patents", value: m.patents, hint: "Granted & published", filter: { type: "patent" } },
-    { key: "active", label: "Active", value: m.active, hint: "Registered or granted", filter: { status: "active" } },
-    { key: "pending", label: "Pending", value: m.pending, hint: "Under examination", filter: { status: "pending" } },
-    { key: "inactive", label: "Inactive", value: m.inactive, hint: "Abandoned, cancelled, expired", filter: { status: "inactive" } },
-    { key: "jurisdictions", label: "Jurisdictions", value: m.jurisdictions, hint: "Distinct registers" },
-    { key: "owners", label: "Recorded owner entities", value: m.recordedOwnerEntities, hint: "Owner strings on record" },
-    { key: "assignments", label: "Assignment events", value: m.assignmentEvents, hint: "Recorded transfers", filter: { assignmentHistory: "with" } },
+    {
+      key: "assets",
+      label: "Identifiable assets",
+      value: m.identifiableAssets,
+      hint: `Canonical rights after collapsing ${m.deduplicatedRecords} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}`,
+      filter: {},
+    },
+    {
+      key: "trademarks",
+      label: "Trademarks",
+      value: m.trademarks,
+      hint: "Canonical trademark rights",
+      filter: { type: "trademark" },
+    },
+    {
+      key: "patents",
+      label: "Patents",
+      value: m.patents,
+      hint: "Granted patents and published applications",
+      filter: { type: "patent" },
+    },
+    {
+      key: "active",
+      label: "Active",
+      value: m.active,
+      hint: "Normalized status registered or granted",
+      filter: { status: "active" },
+    },
+    {
+      key: "pending",
+      label: "Pending",
+      value: m.pending,
+      hint: "Under examination or allowed",
+      filter: { status: "pending" },
+    },
+    {
+      key: "inactive",
+      label: "Inactive",
+      value: m.inactive,
+      hint: "Abandoned, cancelled or expired",
+      filter: { status: "inactive" },
+    },
+    {
+      key: "jurisdictions",
+      label: "Jurisdictions",
+      value: m.jurisdictions,
+      hint: "Distinct normalized jurisdictions",
+    },
+    {
+      key: "owners",
+      label: "Recorded owners",
+      value: m.recordedOwnerEntities,
+      hint: "Distinct normalized current recorded owners",
+    },
+    {
+      key: "assignments",
+      label: "Assignment events",
+      value: m.assignmentEvents,
+      hint: "Distinct recorded conveyances",
+      filter: { assignmentHistory: "with" },
+    },
     {
       key: "clarity",
       label: "Ownership clarity",
       value: m.ownershipClarityPct,
       suffix: "%",
-      hint: "Records with no unresolved discrepancy",
+      hint: "Assets with one resolved recorded owner and no unresolved conflict",
     },
   ];
 }
@@ -45,15 +113,16 @@ export function MetricGrid({
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
       {metricDefs(profile).map((metric) => {
         const clickable = !!metric.filter && !!onDrill;
+        const Wrapper = clickable ? "button" : "div";
         return (
-          <button
+          <Wrapper
             key={metric.key}
-            type="button"
-            disabled={!clickable}
-            onClick={() => metric.filter && onDrill?.(metric.filter)}
+            {...(clickable
+              ? { type: "button" as const, onClick: () => onDrill?.(metric.filter!) }
+              : {})}
             className={cn(
-              "rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
-              clickable ? "hover:border-primary/40 hover:bg-accent/40" : "cursor-default",
+              "print-keep rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
+              clickable && "hover:border-primary/40 hover:bg-accent/40",
             )}
           >
             <p className="label-eyebrow leading-4">{metric.label}</p>
@@ -61,73 +130,139 @@ export function MetricGrid({
               {metric.value}
               {metric.suffix ?? ""}
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-              {clickable ? "View records →" : metric.hint}
-            </p>
-          </button>
+            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{metric.hint}</p>
+            {clickable ? (
+              <p className="print-hidden mt-1 text-[11px] font-medium text-primary">
+                View records →
+              </p>
+            ) : null}
+          </Wrapper>
         );
       })}
     </div>
   );
 }
 
-function Bars({ slices, onPick }: { slices: DistributionSlice[]; onPick?: ((key: string) => void) | undefined }) {
+/** Compact horizontal bars — enough for a ranked breakdown; no chart needed. */
+function Bars({
+  slices,
+  onPick,
+  emptyLabel = "No records.",
+}: {
+  slices: DistributionSlice[];
+  onPick?: ((key: string) => void) | undefined;
+  emptyLabel?: string;
+}) {
+  if (slices.length === 0) return <p className="text-sm text-muted-foreground">{emptyLabel}</p>;
   const max = Math.max(1, ...slices.map((s) => s.count));
+
   return (
     <ul className="space-y-2">
-      {slices.map((s) => (
-        <li key={s.key}>
-          <button
-            type="button"
-            disabled={!onPick}
-            onClick={() => onPick?.(s.key)}
-            className={cn("group block w-full text-left", onPick && "cursor-pointer")}
-          >
-            <div className="flex items-baseline justify-between gap-3 text-xs">
-              <span className="truncate text-foreground">{s.label}</span>
-              <span className="num text-muted-foreground">{s.count}</span>
-            </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface">
-              <div
-                className="h-full rounded-full bg-primary/70 transition-all group-hover:bg-primary"
-                style={{ width: `${(s.count / max) * 100}%` }}
-              />
-            </div>
-          </button>
-        </li>
-      ))}
+      {slices.map((slice) => {
+        const Row = onPick ? "button" : "div";
+        return (
+          <li key={slice.key}>
+            <Row
+              {...(onPick ? { type: "button" as const, onClick: () => onPick(slice.key) } : {})}
+              className={cn("group block w-full rounded-sm text-left", onPick && "cursor-pointer")}
+            >
+              <div className="flex items-baseline justify-between gap-3 text-xs">
+                <span className="truncate text-foreground">{slice.label}</span>
+                <span className="num text-muted-foreground">{slice.count}</span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface">
+                <div
+                  className="h-full rounded-full bg-primary/70 transition-all group-hover:bg-primary"
+                  style={{ width: `${(slice.count / max) * 100}%` }}
+                />
+              </div>
+            </Row>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-export function OwnershipPanel({ profile }: { profile: IpProfile }) {
+export function CoveragePanel({ profile }: { profile: IpProfile }) {
+  const m = profile.metrics;
   return (
-    <Panel>
-      <SectionHeading title="Ownership structure" hint="Owner strings as recorded, with relationship hints." />
-      <ul className="divide-y divide-border">
-        {profile.owners.map((o) => (
-          <li key={o.id} className="py-2.5">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="text-sm font-medium text-foreground">{o.name}</p>
-              <span className="num text-xs text-muted-foreground">
-                {profile.assets.filter((a) => a.recordedOwnerId === o.id).length} records
-              </span>
-            </div>
+    <Panel className="print-keep">
+      <SectionHeading
+        title="Data coverage"
+        hint="What this profile is built from, and how complete those records are."
+      />
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+        <div>
+          <dt className="label-eyebrow">Source records</dt>
+          <dd className="num mt-0.5 text-sm font-medium text-foreground">{m.sourceRecords}</dd>
+        </div>
+        <div>
+          <dt className="label-eyebrow">Registers</dt>
+          <dd className="num mt-0.5 text-sm font-medium text-foreground">
+            {profile.coverage.registers}
+          </dd>
+        </div>
+        <div>
+          <dt className="label-eyebrow">Filing years</dt>
+          <dd className="num mt-0.5 text-sm font-medium text-foreground">
+            {profile.coverage.fromYear || "—"}
+            {profile.coverage.toYear ? `–${profile.coverage.toYear}` : ""}
+          </dd>
+        </div>
+        <div>
+          <dt className="label-eyebrow">Field completeness</dt>
+          <dd className="num mt-0.5 text-sm font-medium text-foreground">
+            {m.dataCompletenessPct}%
+          </dd>
+        </div>
+      </dl>
+      <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+        Field completeness is the share of six checked fields present across all canonical assets:
+        authoritative identifier, filing date, jurisdiction, a known normalized status, a resolved
+        recorded owner, and a classification. As of{" "}
+        <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
+      </p>
+    </Panel>
+  );
+}
+
+export function OwnershipPanel({
+  profile,
+  onPickOwner,
+}: {
+  profile: IpProfile;
+  onPickOwner?: ((ownerId: string) => void) | undefined;
+}) {
+  return (
+    <Panel className="print-keep">
+      <SectionHeading
+        title="Ownership structure"
+        hint="Owner strings as recorded. Recorded ownership is not a determination of title."
+      />
+      <Bars slices={profile.ownerBreakdown} onPick={onPickOwner} />
+
+      <ul className="mt-4 divide-y divide-border border-t border-border">
+        {profile.owners.map((owner) => (
+          <li key={owner.id} className="py-2.5">
+            <p className="text-sm font-medium text-foreground">{owner.name}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {[o.legalForm, o.jurisdictionOfFormation].filter(Boolean).join(" · ") || "Form not recorded"}
-              {o.aliases.length ? ` · also seen as ${o.aliases.join(", ")}` : ""}
+              {[owner.legalForm, owner.jurisdictionOfFormation].filter(Boolean).join(" · ") ||
+                "Legal form not recorded"}
+              {owner.aliases.length ? ` · also seen as ${owner.aliases.join(", ")}` : ""}
             </p>
           </li>
         ))}
       </ul>
+
       {profile.entity.relationships.length ? (
         <div className="mt-3 border-t border-border pt-3">
           <p className="label-eyebrow">Relationship hints</p>
           <ul className="mt-2 space-y-1.5">
             {profile.entity.relationships.map((r) => (
               <li key={`${r.relatedName}-${r.kind}`} className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">{r.relatedName}</span> — {r.kind} · {r.note}{" "}
-                <span className="italic">({r.certainty.replace(/-/g, " ")})</span>
+                <span className="font-medium text-foreground">{r.relatedName}</span> — {r.kind} ·{" "}
+                {r.note} <span className="italic">({r.certainty.replace(/-/g, " ")})</span>
               </li>
             ))}
           </ul>
@@ -137,34 +272,74 @@ export function OwnershipPanel({ profile }: { profile: IpProfile }) {
   );
 }
 
+/**
+ * Recharts earns its place here: filing activity is a real time series where
+ * gap years, axis scale and per-year hover detail all matter.
+ */
 export function TrendPanel({ profile }: { profile: IpProfile }) {
-  const max = Math.max(1, ...profile.filingTrend.map((p) => p.trademarks + p.patents));
+  const data = profile.filingTrend;
   return (
-    <Panel>
-      <SectionHeading title="Filing trend" hint="Records by filing year (trademarks vs patents)." />
-      <div className="flex h-36 items-end gap-1.5 overflow-x-auto pb-1">
-        {profile.filingTrend.map((p) => {
-          const total = p.trademarks + p.patents;
-          return (
-            <div key={p.year} className="flex min-w-6 flex-1 flex-col items-center gap-1" title={`${p.year}: ${p.trademarks} TM · ${p.patents} PT`}>
-              <div className="flex h-28 w-full flex-col justify-end overflow-hidden rounded-sm bg-surface">
-                <div className="w-full bg-chart-2" style={{ height: `${(p.patents / max) * 100}%` }} />
-                <div className="w-full bg-primary" style={{ height: `${(p.trademarks / max) * 100}%` }} />
-              </div>
-              <span className="num text-[10px] text-muted-foreground">{String(p.year).slice(2)}</span>
-              <span className="num text-[10px] font-medium text-foreground">{total}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-2 flex gap-4 text-[11px] text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-sm bg-primary" /> Trademarks
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-sm bg-chart-2" /> Patents
-        </span>
-      </div>
+    <Panel className="print-keep">
+      <SectionHeading
+        title="Filing activity over time"
+        hint="Canonical assets by filing year. Gap years are shown so the timeline is not compressed."
+      />
+      {data.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No filing dates in the retrieved records.</p>
+      ) : (
+        <div className="h-52 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              margin={{ top: 4, right: 4, bottom: 0, left: -24 }}
+              barCategoryGap="22%"
+            >
+              <CartesianGrid strokeDasharray="2 3" stroke="var(--color-border)" vertical={false} />
+              <XAxis
+                dataKey="year"
+                tickLine={false}
+                axisLine={{ stroke: "var(--color-border)" }}
+                tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
+                interval="preserveStartEnd"
+                minTickGap={8}
+              />
+              <YAxis
+                allowDecimals={false}
+                tickLine={false}
+                axisLine={false}
+                width={36}
+                tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
+              />
+              <Tooltip
+                cursor={{ fill: "var(--color-surface)" }}
+                contentStyle={{
+                  borderRadius: 8,
+                  border: "1px solid var(--color-border)",
+                  background: "var(--color-card)",
+                  fontSize: 12,
+                  boxShadow: "var(--shadow-lift)",
+                }}
+                labelStyle={{ color: "var(--color-foreground)", fontWeight: 600 }}
+              />
+              <Legend
+                verticalAlign="bottom"
+                height={24}
+                iconType="square"
+                iconSize={8}
+                wrapperStyle={{ fontSize: 11, color: "var(--color-muted-foreground)" }}
+              />
+              <Bar dataKey="trademarks" name="Trademarks" stackId="a" fill="var(--color-chart-1)" />
+              <Bar
+                dataKey="patents"
+                name="Patents"
+                stackId="a"
+                fill="var(--color-chart-2)"
+                radius={[2, 2, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </Panel>
   );
 }
@@ -172,20 +347,29 @@ export function TrendPanel({ profile }: { profile: IpProfile }) {
 export function DistributionPanel({
   profile,
   onPickType,
+  onPickStatus,
   onPickJurisdiction,
 }: {
   profile: IpProfile;
   onPickType?: ((key: string) => void) | undefined;
+  onPickStatus?: ((key: string) => void) | undefined;
   onPickJurisdiction?: ((key: string) => void) | undefined;
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Panel>
-        <SectionHeading title="Asset distribution" hint="Share of records by type." />
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Panel className="print-keep">
+        <SectionHeading title="Asset type" hint="Share of canonical assets by type." />
         <Bars slices={profile.typeDistribution} onPick={onPickType} />
       </Panel>
-      <Panel>
-        <SectionHeading title="Geographic footprint" hint="Records by register jurisdiction." />
+      <Panel className="print-keep">
+        <SectionHeading title="Status" hint="Normalized register status." />
+        <Bars slices={profile.statusDistribution} onPick={onPickStatus} />
+      </Panel>
+      <Panel className="print-keep sm:col-span-2 lg:col-span-1">
+        <SectionHeading
+          title="Jurisdictional footprint"
+          hint="Records by normalized jurisdiction."
+        />
         <Bars slices={profile.jurisdictionFootprint} onPick={onPickJurisdiction} />
       </Panel>
     </div>
@@ -194,65 +378,93 @@ export function DistributionPanel({
 
 export function ActivityPanel({ profile }: { profile: IpProfile }) {
   return (
-    <Panel>
+    <Panel className="print-keep">
       <SectionHeading title="Recent activity" hint="Status and assignment events, newest first." />
-      <ol className="divide-y divide-border">
-        {profile.recentActivity.map((a) => (
-          <li key={a.id} className="flex gap-3 py-2.5">
-            <span className="num w-20 shrink-0 text-xs text-muted-foreground">{a.at}</span>
-            <div className="min-w-0">
-              <p className="truncate text-sm text-foreground">
-                {a.assetId ? (
-                  <Link to="/asset/$assetId" params={{ assetId: a.assetId }} className="underline-offset-4 hover:text-primary hover:underline">
-                    {a.label}
-                  </Link>
-                ) : (
-                  a.label
-                )}
-              </p>
-              <p className="text-xs text-muted-foreground">{a.detail}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      {profile.recentActivity.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No dated events in the retrieved records.</p>
+      ) : (
+        <ol className="divide-y divide-border">
+          {profile.recentActivity.map((item) => (
+            <li key={item.id} className="flex gap-3 py-2.5">
+              <span className="num w-20 shrink-0 text-xs text-muted-foreground">{item.at}</span>
+              <div className="min-w-0">
+                <p className="truncate text-sm text-foreground">
+                  {item.assetId ? (
+                    <Link
+                      to="/asset/$assetId"
+                      params={{ assetId: item.assetId }}
+                      className="underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    item.label
+                  )}
+                </p>
+                <p className="text-xs text-muted-foreground">{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
     </Panel>
   );
 }
 
-export function ConflictsPanel({ profile }: { profile: IpProfile }) {
-  if (profile.findings.length === 0 && profile.discrepancies.length === 0) {
+export function ConflictsPanel({
+  profile,
+  onShowConflicts,
+}: {
+  profile: IpProfile;
+  onShowConflicts?: (() => void) | undefined;
+}) {
+  if (profile.discrepancies.length === 0) {
     return (
-      <Panel>
-        <SectionHeading title="Unresolved ownership conflicts" />
-        <p className="text-sm text-muted-foreground">No unresolved conflicts found in the retrieved record set.</p>
+      <Panel className="print-keep">
+        <SectionHeading title="Unresolved ownership and source conflicts" />
+        <p className="text-sm text-muted-foreground">
+          No source discrepancies found across the retrieved records.
+        </p>
       </Panel>
     );
   }
+
   return (
-    <Panel>
+    <Panel className="print-keep">
       <SectionHeading
-        title="Unresolved ownership conflicts"
-        hint="Findings are descriptive. prop does not score risk or draw legal conclusions."
+        title="Unresolved ownership and source conflicts"
+        hint="Stated as recorded. prop does not resolve them or score legal risk."
+        action={
+          onShowConflicts ? (
+            <button
+              type="button"
+              onClick={onShowConflicts}
+              className="print-hidden text-xs font-medium text-primary hover:underline"
+            >
+              Filter records
+            </button>
+          ) : undefined
+        }
       />
       <ul className="space-y-3">
-        {profile.findings.map((f) => (
-          <li key={f.id} className="rounded-md border border-border bg-surface/60 p-3">
-            <div className="flex items-center gap-2">
+        {profile.discrepancies.map((d) => (
+          <li key={d.id} className="rounded-md border border-border bg-surface/60 p-3">
+            <div className="flex flex-wrap items-center gap-2">
               <span
                 className={cn(
                   "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]",
-                  f.kind === "conflict" && "bg-destructive/10 text-destructive",
-                  f.kind === "gap" && "bg-warning/15 text-warning-foreground",
-                  f.kind === "note" && "bg-secondary text-muted-foreground",
+                  d.severity === "warning"
+                    ? "bg-destructive/10 text-destructive"
+                    : "bg-secondary text-muted-foreground",
                 )}
               >
-                {f.kind}
+                {d.kind}
               </span>
-              <p className="text-sm font-medium text-foreground">{f.title}</p>
+              <p className="text-sm font-medium text-foreground">{d.summary}</p>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{f.detail}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{d.detail}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {f.assetIds.map((id) => {
+              {d.assetIds.map((id) => {
                 const asset = profile.assets.find((a) => a.id === id);
                 if (!asset) return null;
                 return (
@@ -270,6 +482,45 @@ export function ConflictsPanel({ profile }: { profile: IpProfile }) {
           </li>
         ))}
       </ul>
+    </Panel>
+  );
+}
+
+export function SourcesPanel({ profile }: { profile: IpProfile }) {
+  return (
+    <Panel className="print-keep">
+      <SectionHeading
+        title="Sources"
+        hint="Registers these records were modelled on. Demo records are not filed in them."
+      />
+      <ul className="space-y-2">
+        {profile.registers.map((register) => {
+          const count = profile.sourceRecords.filter((r) => r.register === register.id).length;
+          return (
+            <li key={register.id} className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="min-w-0">
+                <a
+                  href={register.searchUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  {register.label}
+                </a>
+                <p className="text-xs text-muted-foreground">{register.authority}</p>
+              </div>
+              <span className="num text-xs text-muted-foreground">
+                {count} demo record{count === 1 ? "" : "s"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+        Links open each register&apos;s real search page. The records in this build are fictional
+        and are not present there. Retrieved{" "}
+        <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
+      </p>
     </Panel>
   );
 }

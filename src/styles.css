@@ -11,8 +11,7 @@
  */
 
 @theme inline {
-  --font-sans:
-    ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --radius-sm: calc(var(--radius) - 3px);
@@ -155,4 +154,72 @@
   text-transform: uppercase;
   color: var(--color-muted-foreground);
   font-weight: 500;
+}
+
+/* Anything that is chrome rather than content is dropped from the report. */
+@utility print-hidden {
+  @media print {
+    display: none !important;
+  }
+}
+
+/* Sections that should never be split across a page break. */
+@utility print-keep {
+  @media print {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Printable report view.
+ * Navigation, actions and filters drop out; panels flatten to hairline-ruled
+ * blocks that survive a monochrome printer.
+ */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: #000 !important;
+  }
+
+  /* Panels: no shadow, single hairline, never split mid-section. */
+  section {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .shadow-panel {
+    box-shadow: none !important;
+  }
+
+  /* Charts and bars keep their fills when the browser honours colour printing. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    margin: 16mm;
+  }
 }
