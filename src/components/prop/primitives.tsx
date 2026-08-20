@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import type { AssetStatus, Confidence } from "@/domain/types";
+import type { AssetStatus, Confidence, SourceMode, SourceProvenance } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { bucketForStatus } from "@/services/normalize";
 
@@ -19,9 +19,61 @@ export function DemoBadge({ className }: { className?: string }) {
         "inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-warning-foreground",
         className,
       )}
-      title="Every record in this build is seeded illustrative data, not live register data."
+      title="Every record shown here is seeded illustrative data, not live register data."
     >
       demo data
+    </span>
+  );
+}
+
+const SOURCE_BADGE: Record<SourceMode, { label: string; className: string; title: string }> = {
+  demo: {
+    label: "demo data",
+    className: "border-warning/40 bg-warning/10 text-warning-foreground",
+    title: "Every record shown here is seeded illustrative data, not live register data.",
+  },
+  live: {
+    label: "live records",
+    className: "border-positive/30 bg-positive/10 text-positive",
+    title: "Every record shown here was retrieved from a live register.",
+  },
+  mixed: {
+    label: "mixed sources",
+    className: "border-border-strong bg-secondary text-foreground",
+    title:
+      "Some records here came from a live register and some are seeded demo data. Check each record's contributing sources.",
+  },
+};
+
+/**
+ * States where the records on screen actually came from.
+ *
+ * Driven by counted provenance rather than a hard-coded flag, so a profile that
+ * mixes a live register with seeded data can never be labelled wholly one or
+ * the other. Nothing in prop may claim live data it did not retrieve.
+ */
+export function SourceBadge({
+  provenance,
+  className,
+}: {
+  provenance: SourceProvenance;
+  className?: string;
+}) {
+  const badge = SOURCE_BADGE[provenance.mode];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]",
+        badge.className,
+        className,
+      )}
+      title={
+        provenance.mode === "mixed"
+          ? `${badge.title} ${provenance.liveRecords} live, ${provenance.demoRecords} demo.`
+          : badge.title
+      }
+    >
+      {badge.label}
     </span>
   );
 }
@@ -29,14 +81,68 @@ export function DemoBadge({ className }: { className?: string }) {
 /**
  * The standing research disclaimer. Shown on every screen that presents
  * quantified output.
+ *
+ * The provenance sentence is driven by counted records: pass `provenance` and
+ * the wording follows the data. Omit it only where no records are on screen.
  */
-export function ResearchDisclaimer({ className }: { className?: string }) {
+export function ResearchDisclaimer({
+  provenance,
+  className,
+}: {
+  provenance?: SourceProvenance | undefined;
+  className?: string;
+}) {
+  const origin =
+    provenance === undefined
+      ? "Records in this build may be seeded demo data — check the badge on each screen."
+      : provenance.mode === "demo"
+        ? "All records shown are seeded demo data."
+        : provenance.mode === "live"
+          ? "Records shown were retrieved from live registers and may lag the register itself."
+          : `${provenance.liveRecords} of ${provenance.liveRecords + provenance.demoRecords} records shown came from live registers; the rest are seeded demo data.`;
+
   return (
     <p className={cn("text-xs leading-relaxed text-muted-foreground", className)}>
       General research output based on available records. Not a legal opinion, not a determination
-      of ownership or validity, and not a substitute for advice from a qualified attorney. All
-      records in this build are seeded demo data.
+      of ownership or validity, and not a substitute for advice from a qualified attorney. {origin}
     </p>
+  );
+}
+
+/**
+ * Up-front disclosure for screens that show no records of their own and so
+ * cannot derive provenance from what is in front of the user.
+ */
+export function SourceDisclosure({
+  status,
+  className,
+}: {
+  status: { mode: SourceMode; notes: string[] };
+  className?: string;
+}) {
+  const isDemo = status.mode === "demo";
+  return (
+    <div
+      className={cn(
+        "rounded-md border p-3 text-xs leading-relaxed",
+        isDemo
+          ? "border-warning/30 bg-warning/10 text-warning-foreground"
+          : "border-border bg-surface text-muted-foreground",
+        className,
+      )}
+    >
+      <strong className="font-semibold">{isDemo ? "Demo data." : "Partial live coverage."}</strong>{" "}
+      {isDemo
+        ? "Every entity, mark, invention and identifier in this build is fictional and seeded for interface evaluation. Identifiers use a DEMO- prefix, no live register search runs, and nothing here is legal advice."
+        : "Some sources are live and some are seeded. Nothing here is legal advice."}
+      {status.notes.length ? (
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
+          {status.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 

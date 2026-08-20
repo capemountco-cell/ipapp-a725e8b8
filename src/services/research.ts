@@ -85,6 +85,13 @@ const INTERNATIONAL = SPEC[INTERNATIONAL_INDEX]!;
 
 export const estimatedTotalMs = SPEC[SPEC.length - 1]!.offset + SPEC[SPEC.length - 1]!.duration;
 
+const base = (spec: StepSpec, state: JobStepState): ResearchStep => ({
+  id: spec.id,
+  label: spec.label,
+  detail: spec.detail,
+  state,
+});
+
 export function createResearchJob(
   query: string,
   entityId: string,
@@ -126,16 +133,93 @@ export function stepSummaries(
     reconcile: discrepancies.length
       ? `${discrepancies.length} unresolved discrepanc${discrepancies.length === 1 ? "y" : "ies"} recorded`
       : "No source discrepancies found",
-    quantify: `${metrics.identifiableAssets} assets · ${metrics.jurisdictions} jurisdictions · ${metrics.ownershipClarityPct}% ownership clarity`,
+    quantify: `${metrics.identifiableAssets} asset${metrics.identifiableAssets === 1 ? "" : "s"} · ${metrics.jurisdictions} jurisdiction${metrics.jurisdictions === 1 ? "" : "s"} · ${metrics.ownershipClarityPct}% ownership clarity`,
   };
 }
 
-const base = (spec: StepSpec, state: JobStepState): ResearchStep => ({
-  id: spec.id,
-  label: spec.label,
-  detail: spec.detail,
-  state,
-});
+/* ---------- live jobs ---------- */
+
+/**
+ * Result lines for a job that ran against the live USPTO adapter.
+ *
+ * The two `undefined` entries are deliberate: those steps are reported as
+ * `not-checked`, and a result line would imply a search happened. What the
+ * adapter genuinely cannot do is stated in the step detail instead.
+ */
+function liveStepSummaries(profile: IpProfile): Partial<Record<JobStepId, string>> {
+  const { assets, metrics, sourceRecords, assignments, discrepancies, owners } = profile;
+  const conflicts = discrepancies.filter((d) => d.kind !== "coverage");
+
+  return {
+    "resolve-owner": `${owners.length} applicant spelling${owners.length === 1 ? "" : "s"} in the register collapsed onto one recorded owner`,
+    "uspto-patents": `${sourceRecords.length} patent application record${sourceRecords.length === 1 ? "" : "s"} retrieved`,
+    assignments: `${assignments.length} recorded assignment${assignments.length === 1 ? "" : "s"} matched to these applications`,
+    normalize: `${sourceRecords.length} source records normalized into ${assets.length} canonical asset${assets.length === 1 ? "" : "s"} (${metrics.deduplicatedRecords} duplicate${metrics.deduplicatedRecords === 1 ? "" : "s"} collapsed)`,
+    reconcile: conflicts.length
+      ? `${conflicts.length} unresolved discrepanc${conflicts.length === 1 ? "y" : "ies"} recorded`
+      : "No source discrepancies found",
+    quantify: `${metrics.identifiableAssets} asset${metrics.identifiableAssets === 1 ? "" : "s"} · ${metrics.jurisdictions} jurisdiction${metrics.jurisdictions === 1 ? "" : "s"} · ${metrics.ownershipClarityPct}% ownership clarity`,
+  };
+}
+
+/** Steps the live adapter cannot perform at all, with the reason stated. */
+const LIVE_UNAVAILABLE: Partial<Record<JobStepId, string>> = {
+  "uspto-trademarks":
+    "USPTO publishes no API that lists a company’s trademarks from an owner name, so no trademark search was performed. Nothing here implies this company has none.",
+  international:
+    "No live WIPO, EUIPO or UKIPO adapter is configured, so cross-border counterparts were not searched.",
+};
+
+export type LiveJobPhase = "running" | "settled" | "failed";
+
+/**
+ * Derives steps for a live job from the real request lifecycle rather than a
+ * clock. There is nothing to simulate: the retrieval either is in flight, has
+ * come back, or has errored, and the steps say exactly that.
+ */
+export function hydrateLiveJob(
+  job: ResearchJob,
+  phase: LiveJobPhase,
+  profile: IpProfile | null | undefined,
+): ResearchJob {
+  const summaries = profile ? liveStepSummaries(profile) : {};
+  const finishedAt = profile?.lastCheckedAt;
+  // A settled retrieval that produced nothing is a real answer, not a failure —
+  // but it must say so, or the steps read as complete with the results missing.
+  const empty = phase === "settled" && !profile;
+
+  const steps: ResearchStep[] = SPEC.map((spec) => {
+    const unavailable = LIVE_UNAVAILABLE[spec.id];
+    if (unavailable) {
+      return { id: spec.id, label: spec.label, detail: unavailable, state: "not-checked" };
+    }
+
+    const step = base(spec, phase === "running" ? "running" : "complete");
+    if (phase === "failed") {
+      return {
+        ...step,
+        state: "failed",
+        resultSummary: "The register did not return a usable response for this step.",
+      };
+    }
+    if (phase === "running") return step;
+    if (empty) {
+      return {
+        ...step,
+        resultSummary:
+          spec.id === "uspto-patents"
+            ? "No patent applications are recorded against this applicant name."
+            : undefined,
+      };
+    }
+    return { ...step, finishedAt, resultSummary: summaries[spec.id] };
+  });
+
+  const state: ResearchJob["state"] =
+    phase === "failed" ? "needs-attention" : phase === "running" ? "running" : "done";
+
+  return { ...job, steps, state };
+}
 
 /**
  * Derives live step states from a persisted job. Pure — safe to call on render.
@@ -228,8 +312,14 @@ export function hydrateJob(
   return { ...job, steps, state };
 }
 
+/**
+ * A `not-checked` step counts as settled: the job is not waiting on it and never
+ * will be. Leaving it out would park a finished live job at 75%.
+ */
 export function progressPct(job: ResearchJob): number {
-  const settled = job.steps.filter((s) => s.state === "complete" || s.state === "partial").length;
+  const settled = job.steps.filter(
+    (s) => s.state === "complete" || s.state === "partial" || s.state === "not-checked",
+  ).length;
   const running = job.steps.some((s) => s.state === "running") ? 0.5 : 0;
   return Math.min(100, Math.round(((settled + running) / SPEC.length) * 100));
 }

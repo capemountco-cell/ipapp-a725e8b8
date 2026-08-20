@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
-import { DemoBadge, EmptyState, SectionHeading } from "@/components/prop/primitives";
+import { EmptyState, SectionHeading, SourceDisclosure } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
-import { loadProfile, useRefreshProfile } from "@/hooks/use-ip-data";
+import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
+import { isLiveEntityId } from "@/services/live/uspto-patents";
 import { listJobs, listRecent, listSaved, unsaveProfile } from "@/services/store";
 
 export const Route = createFileRoute("/saved")({
@@ -31,11 +32,15 @@ function SavedPage() {
   const jobs = useStoreSnapshot(listJobs, []);
   const recent = useStoreSnapshot(listRecent, []);
   const refresh = useRefreshProfile();
+  const { data: sourceStatus } = useSourceStatus();
 
   async function handleRefresh(entityId: string, displayName: string) {
+    const live = isLiveEntityId(entityId);
     await refresh(entityId);
-    toast.success("Re-ran the demo research pipeline", {
-      description: `${displayName} re-checked against the seeded adapter.`,
+    toast.success(live ? "Re-queried the USPTO register" : "Re-ran the demo research pipeline", {
+      description: live
+        ? `${displayName} re-checked against the USPTO Open Data Portal.`
+        : `${displayName} re-checked against the seeded adapter.`,
     });
   }
 
@@ -60,8 +65,9 @@ function SavedPage() {
             without any UI change.
           </p>
         </div>
-        <DemoBadge />
       </div>
+
+      {sourceStatus ? <SourceDisclosure status={sourceStatus} className="mt-4" /> : null}
 
       <section className="mt-6">
         <SectionHeading title="Saved profiles" />

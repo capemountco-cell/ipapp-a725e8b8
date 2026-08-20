@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
 import {
   BackLink,
-  DemoBadge,
+  SourceBadge,
   EmptyState,
   Panel,
   SectionHeading,
@@ -12,8 +12,10 @@ import { Progress } from "@/components/ui/progress";
 import type { ResearchStep } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
 import { useNow, useStoreSnapshot } from "@/hooks/use-store-snapshot";
+import { isLiveEntityId } from "@/services/live/uspto-patents";
 import {
   hydrateJob,
+  hydrateLiveJob,
   progressPct,
   retryInternational,
   skipInternational,
@@ -46,6 +48,7 @@ const stateStyles: Record<ResearchStep["state"], string> = {
   complete: "border-positive/30 bg-positive/10 text-positive",
   partial: "border-warning/40 bg-warning/10 text-warning-foreground",
   failed: "border-destructive/30 bg-destructive/10 text-destructive",
+  "not-checked": "border-border bg-surface text-muted-foreground",
 };
 
 const stateLabel: Record<ResearchStep["state"], string> = {
@@ -54,6 +57,7 @@ const stateLabel: Record<ResearchStep["state"], string> = {
   complete: "Complete",
   partial: "Partial",
   failed: "Failed",
+  "not-checked": "Not checked",
 };
 
 function ResearchPage() {
@@ -61,11 +65,18 @@ function ResearchPage() {
   const jobs = useStoreSnapshot(listJobs, []);
   const stored = jobs.find((j) => j.id === researchId);
 
-  const { data: profile } = useProfile(stored?.entityId ?? "");
-  const now = useNow(500, !!stored);
-  const job = stored
-    ? hydrateJob(stored, now || stored.startedAt, stepSummaries(profile))
-    : undefined;
+  const isLive = isLiveEntityId(stored?.entityId ?? "");
+  const { data: profile, isPending, isError, refetch } = useProfile(stored?.entityId ?? "");
+
+  // A live job has no timeline to advance, so the clock is only started for the
+  // seeded pipeline. A live job's steps follow the real request instead.
+  const now = useNow(500, !!stored && !isLive);
+
+  const job = !stored
+    ? undefined
+    : isLive
+      ? hydrateLiveJob(stored, isError ? "failed" : isPending ? "running" : "settled", profile)
+      : hydrateJob(stored, now || stored.startedAt, stepSummaries(profile));
 
   if (!job) {
     return (
@@ -101,13 +112,24 @@ function ResearchPage() {
             {new Date(job.createdAt).toLocaleTimeString()}
           </p>
         </div>
-        <DemoBadge />
+        {profile ? <SourceBadge provenance={profile.provenance} /> : null}
       </div>
 
       <p className="mt-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
-        <strong className="font-semibold">Demonstration pipeline.</strong> These steps run against
-        the seeded demo adapter. No live USPTO, EUIPO, UKIPO or WIPO search is performed. The counts
-        in each result line are real totals from the demo record set.
+        {isLive ? (
+          <>
+            <strong className="font-semibold">Live USPTO retrieval.</strong> These steps query the
+            USPTO Open Data Portal for real patent applications and recorded assignments. Steps
+            marked <em>Not checked</em> were not performed at all — their absence from the totals is
+            a coverage limit, not a finding.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold">Demonstration pipeline.</strong> These steps run
+            against the seeded demo adapter. No live USPTO, EUIPO, UKIPO or WIPO search is
+            performed. The counts in each result line are real totals from the demo record set.
+          </>
+        )}
       </p>
 
       <Panel className="mt-5">
@@ -121,7 +143,9 @@ function ResearchPage() {
                   : "Researching…"}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              You can leave this page — the job resumes where it left off.
+              {isLive
+                ? "Retrieval runs on the server against the USPTO Open Data Portal."
+                : "You can leave this page — the job resumes where it left off."}
             </p>
           </div>
           <span className="num text-2xl font-semibold text-foreground">{pct}%</span>
@@ -135,6 +159,13 @@ function ResearchPage() {
                 View IP profile
               </Link>
             </Button>
+            <Button asChild variant="outline">
+              <Link to="/">Research something else</Link>
+            </Button>
+          </div>
+        ) : isLive && isError ? (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button onClick={() => void refetch()}>Retry retrieval</Button>
             <Button asChild variant="outline">
               <Link to="/">Research something else</Link>
             </Button>

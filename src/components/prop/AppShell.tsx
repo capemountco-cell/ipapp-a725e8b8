@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useSourceStatus } from "@/hooks/use-ip-data";
 import { Wordmark } from "./primitives";
 
 const nav = [
@@ -9,6 +10,11 @@ const nav = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  // Defaults to "demo" whenever the status check has not resolved, so the
+  // footer never claims live coverage the app does not have.
+  const { data: status } = useSourceStatus();
+  const mode = status?.mode ?? "demo";
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <a
@@ -48,9 +54,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-border bg-surface/50">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 text-xs leading-relaxed text-muted-foreground sm:px-6">
-          <Wordmark className="text-xs" /> · Every entity, mark, invention and identifier in this
-          build is fictional demo data seeded for interface evaluation. It is not live USPTO, EUIPO,
-          UKIPO or WIPO data, and nothing here is legal advice.
+          <Wordmark className="text-xs" /> ·{" "}
+          {mode === "demo"
+            ? "Every entity, mark, invention and identifier in this build is fictional demo data seeded for interface evaluation. It is not live USPTO, EUIPO, UKIPO or WIPO data, and nothing here is legal advice."
+            : "Some records in this build come from live registers and some are seeded demo data — each screen states which. Register data may lag the register itself, and nothing here is legal advice."}
         </div>
       </footer>
     </div>

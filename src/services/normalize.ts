@@ -17,17 +17,37 @@ import type { AssetStatus, AssetType, StatusBucket } from "@/domain/types";
  * the same normalized value.
  */
 const STATUS_RULES: Array<{ match: RegExp; status: AssetStatus }> = [
-  // Order matters: the most specific terminal states are tested first.
+  // Order matters: terminal states first, then allowed, then grant, then the
+  // broad "still alive" prosecution patterns.
   { match: /\bCANCELL?ED\b|\bSURRENDER/, status: "cancelled" },
   { match: /\bEXPIRED\b|\bLAPSED\b|\bNOT IN FORCE\b/, status: "expired" },
   { match: /\bABANDON/, status: "abandoned" },
   { match: /\bWITHDRAWN\b|\bREFUSED\b/, status: "abandoned" },
-  { match: /\bALLOWED\b|\bNOTICE OF ALLOWANCE\b|\bALLOWANCE\b/, status: "allowed" },
+
+  // Allowed must beat both the grant and the pending rules: "Notice of
+  // Allowance Mailed -- Application Received in Office of Publications" and
+  // "Publications -- Issue Fee Payment Verified" are allowed-and-awaiting-issue,
+  // not granted and not merely pending.
+  {
+    match: /\bALLOWED\b|\bALLOWANCE\b|\bISSUE FEE\b/,
+    status: "allowed",
+  },
+
   { match: /\bGRANTED\b|\bPATENTED\b|\bISSUED\b|\bIN FORCE\b/, status: "granted" },
   { match: /\bREGISTERED\b|\bREGISTRATION\b|\bPROTECTED\b/, status: "registered" },
+
+  /*
+   * Live prosecution. Derived from the real USPTO vocabulary — see
+   * uspto-status-vocabulary.test.ts, which asserts against status strings
+   * captured from the live register.
+   *
+   * A rejection is deliberately PENDING, not abandoned: an applicant can still
+   * respond to or appeal a final rejection, and reporting those rights as dead
+   * would understate a live portfolio.
+   */
   {
     match:
-      /\bPENDING\b|\bEXAMINATION\b|\bEXAMINER\b|\bPUBLISHED\b|\bOPPOSITION\b|\bFILED\b|\bNEW APPLICATION\b/,
+      /\bPENDING\b|\bEXAMINATION\b|\bEXAMINER\b|\bPUBLISHED\b|\bPUBLICATION\b|\bOPPOSITION\b|\bFILED\b|\bNEW APPLICATION\b|\bDOCKETED\b|\bOFFICE ACTION\b|\bNON FINAL ACTION\b|\bFINAL REJECTION\b|\bREJECTION\b|\bADVISORY ACTION\b|\bAPPEALS?\b|\bPREEXAM\b|\bAWAITING\b|\bPCT\b|\bIPER\b|\bSEARCH REPORT\b|\bRO PROCESSING\b|\bCLASSIFICATION\b|\bDISPATCH/,
     status: "pending",
   },
 ];

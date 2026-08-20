@@ -7,6 +7,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import { demoSource, searchSimilarMarks } from "@/services/demo-source";
+import type { SourceStatus } from "@/services/live/source-status";
+import {
+  DEMO_ONLY_STATUS,
+  getLiveProfile,
+  getSourceStatus,
+  searchLiveCandidates,
+} from "@/services/live/source-status";
+import { isLiveEntityId } from "@/services/live/uspto-patents";
 import { markRefreshed } from "@/services/store";
 
 const source = demoSource;
@@ -21,25 +29,58 @@ export const profileKey = (entityId: string) => ["profile", entityId] as const;
 export function useProfile(entityId: string) {
   return useQuery<IpProfile | null>({
     queryKey: profileKey(entityId),
-    queryFn: async () => (await source.profile(entityId)) ?? null,
+    // Live entity ids are namespaced, so the branch is unambiguous: a live
+    // profile is assembled on the server (where the credential lives) and a
+    // seeded one stays in the browser.
+    queryFn: async () =>
+      isLiveEntityId(entityId)
+        ? await getLiveProfile({ data: entityId })
+        : ((await source.profile(entityId)) ?? null),
     enabled: entityId.length > 0,
     staleTime: 60_000,
   });
 }
 
-export function useAsset(assetId: string) {
+/**
+ * One record.
+ *
+ * A live asset only exists inside its applicant's portfolio — the register has
+ * no "fetch one application by prop's canonical id" endpoint — so the owning
+ * entity must be supplied to find it. Links from a live profile carry it as the
+ * `from` search param; a bare deep link falls back to the seeded dataset.
+ */
+export function useAsset(assetId: string, fromEntityId?: string | undefined) {
   return useQuery<IpAsset | null>({
-    queryKey: ["asset", assetId],
-    queryFn: async () => (await source.asset(assetId)) ?? null,
+    queryKey: ["asset", assetId, fromEntityId ?? ""],
+    queryFn: async () => {
+      if (fromEntityId && isLiveEntityId(fromEntityId)) {
+        const profile = await getLiveProfile({ data: fromEntityId });
+        return profile?.assets.find((a) => a.id === assetId) ?? null;
+      }
+      return (await source.asset(assetId)) ?? null;
+    },
     enabled: assetId.length > 0,
     staleTime: 60_000,
   });
 }
 
+/**
+ * Candidates from the live register first, then the seeded dataset.
+ *
+ * Both are offered rather than one replacing the other: the seeded entities are
+ * what make the demo walkthrough work, and live applicants are real. Each card
+ * states which it is, so they cannot be confused.
+ */
 export function useCandidates(query: string) {
   return useQuery<Candidate[]>({
     queryKey: ["candidates", query],
-    queryFn: () => source.entities.resolve(query),
+    queryFn: async () => {
+      const [live, demo] = await Promise.all([
+        searchLiveCandidates({ data: query }).catch(() => [] as Candidate[]),
+        source.entities.resolve(query),
+      ]);
+      return [...live, ...demo];
+    },
     enabled: query.trim().length > 0,
     staleTime: 60_000,
   });
@@ -78,7 +119,32 @@ export function useSimilarMarks(mark: string) {
   });
 }
 
-/** One-off profile fetch for imperative handlers (exports, refreshes). */
-export const loadProfile = (entityId: string) => source.profile(entityId);
+/**
+ * Which live sources are configured on the server.
+ *
+ * Used by screens that show no records of their own (home, saved, register) and
+ * therefore cannot derive provenance from the data in front of them. Returns
+ * booleans only — never a credential.
+ */
+export function useSourceStatus() {
+  return useQuery<SourceStatus>({
+    queryKey: ["source-status"],
+    queryFn: () => getSourceStatus(),
+    staleTime: Infinity,
+    // A failed status check must not imply live data.
+    placeholderData: DEMO_ONLY_STATUS,
+  });
+}
+
+/**
+ * One-off profile fetch for imperative handlers (exports, refreshes).
+ *
+ * Branches on the id the same way `useProfile` does — a saved live entity must
+ * export live records, not fail to resolve against the seeded dataset.
+ */
+export const loadProfile = async (entityId: string): Promise<IpProfile | undefined> =>
+  isLiveEntityId(entityId)
+    ? ((await getLiveProfile({ data: entityId })) ?? undefined)
+    : source.profile(entityId);
 
 export const adapterMeta = source.meta;

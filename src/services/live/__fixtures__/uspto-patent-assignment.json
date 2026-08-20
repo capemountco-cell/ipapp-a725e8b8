@@ -1,0 +1,52 @@
+{
+  "count": 1,
+  "patentFileWrapperDataBag": [
+    {
+      "assignmentBag": [
+        {
+          "assignmentDocumentLocationURI": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/download/patent/73846/947",
+          "assignmentReceivedDate": "2026-02-20",
+          "reelAndFrameNumber": "073846/0947",
+          "frameNumber": 947,
+          "assignmentRecordedDate": "2026-02-20",
+          "conveyanceText": "ASSIGNMENT OF ASSIGNOR'S INTEREST",
+          "imageAvailableStatusCode": true,
+          "assigneeBag": [
+            {
+              "assigneeAddress": {
+                "cityName": "BEAVERTON",
+                "geographicRegionName": "OREGON",
+                "geographicRegionCode": "OR",
+                "postalCode": "97005",
+                "ictCountryCode": "US",
+                "countryName": "UNITED STATES",
+                "addressLineOneText": "ONE BOWERMAN DRIVE",
+                "ictStateCode": "OR"
+              },
+              "assigneeNameText": "NIKE, INC."
+            }
+          ],
+          "assignmentMailedDate": "2026-02-23",
+          "reelNumber": 73846,
+          "correspondenceAddress": {
+            "addressLineThreeText": "Washington, DC 20005",
+            "addressLineOneText": "1100 13th St. NW",
+            "correspondentNameText": "Banner & Witcoff, Ltd.",
+            "addressLineTwoText": "STE 1200"
+          },
+          "assignorBag": [
+            {
+              "executionDate": "2025-12-01",
+              "assignorName": "JURY, CHRIS"
+            }
+          ],
+          "pageTotalQuantity": 3,
+          "attorneyDocketNumber": "015127.09845\\US"
+        }
+      ],
+      "applicationNumberText": "30039335"
+    }
+  ],
+  "requestIdentifier": "46264f61-d7e9-481c-896e-91369e8ae7dd",
+  "_comment": "Captured from the live USPTO Open Data Portal on 2026-08-20 and trimmed to a few records. Real public register data, kept verbatim so the mapper is tested against what the API actually returns rather than an idealised shape."
+}

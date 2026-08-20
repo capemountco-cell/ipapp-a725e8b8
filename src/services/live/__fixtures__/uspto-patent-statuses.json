@@ -1,0 +1,140 @@
+{
+  "_comment": "Real applicationStatusDescriptionText values captured from the live USPTO Open Data Portal on 2026-08-20, faceted over a single large applicant's portfolio. Counts are that applicant's, kept only to show which statuses dominate. This is vocabulary, not data \u2014 it contains no applicant, invention or identifier.",
+  "capturedAt": "2026-08-20",
+  "endpoint": "POST https://api.uspto.gov/api/v1/patent/applications/search",
+  "facet": "applicationMetaData.applicationStatusDescriptionText",
+  "statuses": [
+    {
+      "value": "Patented Case",
+      "count": 11275
+    },
+    {
+      "value": "RO PROCESSING COMPLETED-PLACED IN STORAGE",
+      "count": 2767
+    },
+    {
+      "value": "Provisional Application Expired",
+      "count": 1381
+    },
+    {
+      "value": "Abandoned  --  Failure to Respond to an Office Action",
+      "count": 471
+    },
+    {
+      "value": "Docketed New Case - Ready for Examination",
+      "count": 175
+    },
+    {
+      "value": "Non Final Action Mailed",
+      "count": 164
+    },
+    {
+      "value": "Patent Expired Due to NonPayment of Maintenance Fees Under 37 CFR 1.362",
+      "count": 95
+    },
+    {
+      "value": "Response to Non-Final Office Action Entered and Forwarded to Examiner",
+      "count": 88
+    },
+    {
+      "value": "Notice of Allowance Mailed -- Application Received in Office of Publications",
+      "count": 73
+    },
+    {
+      "value": "Final Rejection Mailed",
+      "count": 62
+    },
+    {
+      "value": "PCT - IPER (International Preliminary Examination Report) 409-416 Mailed",
+      "count": 43
+    },
+    {
+      "value": "Abandoned  --  Incomplete Application (Pre-examination)",
+      "count": 35
+    },
+    {
+      "value": "Abandoned  --  Failure to Pay Issue Fee",
+      "count": 27
+    },
+    {
+      "value": "Publications -- Issue Fee Payment Verified",
+      "count": 19
+    },
+    {
+      "value": "Abandoned  --  After Examiner's Answer or Board of Appeals Decision",
+      "count": 16
+    },
+    {
+      "value": "Publications -- Issue Fee Payment Received",
+      "count": 11
+    },
+    {
+      "value": "Expressly Abandoned  --  During Publication Process",
+      "count": 7
+    },
+    {
+      "value": "Advisory Action Mailed",
+      "count": 5
+    },
+    {
+      "value": "Expressly Abandoned  --  During Examination",
+      "count": 3
+    },
+    {
+      "value": "Notice of Appeal Filed",
+      "count": 3
+    },
+    {
+      "value": "On Appeal -- Awaiting Decision by the Board of Appeals",
+      "count": 3
+    },
+    {
+      "value": "PCT - International Search Report Mailed to IB",
+      "count": 3
+    },
+    {
+      "value": "Allowed -- Notice of Allowance Not Yet Mailed",
+      "count": 2
+    },
+    {
+      "value": "Application Dispatched from Preexam, Not Yet Docketed",
+      "count": 2
+    },
+    {
+      "value": "Awaiting TC Resp., Issue Fee Not Paid",
+      "count": 2
+    },
+    {
+      "value": "Board of Appeals Decision Rendered",
+      "count": 2
+    },
+    {
+      "value": "Non Final Action Counted, Not Yet Mailed",
+      "count": 2
+    },
+    {
+      "value": "Response after Final Action Forwarded to Examiner",
+      "count": 2
+    },
+    {
+      "value": "Abandonment for Failure to Correct Drawings/Oath/NonPub Request",
+      "count": 1
+    },
+    {
+      "value": "Appeal Brief (or Supplemental Brief) Entered and Forwarded to Examiner",
+      "count": 1
+    },
+    {
+      "value": "Application Undergoing Preexam Processing",
+      "count": 1
+    },
+    {
+      "value": "PCT - Dispatch to TC Chapter I case",
+      "count": 1
+    },
+    {
+      "value": "Sent to Classification contractor",
+      "count": 1
+    }
+  ]
+}
