@@ -49,7 +49,6 @@ function write<T>(key: string, value: T) {
   }
 }
 
-
 export function subscribe(listener: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("prop:store", listener);
@@ -117,7 +116,8 @@ export function createShare(entityId: string, scope: ShareLink["scope"] = "overv
 
 /* ---------- manual refresh markers ---------- */
 
-export const getRefreshedAt = (entityId: string) => read<Record<string, string>>(KEYS.refreshed, {})[entityId];
+export const getRefreshedAt = (entityId: string) =>
+  read<Record<string, string>>(KEYS.refreshed, {})[entityId];
 
 export function markRefreshed(entityId: string, at = new Date().toISOString()) {
   write(KEYS.refreshed, { ...read<Record<string, string>>(KEYS.refreshed, {}), [entityId]: at });

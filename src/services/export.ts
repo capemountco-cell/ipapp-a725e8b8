@@ -1,85 +1,127 @@
-import type { IpAsset, IpProfile } from "@/domain/types";
+/**
+ * Export service.
+ *
+ * CSV and JSON exports are generated from exactly the rows the user is looking
+ * at, so an exported total always matches the on-screen result count. Every
+ * export carries an explicit demo-data origin column/field.
+ */
+import type { IpAsset, IpProfile, Owner } from "@/domain/types";
 
-const escape = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+export const DEMO_ORIGIN_NOTE =
+  "DEMO DATA — illustrative records seeded for interface evaluation. Not live USPTO, EUIPO, UKIPO or WIPO data.";
 
-export function assetsToCsv(assets: IpAsset[]): string {
+const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+const ownerName = (owners: Owner[], id: string | undefined) =>
+  id ? (owners.find((o) => o.id === id)?.name ?? id) : "Unresolved — sources disagree";
+
+export function assetsToCsv(assets: IpAsset[], owners: Owner[]): string {
   const header = [
+    "asset_id",
     "type",
     "title",
-    "status",
+    "normalized_status",
     "status_bucket",
-    "recorded_owner_id",
+    "source_native_statuses",
+    "recorded_owner",
+    "original_owner",
+    "ownership_conflict",
     "jurisdiction",
-    "serial_number",
-    "registration_number",
     "application_number",
+    "registration_number",
     "publication_number",
     "filing_date",
     "registration_date",
-    "classes",
-    "family",
+    "priority_date",
+    "nice_classes",
+    "cpc_classes",
+    "patent_family",
+    "assignment_events",
+    "source_records",
     "confidence",
     "last_verified_at",
     "data_origin",
   ];
+
   const rows = assets.map((a) =>
     [
+      a.id,
       a.type,
       a.title,
       a.status,
       a.statusBucket,
-      a.recordedOwnerId,
+      a.nativeStatuses.map((s) => `${s.register}: ${s.value}`).join(" | "),
+      ownerName(owners, a.recordedOwnerId),
+      ownerName(owners, a.originalOwnerId),
+      a.hasOwnershipConflict ? "yes" : "no",
       a.jurisdiction,
-      a.serialNumber,
-      a.registrationNumber,
       a.applicationNumber,
+      a.registrationNumber,
       a.publicationNumber,
       a.filingDate,
       a.registrationDate,
+      a.priorityDate,
       (a.niceClasses ?? []).join("|"),
+      (a.cpcClasses ?? []).join("|"),
       a.familyId,
+      a.assignmentIds.length,
+      a.sourceRecordIds.length,
       a.confidence,
       a.lastVerifiedAt,
-      "DEMO DATA — not live official register data",
-    ].map(escape).join(","),
+      DEMO_ORIGIN_NOTE,
+    ]
+      .map(escape)
+      .join(","),
   );
-  return [header.join(","), ...rows].join("\n");
+
+  return `${[header.join(","), ...rows].join("\n")}\n`;
 }
 
 export function downloadFile(filename: string, contents: string, mime: string) {
   if (typeof document === "undefined") return;
   const blob = new Blob([contents], { type: mime });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
   URL.revokeObjectURL(url);
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
+/** Exports the CURRENTLY FILTERED asset list, not the whole portfolio. */
 export function exportProfile(profile: IpProfile, assets: IpAsset[], format: "csv" | "json") {
   const name = `prop-demo-${slug(profile.entity.displayName)}`;
+
   if (format === "csv") {
-    downloadFile(`${name}.csv`, assetsToCsv(assets), "text/csv;charset=utf-8");
+    downloadFile(`${name}.csv`, assetsToCsv(assets, profile.owners), "text/csv;charset=utf-8");
     return;
   }
+
   downloadFile(
     `${name}.json`,
     JSON.stringify(
       {
-        dataOrigin: "DEMO DATA — seeded for interface evaluation, not live official register data",
+        dataOrigin: DEMO_ORIGIN_NOTE,
+        disclaimer:
+          "General research output based on available records. Not a legal opinion and not a determination of ownership.",
+        exportedAt: new Date().toISOString(),
+        lastCheckedAt: profile.lastCheckedAt,
         entity: profile.entity,
         metrics: profile.metrics,
         owners: profile.owners,
         assets,
         assignments: profile.assignments,
-        findings: profile.findings,
-        sources: profile.sources,
-        exportedAt: new Date().toISOString(),
+        discrepancies: profile.discrepancies,
+        sourceRecords: profile.sourceRecords,
+        registers: profile.registers,
       },
       null,
       2,

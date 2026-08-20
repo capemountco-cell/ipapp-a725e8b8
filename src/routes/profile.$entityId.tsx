@@ -5,24 +5,41 @@ import { AssetCollection } from "@/components/prop/AssetCollection";
 import {
   ActivityPanel,
   ConflictsPanel,
+  CoveragePanel,
   DistributionPanel,
   MetricGrid,
   OwnershipPanel,
+  SourcesPanel,
   TrendPanel,
 } from "@/components/prop/ProfileSections";
-import { BackLink, DemoBadge, EmptyState, Panel, SectionHeading } from "@/components/prop/primitives";
+import {
+  BackLink,
+  DemoBadge,
+  EmptyState,
+  LoadingState,
+  ResearchDisclaimer,
+} from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
-import type { AssetFilters } from "@/domain/types";
+import type { AssetFilters, AssetSortKey } from "@/domain/types";
 import { emptyFilters } from "@/domain/types";
+import { useProfile, useRefreshProfile } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
-import { applyFilters, buildProfile } from "@/services/quantify";
-import { createShare, isSaved, listShares, markRefreshed, pushRecent, saveProfile, unsaveProfile } from "@/services/store";
+import { applyFilters, sortAssets } from "@/services/quantify";
+import {
+  createShare,
+  isSaved,
+  listShares,
+  pushRecent,
+  saveProfile,
+  unsaveProfile,
+} from "@/services/store";
 
 type Tab = "overview" | "assets";
 
 type ProfileSearch = { [K in keyof AssetFilters]?: AssetFilters[K] | undefined } & {
   tab?: Tab | undefined;
+  sort?: AssetSortKey | undefined;
 };
 
 export const Route = createFileRoute("/profile/$entityId")({
@@ -30,23 +47,34 @@ export const Route = createFileRoute("/profile/$entityId")({
     const str = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : String(v));
     return {
       tab: search["tab"] === "assets" ? "assets" : "overview",
+      sort: str(search["sort"]) as AssetSortKey | undefined,
       q: str(search["q"]),
       type: str(search["type"]) as AssetFilters["type"] | undefined,
       status: str(search["status"]) as AssetFilters["status"] | undefined,
       ownerId: str(search["ownerId"]),
       jurisdiction: str(search["jurisdiction"]),
       filingYear: str(search["filingYear"]),
-      niceClass: str(search["niceClass"]),
-      assignmentHistory: str(search["assignmentHistory"]) as AssetFilters["assignmentHistory"] | undefined,
+      classification: str(search["classification"]),
+      assignmentHistory: str(search["assignmentHistory"]) as
+        AssetFilters["assignmentHistory"] | undefined,
       confidence: str(search["confidence"]) as AssetFilters["confidence"] | undefined,
+      conflicts: str(search["conflicts"]) as AssetFilters["conflicts"] | undefined,
     };
   },
   head: () => ({
     meta: [
       { title: "IP profile — prop" },
-      { name: "description", content: "Quantified IP profile: assets, ownership, assignments, jurisdictions, status and unresolved conflicts." },
+      {
+        name: "description",
+        content:
+          "Quantified IP profile: assets, ownership, assignments, jurisdictions, status and unresolved conflicts, with every count traceable to its records.",
+      },
       { property: "og:title", content: "IP profile — prop" },
-      { property: "og:description", content: "A normalized, quantified intellectual-property profile with clickable supporting evidence." },
+      {
+        property: "og:description",
+        content:
+          "A normalized, quantified intellectual-property profile with clickable supporting evidence.",
+      },
     ],
   }),
   component: ProfilePage,
@@ -57,17 +85,48 @@ function ProfilePage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  const profile = buildProfile(entityId);
-  const saved = useStoreSnapshot(() => (profile ? isSaved(entityId) : false), false);
+  const { data: profile, isPending, isError } = useProfile(entityId);
+  const refresh = useRefreshProfile();
+
+  const saved = useStoreSnapshot(() => isSaved(entityId), false);
   const shares = useStoreSnapshot(listShares, []);
   const shareLink = shares.find((s) => s.entityId === entityId);
 
-  if (!profile) {
+  const tab: Tab = search.tab ?? "overview";
+  const sort: AssetSortKey = search.sort ?? "filed-desc";
+  const filters: AssetFilters = {
+    q: search.q ?? "",
+    type: search.type ?? "all",
+    status: search.status ?? "all",
+    ownerId: search.ownerId ?? "all",
+    jurisdiction: search.jurisdiction ?? "all",
+    filingYear: search.filingYear ?? "all",
+    classification: search.classification ?? "all",
+    assignmentHistory: search.assignmentHistory ?? "all",
+    confidence: search.confidence ?? "all",
+    conflicts: search.conflicts ?? "all",
+  };
+
+  const patch = (next: Partial<AssetFilters & { tab: Tab; sort: AssetSortKey }>) =>
+    void navigate({ to: ".", params: { entityId }, search: (prev) => ({ ...prev, ...next }) });
+
+  const drill = (filter: Partial<AssetFilters>) =>
+    patch({ ...emptyFilters, ...filter, tab: "assets" });
+
+  if (isPending) {
+    return (
+      <AppShell>
+        <LoadingState label="Assembling the quantified profile from the retrieved records…" />
+      </AppShell>
+    );
+  }
+
+  if (isError || !profile) {
     return (
       <AppShell>
         <EmptyState
           title="Entity not found"
-          body="This demo build covers OpenAI, Nike and Zune. Run a search to pick a resolved entity."
+          body="This entity is not part of the seeded demo dataset. Run a search and pick a resolved candidate."
           action={
             <Button asChild size="sm">
               <Link to="/">Back to search</Link>
@@ -78,25 +137,7 @@ function ProfilePage() {
     );
   }
 
-  const p = profile;
-  const tab: Tab = search.tab ?? "overview";
-  const filters: AssetFilters = {
-    q: search.q ?? "",
-    type: search.type ?? "all",
-    status: search.status ?? "all",
-    ownerId: search.ownerId ?? "all",
-    jurisdiction: search.jurisdiction ?? "all",
-    filingYear: search.filingYear ?? "all",
-    niceClass: search.niceClass ?? "all",
-    assignmentHistory: search.assignmentHistory ?? "all",
-    confidence: search.confidence ?? "all",
-  };
-  const filtered = applyFilters(profile.assets, filters);
-
-  const patch = (next: Partial<AssetFilters & { tab: Tab }>) =>
-    void navigate({ to: ".", params: { entityId }, search: (prev) => ({ ...prev, ...next }) });
-
-  const drill = (filter: Partial<AssetFilters>) => patch({ ...emptyFilters, ...filter, tab: "assets" });
+  const visible = sortAssets(applyFilters(profile.assets, filters), sort);
 
   function handleSave() {
     if (saved) {
@@ -106,43 +147,59 @@ function ProfilePage() {
     }
     saveProfile({
       entityId,
-      displayName: p.entity.displayName,
+      displayName: profile!.entity.displayName,
       savedAt: new Date().toISOString(),
-      lastCheckedAt: p.lastCheckedAt,
-      assetCount: p.assets.length,
+      lastCheckedAt: profile!.lastCheckedAt,
+      assetCount: profile!.assets.length,
     });
     toast.success("Profile saved to this device");
   }
 
-  function handleRefresh() {
-    const at = new Date().toISOString();
-    markRefreshed(entityId, at);
-    pushRecent({ query: p.entity.displayName, entityId, at });
-    toast.success("Refresh simulated", {
-      description: "Demo adapters re-ran and returned the same seeded record set.",
+  async function handleRefresh() {
+    await refresh(entityId);
+    pushRecent({
+      query: profile!.entity.displayName,
+      entityId,
+      at: new Date().toISOString(),
+    });
+    toast.success("Re-ran the demo research pipeline", {
+      description:
+        "The seeded adapter returned the same record set with a new “last checked” time.",
     });
   }
 
   function handleShare() {
     const link = createShare(entityId);
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/share/${link.token}`;
-    if (typeof navigator !== "undefined" && navigator.clipboard) void navigator.clipboard.writeText(url);
-    toast.success("Read-only share link ready", { description: url });
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(url);
+    }
+    toast.success("Read-only share link ready", {
+      description: `${url} — demo links resolve on this device only.`,
+    });
   }
 
   return (
     <AppShell>
-      <BackLink to="/" label="New search" />
+      <div className="print-hidden">
+        <BackLink to="/" label="New search" />
+      </div>
 
       <header className="mt-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{profile.entity.displayName}</h1>
+              <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                {profile.entity.displayName}
+              </h1>
               <DemoBadge />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Canonical / legal name: <span className="text-foreground">{profile.entity.canonicalName}</span>
+              Canonical / legal name:{" "}
+              <span className="text-foreground">{profile.entity.canonicalName}</span>
+              {profile.entity.jurisdictionOfFormation
+                ? ` · ${profile.entity.jurisdictionOfFormation}`
+                : ""}
             </p>
             {profile.entity.aliases.length ? (
               <p className="mt-1 text-xs text-muted-foreground">
@@ -150,97 +207,121 @@ function ProfilePage() {
               </p>
             ) : null}
             <p className="num mt-1 text-xs text-muted-foreground">
-              Last checked {new Date(profile.lastCheckedAt).toLocaleString()}
+              Last verified {new Date(profile.lastCheckedAt).toLocaleString()}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+
+          <div className="print-hidden flex flex-wrap gap-2">
             <Button size="sm" variant={saved ? "secondary" : "default"} onClick={handleSave}>
               {saved ? "Saved" : "Save profile"}
             </Button>
-            <Button size="sm" variant="outline" onClick={handleRefresh}>
+            <Button size="sm" variant="outline" onClick={() => void handleRefresh()}>
               Refresh
             </Button>
             <Button size="sm" variant="outline" onClick={handleShare}>
               Share
             </Button>
-            <Button size="sm" variant="outline" onClick={() => exportProfile(profile, filtered, "csv")}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => typeof window !== "undefined" && window.print()}
+            >
+              Print report
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => exportProfile(profile, visible, "csv")}
+            >
               Export CSV
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => exportProfile(profile, filtered, "json")}>
-              Export JSON
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => exportProfile(profile, visible, "json")}
+            >
+              JSON
             </Button>
           </div>
         </div>
+
         {shareLink ? (
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="print-hidden mt-2 text-xs text-muted-foreground">
             Read-only view:{" "}
-            <Link to="/share/$token" params={{ token: shareLink.token }} className="text-primary hover:underline">
+            <Link
+              to="/share/$token"
+              params={{ token: shareLink.token }}
+              className="text-primary hover:underline"
+            >
               /share/{shareLink.token}
             </Link>
           </p>
         ) : null}
+
+        <ResearchDisclaimer className="mt-3 max-w-3xl border-t border-border pt-3" />
       </header>
 
-      <nav className="mt-5 flex gap-1 border-b border-border" aria-label="Profile sections">
-        {(["overview", "assets"] as const).map((t) => (
+      <nav
+        className="print-hidden mt-5 flex gap-1 border-b border-border"
+        aria-label="Profile sections"
+      >
+        {(["overview", "assets"] as const).map((value) => (
           <button
-            key={t}
+            key={value}
             type="button"
-            onClick={() => patch({ tab: t })}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium capitalize transition-colors ${
-              tab === t
+            onClick={() => patch({ tab: value })}
+            aria-current={tab === value ? "page" : undefined}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+              tab === value
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t === "assets" ? `Asset explorer (${profile.assets.length})` : "Overview"}
+            {value === "assets" ? `Asset explorer (${profile.assets.length})` : "Overview"}
           </button>
         ))}
       </nav>
 
       {tab === "overview" ? (
         <div className="mt-5 space-y-4">
-          <SectionHeading
-            title="Quantified overview"
-            hint="Every count is calculated from the same record set — tap a count to drill into the matching records."
-          />
           <MetricGrid profile={profile} onDrill={drill} />
+          <CoveragePanel profile={profile} />
           <div className="grid gap-4 lg:grid-cols-2">
-            <OwnershipPanel profile={profile} />
+            <OwnershipPanel profile={profile} onPickOwner={(ownerId) => drill({ ownerId })} />
             <TrendPanel profile={profile} />
           </div>
           <DistributionPanel
             profile={profile}
             onPickType={(key) => drill({ type: key as AssetFilters["type"] })}
+            onPickStatus={(key) => drill({ status: key as AssetFilters["status"] })}
             onPickJurisdiction={(key) => drill({ jurisdiction: key })}
           />
           <div className="grid gap-4 lg:grid-cols-2">
             <ActivityPanel profile={profile} />
-            <ConflictsPanel profile={profile} />
+            <ConflictsPanel
+              profile={profile}
+              onShowConflicts={() => drill({ conflicts: "unresolved" })}
+            />
           </div>
-          <Panel>
-            <SectionHeading title="Sources" hint="Each record links back to the register it was retrieved from." />
-            <ul className="space-y-1.5">
-              {profile.sources.map((s) => (
-                <li key={s.id} className="text-xs text-muted-foreground">
-                  <a href={s.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                    {s.register}
-                  </a>{" "}
-                  — {s.label} · retrieved {new Date(s.retrievedAt).toLocaleDateString()} · demo record
-                </li>
-              ))}
-            </ul>
-          </Panel>
+          <SourcesPanel profile={profile} />
+          <div className="print-hidden">
+            <Button variant="outline" size="sm" onClick={() => patch({ tab: "assets" })}>
+              Open the asset explorer →
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="mt-5">
           <AssetCollection
             assets={profile.assets}
-            filtered={filtered}
+            visible={visible}
             filters={filters}
+            sort={sort}
             owners={profile.owners}
             onChange={(next) => patch(next)}
-            onReset={() => patch({ ...emptyFilters })}
+            onSort={(key) => patch({ sort: key })}
+            onReset={() => patch({ ...emptyFilters, sort: "filed-desc" })}
+            onExport={() => exportProfile(profile, visible, "csv")}
           />
         </div>
       )}

@@ -6,3 +6,7 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+
+# Lovable manages this block with HTML markers; reformatting it inserts blank
+# lines inside them.
+AGENTS.md

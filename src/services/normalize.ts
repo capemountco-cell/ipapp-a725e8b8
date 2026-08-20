@@ -1,0 +1,249 @@
+/**
+ * Normalization service.
+ *
+ * Registers state statuses, owner names and jurisdictions in their own
+ * vocabularies. Everything downstream — counts, filters, charts, dedup keys —
+ * reads normalized values, and only from here. Source-native values are always
+ * preserved alongside so a user can see what the register actually said.
+ */
+import type { AssetStatus, AssetType, StatusBucket } from "@/domain/types";
+
+/* ---------- status ---------- */
+
+/**
+ * Source-native status text → normalized status.
+ * Matching is substring-based on an uppercased, punctuation-stripped string so
+ * that register variants ("REGISTERED", "Registered — Sec. 8 accepted") land on
+ * the same normalized value.
+ */
+const STATUS_RULES: Array<{ match: RegExp; status: AssetStatus }> = [
+  // Order matters: the most specific terminal states are tested first.
+  { match: /\bCANCELL?ED\b|\bSURRENDER/, status: "cancelled" },
+  { match: /\bEXPIRED\b|\bLAPSED\b|\bNOT IN FORCE\b/, status: "expired" },
+  { match: /\bABANDON/, status: "abandoned" },
+  { match: /\bWITHDRAWN\b|\bREFUSED\b/, status: "abandoned" },
+  { match: /\bALLOWED\b|\bNOTICE OF ALLOWANCE\b|\bALLOWANCE\b/, status: "allowed" },
+  { match: /\bGRANTED\b|\bPATENTED\b|\bISSUED\b|\bIN FORCE\b/, status: "granted" },
+  { match: /\bREGISTERED\b|\bREGISTRATION\b|\bPROTECTED\b/, status: "registered" },
+  {
+    match:
+      /\bPENDING\b|\bEXAMINATION\b|\bEXAMINER\b|\bPUBLISHED\b|\bOPPOSITION\b|\bFILED\b|\bNEW APPLICATION\b/,
+    status: "pending",
+  },
+];
+
+/** Normalized status → the three buckets every count and filter uses. */
+export const bucketForStatus = (status: AssetStatus): StatusBucket => {
+  switch (status) {
+    case "registered":
+    case "granted":
+      return "active";
+    case "pending":
+    case "allowed":
+      return "pending";
+    case "abandoned":
+    case "expired":
+    case "cancelled":
+      return "inactive";
+    case "unknown":
+      return "inactive";
+  }
+};
+
+/** Uppercase, strip punctuation, collapse whitespace. */
+const flattenStatus = (value: string) =>
+  value
+    .toUpperCase()
+    .replace(/[^A-Z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export function normalizeStatus(nativeStatus: string): AssetStatus {
+  const flat = flattenStatus(nativeStatus);
+  if (!flat) return "unknown";
+  for (const rule of STATUS_RULES) {
+    if (rule.match.test(flat)) return rule.status;
+  }
+  return "unknown";
+}
+
+/**
+ * Resolves the single normalized status for a canonical asset from every
+ * source-native status that described it.
+ *
+ * Rule: the most advanced non-terminal state wins over a merely procedural one,
+ * but any terminal state (cancelled / expired / abandoned) recorded by ANY
+ * source wins outright — a right that one register reports as dead is never
+ * presented as active.
+ */
+const STATUS_PRECEDENCE: AssetStatus[] = [
+  "cancelled",
+  "expired",
+  "abandoned",
+  "registered",
+  "granted",
+  "allowed",
+  "pending",
+  "unknown",
+];
+
+export function resolveStatus(nativeStatuses: string[]): AssetStatus {
+  const normalized = nativeStatuses.map(normalizeStatus);
+  if (normalized.length === 0) return "unknown";
+  for (const candidate of STATUS_PRECEDENCE) {
+    if (normalized.includes(candidate)) return candidate;
+  }
+  return "unknown";
+}
+
+/* ---------- owner names ---------- */
+
+/**
+ * Legal-form suffixes stripped when comparing owner strings. This is a
+ * deliberately conservative list: it collapses formatting differences
+ * ("Veyra OpCo, LLC" vs "VEYRA OPCO LLC") without merging genuinely different
+ * legal persons ("Veyra OpCo, LLC" vs "Veyra Holdings, Inc." stay distinct).
+ */
+const LEGAL_SUFFIXES = [
+  "incorporated",
+  "inc",
+  "corporation",
+  "corp",
+  "company",
+  "co",
+  "limited liability company",
+  "llc",
+  "l l c",
+  "limited",
+  "ltd",
+  "plc",
+  "lp",
+  "l p",
+  "llp",
+  "gmbh",
+  "ag",
+  "sa",
+  "sas",
+  "bv",
+  "nv",
+  "ab",
+  "oy",
+  "as",
+  "pty",
+  "kk",
+];
+
+/**
+ * Owner string → stable comparison key.
+ * Lowercased, punctuation removed, trailing legal-form suffixes stripped.
+ */
+export function normalizeOwnerName(raw: string): string {
+  let value = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Strip repeated trailing suffixes: "veyra opco llc" -> "veyra opco".
+  let stripped = true;
+  while (stripped) {
+    stripped = false;
+    for (const suffix of LEGAL_SUFFIXES) {
+      if (value === suffix) return value;
+      if (value.endsWith(` ${suffix}`)) {
+        value = value.slice(0, -(suffix.length + 1)).trim();
+        stripped = true;
+        break;
+      }
+    }
+  }
+  return value;
+}
+
+/* ---------- jurisdictions ---------- */
+
+const JURISDICTION_ALIASES: Record<string, string> = {
+  us: "United States",
+  usa: "United States",
+  "united states": "United States",
+  "united states of america": "United States",
+  "us (uspto)": "United States",
+  eu: "European Union",
+  eutm: "European Union",
+  "european union": "European Union",
+  "eu (euipo)": "European Union",
+  gb: "United Kingdom",
+  uk: "United Kingdom",
+  "united kingdom": "United Kingdom",
+  "gb (ukipo)": "United Kingdom",
+  wo: "PCT (WIPO)",
+  pct: "PCT (WIPO)",
+  wipo: "PCT (WIPO)",
+  "pct (wipo)": "PCT (WIPO)",
+  ca: "Canada",
+  canada: "Canada",
+  jp: "Japan",
+  japan: "Japan",
+};
+
+export function normalizeJurisdiction(raw: string): string {
+  const key = raw.toLowerCase().replace(/\s+/g, " ").trim();
+  return JURISDICTION_ALIASES[key] ?? raw.trim();
+}
+
+/** Short code used to build readable, stable canonical asset ids. */
+const JURISDICTION_CODES: Record<string, string> = {
+  "United States": "us",
+  "European Union": "eu",
+  "United Kingdom": "gb",
+  "PCT (WIPO)": "wo",
+  Canada: "ca",
+  Japan: "jp",
+};
+
+export const jurisdictionCode = (normalized: string): string =>
+  JURISDICTION_CODES[normalized] ??
+  normalized
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/* ---------- identifiers ---------- */
+
+/**
+ * Register identifiers are printed inconsistently ("17/902,441" vs
+ * "17902441"). Comparison uses an uppercased alphanumeric-only form.
+ */
+export const normalizeIdentifier = (raw: string): string =>
+  raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/**
+ * Dedup key for a source record.
+ *
+ * Two source rows describe the SAME canonical asset when they share asset type,
+ * normalized jurisdiction and an authoritative identifier. Registration and
+ * publication numbers are preferred because they are assigned once and never
+ * reused; the application number is the fallback for records that have not
+ * issued yet.
+ */
+export function dedupKey(input: {
+  assetType: AssetType;
+  jurisdiction: string;
+  registrationNumber?: string | undefined;
+  publicationNumber?: string | undefined;
+  applicationNumber?: string | undefined;
+}): { key: string; identifier: string; assetId: string } {
+  const identifier =
+    input.registrationNumber ?? input.publicationNumber ?? input.applicationNumber ?? "";
+  const jurisdiction = normalizeJurisdiction(input.jurisdiction);
+  const normalizedIdentifier = normalizeIdentifier(identifier);
+  return {
+    key: [input.assetType, jurisdiction.toLowerCase(), normalizedIdentifier].join("|"),
+    identifier,
+    assetId: [
+      input.assetType === "trademark" ? "tm" : "pt",
+      jurisdictionCode(jurisdiction),
+      normalizedIdentifier.toLowerCase(),
+    ].join("-"),
+  };
+}

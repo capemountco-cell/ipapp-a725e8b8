@@ -11,11 +11,20 @@ const nav = [
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+
+      <header className="print-hidden sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2 rounded-sm">
             <Wordmark className="text-lg" />
-            <span className="hidden text-[11px] text-muted-foreground sm:inline">IP research &amp; quantification</span>
+            <span className="hidden text-[11px] text-muted-foreground sm:inline">
+              IP research &amp; quantification
+            </span>
           </Link>
           <nav className="flex items-center gap-0.5" aria-label="Main">
             {nav.map((item) => (
@@ -33,12 +42,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
+        {children}
+      </main>
 
       <footer className="border-t border-border bg-surface/50">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 text-xs leading-relaxed text-muted-foreground sm:px-6">
-          <Wordmark className="text-xs" /> · All records in this build are seeded demo data for interface evaluation. They are
-          not live official register data and are not legal advice.
+          <Wordmark className="text-xs" /> · Every entity, mark, invention and identifier in this
+          build is fictional demo data seeded for interface evaluation. It is not live USPTO, EUIPO,
+          UKIPO or WIPO data, and nothing here is legal advice.
         </div>
       </footer>
     </div>

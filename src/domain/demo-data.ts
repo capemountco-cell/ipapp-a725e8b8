@@ -1,308 +1,892 @@
 /**
- * Seeded DEMO dataset. Every record here is illustrative and is flagged
- * isDemo. It is shaped exactly like normalized register output so that live
- * adapters can replace this module wholesale.
+ * Seeded DEMO dataset — every record here is invented.
+ *
+ * The entities, marks, inventions, owners and identifiers below are FICTIONAL.
+ * They do not correspond to any real company or to any record held by the
+ * USPTO, EUIPO, UKIPO or WIPO. Every identifier carries a `DEMO-` prefix so a
+ * seeded figure can never be mistaken for live government data.
+ *
+ * The dataset is authored as SOURCE RECORDS — raw rows as a register would
+ * return them, including deliberate cross-register duplicates and one
+ * irreconcilable owner disagreement. Canonical assets and every headline number
+ * are derived from these rows by src/services/canonicalize.ts.
  */
 import type {
   AssignmentEvent,
-  AssetStatus,
-  Confidence,
   Discrepancy,
   Entity,
-  Finding,
-  IpAsset,
   Owner,
   PatentFamily,
-  Source,
-  StatusBucket,
+  Register,
+  SourceRecord,
 } from "./types";
 
-const RETRIEVED = "2026-08-19T21:40:00.000Z";
+/** Single retrieval timestamp for the whole seeded set. */
+export const DEMO_RETRIEVED_AT = "2026-08-19T21:40:00.000Z";
 
-export const demoSources: Source[] = [
-  { id: "src-tsdr", label: "USPTO TSDR record", register: "USPTO TSDR", url: "https://tsdr.uspto.gov/", retrievedAt: RETRIEVED, isDemo: true },
-  { id: "src-patent-center", label: "USPTO Patent Center", register: "USPTO Patent Center", url: "https://patentcenter.uspto.gov/", retrievedAt: RETRIEVED, isDemo: true },
-  { id: "src-assignment", label: "USPTO Assignment Search", register: "USPTO Assignments", url: "https://assignment.uspto.gov/", retrievedAt: RETRIEVED, isDemo: true },
-  { id: "src-wipo", label: "WIPO Global Brand Database", register: "WIPO Global Brand DB", url: "https://branddb.wipo.int/", retrievedAt: RETRIEVED, isDemo: true },
-  { id: "src-euipo", label: "EUIPO eSearch", register: "EUIPO", url: "https://euipo.europa.eu/eSearch/", retrievedAt: RETRIEVED, isDemo: true },
+export const demoRegisters: Register[] = [
+  {
+    id: "uspto-tsdr",
+    label: "USPTO TSDR",
+    authority: "United States Patent and Trademark Office",
+    searchUrl: "https://tsdr.uspto.gov/",
+  },
+  {
+    id: "uspto-patent-center",
+    label: "USPTO Patent Center",
+    authority: "United States Patent and Trademark Office",
+    searchUrl: "https://patentcenter.uspto.gov/",
+  },
+  {
+    id: "uspto-assignments",
+    label: "USPTO Assignment Search",
+    authority: "United States Patent and Trademark Office",
+    searchUrl: "https://assignment.uspto.gov/",
+  },
+  {
+    id: "wipo-brand-db",
+    label: "WIPO Global Brand Database",
+    authority: "World Intellectual Property Organization",
+    searchUrl: "https://branddb.wipo.int/",
+  },
+  {
+    id: "euipo-esearch",
+    label: "EUIPO eSearch",
+    authority: "European Union Intellectual Property Office",
+    searchUrl: "https://www.tmdn.org/tmview/",
+  },
+  {
+    id: "ipo-uk",
+    label: "UK IPO trade mark search",
+    authority: "UK Intellectual Property Office",
+    searchUrl: "https://www.gov.uk/search-for-trademark",
+  },
 ];
 
+const registerUrl = (id: Register["id"]) =>
+  demoRegisters.find((r) => r.id === id)?.searchUrl ?? "https://www.uspto.gov/";
+
+/**
+ * `normalizedKey` must equal normalizeOwnerName(name); a unit test enforces it.
+ */
 export const demoOwners: Owner[] = [
-  { id: "own-openai-opco", name: "OpenAI OpCo, LLC", legalForm: "LLC", jurisdictionOfFormation: "Delaware, US", aliases: ["OpenAI LP", "OpenAI, L.P."], role: "recorded-owner" },
-  { id: "own-openai-inc", name: "OpenAI, Inc.", legalForm: "Nonprofit corporation", jurisdictionOfFormation: "Delaware, US", aliases: ["OpenAI Inc"], role: "recorded-owner" },
-  { id: "own-openai-ireland", name: "OpenAI Ireland Ltd", legalForm: "Private limited company", jurisdictionOfFormation: "Ireland", aliases: ["OpenAI Ireland"], role: "recorded-owner" },
-  { id: "own-nike", name: "Nike, Inc.", legalForm: "Corporation", jurisdictionOfFormation: "Oregon, US", aliases: ["NIKE Inc", "Nike USA, Inc."], role: "recorded-owner" },
-  { id: "own-microsoft", name: "Microsoft Corporation", legalForm: "Corporation", jurisdictionOfFormation: "Washington, US", aliases: ["Microsoft Corp"], role: "recorded-owner" },
+  {
+    id: "own-veyra-opco",
+    name: "Veyra OpCo, LLC",
+    normalizedKey: "veyra opco",
+    legalForm: "Limited liability company",
+    jurisdictionOfFormation: "Delaware, US",
+    aliases: ["VEYRA OPCO, LLC", "Veyra Opco L.L.C.", "Veyra OpCo"],
+  },
+  {
+    id: "own-veyra-holdings",
+    name: "Veyra Holdings, Inc.",
+    normalizedKey: "veyra holdings",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Delaware, US",
+    aliases: ["VEYRA HOLDINGS, INC.", "Veyra Holdings Inc"],
+  },
+  {
+    id: "own-veyra-emea",
+    name: "Veyra EMEA Limited",
+    normalizedKey: "veyra emea",
+    legalForm: "Private limited company",
+    jurisdictionOfFormation: "Ireland",
+    aliases: ["VEYRA EMEA LTD", "Veyra EMEA"],
+  },
+  {
+    id: "own-halcyon-labs",
+    name: "Halcyon Labs, Inc.",
+    normalizedKey: "halcyon labs",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Delaware, US",
+    aliases: ["HALCYON LABS, INC."],
+  },
+  {
+    id: "own-halcyon-brewing",
+    name: "Halcyon Brewing Company",
+    normalizedKey: "halcyon brewing",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Oregon, US",
+    aliases: ["HALCYON BREWING CO."],
+  },
+  {
+    id: "own-fernwood",
+    name: "Fernwood Systems Corporation",
+    normalizedKey: "fernwood systems",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Washington, US",
+    aliases: ["FERNWOOD SYSTEMS CORP."],
+  },
 ];
 
 export const demoFamilies: PatentFamily[] = [
-  { id: "fam-align", label: "Alignment & preference modeling", memberCount: 4 },
-  { id: "fam-infer", label: "Inference serving & caching", memberCount: 3 },
-  { id: "fam-multimodal", label: "Multimodal encoders", memberCount: 2 },
-  { id: "fam-cushion", label: "Cushioning plate geometry", memberCount: 3 },
+  { id: "fam-sensing", label: "Adaptive sensor sampling" },
+  { id: "fam-privacy", label: "Federated privacy accounting" },
+  { id: "fam-actuator", label: "Compliant actuation" },
 ];
 
-export const demoDiscrepancies: Discrepancy[] = [
-  {
-    id: "disc-1",
-    severity: "warning",
-    summary: "Recorded owner differs between register and assignment record",
-    detail:
-      "The trademark register lists OpenAI, Inc. as recorded owner while the most recent assignment reel names OpenAI OpCo, LLC as assignee. No subsequent register update was found in this demo dataset.",
-  },
-  {
-    id: "disc-2",
-    severity: "info",
-    summary: "Alias not evidenced by a register record",
-    detail: "\"OpenAI LP\" appears in an assignor field but no active record is filed under that exact string.",
-  },
-  {
-    id: "disc-3",
-    severity: "warning",
-    summary: "International counterpart not confirmed",
-    detail: "An EU record with a similar mark was retrieved but the owner string could not be matched with high confidence.",
-  },
-];
+/* ---------------------------------------------------------------------------
+ * Source records — raw register rows.
+ * ------------------------------------------------------------------------ */
 
-export const demoAssignments: AssignmentEvent[] = [
-  { id: "asg-1", recordedAt: "2023-04-18", executedAt: "2023-03-30", conveyance: "Assignment of the entire interest", assignorName: "OpenAI, Inc.", assigneeName: "OpenAI OpCo, LLC", reelFrame: "7104/0912", sourceId: "src-assignment" },
-  { id: "asg-2", recordedAt: "2024-01-22", executedAt: "2023-12-19", conveyance: "Assignment of the entire interest", assignorName: "OpenAI, Inc.", assigneeName: "OpenAI OpCo, LLC", reelFrame: "7488/0140", sourceId: "src-assignment" },
-  { id: "asg-3", recordedAt: "2024-09-06", conveyance: "Change of name", assignorName: "OpenAI LP", assigneeName: "OpenAI OpCo, LLC", reelFrame: "7802/0311", sourceId: "src-assignment" },
-  { id: "asg-4", recordedAt: "2025-02-11", conveyance: "Security interest release", assignorName: "OpenAI OpCo, LLC", assigneeName: "OpenAI OpCo, LLC", reelFrame: "8011/0455", sourceId: "src-assignment" },
-  { id: "asg-5", recordedAt: "2019-06-14", conveyance: "Assignment of the entire interest", assignorName: "Nike International Ltd.", assigneeName: "Nike, Inc.", reelFrame: "6612/0781", sourceId: "src-assignment" },
-  { id: "asg-6", recordedAt: "2012-11-02", conveyance: "Assignment of the entire interest", assignorName: "Microsoft Corporation", assigneeName: "Microsoft Corporation", reelFrame: "4901/0233", sourceId: "src-assignment" },
-];
-
-const bucketFor = (status: AssetStatus): StatusBucket =>
-  status === "registered" || status === "granted"
-    ? "active"
-    : status === "pending" || status === "allowed"
-      ? "pending"
-      : "inactive";
-
-interface AssetSeed {
+interface Seed extends Omit<SourceRecord, "id" | "url" | "retrievedAt" | "isDemo"> {
   id: string;
-  entityId: string;
-  type: IpAsset["type"];
-  title: string;
-  status: AssetStatus;
-  owner: string;
-  original?: string;
-  jurisdiction: string;
-  numbers: { serial?: string; registration?: string; application?: string; publication?: string };
-  filingDate: string;
-  registrationDate?: string;
-  classes?: string[];
-  goods?: string;
-  familyId?: string;
-  abstract?: string;
-  confidence: Confidence;
-  assignments?: string[];
-  discrepancies?: string[];
-  sources?: string[];
 }
 
-const seeds: AssetSeed[] = [
-  // ---- OpenAI OpCo, LLC — trademarks
-  { id: "tm-openai-word", entityId: "openai-opco", type: "trademark", title: "OPENAI", status: "registered", owner: "own-openai-opco", original: "own-openai-inc", jurisdiction: "United States", numbers: { serial: "88016719", registration: "5723361" }, filingDate: "2018-06-27", registrationDate: "2019-04-09", classes: ["009", "042"], goods: "Downloadable computer software for machine learning; research and development services in the field of artificial intelligence.", confidence: "high", assignments: ["asg-1"], discrepancies: ["disc-1"] },
-  { id: "tm-chatgpt", entityId: "openai-opco", type: "trademark", title: "CHATGPT", status: "registered", owner: "own-openai-opco", jurisdiction: "United States", numbers: { serial: "97733259", registration: "7362281" }, filingDate: "2022-12-27", registrationDate: "2023-11-14", classes: ["009", "042"], goods: "Downloadable computer programs for artificial production of human speech and text.", confidence: "high", assignments: ["asg-2"] },
-  { id: "tm-gpt4", entityId: "openai-opco", type: "trademark", title: "GPT-4", status: "pending", owner: "own-openai-opco", jurisdiction: "United States", numbers: { serial: "97951500" }, filingDate: "2023-04-05", classes: ["009"], goods: "Downloadable software using machine learning for language generation.", confidence: "medium" },
-  { id: "tm-sora", entityId: "openai-opco", type: "trademark", title: "SORA", status: "pending", owner: "own-openai-opco", jurisdiction: "United States", numbers: { serial: "98388900" }, filingDate: "2024-02-15", classes: ["009", "042"], goods: "Software for generating video from text prompts.", confidence: "medium" },
-  { id: "tm-dalle", entityId: "openai-opco", type: "trademark", title: "DALL·E", status: "registered", owner: "own-openai-opco", jurisdiction: "United States", numbers: { serial: "97102201", registration: "7016545" }, filingDate: "2021-11-01", registrationDate: "2023-03-21", classes: ["009", "042"], goods: "Image generation software.", confidence: "high", assignments: ["asg-3"] },
-  { id: "tm-whisper", entityId: "openai-opco", type: "trademark", title: "WHISPER", status: "abandoned", owner: "own-openai-opco", jurisdiction: "United States", numbers: { serial: "97655480" }, filingDate: "2022-11-01", classes: ["009"], goods: "Speech recognition software.", confidence: "medium" },
-  { id: "tm-openai-logo", entityId: "openai-opco", type: "trademark", title: "OpenAI blossom device", status: "registered", owner: "own-openai-opco", jurisdiction: "United States", numbers: { serial: "88016788", registration: "5723362" }, filingDate: "2018-06-27", registrationDate: "2019-04-09", classes: ["042"], goods: "Design mark consisting of a stylised knot device.", confidence: "high" },
-  { id: "tm-openai-eu", entityId: "openai-ireland", type: "trademark", title: "OPENAI", status: "registered", owner: "own-openai-ireland", jurisdiction: "European Union", numbers: { serial: "018712452", registration: "018712452" }, filingDate: "2022-05-19", registrationDate: "2022-10-04", classes: ["009", "042"], goods: "Artificial intelligence software and services.", confidence: "medium", discrepancies: ["disc-3"], sources: ["src-euipo", "src-wipo"] },
-  { id: "tm-chatgpt-eu", entityId: "openai-ireland", type: "trademark", title: "CHATGPT", status: "pending", owner: "own-openai-ireland", jurisdiction: "European Union", numbers: { serial: "018832019" }, filingDate: "2023-02-08", classes: ["009"], goods: "Conversational software agents.", confidence: "low", discrepancies: ["disc-3"], sources: ["src-euipo"] },
-  { id: "tm-openai-uk", entityId: "openai-ireland", type: "trademark", title: "OPENAI", status: "registered", owner: "own-openai-ireland", jurisdiction: "United Kingdom", numbers: { serial: "UK00003812201", registration: "UK00003812201" }, filingDate: "2022-06-02", registrationDate: "2022-11-18", classes: ["042"], goods: "AI research services.", confidence: "medium", sources: ["src-wipo"] },
-  { id: "tm-openai-old", entityId: "openai-inc", type: "trademark", title: "OPEN AI", status: "cancelled", owner: "own-openai-inc", jurisdiction: "United States", numbers: { serial: "86901234", registration: "5011122" }, filingDate: "2016-02-09", registrationDate: "2016-08-02", classes: ["042"], goods: "Nonprofit research services.", confidence: "low", discrepancies: ["disc-2"] },
+const seeds: Seed[] = [
+  /* ---- Veyra OpCo — US trademarks ---- */
+  {
+    id: "sr-tsdr-veyra-us",
+    register: "uspto-tsdr",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-441007",
+    registrationNumber: "DEMO-RG-612088",
+    title: "VEYRA",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "REGISTERED",
+    filingDate: "2019-03-12",
+    registrationDate: "2020-01-14",
+    niceClasses: ["009", "042"],
+    goodsAndServices:
+      "Downloadable software for sensor data collection and analysis; software as a service for industrial monitoring.",
+  },
+  {
+    // Same right, retrieved a second time from a different register.
+    id: "sr-wipo-veyra-us",
+    register: "wipo-brand-db",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-441007",
+    registrationNumber: "DEMO-RG-612088",
+    title: "VEYRA",
+    nativeOwnerName: "Veyra Opco L.L.C.",
+    nativeStatus: "Registered",
+    filingDate: "2019-03-12",
+    registrationDate: "2020-01-14",
+    niceClasses: ["009", "042"],
+  },
+  {
+    id: "sr-tsdr-veyra-device",
+    register: "uspto-tsdr",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-441012",
+    registrationNumber: "DEMO-RG-612095",
+    title: "Veyra loop device",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "REGISTERED",
+    filingDate: "2019-03-12",
+    registrationDate: "2020-01-14",
+    niceClasses: ["042"],
+    goodsAndServices: "Design mark consisting of a continuous looped ribbon device.",
+  },
+  {
+    // The register still names Holdings…
+    id: "sr-tsdr-lumenflow-us",
+    register: "uspto-tsdr",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-452881",
+    registrationNumber: "DEMO-RG-627140",
+    title: "LUMENFLOW",
+    nativeOwnerName: "VEYRA HOLDINGS, INC.",
+    nativeStatus: "REGISTERED",
+    filingDate: "2020-06-02",
+    registrationDate: "2021-03-09",
+    niceClasses: ["009"],
+    goodsAndServices: "Downloadable software for visualising time-series measurements.",
+  },
+  {
+    // …while the recorded assignment names OpCo. Nothing reconciles the two.
+    id: "sr-assign-lumenflow-us",
+    register: "uspto-assignments",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-452881",
+    registrationNumber: "DEMO-RG-627140",
+    title: "LUMENFLOW",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "ASSIGNMENT RECORDED — REGISTERED",
+    filingDate: "2020-06-02",
+    registrationDate: "2021-03-09",
+  },
+  {
+    id: "sr-tsdr-orbweave-us",
+    register: "uspto-tsdr",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-468220",
+    title: "ORBWEAVE",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "PENDING — UNDER EXAMINATION",
+    filingDate: "2023-05-18",
+    niceClasses: ["042"],
+    goodsAndServices: "Platform as a service for distributed device orchestration.",
+  },
+  {
+    id: "sr-tsdr-tideglass-us",
+    register: "uspto-tsdr",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-470115",
+    registrationNumber: "DEMO-RG-651902",
+    title: "TIDEGLASS",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "REGISTERED",
+    filingDate: "2023-09-01",
+    registrationDate: "2024-08-06",
+    niceClasses: ["025"],
+    goodsAndServices: "Protective eyewear and technical apparel.",
+  },
+  {
+    id: "sr-tsdr-veyra-signal-us",
+    register: "uspto-tsdr",
+    entityId: "veyra-opco",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-459330",
+    title: "VEYRA SIGNAL",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "ABANDONED — FAILURE TO RESPOND TO OFFICE ACTION",
+    statusChangedOn: "2023-03-11",
+    filingDate: "2021-11-04",
+    niceClasses: ["009"],
+    goodsAndServices: "Downloadable alerting software.",
+  },
 
-  // ---- OpenAI patents
-  { id: "pt-align-1", entityId: "openai-opco", type: "patent", title: "Training language models with human preference feedback", status: "granted", owner: "own-openai-opco", jurisdiction: "United States", numbers: { application: "17/462,881", publication: "US 11,842,204 B2" }, filingDate: "2021-08-31", registrationDate: "2023-12-12", familyId: "fam-align", abstract: "Techniques for fine-tuning a generative language model using ranked human preference signals.", confidence: "high", assignments: ["asg-2"] },
-  { id: "pt-align-2", entityId: "openai-opco", type: "patent", title: "Reward model calibration for sequence generation", status: "pending", owner: "own-openai-opco", jurisdiction: "United States", numbers: { application: "18/104,220", publication: "US 2024/0119312 A1" }, filingDate: "2023-01-31", familyId: "fam-align", abstract: "Calibrating a learned reward model to reduce over-optimization during policy training.", confidence: "medium" },
-  { id: "pt-infer-1", entityId: "openai-opco", type: "patent", title: "Prefix caching for autoregressive inference servers", status: "granted", owner: "own-openai-opco", jurisdiction: "United States", numbers: { application: "17/889,004", publication: "US 11,995,401 B1" }, filingDate: "2022-08-16", registrationDate: "2024-05-28", familyId: "fam-infer", abstract: "Reuse of attention key-value state across requests sharing a common prompt prefix.", confidence: "high" },
-  { id: "pt-infer-2", entityId: "openai-opco", type: "patent", title: "Scheduling heterogeneous accelerator batches", status: "pending", owner: "own-openai-opco", jurisdiction: "United States", numbers: { application: "18/512,770" }, filingDate: "2023-11-17", familyId: "fam-infer", abstract: "Dynamic batching across accelerator types under latency constraints.", confidence: "medium" },
-  { id: "pt-multimodal-1", entityId: "openai-opco", type: "patent", title: "Joint text-image embedding with contrastive objectives", status: "granted", owner: "own-openai-opco", original: "own-openai-inc", jurisdiction: "United States", numbers: { application: "17/106,443", publication: "US 11,604,822 B2" }, filingDate: "2020-11-30", registrationDate: "2023-03-14", familyId: "fam-multimodal", abstract: "Contrastive training of paired text and image encoders for retrieval.", confidence: "high", assignments: ["asg-1"], discrepancies: ["disc-1"] },
-  { id: "pt-multimodal-2", entityId: "openai-opco", type: "patent", title: "Latent video diffusion with temporal consistency", status: "pending", owner: "own-openai-opco", jurisdiction: "PCT (WIPO)", numbers: { application: "PCT/US2024/012993" }, filingDate: "2024-01-26", familyId: "fam-multimodal", abstract: "Video synthesis using a spatio-temporal latent diffusion process.", confidence: "low", sources: ["src-wipo"] },
-  { id: "pt-expired", entityId: "openai-inc", type: "patent", title: "Simulation environment for reinforcement learning agents", status: "expired", owner: "own-openai-inc", jurisdiction: "United States", numbers: { application: "15/402,118", publication: "US 10,242,320 B1" }, filingDate: "2017-01-09", registrationDate: "2019-03-26", abstract: "Distributed simulation harness for training control policies.", confidence: "medium" },
+  /* ---- Veyra OpCo — patents ---- */
+  {
+    id: "sr-pc-sensing-us",
+    register: "uspto-patent-center",
+    entityId: "veyra-opco",
+    assetType: "patent",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-AP-179024",
+    publicationNumber: "DEMO-PB-1104220",
+    title: "Adaptive sampling for streaming sensor arrays",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "GRANTED — IN FORCE",
+    filingDate: "2020-08-31",
+    registrationDate: "2023-02-14",
+    priorityDate: "2019-09-04",
+    cpcClasses: ["G06F 17/18", "H04L 67/12"],
+    familyId: "fam-sensing",
+    abstract:
+      "Sampling rates across a sensor array are adjusted from an online estimate of signal information density, reducing transmitted volume without material loss of fidelity.",
+  },
+  {
+    id: "sr-pc-scheduling-us",
+    register: "uspto-patent-center",
+    entityId: "veyra-opco",
+    assetType: "patent",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-AP-186640",
+    title: "Latency-aware batch scheduling across heterogeneous accelerators",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "PENDING — UNDER EXAMINATION",
+    filingDate: "2022-11-17",
+    cpcClasses: ["G06F 9/48"],
+    familyId: "fam-sensing",
+    abstract:
+      "Work is batched across accelerator types under a per-request latency ceiling using a predicted-completion model.",
+  },
+  {
+    id: "sr-pc-privacy-us",
+    register: "uspto-patent-center",
+    entityId: "veyra-opco",
+    assetType: "patent",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-AP-191203",
+    publicationNumber: "DEMO-PB-1188044",
+    title: "Differential privacy budget accounting for federated updates",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "GRANTED — IN FORCE",
+    filingDate: "2021-04-22",
+    registrationDate: "2024-05-28",
+    cpcClasses: ["G06N 20/00", "H04L 9/00"],
+    familyId: "fam-privacy",
+    abstract:
+      "A privacy budget is tracked per participant across federated training rounds and enforced before an update is accepted.",
+  },
+  {
+    // International counterpart: a distinct right, linked but never merged.
+    id: "sr-wipo-sensing-pct",
+    register: "wipo-brand-db",
+    entityId: "veyra-opco",
+    assetType: "patent",
+    nativeJurisdiction: "PCT",
+    applicationNumber: "DEMO-AP-PCT2021014",
+    title: "Adaptive sampling for streaming sensor arrays",
+    nativeOwnerName: "VEYRA OPCO, LLC",
+    nativeStatus: "PUBLISHED — INTERNATIONAL PHASE",
+    filingDate: "2021-08-30",
+    familyId: "fam-sensing",
+    foreignPriority: {
+      jurisdiction: "United States",
+      applicationNumber: "DEMO-AP-179024",
+      filedOn: "2020-08-31",
+    },
+    abstract: "International counterpart of the US adaptive-sampling filing.",
+  },
 
-  // ---- Nike
-  { id: "tm-nike-word", entityId: "nike", type: "trademark", title: "NIKE", status: "registered", owner: "own-nike", jurisdiction: "United States", numbers: { serial: "72414177", registration: "0978952" }, filingDate: "1972-02-22", registrationDate: "1974-02-19", classes: ["025"], goods: "Footwear and apparel.", confidence: "high", assignments: ["asg-5"] },
-  { id: "tm-swoosh", entityId: "nike", type: "trademark", title: "Swoosh device", status: "registered", owner: "own-nike", jurisdiction: "United States", numbers: { serial: "73302741", registration: "1284386" }, filingDate: "1981-03-25", registrationDate: "1984-07-03", classes: ["025"], goods: "Design mark for footwear.", confidence: "high" },
-  { id: "tm-jordan", entityId: "nike", type: "trademark", title: "AIR JORDAN", status: "registered", owner: "own-nike", jurisdiction: "United States", numbers: { serial: "73469280", registration: "1370283" }, filingDate: "1984-03-05", registrationDate: "1985-11-12", classes: ["025"], goods: "Athletic footwear.", confidence: "high" },
-  { id: "tm-nike-eu", entityId: "nike", type: "trademark", title: "NIKE", status: "registered", owner: "own-nike", jurisdiction: "European Union", numbers: { serial: "000277573", registration: "000277573" }, filingDate: "1996-05-16", registrationDate: "1999-02-01", classes: ["025", "028"], goods: "Footwear, sporting goods.", confidence: "medium", sources: ["src-euipo"] },
-  { id: "pt-nike-1", entityId: "nike", type: "patent", title: "Article of footwear with plated cushioning member", status: "granted", owner: "own-nike", jurisdiction: "United States", numbers: { application: "16/402,551", publication: "US 11,109,642 B2" }, filingDate: "2019-05-03", registrationDate: "2021-09-07", familyId: "fam-cushion", abstract: "A midsole with a curved plate embedded in a foam element.", confidence: "high" },
-  { id: "pt-nike-2", entityId: "nike", type: "patent", title: "Knitted upper with variable tension zones", status: "granted", owner: "own-nike", jurisdiction: "United States", numbers: { application: "15/778,220", publication: "US 10,743,608 B2" }, filingDate: "2018-05-22", registrationDate: "2020-08-18", familyId: "fam-cushion", abstract: "Upper knit structure with zoned stretch characteristics.", confidence: "medium" },
-  { id: "pt-nike-3", entityId: "nike", type: "patent", title: "Automated lacing engine control", status: "pending", owner: "own-nike", jurisdiction: "United States", numbers: { application: "18/220,014" }, filingDate: "2023-07-10", abstract: "Motorised lacing with foot-pressure feedback.", confidence: "low" },
-  { id: "tm-nike-abandon", entityId: "nike", type: "trademark", title: "NIKE ADAPT", status: "abandoned", owner: "own-nike", jurisdiction: "United States", numbers: { serial: "88222110" }, filingDate: "2018-12-10", classes: ["009"], goods: "Software for footwear control.", confidence: "medium" },
+  /* ---- Veyra EMEA ---- */
+  {
+    id: "sr-euipo-veyra-eu",
+    register: "euipo-esearch",
+    entityId: "veyra-emea",
+    assetType: "trademark",
+    nativeJurisdiction: "EU",
+    applicationNumber: "DEMO-TM-EU018740",
+    registrationNumber: "DEMO-RG-EU018740",
+    title: "VEYRA",
+    nativeOwnerName: "Veyra EMEA Limited",
+    nativeStatus: "REGISTERED",
+    filingDate: "2021-02-11",
+    registrationDate: "2021-09-30",
+    niceClasses: ["009", "042"],
+    goodsAndServices: "Industrial monitoring software and related services.",
+  },
+  {
+    id: "sr-wipo-veyra-eu",
+    register: "wipo-brand-db",
+    entityId: "veyra-emea",
+    assetType: "trademark",
+    nativeJurisdiction: "EU",
+    applicationNumber: "DEMO-TM-EU018740",
+    registrationNumber: "DEMO-RG-EU018740",
+    title: "VEYRA",
+    nativeOwnerName: "VEYRA EMEA LTD",
+    nativeStatus: "Protected",
+    filingDate: "2021-02-11",
+    registrationDate: "2021-09-30",
+    niceClasses: ["009", "042"],
+  },
+  {
+    id: "sr-euipo-lumenflow-eu",
+    register: "euipo-esearch",
+    entityId: "veyra-emea",
+    assetType: "trademark",
+    nativeJurisdiction: "EU",
+    applicationNumber: "DEMO-TM-EU019334",
+    title: "LUMENFLOW",
+    nativeOwnerName: "Veyra EMEA Limited",
+    nativeStatus: "OPPOSITION PENDING",
+    filingDate: "2022-07-19",
+    niceClasses: ["009"],
+    goodsAndServices: "Measurement visualisation software.",
+  },
+  {
+    id: "sr-ukipo-veyra-uk",
+    register: "ipo-uk",
+    entityId: "veyra-emea",
+    assetType: "trademark",
+    nativeJurisdiction: "GB",
+    applicationNumber: "DEMO-TM-UK3812201",
+    registrationNumber: "DEMO-RG-UK3812201",
+    title: "VEYRA",
+    nativeOwnerName: "Veyra EMEA Limited",
+    nativeStatus: "REGISTERED",
+    filingDate: "2021-03-02",
+    registrationDate: "2021-10-15",
+    niceClasses: ["042"],
+    goodsAndServices: "Monitoring and analytics services.",
+  },
 
-  // ---- Zune (Microsoft)
-  { id: "tm-zune", entityId: "zune", type: "trademark", title: "ZUNE", status: "cancelled", owner: "own-microsoft", jurisdiction: "United States", numbers: { serial: "78943372", registration: "3315261" }, filingDate: "2006-08-03", registrationDate: "2007-10-23", classes: ["009"], goods: "Portable digital media players.", confidence: "high", assignments: ["asg-6"] },
-  { id: "tm-zunepass", entityId: "zune", type: "trademark", title: "ZUNE PASS", status: "expired", owner: "own-microsoft", jurisdiction: "United States", numbers: { serial: "77340020", registration: "3576412" }, filingDate: "2007-11-29", registrationDate: "2009-02-17", classes: ["041"], goods: "Music subscription services.", confidence: "medium" },
-  { id: "pt-zune", entityId: "zune", type: "patent", title: "Wireless sharing of media between portable devices", status: "expired", owner: "own-microsoft", jurisdiction: "United States", numbers: { application: "11/536,120", publication: "US 8,090,780 B2" }, filingDate: "2006-09-28", registrationDate: "2012-01-03", abstract: "Peer-to-peer transfer of licensed media with usage limits.", confidence: "medium" },
+  /* ---- Veyra Holdings ---- */
+  {
+    id: "sr-tsdr-veyra-systems",
+    register: "uspto-tsdr",
+    entityId: "veyra-holdings",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-410882",
+    registrationNumber: "DEMO-RG-560144",
+    title: "VEYRA SYSTEMS",
+    nativeOwnerName: "VEYRA HOLDINGS, INC.",
+    nativeStatus: "CANCELLED — SECTION 8",
+    statusChangedOn: "2023-08-15",
+    filingDate: "2016-05-10",
+    registrationDate: "2017-02-21",
+    niceClasses: ["042"],
+    goodsAndServices: "Engineering consultancy services.",
+  },
+  {
+    id: "sr-pc-simulation-us",
+    register: "uspto-patent-center",
+    entityId: "veyra-holdings",
+    assetType: "patent",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-AP-152118",
+    publicationNumber: "DEMO-PB-1024232",
+    title: "Distributed simulation harness for control policies",
+    nativeOwnerName: "VEYRA HOLDINGS, INC.",
+    nativeStatus: "EXPIRED — MAINTENANCE FEE NOT PAID",
+    statusChangedOn: "2023-09-26",
+    filingDate: "2016-01-09",
+    registrationDate: "2019-03-26",
+    cpcClasses: ["G05B 17/02"],
+    abstract: "A harness distributing simulated control-policy rollouts across worker pools.",
+  },
+
+  /* ---- Halcyon Labs (robotics) ---- */
+  {
+    id: "sr-tsdr-halcyon-labs",
+    register: "uspto-tsdr",
+    entityId: "halcyon-labs",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-463301",
+    registrationNumber: "DEMO-RG-640118",
+    title: "HALCYON",
+    nativeOwnerName: "Halcyon Labs, Inc.",
+    nativeStatus: "REGISTERED",
+    filingDate: "2022-04-06",
+    registrationDate: "2023-05-16",
+    niceClasses: ["009", "042"],
+    goodsAndServices: "Robotic control software and related engineering services.",
+  },
+  {
+    id: "sr-tsdr-halcyon-grid",
+    register: "uspto-tsdr",
+    entityId: "halcyon-labs",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-472004",
+    title: "HALCYON GRID",
+    nativeOwnerName: "Halcyon Labs, Inc.",
+    nativeStatus: "PENDING — PUBLISHED FOR OPPOSITION",
+    filingDate: "2024-01-22",
+    niceClasses: ["042"],
+    goodsAndServices: "Fleet coordination services for mobile robots.",
+  },
+  {
+    id: "sr-pc-actuator-us",
+    register: "uspto-patent-center",
+    entityId: "halcyon-labs",
+    assetType: "patent",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-AP-183990",
+    publicationNumber: "DEMO-PB-1150772",
+    title: "Compliant actuator with distributed force feedback",
+    nativeOwnerName: "Halcyon Labs, Inc.",
+    nativeStatus: "GRANTED — IN FORCE",
+    filingDate: "2021-09-14",
+    registrationDate: "2024-01-09",
+    priorityDate: "2020-09-18",
+    cpcClasses: ["B25J 9/16"],
+    familyId: "fam-actuator",
+    abstract:
+      "A series-elastic actuator instrumented along its compliant element to recover contact force without a wrist sensor.",
+  },
+
+  /* ---- Halcyon Brewing (unrelated company, same name) ---- */
+  {
+    id: "sr-tsdr-halcyon-brewing",
+    register: "uspto-tsdr",
+    entityId: "halcyon-brewing",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-455120",
+    registrationNumber: "DEMO-RG-631004",
+    title: "HALCYON",
+    nativeOwnerName: "Halcyon Brewing Company",
+    nativeStatus: "REGISTERED",
+    filingDate: "2020-10-30",
+    registrationDate: "2021-12-07",
+    niceClasses: ["032"],
+    goodsAndServices: "Beers and non-alcoholic malt beverages.",
+  },
+  {
+    id: "sr-tsdr-halcyon-pale",
+    register: "uspto-tsdr",
+    entityId: "halcyon-brewing",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-466740",
+    title: "HALCYON PALE",
+    nativeOwnerName: "Halcyon Brewing Company",
+    nativeStatus: "PENDING — UNDER EXAMINATION",
+    filingDate: "2023-03-15",
+    niceClasses: ["032"],
+    goodsAndServices: "Pale ale.",
+  },
+
+  /* ---- Paperkite (discontinued line, Fernwood Systems) ---- */
+  {
+    id: "sr-tsdr-paperkite",
+    register: "uspto-tsdr",
+    entityId: "paperkite",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-389440",
+    registrationNumber: "DEMO-RG-533126",
+    title: "PAPERKITE",
+    nativeOwnerName: "Fernwood Systems Corporation",
+    nativeStatus: "CANCELLED — SECTION 8",
+    statusChangedOn: "2019-04-23",
+    filingDate: "2011-08-03",
+    registrationDate: "2012-10-23",
+    niceClasses: ["009"],
+    goodsAndServices: "Portable media devices.",
+  },
+  {
+    id: "sr-tsdr-paperkite-plus",
+    register: "uspto-tsdr",
+    entityId: "paperkite",
+    assetType: "trademark",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-TM-397011",
+    registrationNumber: "DEMO-RG-547820",
+    title: "PAPERKITE PLUS",
+    nativeOwnerName: "Fernwood Systems Corporation",
+    nativeStatus: "EXPIRED",
+    statusChangedOn: "2024-08-17",
+    filingDate: "2012-11-29",
+    registrationDate: "2014-02-17",
+    niceClasses: ["041"],
+    goodsAndServices: "Subscription media services.",
+  },
+  {
+    id: "sr-pc-paperkite-handoff",
+    register: "uspto-patent-center",
+    entityId: "paperkite",
+    assetType: "patent",
+    nativeJurisdiction: "US",
+    applicationNumber: "DEMO-AP-136120",
+    publicationNumber: "DEMO-PB-0908780",
+    title: "Peer-to-peer media handoff between portable devices",
+    nativeOwnerName: "Fernwood Systems Corporation",
+    nativeStatus: "EXPIRED — TERM ENDED",
+    statusChangedOn: "2025-03-28",
+    filingDate: "2011-09-28",
+    registrationDate: "2015-01-03",
+    cpcClasses: ["H04W 4/80"],
+    abstract: "Licensed media is handed between nearby devices under a usage limit.",
+  },
 ];
 
-const statusEventsFor = (seed: AssetSeed) => {
-  const events = [
-    { id: `${seed.id}-e1`, at: seed.filingDate, code: "NEW APPLICATION FILED", description: "Application entered the register." },
-  ];
-  if (seed.registrationDate) {
-    events.push({
-      id: `${seed.id}-e2`,
-      at: seed.registrationDate,
-      code: seed.type === "patent" ? "PATENT GRANTED" : "REGISTERED",
-      description: seed.type === "patent" ? "Patent issued." : "Mark registered on the Principal Register.",
-    });
-  }
-  if (seed.status === "abandoned") events.push({ id: `${seed.id}-e3`, at: "2024-03-11", code: "ABANDONMENT NOTICE", description: "Abandoned — failure to respond to office action." });
-  if (seed.status === "cancelled") events.push({ id: `${seed.id}-e3`, at: "2015-06-05", code: "CANCELLED SEC. 8", description: "Cancelled for failure to file a declaration of use." });
-  if (seed.status === "expired") events.push({ id: `${seed.id}-e3`, at: "2021-08-01", code: "EXPIRED", description: "Term ended; no maintenance recorded." });
-  if (seed.status === "pending") events.push({ id: `${seed.id}-e3`, at: "2025-05-20", code: "UNDER EXAMINATION", description: "Assigned to an examining attorney / examiner." });
-  return events;
-};
-
-export const demoAssets: IpAsset[] = seeds.map((seed) => ({
-  id: seed.id,
-  entityId: seed.entityId,
-  type: seed.type,
-  title: seed.title,
-  status: seed.status,
-  statusBucket: bucketFor(seed.status),
-  recordedOwnerId: seed.owner,
-  originalOwnerId: seed.original ?? seed.owner,
-  jurisdiction: seed.jurisdiction,
-  serialNumber: seed.numbers.serial,
-  registrationNumber: seed.numbers.registration,
-  applicationNumber: seed.numbers.application,
-  publicationNumber: seed.numbers.publication,
-  filingDate: seed.filingDate,
-  registrationDate: seed.registrationDate,
-  filingYear: Number(seed.filingDate.slice(0, 4)),
-  niceClasses: seed.classes,
-  goodsAndServices: seed.goods,
-  familyId: seed.familyId,
-  abstract: seed.abstract,
-  confidence: seed.confidence,
-  lastVerifiedAt: RETRIEVED,
-  sourceIds: seed.sources ?? [seed.type === "patent" ? "src-patent-center" : "src-tsdr", "src-assignment"],
-  assignmentIds: seed.assignments ?? [],
-  statusEvents: statusEventsFor(seed),
-  discrepancyIds: seed.discrepancies ?? [],
+export const demoSourceRecords: SourceRecord[] = seeds.map((seed) => ({
+  ...seed,
+  url: registerUrl(seed.register),
+  retrievedAt: DEMO_RETRIEVED_AT,
   isDemo: true,
 }));
 
-export const demoEntities: Entity[] = [
+/* ---------------------------------------------------------------------------
+ * Assignments — reference canonical assets by register identifier, the way a
+ * real assignment record does.
+ * ------------------------------------------------------------------------ */
+
+export const demoAssignments: AssignmentEvent[] = [
   {
-    id: "openai-opco",
-    displayName: "OpenAI OpCo, LLC",
-    canonicalName: "OpenAI OpCo, LLC",
-    legalForm: "Limited liability company",
-    jurisdictionOfFormation: "Delaware, US",
-    aliases: [
-      { value: "OpenAI", kind: "brand" },
-      { value: "OpenAI LP", kind: "former" },
-      { value: "ChatGPT", kind: "product" },
-    ],
-    relationships: [
-      { relatedEntityId: "openai-inc", relatedName: "OpenAI, Inc.", kind: "affiliate", note: "Named as assignor on multiple recorded assignments.", certainty: "asserted-by-record" },
-      { relatedEntityId: "openai-ireland", relatedName: "OpenAI Ireland Ltd", kind: "affiliate", note: "Holds EU/UK counterparts of several marks.", certainty: "inferred" },
-    ],
-    summary: "Operating company recorded as owner on the majority of current US filings in this demo dataset.",
-    ownerIds: ["own-openai-opco"],
-    isEcosystem: false,
+    id: "asg-1",
+    appliesToIdentifiers: ["DEMO-RG-612088", "DEMO-RG-612095"],
+    assetIds: [],
+    recordedAt: "2021-06-18",
+    executedAt: "2021-05-30",
+    conveyance: "Assignment of the entire interest",
+    assignorName: "Veyra Holdings, Inc.",
+    assigneeName: "Veyra OpCo, LLC",
+    reelFrame: "DEMO-RF-7104/0912",
+    register: "uspto-assignments",
   },
   {
-    id: "openai-inc",
-    displayName: "OpenAI, Inc.",
-    canonicalName: "OpenAI, Inc.",
-    legalForm: "Nonprofit corporation",
-    jurisdictionOfFormation: "Delaware, US",
-    aliases: [{ value: "Open AI", kind: "former" }, { value: "OpenAI Nonprofit", kind: "brand" }],
-    relationships: [{ relatedEntityId: "openai-opco", relatedName: "OpenAI OpCo, LLC", kind: "affiliate", note: "Assignee of records originally filed by this entity.", certainty: "asserted-by-record" }],
-    summary: "Original applicant on early filings; several records were later assigned away.",
-    ownerIds: ["own-openai-inc"],
-    isEcosystem: false,
+    id: "asg-2",
+    appliesToIdentifiers: ["DEMO-RG-627140"],
+    assetIds: [],
+    recordedAt: "2022-01-22",
+    executedAt: "2021-12-19",
+    conveyance: "Assignment of the entire interest",
+    assignorName: "Veyra Holdings, Inc.",
+    assigneeName: "Veyra OpCo, LLC",
+    reelFrame: "DEMO-RF-7488/0140",
+    sourceRecordId: "sr-assign-lumenflow-us",
+    register: "uspto-assignments",
   },
   {
-    id: "openai-ireland",
-    displayName: "OpenAI Ireland Ltd",
-    canonicalName: "OpenAI Ireland Ltd",
-    legalForm: "Private limited company",
-    jurisdictionOfFormation: "Ireland",
-    aliases: [{ value: "OpenAI Ireland", kind: "abbreviation" }],
-    relationships: [{ relatedEntityId: "openai-opco", relatedName: "OpenAI OpCo, LLC", kind: "affiliate", note: "Shares brand strings across jurisdictions.", certainty: "inferred" }],
-    summary: "Recorded owner on EU and UK counterparts in this demo dataset.",
-    ownerIds: ["own-openai-ireland"],
-    isEcosystem: false,
+    id: "asg-3",
+    appliesToIdentifiers: ["DEMO-PB-1104220"],
+    assetIds: [],
+    recordedAt: "2023-09-06",
+    conveyance: "Change of name",
+    assignorName: "Veyra Labs, LLC",
+    assigneeName: "Veyra OpCo, LLC",
+    reelFrame: "DEMO-RF-7802/0311",
+    register: "uspto-assignments",
   },
   {
-    id: "openai-ecosystem",
-    displayName: "OpenAI (brand ecosystem)",
-    canonicalName: "OpenAI OpCo, LLC and related recorded owners",
-    aliases: [
-      { value: "OpenAI", kind: "brand" },
-      { value: "ChatGPT", kind: "product" },
-      { value: "DALL·E", kind: "product" },
-      { value: "Sora", kind: "product" },
-    ],
-    relationships: [
-      { relatedEntityId: "openai-opco", relatedName: "OpenAI OpCo, LLC", kind: "affiliate", note: "Primary US recorded owner.", certainty: "asserted-by-record" },
-      { relatedEntityId: "openai-inc", relatedName: "OpenAI, Inc.", kind: "affiliate", note: "Historic applicant.", certainty: "asserted-by-record" },
-      { relatedEntityId: "openai-ireland", relatedName: "OpenAI Ireland Ltd", kind: "affiliate", note: "International counterparts.", certainty: "inferred" },
-    ],
-    summary: "Combined view across every recorded owner string matched to the OpenAI brand.",
-    ownerIds: ["own-openai-opco", "own-openai-inc", "own-openai-ireland"],
-    isEcosystem: true,
+    id: "asg-4",
+    appliesToIdentifiers: ["DEMO-PB-1188044"],
+    assetIds: [],
+    recordedAt: "2024-02-11",
+    conveyance: "Release of security interest",
+    assignorName: "Veyra OpCo, LLC",
+    assigneeName: "Veyra OpCo, LLC",
+    reelFrame: "DEMO-RF-8011/0455",
+    register: "uspto-assignments",
   },
   {
-    id: "nike",
-    displayName: "Nike, Inc.",
-    canonicalName: "Nike, Inc.",
-    legalForm: "Corporation",
-    jurisdictionOfFormation: "Oregon, US",
-    aliases: [{ value: "Nike USA, Inc.", kind: "legal" }, { value: "Swoosh", kind: "brand" }, { value: "Air Jordan", kind: "product" }],
-    relationships: [{ relatedName: "Nike International Ltd.", kind: "successor", note: "Appears as assignor on a recorded assignment.", certainty: "asserted-by-record" }],
-    summary: "Footwear and apparel group with both brand and utility filings in this demo dataset.",
-    ownerIds: ["own-nike"],
-    isEcosystem: false,
+    id: "asg-5",
+    appliesToIdentifiers: ["DEMO-RG-640118"],
+    assetIds: [],
+    recordedAt: "2023-06-14",
+    conveyance: "Assignment of the entire interest",
+    assignorName: "Halcyon Robotics, Inc.",
+    assigneeName: "Halcyon Labs, Inc.",
+    reelFrame: "DEMO-RF-6612/0781",
+    register: "uspto-assignments",
   },
   {
-    id: "zune",
-    displayName: "Zune (Microsoft Corporation)",
-    canonicalName: "Microsoft Corporation",
-    legalForm: "Corporation",
-    jurisdictionOfFormation: "Washington, US",
-    aliases: [{ value: "Zune", kind: "product" }, { value: "Zune Pass", kind: "product" }],
-    relationships: [{ relatedName: "Microsoft Corporation", kind: "parent", note: "Recorded owner of all Zune-branded records.", certainty: "asserted-by-record" }],
-    summary: "A discontinued product line — useful for seeing inactive-status records.",
-    ownerIds: ["own-microsoft"],
-    isEcosystem: false,
+    id: "asg-6",
+    appliesToIdentifiers: ["DEMO-RG-533126"],
+    assetIds: [],
+    recordedAt: "2013-11-02",
+    conveyance: "Assignment of the entire interest",
+    assignorName: "Fernwood Labs, Inc.",
+    assigneeName: "Fernwood Systems Corporation",
+    reelFrame: "DEMO-RF-4901/0233",
+    register: "uspto-assignments",
   },
 ];
 
-export const ecosystemMembers: Record<string, string[]> = {
-  "openai-ecosystem": ["openai-opco", "openai-inc", "openai-ireland"],
-};
+/* ---------------------------------------------------------------------------
+ * Hand-authored discrepancies.
+ *
+ * These describe gaps a machine cannot derive from the rows alone. Ownership
+ * conflicts are NOT listed here — canonicalize.ts derives those from
+ * disagreeing source records so the number can never drift from the data.
+ * ------------------------------------------------------------------------ */
 
-export const demoFindings: Finding[] = [
+export const demoDiscrepancies: Discrepancy[] = [
   {
-    id: "find-1",
-    kind: "conflict",
-    title: "Register owner and latest assignment disagree",
-    detail: "Two records still show OpenAI, Inc. on the register while a later recorded assignment names OpenAI OpCo, LLC. Treat the register value as the recorded owner until a chain-of-title update appears.",
-    assetIds: ["tm-openai-word", "pt-multimodal-1"],
+    id: "disc-coverage-lumenflow-eu",
+    kind: "coverage",
+    severity: "warning",
+    summary: "International counterpart could not be matched to a US owner string",
+    detail:
+      "An EU application for LUMENFLOW was retrieved under Veyra EMEA Limited, but the owner string could not be matched to the US recorded owner above the confidence threshold. It is reported as a separate right, not as a counterpart.",
+    assetIds: ["tm-eu-demotmeu019334"],
   },
   {
-    id: "find-2",
-    kind: "gap",
-    title: "International counterpart unmatched",
-    detail: "An EU filing for CHATGPT could not be matched to a US owner string above the confidence threshold.",
-    assetIds: ["tm-chatgpt-eu"],
+    id: "disc-alias-veyra-labs",
+    kind: "alias",
+    severity: "info",
+    summary: "Alias appears only in an assignor field",
+    detail:
+      "“Veyra Labs, LLC” is named as assignor on a recorded change of name, but no live register record is filed under that exact string in the retrieved set.",
+    assetIds: ["pt-us-demopb1104220"],
+  },
+];
+
+/* ---------------------------------------------------------------------------
+ * Entities.
+ * ------------------------------------------------------------------------ */
+
+export const demoEntities: Entity[] = [
+  {
+    id: "veyra-opco",
+    displayName: "Veyra OpCo, LLC",
+    canonicalName: "Veyra OpCo, LLC",
+    entityType: "company",
+    legalForm: "Limited liability company",
+    jurisdictionOfFormation: "Delaware, US",
+    aliases: [
+      { value: "Veyra", kind: "brand" },
+      { value: "Veyra Labs, LLC", kind: "former" },
+      { value: "Lumenflow", kind: "product" },
+      { value: "Orbweave", kind: "product" },
+    ],
+    relationships: [
+      {
+        relatedEntityId: "veyra-holdings",
+        relatedName: "Veyra Holdings, Inc.",
+        kind: "affiliate",
+        note: "Named as assignor on recorded assignments covering several of these records.",
+        certainty: "asserted-by-record",
+      },
+      {
+        relatedEntityId: "veyra-emea",
+        relatedName: "Veyra EMEA Limited",
+        kind: "affiliate",
+        note: "Holds EU and UK counterparts of the same brand strings.",
+        certainty: "inferred",
+      },
+    ],
+    summary: "Operating company recorded as owner on most current US filings in this demo set.",
+    ownerIds: ["own-veyra-opco"],
+    memberEntityIds: [],
   },
   {
-    id: "find-3",
-    kind: "note",
-    title: "Alias with no live record",
-    detail: "\"OpenAI LP\" appears only in an assignor field; no live record is filed under it.",
-    assetIds: ["tm-openai-old"],
+    id: "veyra-holdings",
+    displayName: "Veyra Holdings, Inc.",
+    canonicalName: "Veyra Holdings, Inc.",
+    entityType: "company",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Delaware, US",
+    aliases: [
+      { value: "Veyra Systems", kind: "former" },
+      { value: "Veyra", kind: "brand" },
+    ],
+    relationships: [
+      {
+        relatedEntityId: "veyra-opco",
+        relatedName: "Veyra OpCo, LLC",
+        kind: "affiliate",
+        note: "Assignee of records originally filed by this entity.",
+        certainty: "asserted-by-record",
+      },
+    ],
+    summary: "Original applicant on early filings; several records were later assigned away.",
+    ownerIds: ["own-veyra-holdings"],
+    memberEntityIds: [],
+  },
+  {
+    id: "veyra-emea",
+    displayName: "Veyra EMEA Limited",
+    canonicalName: "Veyra EMEA Limited",
+    entityType: "company",
+    legalForm: "Private limited company",
+    jurisdictionOfFormation: "Ireland",
+    aliases: [
+      { value: "Veyra EMEA", kind: "abbreviation" },
+      { value: "Veyra", kind: "brand" },
+    ],
+    relationships: [
+      {
+        relatedEntityId: "veyra-opco",
+        relatedName: "Veyra OpCo, LLC",
+        kind: "affiliate",
+        note: "Shares brand strings across jurisdictions.",
+        certainty: "inferred",
+      },
+    ],
+    summary: "Recorded owner on the EU and UK counterparts in this demo set.",
+    ownerIds: ["own-veyra-emea"],
+    memberEntityIds: [],
+  },
+  {
+    id: "veyra-group",
+    displayName: "Veyra (brand ecosystem)",
+    canonicalName: "Veyra OpCo, LLC and related recorded owners",
+    entityType: "brand-ecosystem",
+    aliases: [
+      { value: "Veyra", kind: "brand" },
+      { value: "Lumenflow", kind: "product" },
+      { value: "Orbweave", kind: "product" },
+      { value: "Tideglass", kind: "product" },
+    ],
+    relationships: [
+      {
+        relatedEntityId: "veyra-opco",
+        relatedName: "Veyra OpCo, LLC",
+        kind: "affiliate",
+        note: "Primary US recorded owner.",
+        certainty: "asserted-by-record",
+      },
+      {
+        relatedEntityId: "veyra-holdings",
+        relatedName: "Veyra Holdings, Inc.",
+        kind: "affiliate",
+        note: "Historic applicant.",
+        certainty: "asserted-by-record",
+      },
+      {
+        relatedEntityId: "veyra-emea",
+        relatedName: "Veyra EMEA Limited",
+        kind: "affiliate",
+        note: "International counterparts.",
+        certainty: "inferred",
+      },
+    ],
+    summary: "Combined view across every recorded owner string matched to the Veyra brand.",
+    ownerIds: ["own-veyra-opco", "own-veyra-holdings", "own-veyra-emea"],
+    memberEntityIds: ["veyra-opco", "veyra-holdings", "veyra-emea"],
+  },
+  {
+    id: "halcyon-labs",
+    displayName: "Halcyon Labs, Inc.",
+    canonicalName: "Halcyon Labs, Inc.",
+    entityType: "company",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Delaware, US",
+    aliases: [
+      { value: "Halcyon", kind: "brand" },
+      { value: "Halcyon Robotics, Inc.", kind: "former" },
+      { value: "Halcyon Grid", kind: "product" },
+    ],
+    relationships: [
+      {
+        relatedName: "Halcyon Robotics, Inc.",
+        kind: "successor",
+        note: "Appears as assignor on a recorded assignment.",
+        certainty: "asserted-by-record",
+      },
+      {
+        relatedEntityId: "halcyon-brewing",
+        relatedName: "Halcyon Brewing Company",
+        kind: "possible-match",
+        note: "Shares the HALCYON string only. No record links the two — do not combine.",
+        certainty: "unverified",
+      },
+    ],
+    summary: "Robotics company. Files under HALCYON in classes 009 and 042.",
+    ownerIds: ["own-halcyon-labs"],
+    memberEntityIds: [],
+  },
+  {
+    id: "halcyon-brewing",
+    displayName: "Halcyon Brewing Company",
+    canonicalName: "Halcyon Brewing Company",
+    entityType: "company",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Oregon, US",
+    aliases: [
+      { value: "Halcyon", kind: "brand" },
+      { value: "Halcyon Pale", kind: "product" },
+    ],
+    relationships: [
+      {
+        relatedEntityId: "halcyon-labs",
+        relatedName: "Halcyon Labs, Inc.",
+        kind: "possible-match",
+        note: "Shares the HALCYON string only. No record links the two — do not combine.",
+        certainty: "unverified",
+      },
+    ],
+    summary: "Independent brewery, unrelated to Halcyon Labs. Files under HALCYON in class 032.",
+    ownerIds: ["own-halcyon-brewing"],
+    memberEntityIds: [],
+  },
+  {
+    id: "paperkite",
+    displayName: "Paperkite (Fernwood Systems Corporation)",
+    canonicalName: "Fernwood Systems Corporation",
+    entityType: "product-line",
+    legalForm: "Corporation",
+    jurisdictionOfFormation: "Washington, US",
+    aliases: [
+      { value: "Paperkite", kind: "product" },
+      { value: "Paperkite Plus", kind: "product" },
+    ],
+    relationships: [
+      {
+        relatedName: "Fernwood Systems Corporation",
+        kind: "parent",
+        note: "Recorded owner of every Paperkite-branded record.",
+        certainty: "asserted-by-record",
+      },
+    ],
+    summary: "A discontinued product line — useful for seeing entirely inactive records.",
+    ownerIds: ["own-fernwood"],
+    memberEntityIds: [],
   },
 ];

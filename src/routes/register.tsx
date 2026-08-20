@@ -1,16 +1,30 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
 import { BackLink, DemoBadge, Panel, SectionHeading } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { emptyRegistrationDraft, type RegistrationDraft } from "@/domain/types";
-import { demoAssets } from "@/domain/demo-data";
+import type { RegistrationDraft } from "@/domain/types";
+import { emptyRegistrationDraft } from "@/domain/types";
+import { useSimilarMarks } from "@/hooks/use-ip-data";
 import { downloadFile } from "@/services/export";
+import {
+  buildPacket,
+  draftGoodsAndServices,
+  missingFields,
+  suggestClasses,
+} from "@/services/registration";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -19,96 +33,107 @@ export const Route = createFileRoute("/register")({
       {
         name: "description",
         content:
-          "Prepare a trademark application packet with prop: mark, owner, goods and services, basis of use, specimen and preliminary research. You file and sign manually.",
+          "Prepare a trademark application packet with prop: mark, owner, goods and services, basis of use, specimen, foreign filings and representation. You file, sign and pay manually.",
       },
       { property: "og:title", content: "Register a trademark — prop" },
-      { property: "og:description", content: "An assisted preparation flow that ends with a packet you take to USPTO or an attorney." },
+      {
+        property: "og:description",
+        content:
+          "An assisted preparation flow ending with a packet you take to USPTO or an attorney.",
+      },
     ],
   }),
   component: RegisterPage,
 });
 
-const STEPS = ["Mark", "Owner", "Goods & use", "Preliminary research", "Packet"] as const;
+const STEPS = [
+  { id: "mark", label: "Mark" },
+  { id: "owner", label: "Owner & contact" },
+  { id: "goods", label: "Goods & use" },
+  { id: "context", label: "Foreign & counsel" },
+  { id: "research", label: "Preliminary research" },
+  { id: "packet", label: "Packet" },
+] as const;
+
+function Field({
+  id,
+  label,
+  hint,
+  children,
+}: {
+  id?: string;
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+      <div className="mt-1">{children}</div>
+    </div>
+  );
+}
 
 function RegisterPage() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<RegistrationDraft>(emptyRegistrationDraft);
   const set = (patch: Partial<RegistrationDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
-  const similar = useMemo(() => {
-    const q = draft.mark.trim().toLowerCase();
-    if (q.length < 2) return [];
-    return demoAssets
-      .filter((a) => a.type === "trademark")
-      .filter((a) => a.title.toLowerCase().includes(q) || q.includes(a.title.toLowerCase()))
-      .slice(0, 5);
-  }, [draft.mark]);
-
-  const canAdvance =
-    (step === 0 && draft.mark.trim().length > 0) ||
-    (step === 1 && draft.ownerName.trim().length > 0) ||
-    (step === 2 && draft.goodsServices.trim().length > 0) ||
-    step >= 3;
+  const { data: similar = [] } = useSimilarMarks(draft.mark);
+  const suggestions = suggestClasses(draft.goodsServices);
+  const missing = missingFields(draft);
 
   function downloadPacket() {
-    const lines = [
-      "prop — TRADEMARK APPLICATION PREPARATION PACKET (DEMO)",
-      "",
-      "This packet is preparation material only. prop does not file, sign, pay for,",
-      "or submit anything on your behalf. You or your attorney must log in to USPTO,",
-      "sign, pay the government fee and submit the application manually.",
-      "",
-      `Proposed mark: ${draft.mark}`,
-      `Mark type: ${draft.markType}`,
-      `Owner: ${draft.ownerName} (${draft.ownerType})`,
-      `Owner state / country: ${draft.ownerState || "—"}`,
-      `Goods & services: ${draft.goodsServices}`,
-      `Suggested class: ${draft.niceClass || "—"}`,
-      `Filing basis: ${draft.basis === "use" ? "Current use in commerce (1(a))" : "Intent to use (1(b))"}`,
-      `First use date: ${draft.firstUseDate || "n/a"}`,
-      `Specimen: ${draft.specimenDescription || "—"}`,
-      `Contact email: ${draft.email || "—"}`,
-      "",
-      "Preliminary research summary (demo dataset):",
-      similar.length
-        ? similar.map((a) => `  · ${a.title} — ${a.status}, ${a.jurisdiction}, filed ${a.filingDate}`).join("\n")
-        : "  · No similar demo records found. This is not a clearance search.",
-      "",
-      `Prepared ${new Date().toISOString()}`,
-    ];
-    downloadFile("prop-trademark-packet-demo.txt", lines.join("\n"), "text/plain;charset=utf-8");
-    toast.success("Packet downloaded");
+    downloadFile(
+      "prop-trademark-preparation-packet-demo.txt",
+      buildPacket(draft, similar),
+      "text/plain;charset=utf-8",
+    );
+    toast.success("Packet downloaded", {
+      description: "Review every entry before anyone files it.",
+    });
   }
 
   return (
     <AppShell>
       <BackLink to="/" label="Back to research" />
+
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Register a trademark</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            A concise assisted preparation flow. prop prepares the packet; you or your attorney manually log in, sign, pay
-            the government fee and submit. No payment, signature or filing automation.
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Register a trademark
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            An assisted preparation flow. prop collects the application details, flags what is
+            missing, suggests classes and drafts an identification. You or your attorney then log in
+            to USPTO, review, sign, pay the government fee and submit.
           </p>
         </div>
         <DemoBadge />
       </div>
 
-      <ol className="mt-5 flex flex-wrap gap-1.5">
-        {STEPS.map((label, i) => (
-          <li key={label}>
+      <p className="mt-3 rounded-md border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">
+        prop does not log in to USPTO, automate any official form, sign anything, collect payment or
+        submit an application. It is not a law firm and this flow is not legal advice.
+      </p>
+
+      <ol className="mt-5 flex flex-wrap gap-1.5" aria-label="Preparation steps">
+        {STEPS.map((entry, index) => (
+          <li key={entry.id}>
             <button
               type="button"
-              onClick={() => setStep(i)}
+              onClick={() => setStep(index)}
+              aria-current={index === step ? "step" : undefined}
               className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                i === step
+                index === step
                   ? "border-primary bg-accent text-accent-foreground"
-                  : i < step
+                  : index < step
                     ? "border-border bg-card text-foreground"
                     : "border-border bg-surface text-muted-foreground"
               }`}
             >
-              {i + 1}. {label}
+              {index + 1}. {entry.label}
             </button>
           </li>
         ))}
@@ -117,38 +142,73 @@ function RegisterPage() {
       <Panel className="mt-4">
         {step === 0 ? (
           <div className="space-y-4">
-            <SectionHeading title="Proposed mark" hint="Exactly as you intend to use it in commerce." />
-            <div>
-              <Label htmlFor="mark">Mark</Label>
-              <Input id="mark" value={draft.mark} onChange={(e) => set({ mark: e.target.value })} placeholder="e.g. NORTHBOUND" className="mt-1" />
-            </div>
-            <div>
-              <Label>Mark type</Label>
-              <Select value={draft.markType} onValueChange={(v) => set({ markType: v as RegistrationDraft["markType"] })}>
-                <SelectTrigger className="mt-1">
+            <SectionHeading
+              title="Proposed mark"
+              hint="Exactly as you intend to use it in commerce."
+            />
+            <Field id="mark" label="Trademark name or design title">
+              <Input
+                id="mark"
+                value={draft.mark}
+                onChange={(e) => set({ mark: e.target.value })}
+                placeholder="e.g. NORTHBOUND"
+              />
+            </Field>
+            <Field label="Mark type">
+              <Select
+                value={draft.markType}
+                onValueChange={(v) => set({ markType: v as RegistrationDraft["markType"] })}
+              >
+                <SelectTrigger aria-label="Mark type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="standard-character">Standard character (word only)</SelectItem>
                   <SelectItem value="design">Design / logo</SelectItem>
+                  <SelectItem value="sound">Sound mark</SelectItem>
+                  <SelectItem value="trade-dress">Trade dress</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
+            {draft.markType !== "standard-character" ? (
+              <Field
+                id="design"
+                label="Design description"
+                hint="Describe what the drawing shows — required for anything other than a word-only mark."
+              >
+                <Textarea
+                  id="design"
+                  value={draft.designDescription}
+                  onChange={(e) => set({ designDescription: e.target.value })}
+                  placeholder="A stylised compass rose above the word NORTHBOUND in block letters."
+                  className="min-h-20"
+                />
+              </Field>
+            ) : null}
           </div>
         ) : null}
 
         {step === 1 ? (
           <div className="space-y-4">
-            <SectionHeading title="Owner" hint="The legal person or entity that will own the registration." />
-            <div>
-              <Label htmlFor="owner">Owner name</Label>
-              <Input id="owner" value={draft.ownerName} onChange={(e) => set({ ownerName: e.target.value })} placeholder="Legal name" className="mt-1" />
-            </div>
+            <SectionHeading
+              title="Legal owner and contact"
+              hint="The application must be filed by the legal person or entity that owns the mark."
+            />
+            <Field id="owner" label="Legal owner name">
+              <Input
+                id="owner"
+                value={draft.ownerName}
+                onChange={(e) => set({ ownerName: e.target.value })}
+                placeholder="Exact legal name"
+              />
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label>Owner type</Label>
-                <Select value={draft.ownerType} onValueChange={(v) => set({ ownerType: v as RegistrationDraft["ownerType"] })}>
-                  <SelectTrigger className="mt-1">
+              <Field label="Entity type">
+                <Select
+                  value={draft.ownerType}
+                  onValueChange={(v) => set({ ownerType: v as RegistrationDraft["ownerType"] })}
+                >
+                  <SelectTrigger aria-label="Entity type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -156,136 +216,419 @@ function RegisterPage() {
                     <SelectItem value="llc">LLC</SelectItem>
                     <SelectItem value="corporation">Corporation</SelectItem>
                     <SelectItem value="partnership">Partnership</SelectItem>
+                    <SelectItem value="nonprofit">Nonprofit</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-              <div>
-                <Label htmlFor="state">State / country of formation</Label>
-                <Input id="state" value={draft.ownerState} onChange={(e) => set({ ownerState: e.target.value })} placeholder="Delaware, US" className="mt-1" />
-              </div>
+              </Field>
+              <Field
+                id="domicile"
+                label="Domicile"
+                hint="USPTO requires this, and a non-US domicile requires a US-licensed attorney."
+              >
+                <Input
+                  id="domicile"
+                  value={draft.ownerDomicile}
+                  onChange={(e) => set({ ownerDomicile: e.target.value })}
+                  placeholder="Portland, Oregon, US"
+                />
+              </Field>
             </div>
-            <div>
-              <Label htmlFor="email">Contact email</Label>
-              <Input id="email" type="email" value={draft.email} onChange={(e) => set({ email: e.target.value })} placeholder="you@company.com" className="mt-1" />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field id="contact" label="Contact name">
+                <Input
+                  id="contact"
+                  value={draft.contactName}
+                  onChange={(e) => set({ contactName: e.target.value })}
+                  placeholder="Full name"
+                />
+              </Field>
+              <Field id="email" label="Contact email">
+                <Input
+                  id="email"
+                  type="email"
+                  value={draft.email}
+                  onChange={(e) => set({ email: e.target.value })}
+                  placeholder="you@company.com"
+                />
+              </Field>
+              <Field id="phone" label="Contact phone">
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={draft.phone}
+                  onChange={(e) => set({ phone: e.target.value })}
+                  placeholder="+1 555 0100"
+                />
+              </Field>
             </div>
           </div>
         ) : null}
 
         {step === 2 ? (
           <div className="space-y-4">
-            <SectionHeading title="Goods, services and use" hint="Describe what the mark is used on, and whether you are using it yet." />
-            <div>
-              <Label htmlFor="goods">Goods &amp; services</Label>
+            <SectionHeading
+              title="Goods, services and use"
+              hint="What the mark is used on, and whether you are using it yet."
+            />
+            <Field id="goods" label="Goods & services">
               <Textarea
                 id="goods"
                 value={draft.goodsServices}
                 onChange={(e) => set({ goodsServices: e.target.value })}
-                placeholder="e.g. Downloadable mobile application software for tracking shipments"
-                className="mt-1 min-h-24"
+                placeholder="e.g. downloadable mobile application software for tracking shipments"
+                className="min-h-24"
               />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="class">Suggested class (optional)</Label>
-                <Input id="class" value={draft.niceClass} onChange={(e) => set({ niceClass: e.target.value })} placeholder="009" className="mt-1" />
+            </Field>
+
+            {draft.goodsServices.trim().length > 2 ? (
+              <div className="rounded-md border border-border bg-surface p-3">
+                <p className="label-eyebrow">Drafted identification</p>
+                <p className="mt-1 text-sm text-foreground">{draftGoodsAndServices(draft)}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => set({ goodsServices: draftGoodsAndServices(draft) })}
+                >
+                  Use this wording
+                </Button>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  A starting draft to edit — not a filing-ready identification. USPTO may require
+                  different wording.
+                </p>
               </div>
-              <div>
-                <Label>Filing basis</Label>
-                <Select value={draft.basis} onValueChange={(v) => set({ basis: v as RegistrationDraft["basis"] })}>
-                  <SelectTrigger className="mt-1">
+            ) : null}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="class" label="Class">
+                <Input
+                  id="class"
+                  value={draft.niceClass}
+                  onChange={(e) => set({ niceClass: e.target.value })}
+                  placeholder="009"
+                />
+              </Field>
+              <Field label="Filing basis">
+                <Select
+                  value={draft.basis}
+                  onValueChange={(v) => set({ basis: v as RegistrationDraft["basis"] })}
+                >
+                  <SelectTrigger aria-label="Filing basis">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="use">Currently in use in commerce</SelectItem>
-                    <SelectItem value="intent">Intent to use</SelectItem>
+                    <SelectItem value="use">Currently in use in commerce — §1(a)</SelectItem>
+                    <SelectItem value="intent">Intent to use — §1(b)</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
+
+            {suggestions.length ? (
+              <div className="rounded-md border border-border bg-surface p-3">
+                <p className="label-eyebrow">Possible classes</p>
+                <ul className="mt-1.5 space-y-1.5">
+                  {suggestions.map((suggestion) => (
+                    <li key={suggestion.code} className="flex flex-wrap items-center gap-2 text-sm">
+                      <button
+                        type="button"
+                        onClick={() => set({ niceClass: suggestion.code })}
+                        className="rounded border border-border bg-card px-1.5 py-0.5 text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                      >
+                        Class {suggestion.code}
+                      </button>
+                      <span className="text-muted-foreground">{suggestion.title}</span>
+                      <span className="text-xs text-muted-foreground">
+                        (matched: {suggestion.matchedOn.join(", ")})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Keyword suggestions only. Classification is a legal determination — confirm it
+                  before filing.
+                </p>
+              </div>
+            ) : null}
+
             {draft.basis === "use" ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="firstuse">Date of first use</Label>
-                  <Input id="firstuse" type="date" value={draft.firstUseDate} onChange={(e) => set({ firstUseDate: e.target.value })} className="mt-1" />
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="firstuse" label="Date of first use anywhere">
+                    <Input
+                      id="firstuse"
+                      type="date"
+                      value={draft.firstUseAnywhere}
+                      onChange={(e) => set({ firstUseAnywhere: e.target.value })}
+                    />
+                  </Field>
+                  <Field id="firstcommerce" label="Date of first use in commerce">
+                    <Input
+                      id="firstcommerce"
+                      type="date"
+                      value={draft.firstUseInCommerce}
+                      onChange={(e) => set({ firstUseInCommerce: e.target.value })}
+                    />
+                  </Field>
                 </div>
-                <div>
-                  <Label htmlFor="specimen">Specimen description</Label>
+                <Field
+                  id="specimen"
+                  label="Specimen"
+                  hint="Evidence of the mark as actually used — a product page, label or packaging."
+                >
                   <Input
                     id="specimen"
                     value={draft.specimenDescription}
                     onChange={(e) => set({ specimenDescription: e.target.value })}
-                    placeholder="Screenshot of product page showing the mark"
-                    className="mt-1"
+                    placeholder="Screenshot of the product page showing the mark next to a buy button"
                   />
-                </div>
-              </div>
+                </Field>
+              </>
             ) : (
-              <p className="rounded-md bg-surface p-3 text-xs text-muted-foreground">
-                With an intent-to-use basis you file a specimen later, after the mark is in use.
+              <p className="rounded-md bg-surface p-3 text-xs leading-relaxed text-muted-foreground">
+                On an intent-to-use basis you file a specimen and first-use dates later, in a
+                Statement of Use after the mark is in commerce.
               </p>
             )}
           </div>
         ) : null}
 
         {step === 3 ? (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <SectionHeading
-              title="Preliminary research summary"
-              hint="Prepared from the seeded demo dataset. This is not a legal clearance search or an opinion."
+              title="Foreign filings and representation"
+              hint="Only fill these in where they apply."
             />
-            {draft.mark.trim().length < 2 ? (
-              <p className="text-sm text-muted-foreground">Enter a proposed mark in step 1 to see similar demo records.</p>
-            ) : similar.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No similar records found for “{draft.mark}” in the demo dataset. A live search would cover the full register.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {similar.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <Link to="/asset/$assetId" params={{ assetId: a.id }} className="truncate text-foreground hover:text-primary hover:underline">
-                      {a.title}
-                    </Link>
-                    <span className="num shrink-0 text-xs text-muted-foreground">
-                      {a.status} · {a.jurisdiction}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning-foreground">
-              prop does not assess legal risk or likelihood of confusion. Have an attorney review conflicts before filing.
-            </p>
+
+            <div className="rounded-md border border-border p-3">
+              <label className="flex items-start gap-2.5">
+                <Checkbox
+                  checked={draft.hasForeignFiling}
+                  onCheckedChange={(checked) => set({ hasForeignFiling: checked === true })}
+                  className="mt-0.5"
+                />
+                <span className="text-sm text-foreground">
+                  I am claiming a foreign application or registration
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    A §44(d) priority claim or §44(e) registration basis must identify the foreign
+                    filing.
+                  </span>
+                </span>
+              </label>
+
+              {draft.hasForeignFiling ? (
+                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                  <Field id="fj" label="Jurisdiction">
+                    <Input
+                      id="fj"
+                      value={draft.foreignJurisdiction}
+                      onChange={(e) => set({ foreignJurisdiction: e.target.value })}
+                      placeholder="European Union"
+                    />
+                  </Field>
+                  <Field id="fa" label="Application / registration number">
+                    <Input
+                      id="fa"
+                      value={draft.foreignApplicationNumber}
+                      onChange={(e) => set({ foreignApplicationNumber: e.target.value })}
+                    />
+                  </Field>
+                  <Field id="fd" label="Filed on">
+                    <Input
+                      id="fd"
+                      type="date"
+                      value={draft.foreignFilingDate}
+                      onChange={(e) => set({ foreignFilingDate: e.target.value })}
+                    />
+                  </Field>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="rounded-md border border-border p-3">
+              <label className="flex items-start gap-2.5">
+                <Checkbox
+                  checked={draft.isRepresented}
+                  onCheckedChange={(checked) => set({ isRepresented: checked === true })}
+                  className="mt-0.5"
+                />
+                <span className="text-sm text-foreground">
+                  I am represented by an attorney
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    Required for applicants domiciled outside the United States.
+                  </span>
+                </span>
+              </label>
+
+              {draft.isRepresented ? (
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <Field id="an" label="Attorney name">
+                    <Input
+                      id="an"
+                      value={draft.attorneyName}
+                      onChange={(e) => set({ attorneyName: e.target.value })}
+                    />
+                  </Field>
+                  <Field id="af" label="Firm">
+                    <Input
+                      id="af"
+                      value={draft.attorneyFirm}
+                      onChange={(e) => set({ attorneyFirm: e.target.value })}
+                    />
+                  </Field>
+                  <Field id="ae" label="Attorney email">
+                    <Input
+                      id="ae"
+                      type="email"
+                      value={draft.attorneyEmail}
+                      onChange={(e) => set({ attorneyEmail: e.target.value })}
+                    />
+                  </Field>
+                  <Field id="ab" label="Bar / licensing state">
+                    <Input
+                      id="ab"
+                      value={draft.attorneyBarState}
+                      onChange={(e) => set({ attorneyBarState: e.target.value })}
+                    />
+                  </Field>
+                </div>
+              ) : null}
+            </div>
           </div>
         ) : null}
 
         {step === 4 ? (
           <div className="space-y-4">
-            <SectionHeading title="Application preparation packet" hint="Review, download, then file manually." />
+            <SectionHeading
+              title="Preliminary research summary"
+              hint="Prepared from the seeded demo dataset. Not a clearance search and not an opinion."
+            />
+            {draft.mark.trim().length < 2 ? (
+              <p className="text-sm text-muted-foreground">
+                Enter a proposed mark in step 1 to see similar demo records.
+              </p>
+            ) : similar.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No similar records for “{draft.mark}” in the demo dataset. A live search would cover
+                the full register.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {similar.map((asset) => (
+                  <li
+                    key={asset.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"
+                  >
+                    <Link
+                      to="/asset/$assetId"
+                      params={{ assetId: asset.id }}
+                      className="text-foreground hover:text-primary hover:underline"
+                    >
+                      {asset.title}
+                    </Link>
+                    <span className="num text-xs text-muted-foreground">
+                      {asset.status} · {asset.jurisdiction} · class{" "}
+                      {(asset.niceClasses ?? []).join(", ") || "—"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
+              prop does not assess legal risk, registrability or likelihood of confusion. Have an
+              attorney review potential conflicts before filing.
+            </p>
+          </div>
+        ) : null}
+
+        {step === 5 ? (
+          <div className="space-y-4">
+            <SectionHeading
+              title="Application preparation packet"
+              hint="Review, download, then file manually."
+            />
+
+            {missing.length ? (
+              <div className="rounded-md border border-warning/40 bg-warning/10 p-3">
+                <p className="text-sm font-medium text-warning-foreground">
+                  {missing.length} item{missing.length === 1 ? "" : "s"} still missing
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {missing.map((item) => (
+                    <li
+                      key={item.field}
+                      className="text-xs leading-relaxed text-warning-foreground"
+                    >
+                      <span className="font-medium">{item.label}</span> — {item.why}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="rounded-md border border-positive/30 bg-positive/10 p-3 text-sm text-positive">
+                Every field this flow checks has an answer. An attorney should still review before
+                anything is filed.
+              </p>
+            )}
+
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-              {[
-                ["Mark", draft.mark || "—"],
-                ["Mark type", draft.markType],
-                ["Owner", draft.ownerName || "—"],
-                ["Owner type", draft.ownerType],
-                ["Formation", draft.ownerState || "—"],
-                ["Goods & services", draft.goodsServices || "—"],
-                ["Class", draft.niceClass || "—"],
-                ["Basis", draft.basis === "use" ? "In use (1(a))" : "Intent to use (1(b))"],
-                ["First use", draft.firstUseDate || "n/a"],
-                ["Specimen", draft.specimenDescription || "—"],
-                ["Contact", draft.email || "—"],
-              ].map(([k, v]) => (
-                <div key={k} className="border-b border-border py-1.5">
-                  <dt className="label-eyebrow">{k}</dt>
-                  <dd className="mt-0.5 text-sm text-foreground">{v}</dd>
+              {(
+                [
+                  ["Mark", draft.mark],
+                  ["Mark type", draft.markType],
+                  ["Design description", draft.designDescription],
+                  ["Legal owner", draft.ownerName],
+                  ["Entity type", draft.ownerType],
+                  ["Domicile", draft.ownerDomicile],
+                  [
+                    "Contact",
+                    [draft.contactName, draft.email, draft.phone].filter(Boolean).join(" · "),
+                  ],
+                  ["Goods & services", draft.goodsServices],
+                  ["Class", draft.niceClass],
+                  ["Basis", draft.basis === "use" ? "In use — §1(a)" : "Intent to use — §1(b)"],
+                  ["First use anywhere", draft.firstUseAnywhere],
+                  ["First use in commerce", draft.firstUseInCommerce],
+                  ["Specimen", draft.specimenDescription],
+                  [
+                    "Foreign filing",
+                    draft.hasForeignFiling
+                      ? [
+                          draft.foreignJurisdiction,
+                          draft.foreignApplicationNumber,
+                          draft.foreignFilingDate,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : "None claimed",
+                  ],
+                  [
+                    "Representation",
+                    draft.isRepresented
+                      ? [draft.attorneyName, draft.attorneyFirm, draft.attorneyBarState]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : "Not represented",
+                  ],
+                ] as const
+              ).map(([key, value]) => (
+                <div key={key} className="border-b border-border py-1.5">
+                  <dt className="label-eyebrow">{key}</dt>
+                  <dd className="mt-0.5 break-words text-sm text-foreground">{value || "—"}</dd>
                 </div>
               ))}
             </dl>
+
             <p className="rounded-md border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">
-              You or your attorney manually log in to USPTO, sign the declaration, pay the government filing fee and submit
-              the application. prop does not handle payment, signatures, or submission, and this packet is not legal advice.
+              <strong className="font-semibold text-foreground">
+                How filing actually happens.
+              </strong>{" "}
+              You or your attorney log in to the USPTO Trademark Center yourselves, re-enter and
+              review every value, sign the declaration under penalty of perjury, pay the government
+              filing fee and submit. prop has no USPTO account, no form automation, no signature
+              capability and no payment handling, and it does not refer you to attorneys.
             </p>
+
             <div className="flex flex-wrap gap-2">
               <Button onClick={downloadPacket}>Download packet</Button>
               <Button asChild variant="outline">
@@ -296,8 +639,9 @@ function RegisterPage() {
               <Button
                 variant="outline"
                 onClick={() =>
-                  toast("Attorney handoff prepared", {
-                    description: "Download the packet and send it to your attorney — prop does not submit anything for you.",
+                  toast("Ready for your attorney", {
+                    description:
+                      "Download the packet and send it to an attorney you choose. prop does not submit anything and does not maintain an attorney marketplace.",
                   })
                 }
               >
@@ -308,13 +652,18 @@ function RegisterPage() {
         ) : null}
 
         <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
-          <Button variant="ghost" size="sm" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            disabled={step === 0}
+          >
             Back
           </Button>
           <Button
             size="sm"
             onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
-            disabled={step === STEPS.length - 1 || !canAdvance}
+            disabled={step === STEPS.length - 1}
           >
             Continue
           </Button>
