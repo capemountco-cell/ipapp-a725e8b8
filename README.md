@@ -76,6 +76,51 @@ records, never hand-authored — so a stated conflict always has records behind 
 Totals, charts, filters and CSV exports reconcile exactly; `bun run test`
 asserts this for every entity in the dataset.
 
+## Brand assets
+
+Everything in `public/` is generated from two checked-in sources, so the mark
+and the link-preview card can never drift from the product's design tokens:
+
+| Source                 | Produces                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `public/favicon.svg`   | `favicon.ico` (16/32/48), `favicon-96.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` |
+| `scripts/og-card.html` | `og.png` — the 1200×630 Open Graph / X card                                                                                 |
+
+The mark is a geometric lowercase **p**, drawn as vector geometry rather than
+set in a typeface so it needs no font at any size. Colours are the resolved
+sRGB values of the design tokens in `src/styles.css` (`#3755b1` indigo primary,
+`#fdfdfe` background).
+
+Regenerate after editing either source:
+
+```sh
+bun add -d playwright && bunx playwright install chromium
+node scripts/generate-assets.mjs
+```
+
+Playwright is deliberately not a `package.json` dependency — it is only needed
+to regenerate assets, never to build or run the app. The outputs are committed,
+so a normal checkout needs nothing extra. `scripts/brand-assets.test.ts` guards
+the results and runs as part of `bun run test`.
+
+### Absolute URLs for link previews
+
+X/Twitter and LinkedIn want an **absolute** `og:image`, and the deploy origin
+is not known at build time. Set `VITE_SITE_URL` (no trailing slash) in the
+deployment environment:
+
+```sh
+VITE_SITE_URL=https://your-domain.example
+```
+
+Without it, `og:image`, `twitter:image` and `og:url` fall back to root-relative
+paths, which most — but not all — crawlers resolve. Everything else (favicons,
+touch icon, manifest, theme colours) works either way.
+
+The card carries no figures. Every number in prop is demo data, and a share
+card cannot show its own "demo data" context the way a screen can, so it states
+capabilities only.
+
 ## Integrations
 
 ### Current adapter

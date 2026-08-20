@@ -72,35 +72,63 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const TITLE = "prop — research and quantify intellectual property";
+const DESCRIPTION =
+  "Search a company, brand, product, trademark or patent and get a normalized, quantified IP profile where every number is traceable to the records behind it.";
+
+/**
+ * Crawlers do not execute JavaScript and several (X/Twitter, LinkedIn) require
+ * an ABSOLUTE og:image URL. The deploy origin is not known at build time, so
+ * set VITE_SITE_URL (no trailing slash) in the deployment environment to emit
+ * absolute URLs. Without it these fall back to root-relative paths, which most
+ * — but not all — crawlers resolve. See README § Brand assets.
+ */
+const SITE_URL = (import.meta.env["VITE_SITE_URL"] ?? "").replace(/\/$/, "");
+const absolute = (path: string) => `${SITE_URL}${path}`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "prop — research and quantify intellectual property" },
-      {
-        name: "description",
-        content:
-          "Search a company, brand, product, trademark or patent and get a quantified IP profile with clickable supporting evidence.",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
       { name: "author", content: "prop" },
+
+      { name: "apple-mobile-web-app-title", content: "prop" },
+
       { property: "og:site_name", content: "prop" },
-      { property: "og:title", content: "prop — research and quantify intellectual property" },
-      {
-        property: "og:description",
-        content:
-          "Search a company, brand, product, trademark or patent and get a quantified IP profile with clickable supporting evidence.",
-      },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en" },
+      ...(SITE_URL ? [{ property: "og:url", content: SITE_URL }] : []),
+      { property: "og:image", content: absolute("/og.png") },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "prop — research and quantify intellectual property",
+      },
+
+      // summary_large_image requires an image; without one the card renders bare.
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "prop — research and quantify intellectual property" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
+      { name: "twitter:image", content: absolute("/og.png") },
+      {
+        name: "twitter:image:alt",
+        content: "prop — research and quantify intellectual property",
+      },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "stylesheet", href: appCss },
+      // SVG first for browsers that support it; .ico is the universal fallback.
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -113,6 +141,14 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        {/*
+          Both theme-colors are written here rather than through `head.meta`:
+          route meta is deduplicated by `name`, which collapses the two
+          media-scoped tags into one and leaves light-mode browsers wearing the
+          dark chrome colour.
+        */}
+        <meta name="theme-color" content="#fdfdfe" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0d0f15" media="(prefers-color-scheme: dark)" />
         <HeadContent />
       </head>
       <body>

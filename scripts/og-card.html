@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+  Source for public/og.png — the 1200x630 link-preview card.
+
+  Rendered to PNG by scripts/generate-assets.mjs. Colours are the resolved
+  sRGB values of the design tokens in src/styles.css, and the type stack is the
+  same system stack the app itself uses, so the card matches the
+  product rather than introducing a second visual language.
+
+  Deliberately carries NO figures. Every number in prop is demo data, and a
+  share card cannot show its own "demo data" context the way a screen can, so
+  the card states capabilities only — never counts.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --background: #fdfdfe;
+        --foreground: #11141a;
+        --surface: #f5f6f8;
+        --muted-foreground: #656971;
+        --border: #e2e4e7;
+        --primary: #3755b1;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 76px 80px 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          ui-sans-serif,
+          -apple-system,
+          "Segoe UI",
+          Helvetica,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .lockup {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .mark {
+        width: 76px;
+        height: 76px;
+      }
+
+      .wordmark {
+        font-size: 68px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      h1 {
+        margin-top: 52px;
+        max-width: 21ch;
+        font-size: 54px;
+        font-weight: 700;
+        letter-spacing: -0.028em;
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+
+      p {
+        margin-top: 22px;
+        max-width: 46ch;
+        font-size: 25px;
+        line-height: 1.45;
+        color: var(--muted-foreground);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: auto;
+        margin-bottom: 46px;
+      }
+
+      .chip {
+        padding: 10px 18px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        font-size: 20px;
+        color: var(--muted-foreground);
+      }
+
+      /* Restrained indigo accent, the one brand colour, as a base rule. */
+      .rule {
+        height: 8px;
+        margin: 0 -80px;
+        background: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="lockup">
+        <svg class="mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="13" fill="#3755b1" />
+          <g fill="none" stroke="#fdfdfe" stroke-width="8">
+            <path d="M21 12V52" />
+            <circle cx="32" cy="27" r="11" />
+          </g>
+        </svg>
+        <span class="wordmark">prop</span>
+      </div>
+
+      <h1>Research and quantify intellectual property.</h1>
+      <p>
+        Search a company, brand, product, trademark or patent. Every number is traceable to the
+        records behind it.
+      </p>
+    </div>
+
+    <div>
+      <div class="chips">
+        <span class="chip">Trademark records</span>
+        <span class="chip">Patent records &amp; families</span>
+        <span class="chip">Recorded ownership</span>
+        <span class="chip">Assignment chains</span>
+        <span class="chip">Jurisdictions</span>
+        <span class="chip">Register status</span>
+      </div>
+      <div class="rule"></div>
+    </div>
+  </body>
+</html>

@@ -184,6 +184,30 @@ states everywhere. Reduced motion is honoured globally in `styles.css`.
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
 
+## Brand assets
+
+`public/` is generated, not hand-drawn. Sources: `public/favicon.svg` (the
+mark) and `scripts/og-card.html` (the 1200×630 share card). Regenerate with
+`node scripts/generate-assets.mjs` after installing playwright ad-hoc; it is
+not a `package.json` dependency. `scripts/brand-assets.test.ts` guards the
+output and runs with `bun run test`.
+
+- The mark is a geometric lowercase **p** — vector geometry, no font
+  dependency. Its bowl is 75% of the stem height; that ratio is what reads as
+  lowercase rather than a capital. Keep it.
+- Colours are the resolved sRGB values of the tokens in `styles.css`
+  (`#3755b1`, `#fdfdfe`). Re-resolve rather than eyeballing if the tokens move.
+- **`favicon.svg` is XML: a comment may never contain a double hyphen.** Naming
+  a CSS custom property in a comment breaks the file for every browser while
+  still rasterising fine when inlined into HTML, so the breakage is silent. A
+  test covers this.
+- Two `theme-color` tags live directly in `RootShell`'s `<head>`, not in
+  `head.meta` — route meta is deduplicated by `name`, which would collapse the
+  light and dark variants into one.
+- The share card carries **no figures**. Every number here is demo data and a
+  card cannot show its own demo context, so it states capabilities only.
+- Set `VITE_SITE_URL` in the deploy environment for absolute `og:image` URLs.
+
 ## Housekeeping
 
 - `.lovable/project.json` and the `AGENTS.md` Lovable block are synchronization

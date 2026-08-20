@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="prop">
+  <title>prop</title>
+  <!--
+    prop app mark: a geometric lowercase "p", the wordmark reduced to one
+    letterform so it still reads at 16px. Drawn as vector geometry rather than
+    set in a typeface, so it renders identically everywhere with no font
+    dependency.
+
+    Colours are the resolved sRGB values of the design tokens in
+    src/styles.css: #3755b1 is the indigo primary, #fdfdfe the background.
+
+    Geometry on a 64 unit grid: stroke weight 8, bowl outer radius 15, stem
+    left edge aligned to the bowl left edge at x=17, glyph bounding box
+    x 17 to 47 and y 12 to 52, optically centred.
+
+    The bowl is 75% of the stem height. That ratio is what reads as a lowercase
+    "p" rather than a capital, whose bowl stops around half way down its stem.
+    Keep it if you edit the geometry.
+
+    NOTE: this is XML, so a comment may never contain a double hyphen. Writing
+    CSS custom properties here by name breaks the file for every strict parser
+    (browsers refuse to render it) while still rasterising fine when inlined
+    into HTML, which makes the breakage easy to miss.
+  -->
+  <rect width="64" height="64" rx="13" fill="#3755b1" />
+  <g fill="none" stroke="#fdfdfe" stroke-width="8">
+    <!-- stem: x-height down through a short descender -->
+    <path d="M21 12V52" />
+    <!-- bowl -->
+    <circle cx="32" cy="27" r="11" />
+  </g>
+</svg>
