@@ -82,6 +82,19 @@ function metricDefs(profile: IpProfile): MetricDef[] {
       hint: "Abandoned, cancelled or expired",
       filter: { status: "inactive" },
     },
+    // Shown only when it happens. A permanent "0 undetermined" card would be
+    // clutter; a non-zero one is a fact the reader needs.
+    ...(m.undetermined > 0
+      ? [
+          {
+            key: "undetermined",
+            label: "Status undetermined",
+            value: m.undetermined,
+            hint: "Register status could not be resolved — not counted as inactive",
+            filter: { status: "undetermined" as const },
+          },
+        ]
+      : []),
     {
       key: "jurisdictions",
       label: "Jurisdictions",

@@ -163,9 +163,16 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
         bucket === "active" && "border-positive/30 bg-positive/10 text-positive",
         bucket === "pending" && "border-warning/35 bg-warning/10 text-warning-foreground",
         bucket === "inactive" && "border-border-strong bg-muted text-muted-foreground",
+        // Dashed, not grey: "we could not tell" must not look like "dead".
+        bucket === "undetermined" &&
+          "border-dashed border-border-strong bg-surface text-foreground",
         className,
       )}
-      title={`Normalized status: ${status} (${bucket})`}
+      title={
+        bucket === "undetermined"
+          ? `Register status could not be resolved (${status})`
+          : `Normalized status: ${status} (${bucket})`
+      }
     >
       <span
         aria-hidden
@@ -174,9 +181,10 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
           bucket === "active" && "bg-positive",
           bucket === "pending" && "bg-warning",
           bucket === "inactive" && "bg-muted-foreground",
+          bucket === "undetermined" && "bg-border-strong",
         )}
       />
-      {status}
+      {status === "unknown" ? "status undetermined" : status}
     </span>
   );
 }

@@ -33,12 +33,14 @@ import {
   statusDistribution,
   typeDistribution,
 } from "../quantify";
+import { TRADEMARK_LIMITS, fetchTrademarkPortfolio } from "./tm-vendor.server";
+import type { TrademarkPortfolio } from "./tm-vendor.server";
 import {
   fetchApplicantPortfolio,
   fetchAssignments,
   resolveApplicants,
 } from "./uspto-patents.server";
-import { UNCHECKED_ASSET_TYPES, applicantKeyFromEntityId, isLiveEntityId } from "./uspto-patents";
+import { applicantKeyFromEntityId, isLiveEntityId } from "./uspto-patents";
 
 const LIVE_REGISTERS: Register[] = [
   {
@@ -52,6 +54,12 @@ const LIVE_REGISTERS: Register[] = [
     label: "USPTO Assignment Search",
     authority: "United States Patent and Trademark Office",
     searchUrl: "https://assignment.uspto.gov/",
+  },
+  {
+    id: "uspto-tsdr",
+    label: "USPTO Trademark Register",
+    authority: "United States Patent and Trademark Office",
+    searchUrl: "https://tsdr.uspto.gov/",
   },
 ];
 
@@ -95,19 +103,76 @@ function coverageNotes(input: {
   retrieved: number;
   skipped: number;
   assignmentsUnchecked: number;
+  trademarks: TrademarkPortfolio | undefined;
 }): Discrepancy[] {
   const notes: Discrepancy[] = [];
+  const tm = input.trademarks;
 
-  notes.push({
-    id: "live-coverage-trademarks",
-    kind: "coverage",
-    severity: "warning",
-    summary: "Trademarks were not searched",
-    detail:
-      "USPTO publishes no API that lists a company's trademarks from an owner name, so this profile covers US patent applications only. A trademark count of zero here means not checked, not none.",
-    // Portfolio-level: these describe the whole retrieval, not one record.
-    assetIds: [],
-  });
+  if (!tm) {
+    notes.push({
+      id: "live-coverage-trademarks",
+      kind: "coverage",
+      severity: "warning",
+      summary: "Trademarks were not searched",
+      detail:
+        "The trademark index could not be reached, so this profile covers US patent applications only. A trademark count of zero here means not checked, not none.",
+      // Portfolio-level: these describe the whole retrieval, not one record.
+      assetIds: [],
+    });
+  } else {
+    notes.push({
+      id: "live-coverage-trademark-source",
+      kind: "coverage",
+      severity: "info",
+      summary: "Trademarks found through a third-party index",
+      detail:
+        "USPTO publishes no API that lists a company's marks from an owner name, so trademark discovery runs against a third-party index of the USPTO register rather than the register's own search. Each mark links to TSDR, where it can be verified by serial number. Completeness depends on that index, so the trademark count is a floor rather than a guaranteed total.",
+      assetIds: [],
+    });
+
+    if (tm.otherOwners > 0) {
+      notes.push({
+        id: "live-coverage-trademark-owners",
+        kind: "coverage",
+        severity: "info",
+        summary: "Marks held by similarly-named companies excluded",
+        detail: `The index matches owner names as substrings, so ${tm.otherOwners} other owner${tm.otherOwners === 1 ? "" : "s"} matched this search and ${tm.otherOwners === 1 ? "was" : "were"} excluded: ${tm.otherOwnerNames.join(", ")}. prop never combines unrelated entities.`,
+        assetIds: [],
+      });
+    }
+
+    if (tm.unresolvedStatuses > 0) {
+      notes.push({
+        id: "live-coverage-trademark-status",
+        kind: "coverage",
+        severity: "info",
+        summary: "Some trademark statuses could not be resolved",
+        detail: `${tm.unresolvedStatuses} mark${tm.unresolvedStatuses === 1 ? "" : "s"} carry a USPTO status code prop does not recognise. ${tm.unresolvedStatuses === 1 ? "It is" : "They are"} counted as status undetermined rather than assumed inactive — an unrecognised code says nothing about whether the right is alive.`,
+        assetIds: [],
+      });
+    }
+
+    if (tm.truncated) {
+      notes.push({
+        id: "live-coverage-trademark-truncated",
+        kind: "coverage",
+        severity: "warning",
+        summary: "Trademark list truncated",
+        detail: `The index reports ${tm.totalMatched} marks for this owner name; the first ${TRADEMARK_LIMITS.marks} were retrieved. Totals describe the retrieved set only.`,
+        assetIds: [],
+      });
+    }
+
+    notes.push({
+      id: "live-coverage-trademark-dates",
+      kind: "coverage",
+      severity: "info",
+      summary: "Trademark filing dates unavailable",
+      detail:
+        "The trademark index publishes a status date but no filing date, so marks are absent from the filing-activity timeline and reduce field completeness. A filing date is never derived from a serial number.",
+      assetIds: [],
+    });
+  }
 
   if (input.truncated) {
     notes.push({
@@ -126,9 +191,20 @@ function coverageNotes(input: {
       id: "live-coverage-skipped",
       kind: "coverage",
       severity: "info",
-      summary: "Incomplete rows excluded",
-      detail: `${input.skipped} register row${input.skipped === 1 ? "" : "s"} lacked an application number, title, applicant or filing date and were excluded rather than counted with guessed values.`,
+      summary: "Incomplete patent rows excluded",
+      detail: `${input.skipped} patent row${input.skipped === 1 ? "" : "s"} lacked an application number, title, applicant or filing date and ${input.skipped === 1 ? "was" : "were"} excluded rather than counted with guessed values.`,
       // Portfolio-level: these describe the whole retrieval, not one record.
+      assetIds: [],
+    });
+  }
+
+  if (tm && tm.skipped > 0) {
+    notes.push({
+      id: "live-coverage-trademark-skipped",
+      kind: "coverage",
+      severity: "info",
+      summary: "Incomplete trademark rows excluded",
+      detail: `${tm.skipped} trademark row${tm.skipped === 1 ? "" : "s"} lacked a serial number, mark text or owner name and ${tm.skipped === 1 ? "was" : "were"} excluded rather than counted with guessed values.`,
       assetIds: [],
     });
   }
@@ -160,11 +236,29 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
   const portfolio = await fetchApplicantPortfolio(entityId, retrievedAt);
   if (portfolio.records.length === 0) return undefined;
 
-  const owners = deriveOwners(portfolio.records);
-  const { assignments: fetched, unchecked } = await fetchAssignments(portfolio.records);
+  const patentOwners = deriveOwners(portfolio.records);
+  const applicantName = patentOwners[0]?.name ?? applicantKeyFromEntityId(entityId);
+  const ownerKey = normalizeOwnerName(applicantName);
+
+  // Trademarks come from a different source than patents, so a failure there
+  // must degrade the profile rather than fail it — a missing trademark search
+  // is reported as unchecked, which is exactly what it is.
+  const [assignmentResult, trademarks] = await Promise.all([
+    fetchAssignments(portfolio.records),
+    fetchTrademarkPortfolio({ entityId, displayName: applicantName, ownerKey, retrievedAt }).catch(
+      (error: unknown) => {
+        console.error("trademark index search failed", error);
+        return undefined;
+      },
+    ),
+  ]);
+
+  const { assignments: fetched, unchecked } = assignmentResult;
+  const sourceRecords = [...portfolio.records, ...(trademarks?.records ?? [])];
+  const owners = deriveOwners(sourceRecords);
 
   const canonical = canonicalize({
-    sourceRecords: portfolio.records,
+    sourceRecords,
     owners,
     assignments: fetched,
   });
@@ -174,7 +268,7 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     .filter((a) => a.assetIds.length > 0)
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
 
-  const displayName = owners[0]?.name ?? applicantKeyFromEntityId(entityId);
+  const displayName = applicantName;
   const entity: Entity = {
     id: entityId,
     displayName,
@@ -186,13 +280,15 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
       .filter((value, index, all) => all.indexOf(value) === index && value !== displayName)
       .map((value) => ({ value, kind: "legal" as const })),
     relationships: [],
-    summary: `Recorded as applicant on ${portfolio.totalAvailable} US patent application${portfolio.totalAvailable === 1 ? "" : "s"}.`,
+    summary: trademarks?.records.length
+      ? `Recorded as applicant on ${portfolio.totalAvailable} US patent application${portfolio.totalAvailable === 1 ? "" : "s"} and as owner of ${trademarks.records.length} US trademark record${trademarks.records.length === 1 ? "" : "s"}.`
+      : `Recorded as applicant on ${portfolio.totalAvailable} US patent application${portfolio.totalAvailable === 1 ? "" : "s"}.`,
     ownerIds: owners.map((o) => o.id),
     memberEntityIds: [],
   };
 
-  const provenance = summarizeProvenance(portfolio.records);
-  const registerIds = new Set<Register["id"]>(portfolio.records.map((r) => r.register));
+  const provenance = summarizeProvenance(sourceRecords);
+  const registerIds = new Set<Register["id"]>(sourceRecords.map((r) => r.register));
   if (assignments.length) registerIds.add("uspto-assignments");
   const registers = LIVE_REGISTERS.filter((r) => registerIds.has(r.id));
 
@@ -200,7 +296,7 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     entity,
     owners,
     assets,
-    sourceRecords: portfolio.records,
+    sourceRecords,
     assignments,
     families: [],
     registers,
@@ -212,10 +308,11 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
         retrieved: portfolio.records.length,
         skipped: portfolio.skipped,
         assignmentsUnchecked: unchecked,
+        trademarks,
       }),
     ],
     metrics: computeMetrics(assets, {
-      sourceRecords: portfolio.records.length,
+      sourceRecords: sourceRecords.length,
       deduplicatedRecords: canonical.deduplicatedRecords,
     }),
     filingTrend: filingTrend(assets),
@@ -227,9 +324,9 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     coverage: coverage(assets, registers),
     lastCheckedAt: retrievedAt,
     provenance,
-    // Without this the profile would headline "Trademarks 0" for a register
-    // that was never searched.
-    uncheckedAssetTypes: UNCHECKED_ASSET_TYPES,
+    // Only when the trademark search genuinely did not run. With it working,
+    // a zero is a real zero and must be shown as one.
+    uncheckedAssetTypes: trademarks ? [] : ["trademark"],
     isDemo: provenance.mode === "demo",
   };
 }

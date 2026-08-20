@@ -91,12 +91,16 @@ function statusEventsFor(records: SourceRecord[]): StatusEvent[] {
   const add = (event: StatusEvent) => events.set(`${event.at}|${event.code}`, event);
 
   for (const record of records) {
-    add({
-      id: `${record.id}-filed`,
-      at: record.filingDate,
-      code: "APPLICATION FILED",
-      description: `Application entered the ${normalizeJurisdiction(record.nativeJurisdiction)} register.`,
-    });
+    // A filing event with no date cannot be placed on a timeline; the record's
+    // absent filing date is already reported by the completeness metric.
+    if (record.filingDate) {
+      add({
+        id: `${record.id}-filed`,
+        at: record.filingDate,
+        code: "APPLICATION FILED",
+        description: `Application entered the ${normalizeJurisdiction(record.nativeJurisdiction)} register.`,
+      });
+    }
 
     if (record.registrationDate) {
       add({
@@ -198,7 +202,8 @@ export function canonicalize(input: CanonicalizeInput): CanonicalizeResult {
 
     const firstFiled = group.records
       .map((r) => r.filingDate)
-      .sort((a, b) => a.localeCompare(b))[0]!;
+      .filter((date): date is string => !!date)
+      .sort((a, b) => a.localeCompare(b))[0];
     const registrationDate = ranked.find((r) => r.registrationDate)?.registrationDate;
     const priorityDate = ranked.find((r) => r.priorityDate)?.priorityDate;
     const foreignPriority = ranked.find((r) => r.foreignPriority)?.foreignPriority;
@@ -238,7 +243,8 @@ export function canonicalize(input: CanonicalizeInput): CanonicalizeResult {
       publicationNumber: ranked.find((r) => r.publicationNumber)?.publicationNumber,
       authoritativeIdentifier: group.identifier,
       filingDate: firstFiled,
-      filingYear: Number(firstFiled.slice(0, 4)),
+      // Undefined rather than NaN or 0 — a year nobody published is not a year.
+      filingYear: firstFiled ? Number(firstFiled.slice(0, 4)) : undefined,
       registrationDate,
       priorityDate,
       niceClasses: niceClasses.length ? niceClasses : undefined,

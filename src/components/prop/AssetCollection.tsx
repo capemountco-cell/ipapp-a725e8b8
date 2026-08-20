@@ -84,7 +84,9 @@ export function AssetCollection({
   fromEntityId,
 }: Props) {
   const jurisdictions = [...new Set(assets.map((a) => a.jurisdiction))].sort();
-  const years = [...new Set(assets.map((a) => a.filingYear))].sort((a, b) => b - a);
+  const years = [
+    ...new Set(assets.map((a) => a.filingYear).filter((y): y is number => y !== undefined)),
+  ].sort((a, b) => b - a);
   const classifications = [...new Set(assets.flatMap(classesOf))].sort();
   const hasUnresolved = assets.some((a) => !a.recordedOwnerId);
 
@@ -126,6 +128,11 @@ export function AssetCollection({
               { value: "active", label: "Active" },
               { value: "pending", label: "Pending" },
               { value: "inactive", label: "Inactive" },
+              // Offered only when some asset actually has it, so the filter
+              // never promises rows it cannot return.
+              ...(assets.some((a) => a.statusBucket === "undetermined")
+                ? [{ value: "undetermined", label: "Status undetermined" }]
+                : []),
             ]}
           />
           <FilterSelect

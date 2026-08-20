@@ -66,7 +66,9 @@ export const bucketForStatus = (status: AssetStatus): StatusBucket => {
     case "cancelled":
       return "inactive";
     case "unknown":
-      return "inactive";
+      // NOT inactive. A status we could not resolve says nothing about whether
+      // the right is alive, and guessing "dead" is the costlier error.
+      return "undetermined";
   }
 };
 

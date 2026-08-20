@@ -180,13 +180,13 @@ which needs a USPTO.gov account with MFA. The legacy Developer Hub was
 Verified by probing the live endpoints — a `401` means the route exists and
 needs a key, a `403 Missing Authentication Token` means there is no such route.
 
-| Port                          | Status                 | Endpoint                                                                                  |
-| ----------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
-| `PatentSearchPort`            | ✅ **implemented**     | `POST api.uspto.gov/api/v1/patent/applications/search`, queried by applicant name         |
-| `AssignmentSearchPort`        | ✅ **implemented**     | `GET api.uspto.gov/api/v1/patent/applications/{id}/assignment` — one call per application |
-| `EntityResolutionPort`        | ✅ **implemented**     | The same search endpoint's `firstApplicantName` facet, grouped by owner key               |
-| `TrademarkSearchPort`         | ⚠️ **no official API** | See below                                                                                 |
-| `InternationalEnrichmentPort` | ❌ not started         | EUIPO needs registered credentials; WIPO's bulk interface is licence-gated                |
+| Port                          | Status             | Endpoint                                                                                  |
+| ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| `PatentSearchPort`            | ✅ **implemented** | `POST api.uspto.gov/api/v1/patent/applications/search`, queried by applicant name         |
+| `AssignmentSearchPort`        | ✅ **implemented** | `GET api.uspto.gov/api/v1/patent/applications/{id}/assignment` — one call per application |
+| `EntityResolutionPort`        | ✅ **implemented** | The same search endpoint's `firstApplicantName` facet, grouped by owner key               |
+| `TrademarkSearchPort`         | ✅ **implemented** | Third-party index of the USPTO trademark register, searched by owner name                 |
+| `InternationalEnrichmentPort` | ❌ not started     | EUIPO needs registered credentials; WIPO's bulk interface is licence-gated                |
 
 Entity resolution uses the register's own facet counts rather than a third-party
 business directory, so candidates are ranked by who actually holds patents. It
@@ -216,11 +216,33 @@ needs one of:
    assignment, so it is a biased subset, not a portfolio.
 3. **A third-party wrapper** — paid, with licensing and quality to assess.
 
-Until one is chosen, trademark records stay seeded, and the app says so on
-screen rather than only in this file. On a live profile the research activity
-marks the trademark step **Not checked** rather than "0 found", and a coverage
-note on the profile states that a trademark count of zero there means _not
-checked_, not _none_. The same applies to the international step.
+prop takes route 3, with a verification story that makes it defensible. The
+index returns candidate marks by owner name; every one carries its USPTO serial
+number and links to TSDR, where anyone can check it against the official
+register. What that buys and what it costs:
+
+- **Owner filtering is prop's, not the vendor's.** The index matches owner names
+  as substrings, so searching `halcyon tech` returns _Halcyon Technologies, LLC_
+  too. Rows are kept only when their own owner string normalizes to the same key
+  as the entity being researched, and the profile states how many were excluded
+  and who they belonged to.
+- **Status comes from the numeric code, never the wording.** See
+  `tm-status-codes.ts` — running USPTO's own descriptions through keyword rules
+  would file "Fourth Extension-Granted" as _granted_ and
+  "Publication/Registration review complete" as _registered_, promoting two
+  pending applications to active. An unrecognised code becomes _status
+  undetermined_, never inactive.
+- **Completeness is a floor, not a total**, because it depends on the index's
+  ingest. Stated on the profile as a coverage note.
+- **No filing dates.** This index publishes a status date only, so marks are
+  absent from the filing-activity timeline and reduce field completeness — which
+  is precisely what that metric is for. A filing date is never derived from a
+  serial number.
+
+If the index cannot be reached, the profile reports trademarks as **Not
+checked** rather than `0`, and the metric card renders that state instead of a
+number. The international step says the same for EUIPO, UKIPO and WIPO, which
+remain unimplemented.
 
 **DataForSEO carries no IP data.** Its catalogue is SERP, keywords, backlinks,
 on-page, merchant, app and business data. There is no trademark, patent, USPTO,

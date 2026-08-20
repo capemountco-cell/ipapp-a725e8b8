@@ -261,7 +261,11 @@ function AssetPage() {
               })}
             </ul>
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Links open each register&apos;s real search page. This demo record is not filed there.
+              {sourceRecords.every((r) => r.isDemo)
+                ? "Links open each register’s real search page. This demo record is not filed there."
+                : sourceRecords.some((r) => r.isDemo)
+                  ? "Links open each register’s real search page. The live rows above can be verified there; the seeded ones are not filed there."
+                  : "Each link opens this record on the register that published it, where the values above can be verified."}
             </p>
           </Panel>
         </div>

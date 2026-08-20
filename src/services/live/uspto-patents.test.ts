@@ -84,7 +84,7 @@ describe("mapping live patent records", () => {
 
   it("records a priority date only when it genuinely precedes the filing date", () => {
     for (const record of mapped.records) {
-      if (record.priorityDate) expect(record.priorityDate < record.filingDate).toBe(true);
+      if (record.priorityDate) expect(record.priorityDate < record.filingDate!).toBe(true);
     }
   });
 

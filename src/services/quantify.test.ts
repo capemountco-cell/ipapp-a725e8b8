@@ -107,7 +107,7 @@ describe("metric derivation", () => {
     const m = computeMetrics(assets, provenance);
     expect(m.identifiableAssets).toBe(4);
     expect(m.trademarks + m.patents).toBe(m.identifiableAssets);
-    expect(m.active + m.pending + m.inactive).toBe(m.identifiableAssets);
+    expect(m.active + m.pending + m.inactive + m.undetermined).toBe(m.identifiableAssets);
   });
 
   it("counts distinct normalized jurisdictions, owners and assignment events", () => {
@@ -143,7 +143,11 @@ describe("headline metrics reconcile with the asset explorer", () => {
 
     // Totals split exactly.
     expect(m.trademarks + m.patents).toBe(m.identifiableAssets);
-    expect(m.active + m.pending + m.inactive).toBe(m.identifiableAssets);
+    expect(m.active + m.pending + m.inactive + m.undetermined).toBe(m.identifiableAssets);
+
+    // An undated asset is excluded from the trend but never from the total.
+    const trendTotal = filingTrend(p.assets).reduce((t, y) => t + y.trademarks + y.patents, 0);
+    expect(trendTotal + m.undatedAssets).toBe(m.identifiableAssets);
 
     // Charts sum to the same collection.
     const sum = (slices: Array<{ count: number }>) => slices.reduce((t, s) => t + s.count, 0);
@@ -287,6 +291,10 @@ describe("filtering and sorting", () => {
       expect(new Set(sorted.map((a) => a.id)).size).toBe(assets.length);
     }
     const newest = sortAssets(assets, "filed-desc");
-    expect(newest[0]!.filingDate >= newest[newest.length - 1]!.filingDate).toBe(true);
+    const dated = newest.filter((a) => !!a.filingDate);
+    expect(dated[0]!.filingDate! >= dated[dated.length - 1]!.filingDate!).toBe(true);
+    // Undated assets sort last in both directions — they have no position.
+    const positions = newest.map((a) => (a.filingDate ? 0 : 1));
+    expect(positions).toEqual([...positions].sort());
   });
 });

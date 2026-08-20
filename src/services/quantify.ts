@@ -63,6 +63,8 @@ export function computeMetrics(
     active: assets.filter((a) => a.statusBucket === "active").length,
     pending: assets.filter((a) => a.statusBucket === "pending").length,
     inactive: assets.filter((a) => a.statusBucket === "inactive").length,
+    undetermined: assets.filter((a) => a.statusBucket === "undetermined").length,
+    undatedAssets: assets.filter((a) => !a.filingDate).length,
     jurisdictions: jurisdictions.size,
     recordedOwnerEntities: recordedOwners.size,
     assignmentEvents: assignmentEvents.size,
@@ -74,17 +76,23 @@ export function computeMetrics(
   };
 }
 
+/**
+ * Filing activity by year.
+ *
+ * Assets with no published filing date are omitted — a timeline cannot place
+ * them, and inventing a year would put a mark in a period it may not belong to.
+ * The count they are missing from is stated by `undatedAssets` in the metrics.
+ */
 export function filingTrend(assets: IpAsset[]): FilingTrendPoint[] {
   const byYear = new Map<number, FilingTrendPoint>();
   for (const asset of assets) {
-    const point = byYear.get(asset.filingYear) ?? {
-      year: asset.filingYear,
-      trademarks: 0,
-      patents: 0,
-    };
+    const year = asset.filingYear;
+    if (year === undefined) continue;
+
+    const point = byYear.get(year) ?? { year, trademarks: 0, patents: 0 };
     if (asset.type === "trademark") point.trademarks += 1;
     else point.patents += 1;
-    byYear.set(asset.filingYear, point);
+    byYear.set(year, point);
   }
   const points = [...byYear.values()].sort((a, b) => a.year - b.year);
   if (points.length === 0) return points;
@@ -123,7 +131,7 @@ export const statusDistribution = (assets: IpAsset[]): DistributionSlice[] =>
   tally(
     assets,
     (a) => a.statusBucket,
-    (k) => k.charAt(0).toUpperCase() + k.slice(1),
+    (k) => (k === "undetermined" ? "Status undetermined" : k.charAt(0).toUpperCase() + k.slice(1)),
   );
 
 export const jurisdictionFootprint = (assets: IpAsset[]): DistributionSlice[] =>
@@ -165,7 +173,9 @@ export function recentActivity(assets: IpAsset[], assignments: AssignmentEvent[]
 }
 
 export function coverage(assets: IpAsset[], registers: Register[]) {
-  const years = assets.map((a) => a.filingYear);
+  const years = assets
+    .map((a) => a.filingYear)
+    .filter((year): year is number => year !== undefined);
   return {
     fromYear: years.length ? Math.min(...years) : 0,
     toYear: years.length ? Math.max(...years) : 0,
@@ -215,13 +225,25 @@ export function applyFilters(assets: IpAsset[], f: AssetFilters): IpAsset[] {
   });
 }
 
-const STATUS_ORDER = ["active", "pending", "inactive"];
+const STATUS_ORDER = ["active", "pending", "inactive", "undetermined"];
+
+/**
+ * Chronological order with undated assets last, whichever direction is asked
+ * for. An undated record is not "the oldest" — it has no position at all, so it
+ * goes to the end rather than anchoring either extreme.
+ */
+function byFilingDate(a: IpAsset, b: IpAsset, direction: 1 | -1 = 1): number {
+  if (!a.filingDate && !b.filingDate) return a.title.localeCompare(b.title);
+  if (!a.filingDate) return 1;
+  if (!b.filingDate) return -1;
+  return direction * a.filingDate.localeCompare(b.filingDate);
+}
 
 export function sortAssets(assets: IpAsset[], key: AssetSortKey): IpAsset[] {
   const sorted = [...assets];
   switch (key) {
     case "filed-asc":
-      return sorted.sort((a, b) => a.filingDate.localeCompare(b.filingDate));
+      return sorted.sort((a, b) => byFilingDate(a, b));
     case "title-asc":
       return sorted.sort((a, b) => a.title.localeCompare(b.title));
     case "status":
@@ -234,6 +256,6 @@ export function sortAssets(assets: IpAsset[], key: AssetSortKey): IpAsset[] {
       return sorted.sort((a, b) => a.type.localeCompare(b.type) || a.title.localeCompare(b.title));
     case "filed-desc":
     default:
-      return sorted.sort((a, b) => b.filingDate.localeCompare(a.filingDate));
+      return sorted.sort((a, b) => byFilingDate(a, b, -1));
   }
 }

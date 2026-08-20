@@ -176,11 +176,18 @@ screen claims otherwise. Rules that must not be relaxed:
 6. **A source that was not searched is `not-checked`, never `0`.** That job
    state and the `coverage` discrepancies exist precisely for this. Reporting an
    unchecked register as an empty result is the most misleading thing this
-   product could do.
-7. **Live entity ids are namespaced `usp:`**, so a route always knows which
+   product could do. `IpProfile.uncheckedAssetTypes` carries it to the metric
+   card, and must be set only when the search genuinely did not run — with a
+   working search, a zero is a real zero and is shown as one.
+7. **An unresolved status is `undetermined`, never `inactive`.** Registers carry
+   more status values than any table holds. Bucketing an unrecognised one as
+   dead would report live, prosecutable rights as expired; `undetermined` is a
+   real bucket and counts toward
+   `active + pending + inactive + undetermined === identifiableAssets`.
+8. **Live entity ids are namespaced `usp:`**, so a route always knows which
    adapter owns an id. `isLiveEntityId` is the only test for it — never sniff
    the id shape inline.
-8. **Keep I/O out of the mappers.** `uspto-patents.ts` is pure and testable
+9. **Keep I/O out of the mappers.** `uspto-patents.ts` is pure and testable
    anywhere; `uspto-patents.server.ts` holds every request. Never invent a value
    the register did not supply — drop the row and count it.
 
@@ -195,10 +202,19 @@ Token` means it does not.
 - **Entity resolution: implemented**, from that endpoint's
   `firstApplicantName` facet grouped by owner key. Real IP holders, ranked by
   the register's own counts.
-- **Trademarks: no official search API.** TSDR retrieves a mark BY NUMBER. USPTO
-  publishes nothing that turns an owner name into a portfolio, so trademark
-  records stay seeded until bulk data, assignment-search or a third-party
-  wrapper is chosen. Do not paper over this by inferring marks from other data.
+- **Trademarks: implemented through a third-party index**, because USPTO
+  publishes nothing that turns an owner name into a portfolio — TSDR retrieves a
+  mark BY NUMBER only. `tm-vendor.ts` maps the index; `tm-status-codes.ts`
+  resolves status. Two rules there are load-bearing:
+  - **Status resolves from the numeric code, never from its wording.** USPTO's
+    own text sends the `normalize.ts` keyword rules wrong: "Fourth
+    Extension-Granted" → _granted_, "Publication/Registration review complete" →
+    _registered_. Both would promote a pending application to active.
+    `tm-status-codes.test.ts` pins this and proves the traps are real.
+  - **prop filters owners, the index does not.** Owner search is a substring
+    match, so a query returns similarly-named companies. Keep a row only when
+    its owner string normalizes to the researched entity's key, and report what
+    was excluded. Never widen this to "close enough".
 - **DataForSEO holds no IP data at all** — it is wired to `EntityResolutionPort`
   only. It must never be used to populate a trademark, patent or owner record.
 

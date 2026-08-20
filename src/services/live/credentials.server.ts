@@ -37,6 +37,11 @@ export interface SourceCapabilities {
   usptoTrademarkStatus: boolean;
   /** DataForSEO entity resolution. Carries no IP data. */
   entityResolution: boolean;
+  /**
+   * Trademark discovery through a third-party USPTO index. True even with no
+   * key, because the default index is open — a key only swaps the provider.
+   */
+  trademarkIndex: boolean;
 }
 
 export function capabilities(): SourceCapabilities {
@@ -44,6 +49,7 @@ export function capabilities(): SourceCapabilities {
     usptoPatents: !!env("USPTO_ODP_API_KEY"),
     usptoTrademarkStatus: !!env("USPTO_TSDR_API_KEY"),
     entityResolution: !!env("DATAFORSEO_LOGIN") && !!env("DATAFORSEO_PASSWORD"),
+    trademarkIndex: true,
   };
 }
 
@@ -89,6 +95,23 @@ export function dataForSeoHeaders(): Record<string, string> | undefined {
 
   return { Authorization: `Basic ${encoded}` };
 }
+
+/* ---------- trademark index ---------- */
+
+/**
+ * Third-party USPTO trademark index, used because USPTO publishes no
+ * owner-name trademark search of its own.
+ *
+ * Both settings are optional: the default index needs no credential, so
+ * trademark coverage works out of the box. Set `TRADEMARK_API_KEY` to swap in
+ * a paid index without any code change.
+ */
+export function trademarkIndexHeaders(): Record<string, string> | undefined {
+  const key = env("TRADEMARK_API_KEY");
+  return key ? { Authorization: `Bearer ${key}` } : undefined;
+}
+
+export const trademarkIndexBaseUrl = (): string | undefined => env("TRADEMARK_API_BASE_URL");
 
 /** DataForSEO origin. The sandbox returns fixed data and costs nothing. */
 export const dataForSeoBaseUrl = (): string =>
