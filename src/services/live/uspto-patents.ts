@@ -12,7 +12,7 @@
  * guess, because a fabricated identifier or date would flow straight into the
  * headline numbers.
  */
-import type { AssignmentEvent, Candidate, SourceRecord } from "@/domain/types";
+import type { AssetType, AssignmentEvent, Candidate, SourceRecord } from "@/domain/types";
 import { normalizeOwnerName } from "../normalize";
 
 /* ---------- the shapes USPTO actually returns ---------- */
@@ -54,6 +54,16 @@ export interface OdpAssignmentEntry {
 export interface OdpAssignmentResponse {
   patentFileWrapperDataBag?: Array<{ assignmentBag?: OdpAssignmentEntry[] }>;
 }
+
+/**
+ * Asset types this adapter does not search at all.
+ *
+ * USPTO publishes no API that lists a company's trademarks from an owner name,
+ * so a live profile contains no trademark records — and a count of zero there
+ * means NOT CHECKED, not none. Travels on the profile so the UI can render a
+ * state instead of a misleading number.
+ */
+export const UNCHECKED_ASSET_TYPES: AssetType[] = ["trademark"];
 
 /* ---------- entity ids ---------- */
 

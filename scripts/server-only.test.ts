@@ -91,13 +91,20 @@ describe("server-only module boundary", () => {
   });
 
   it("never prefixes a secret with VITE_, which would inline it into the client", () => {
-    // Vite replaces every VITE_* reference at build time, in the client bundle.
+    // Vite replaces every VITE_* reference at build time, in the client bundle,
+    // so a VITE_ variable is PUBLISHED. Only values that are safe to publish may
+    // carry the prefix, and the list is pinned here so it cannot drift.
+    const publicVars = [
+      "VITE_SITE_URL", // the deploy origin — a public URL
+      "VITE_DEMO_DATA", // a display toggle, on/off
+    ];
+
     const example = readFileSync(path.join(root, ".env.example"), "utf8");
     const viteVars = [...example.matchAll(/^\s*#?\s*(VITE_[A-Z0-9_]+)=/gm)].map((m) => m[1]!);
 
-    expect(viteVars).toEqual(["VITE_SITE_URL"]);
+    expect(viteVars).toEqual(publicVars);
     for (const name of viteVars) {
-      expect(name).not.toMatch(/KEY|SECRET|PASSWORD|TOKEN|LOGIN/i);
+      expect(name).not.toMatch(/KEY|SECRET|PASSWORD|TOKEN|LOGIN|CREDENTIAL/i);
     }
   });
 

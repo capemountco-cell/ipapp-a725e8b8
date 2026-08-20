@@ -34,10 +34,17 @@ import {
   typeDistribution,
 } from "../quantify";
 import {
+  TRADEMARK_LIMITS,
+  fetchTrademarkPortfolio,
+  resolveTrademarkOwners,
+} from "./tm-vendor.server";
+import type { TrademarkPortfolio } from "./tm-vendor.server";
+import {
   fetchApplicantPortfolio,
   fetchAssignments,
   resolveApplicants,
 } from "./uspto-patents.server";
+import { mergeOwnerGroups, toLiveCandidates } from "./live-candidates";
 import { applicantKeyFromEntityId, isLiveEntityId } from "./uspto-patents";
 
 const LIVE_REGISTERS: Register[] = [
@@ -52,6 +59,12 @@ const LIVE_REGISTERS: Register[] = [
     label: "USPTO Assignment Search",
     authority: "United States Patent and Trademark Office",
     searchUrl: "https://assignment.uspto.gov/",
+  },
+  {
+    id: "uspto-tsdr",
+    label: "USPTO Trademark Register",
+    authority: "United States Patent and Trademark Office",
+    searchUrl: "https://tsdr.uspto.gov/",
   },
 ];
 
@@ -89,25 +102,107 @@ function deriveOwners(records: SourceRecord[]): Owner[] {
  * than only in documentation. These are facts about what was NOT checked; the
  * user needs them to read the numbers correctly.
  */
+/** States what the entity actually holds, without implying a register we skipped. */
+function liveEntitySummary(patents: number, trademarks: number): string {
+  const parts: string[] = [];
+  if (patents) {
+    parts.push(`applicant on ${patents} US patent application${patents === 1 ? "" : "s"}`);
+  }
+  if (trademarks) {
+    parts.push(`owner of ${trademarks} US trademark record${trademarks === 1 ? "" : "s"}`);
+  }
+  return parts.length ? `Recorded as ${parts.join(" and ")}.` : "No US register records retrieved.";
+}
+
 function coverageNotes(input: {
+  patentsSearched: boolean;
   truncated: boolean;
   totalAvailable: number;
   retrieved: number;
   skipped: number;
   assignmentsUnchecked: number;
+  trademarks: TrademarkPortfolio | undefined;
 }): Discrepancy[] {
   const notes: Discrepancy[] = [];
+  const tm = input.trademarks;
 
-  notes.push({
-    id: "live-coverage-trademarks",
-    kind: "coverage",
-    severity: "warning",
-    summary: "Trademarks were not searched",
-    detail:
-      "USPTO publishes no API that lists a company's trademarks from an owner name, so this profile covers US patent applications only. A trademark count of zero here means not checked, not none.",
-    // Portfolio-level: these describe the whole retrieval, not one record.
-    assetIds: [],
-  });
+  if (!input.patentsSearched) {
+    notes.push({
+      id: "live-coverage-patents",
+      kind: "coverage",
+      severity: "warning",
+      summary: "Patents were not searched",
+      detail:
+        "The USPTO patent search could not be reached, so this profile covers trademarks only. A patent count of zero here means not checked, not none.",
+      assetIds: [],
+    });
+  }
+
+  if (!tm) {
+    notes.push({
+      id: "live-coverage-trademarks",
+      kind: "coverage",
+      severity: "warning",
+      summary: "Trademarks were not searched",
+      detail:
+        "The trademark index could not be reached, so this profile covers US patent applications only. A trademark count of zero here means not checked, not none.",
+      // Portfolio-level: these describe the whole retrieval, not one record.
+      assetIds: [],
+    });
+  } else {
+    notes.push({
+      id: "live-coverage-trademark-source",
+      kind: "coverage",
+      severity: "info",
+      summary: "Trademarks found through a third-party index",
+      detail:
+        "USPTO publishes no API that lists a company's marks from an owner name, so trademark discovery runs against a third-party index of the USPTO register rather than the register's own search. Each mark links to TSDR, where it can be verified by serial number. Completeness depends on that index, so the trademark count is a floor rather than a guaranteed total.",
+      assetIds: [],
+    });
+
+    if (tm.otherOwners > 0) {
+      notes.push({
+        id: "live-coverage-trademark-owners",
+        kind: "coverage",
+        severity: "info",
+        summary: "Marks held by similarly-named companies excluded",
+        detail: `The index matches owner names as substrings, so ${tm.otherOwners} other owner${tm.otherOwners === 1 ? "" : "s"} matched this search and ${tm.otherOwners === 1 ? "was" : "were"} excluded: ${tm.otherOwnerNames.join(", ")}. prop never combines unrelated entities.`,
+        assetIds: [],
+      });
+    }
+
+    if (tm.unresolvedStatuses > 0) {
+      notes.push({
+        id: "live-coverage-trademark-status",
+        kind: "coverage",
+        severity: "info",
+        summary: "Some trademark statuses could not be resolved",
+        detail: `${tm.unresolvedStatuses} mark${tm.unresolvedStatuses === 1 ? "" : "s"} carry a USPTO status code prop does not recognise. ${tm.unresolvedStatuses === 1 ? "It is" : "They are"} counted as status undetermined rather than assumed inactive — an unrecognised code says nothing about whether the right is alive.`,
+        assetIds: [],
+      });
+    }
+
+    if (tm.truncated) {
+      notes.push({
+        id: "live-coverage-trademark-truncated",
+        kind: "coverage",
+        severity: "warning",
+        summary: "Trademark list truncated",
+        detail: `The index reports ${tm.totalMatched} marks for this owner name; the first ${TRADEMARK_LIMITS.marks} were retrieved. Totals describe the retrieved set only.`,
+        assetIds: [],
+      });
+    }
+
+    notes.push({
+      id: "live-coverage-trademark-dates",
+      kind: "coverage",
+      severity: "info",
+      summary: "Trademark filing dates unavailable",
+      detail:
+        "The trademark index publishes a status date but no filing date, so marks are absent from the filing-activity timeline and reduce field completeness. A filing date is never derived from a serial number.",
+      assetIds: [],
+    });
+  }
 
   if (input.truncated) {
     notes.push({
@@ -126,9 +221,20 @@ function coverageNotes(input: {
       id: "live-coverage-skipped",
       kind: "coverage",
       severity: "info",
-      summary: "Incomplete rows excluded",
-      detail: `${input.skipped} register row${input.skipped === 1 ? "" : "s"} lacked an application number, title, applicant or filing date and were excluded rather than counted with guessed values.`,
+      summary: "Incomplete patent rows excluded",
+      detail: `${input.skipped} patent row${input.skipped === 1 ? "" : "s"} lacked an application number, title, applicant or filing date and ${input.skipped === 1 ? "was" : "were"} excluded rather than counted with guessed values.`,
       // Portfolio-level: these describe the whole retrieval, not one record.
+      assetIds: [],
+    });
+  }
+
+  if (tm && tm.skipped > 0) {
+    notes.push({
+      id: "live-coverage-trademark-skipped",
+      kind: "coverage",
+      severity: "info",
+      summary: "Incomplete trademark rows excluded",
+      detail: `${tm.skipped} trademark row${tm.skipped === 1 ? "" : "s"} lacked a serial number, mark text or owner name and ${tm.skipped === 1 ? "was" : "were"} excluded rather than counted with guessed values.`,
       assetIds: [],
     });
   }
@@ -148,8 +254,26 @@ function coverageNotes(input: {
   return notes;
 }
 
+/**
+ * Candidates from every live register, merged onto one entity per owner key.
+ *
+ * Each register is searched independently so one being down narrows the result
+ * rather than emptying it. A company in both registers becomes ONE candidate
+ * carrying both counts.
+ */
 export async function resolveLiveCandidates(query: string): Promise<Candidate[]> {
-  return resolveApplicants(query);
+  const [patents, trademarks] = await Promise.all([
+    resolveApplicants(query).catch((error: unknown) => {
+      console.error("patent applicant resolution failed", error);
+      return [];
+    }),
+    resolveTrademarkOwners(query).catch((error: unknown) => {
+      console.error("trademark owner resolution failed", error);
+      return [];
+    }),
+  ]);
+
+  return toLiveCandidates(mergeOwnerGroups(patents, trademarks), query);
 }
 
 /** Builds a complete profile for a live applicant entity. */
@@ -157,14 +281,35 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
   if (!isLiveEntityId(entityId)) return undefined;
 
   const retrievedAt = new Date().toISOString();
-  const portfolio = await fetchApplicantPortfolio(entityId, retrievedAt);
-  if (portfolio.records.length === 0) return undefined;
+  const ownerKey = applicantKeyFromEntityId(entityId);
 
-  const owners = deriveOwners(portfolio.records);
-  const { assignments: fetched, unchecked } = await fetchAssignments(portfolio.records);
+  // Both registers are searched from the entity key, in parallel and
+  // independently: a company may hold only patents, only trademarks, or both,
+  // and a failure on one side must degrade the profile rather than fail it.
+  const [portfolio, trademarks] = await Promise.all([
+    fetchApplicantPortfolio(entityId, retrievedAt).catch((error: unknown) => {
+      console.error("patent search failed", error);
+      return undefined;
+    }),
+    fetchTrademarkPortfolio({ entityId, ownerKey, retrievedAt }).catch((error: unknown) => {
+      console.error("trademark index search failed", error);
+      return undefined;
+    }),
+  ]);
+
+  const sourceRecords = [...(portfolio?.records ?? []), ...(trademarks?.records ?? [])];
+  if (sourceRecords.length === 0) return undefined;
+
+  // Assignments are a patent-side lookup; there are none to make without them.
+  const { assignments: fetched, unchecked } = portfolio?.records.length
+    ? await fetchAssignments(portfolio.records)
+    : { assignments: [], unchecked: 0 };
+
+  const owners = deriveOwners(sourceRecords);
+  const applicantName = owners[0]?.name ?? ownerKey;
 
   const canonical = canonicalize({
-    sourceRecords: portfolio.records,
+    sourceRecords,
     owners,
     assignments: fetched,
   });
@@ -174,7 +319,7 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     .filter((a) => a.assetIds.length > 0)
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
 
-  const displayName = owners[0]?.name ?? applicantKeyFromEntityId(entityId);
+  const displayName = applicantName;
   const entity: Entity = {
     id: entityId,
     displayName,
@@ -186,13 +331,13 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
       .filter((value, index, all) => all.indexOf(value) === index && value !== displayName)
       .map((value) => ({ value, kind: "legal" as const })),
     relationships: [],
-    summary: `Recorded as applicant on ${portfolio.totalAvailable} US patent application${portfolio.totalAvailable === 1 ? "" : "s"}.`,
+    summary: liveEntitySummary(portfolio?.totalAvailable ?? 0, trademarks?.records.length ?? 0),
     ownerIds: owners.map((o) => o.id),
     memberEntityIds: [],
   };
 
-  const provenance = summarizeProvenance(portfolio.records);
-  const registerIds = new Set<Register["id"]>(portfolio.records.map((r) => r.register));
+  const provenance = summarizeProvenance(sourceRecords);
+  const registerIds = new Set<Register["id"]>(sourceRecords.map((r) => r.register));
   if (assignments.length) registerIds.add("uspto-assignments");
   const registers = LIVE_REGISTERS.filter((r) => registerIds.has(r.id));
 
@@ -200,22 +345,24 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     entity,
     owners,
     assets,
-    sourceRecords: portfolio.records,
+    sourceRecords,
     assignments,
     families: [],
     registers,
     discrepancies: [
       ...canonical.derivedDiscrepancies,
       ...coverageNotes({
-        truncated: portfolio.truncated,
-        totalAvailable: portfolio.totalAvailable,
-        retrieved: portfolio.records.length,
-        skipped: portfolio.skipped,
+        patentsSearched: !!portfolio,
+        truncated: portfolio?.truncated ?? false,
+        totalAvailable: portfolio?.totalAvailable ?? 0,
+        retrieved: portfolio?.records.length ?? 0,
+        skipped: portfolio?.skipped ?? 0,
         assignmentsUnchecked: unchecked,
+        trademarks,
       }),
     ],
     metrics: computeMetrics(assets, {
-      sourceRecords: portfolio.records.length,
+      sourceRecords: sourceRecords.length,
       deduplicatedRecords: canonical.deduplicatedRecords,
     }),
     filingTrend: filingTrend(assets),
@@ -227,6 +374,12 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     coverage: coverage(assets, registers),
     lastCheckedAt: retrievedAt,
     provenance,
+    // Only when the trademark search genuinely did not run. With it working,
+    // a zero is a real zero and must be shown as one.
+    uncheckedAssetTypes: [
+      ...(trademarks ? [] : (["trademark"] as const)),
+      ...(portfolio ? [] : (["patent"] as const)),
+    ],
     isDemo: provenance.mode === "demo",
   };
 }

@@ -11,6 +11,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpProfile, SourceMode } from "@/domain/types";
+import { LIVE_ONLY_NOTES, demoDataEnabled } from "../data-mode";
 
 export interface SourceStatus {
   /** What the app as a whole can currently reach. */
@@ -18,6 +19,8 @@ export interface SourceStatus {
   usptoPatents: boolean;
   usptoTrademarkStatus: boolean;
   entityResolution: boolean;
+  /** False when `VITE_DEMO_DATA=off` — nothing seeded is shown at all. */
+  demoData: boolean;
   /**
    * Why IP records are still seeded even when a key is present. Surfaced so the
    * limitation is visible in the product, not buried in a README.
@@ -30,6 +33,7 @@ export const DEMO_ONLY_STATUS: SourceStatus = {
   usptoPatents: false,
   usptoTrademarkStatus: false,
   entityResolution: false,
+  demoData: true,
   notes: ["No live source is configured. Every record shown is seeded demo data."],
 };
 
@@ -39,29 +43,47 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
     const caps = capabilities();
 
     const notes: string[] = [];
-    if (!caps.usptoPatents) {
-      notes.push("USPTO patent search is not configured — patent records are seeded demo data.");
-    }
-    if (!caps.usptoTrademarkStatus) {
-      notes.push("USPTO TSDR is not configured — trademark records are seeded demo data.");
-    }
-    if (!caps.entityResolution) {
-      notes.push("Entity resolution is not configured — candidates come from the seeded dataset.");
-    }
 
-    // Stated regardless of configuration, because no key removes it.
-    notes.push(
-      "USPTO publishes no API that lists a company's trademarks from an owner name, so trademark portfolios cannot be assembled live from the official register.",
-    );
+    if (demoDataEnabled) {
+      if (!caps.usptoPatents) {
+        notes.push("USPTO patent search is not configured — patent records are seeded demo data.");
+      }
+      if (!caps.usptoTrademarkStatus) {
+        notes.push("USPTO TSDR is not configured — trademark records are seeded demo data.");
+      }
+      if (!caps.entityResolution) {
+        notes.push(
+          "Entity resolution is not configured — candidates come from the seeded dataset.",
+        );
+      }
+      // Stated regardless of configuration, because no key removes it.
+      notes.push(
+        "USPTO publishes no API that lists a company's trademarks from an owner name, so trademark portfolios cannot be assembled live from the official register.",
+      );
+    } else {
+      // Live-only: nothing seeded fills a gap, so every gap is named outright.
+      if (!caps.usptoPatents) {
+        notes.push(
+          "No live source is configured and seeded data is switched off, so nothing can be searched. Configure the USPTO patent key, or re-enable demo data for the seeded walkthrough.",
+        );
+      } else {
+        notes.push("US patent applications and recorded assignments: live from USPTO.");
+      }
+      notes.push(LIVE_ONLY_NOTES.trademarks);
+      notes.push(LIVE_ONLY_NOTES.international);
+      if (caps.usptoPatents) notes.push(LIVE_ONLY_NOTES.entities);
+    }
 
     return {
       // Configuration alone never makes a profile live — a profile is live only
-      // if live records went into it. "mixed" here means the app can reach a
-      // live register but still ships seeded data for what it cannot.
-      mode: caps.usptoPatents ? "mixed" : "demo",
+      // if live records went into it. "mixed" means the app can reach a live
+      // register but still ships seeded data for what it cannot; with seeded
+      // data off there is nothing to mix, so it is "live" or nothing.
+      mode: demoDataEnabled ? (caps.usptoPatents ? "mixed" : "demo") : "live",
       usptoPatents: caps.usptoPatents,
       usptoTrademarkStatus: caps.usptoTrademarkStatus,
       entityResolution: caps.entityResolution,
+      demoData: demoDataEnabled,
       notes,
     };
   },

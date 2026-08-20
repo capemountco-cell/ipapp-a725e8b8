@@ -43,7 +43,9 @@ describe("status normalization", () => {
     expect(bucketForStatus("abandoned")).toBe("inactive");
     expect(bucketForStatus("cancelled")).toBe("inactive");
     expect(bucketForStatus("expired")).toBe("inactive");
-    expect(bucketForStatus("unknown")).toBe("inactive");
+    // Deliberately NOT inactive: a status we could not resolve is not a dead
+    // right, and reporting it as one would understate a live portfolio.
+    expect(bucketForStatus("unknown")).toBe("undetermined");
   });
 
   it("never reports a right as active when any source calls it terminal", () => {

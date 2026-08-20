@@ -176,11 +176,18 @@ screen claims otherwise. Rules that must not be relaxed:
 6. **A source that was not searched is `not-checked`, never `0`.** That job
    state and the `coverage` discrepancies exist precisely for this. Reporting an
    unchecked register as an empty result is the most misleading thing this
-   product could do.
-7. **Live entity ids are namespaced `usp:`**, so a route always knows which
+   product could do. `IpProfile.uncheckedAssetTypes` carries it to the metric
+   card, and must be set only when the search genuinely did not run — with a
+   working search, a zero is a real zero and is shown as one.
+7. **An unresolved status is `undetermined`, never `inactive`.** Registers carry
+   more status values than any table holds. Bucketing an unrecognised one as
+   dead would report live, prosecutable rights as expired; `undetermined` is a
+   real bucket and counts toward
+   `active + pending + inactive + undetermined === identifiableAssets`.
+8. **Live entity ids are namespaced `usp:`**, so a route always knows which
    adapter owns an id. `isLiveEntityId` is the only test for it — never sniff
    the id shape inline.
-8. **Keep I/O out of the mappers.** `uspto-patents.ts` is pure and testable
+9. **Keep I/O out of the mappers.** `uspto-patents.ts` is pure and testable
    anywhere; `uspto-patents.server.ts` holds every request. Never invent a value
    the register did not supply — drop the row and count it.
 
@@ -195,12 +202,35 @@ Token` means it does not.
 - **Entity resolution: implemented**, from that endpoint's
   `firstApplicantName` facet grouped by owner key. Real IP holders, ranked by
   the register's own counts.
-- **Trademarks: no official search API.** TSDR retrieves a mark BY NUMBER. USPTO
-  publishes nothing that turns an owner name into a portfolio, so trademark
-  records stay seeded until bulk data, assignment-search or a third-party
-  wrapper is chosen. Do not paper over this by inferring marks from other data.
-- **DataForSEO holds no IP data at all** — it is wired to `EntityResolutionPort`
-  only. It must never be used to populate a trademark, patent or owner record.
+- **Trademarks: implemented through a third-party index**, because USPTO
+  publishes nothing that turns an owner name into a portfolio — TSDR retrieves a
+  mark BY NUMBER only. `tm-vendor.ts` maps the index; `tm-status-codes.ts`
+  resolves status. Two rules there are load-bearing:
+  - **Status resolves from the numeric code, never from its wording.** USPTO's
+    own text sends the `normalize.ts` keyword rules wrong: "Fourth
+    Extension-Granted" → _granted_, "Publication/Registration review complete" →
+    _registered_. Both would promote a pending application to active.
+    `tm-status-codes.test.ts` pins this and proves the traps are real.
+  - **prop filters owners, the index does not.** Owner search is a substring
+    match, so a query returns similarly-named companies. Keep a row only when
+    its owner string normalizes to the researched entity's key, and report what
+    was excluded. Never widen this to "close enough".
+  - **Carry the resolved status on the record.** `SourceRecord.resolvedStatus`
+    exists because canonicalization otherwise re-derives status by keyword-
+    matching `nativeStatus`, and USPTO's trademark wording defeats that:
+    "Renewed Post Reg." and "Section 8 and 15 — Accepted and acknowledged" are
+    live registrations containing no word that says so. Skipping this reported
+    66% of a real portfolio as status-undetermined. Any adapter whose source
+    publishes a status CODE must set it.
+- **Entity resolution spans both registers.** `live-candidates.ts` merges patent
+  applicants and trademark owners onto one owner key, so a company in both is
+  ONE candidate. Trademark owners are found by owner name AND by mark text —
+  that second search is what lets someone search a BRAND and reach the company
+  behind it, which a patent-applicant facet cannot do.
+- **DataForSEO holds no IP data at all.** It is not used. Register-derived
+  resolution replaced it: same job, grounded in IP records rather than SEO
+  signal, and it must never be used to populate a trademark, patent or owner
+  record.
 
 ### Two live behaviours the adapter absorbs
 
@@ -213,6 +243,25 @@ Token` means it does not.
 
 `bun run test` stays offline. `uspto-patents.live.test.ts` skips unless
 `USPTO_ODP_API_KEY` is set — run it deliberately after changing the adapter.
+
+## Live-only mode
+
+`VITE_DEMO_DATA=off` runs the app against live registers only — nothing seeded
+is searched, resolved or displayed. It exists so gaps are visible, and the rules
+follow from that:
+
+- An unsearched source is stated, never left empty. `data-mode.ts` holds the
+  wording; `LIVE_ONLY_NOTES` covers trademarks, international registers and the
+  limits of patent-applicant entity resolution.
+- A headline metric for an unsearched source renders **Not checked**, not `0`,
+  and is not clickable. `IpProfile.uncheckedAssetTypes` carries the fact from
+  the adapter (`UNCHECKED_ASSET_TYPES` in `uspto-patents.ts`) to the card.
+- The registration flow's similarity step says no check was performed. An empty
+  result there would read as a clearance result, which is the most consequential
+  thing this product could get wrong.
+- The `VITE_` prefix on this one flag is deliberate — it is a public display
+  toggle and the UI needs it synchronously. `scripts/server-only.test.ts` pins
+  the allowed public list; never add a secret to it.
 
 ## Deferred integrations
 

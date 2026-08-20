@@ -24,7 +24,17 @@ export type AssetStatus =
   | "cancelled"
   | "unknown";
 
-export type StatusBucket = "active" | "pending" | "inactive";
+/**
+ * `undetermined` is not a fourth kind of right — it means the register's status
+ * could not be resolved to one of the other three.
+ *
+ * It exists because the alternative is worse. Trademark statuses arrive as
+ * numeric codes from a set of 100+, so an unrecognised one is inevitable; and
+ * folding those into `inactive` would report live, prosecutable applications as
+ * dead rights. Counting them separately keeps the totals reconciling without
+ * asserting something false about the mark.
+ */
+export type StatusBucket = "active" | "pending" | "inactive" | "undetermined";
 
 export type Confidence = "high" | "medium" | "low";
 
@@ -75,7 +85,16 @@ export interface SourceRecord {
   nativeOwnerName: string;
   /** Status text exactly as the source states it, before normalization. */
   nativeStatus: string;
-  filingDate: string;
+  /**
+   * Normalized status, when the source published a status CODE rather than free
+   * text. Set it and downstream never re-parses `nativeStatus` — which matters
+   * because USPTO's own trademark wording defeats keyword matching: "Renewed
+   * Post Reg." and "Section 8 and 15 — Accepted and acknowledged" both describe
+   * live registrations and contain no word that says so.
+   */
+  resolvedStatus?: AssetStatus | undefined;
+  /** Absent when the source does not publish one. Never guessed. */
+  filingDate?: string | undefined;
   registrationDate?: string | undefined;
   priorityDate?: string | undefined;
   /** When the source dates a status change (abandonment, cancellation, lapse). */
@@ -199,8 +218,9 @@ export interface IpAsset {
   /** The identifier used as the dedup key. */
   authoritativeIdentifier: string;
 
-  filingDate: string;
-  filingYear: number;
+  /** Absent when no source published one. Excluded from the filing trend. */
+  filingDate?: string | undefined;
+  filingYear?: number | undefined;
   registrationDate?: string | undefined;
   priorityDate?: string | undefined;
 
@@ -327,6 +347,14 @@ export interface Metrics {
   active: number;
   pending: number;
   inactive: number;
+  /**
+   * Assets whose register status could not be resolved. Counted separately so
+   * `active + pending + inactive + undetermined === identifiableAssets` still
+   * holds without any of them being asserted as dead.
+   */
+  undetermined: number;
+  /** Assets with no published filing date — omitted from the filing trend. */
+  undatedAssets: number;
   jurisdictions: number;
   recordedOwnerEntities: number;
   assignmentEvents: number;
@@ -386,6 +414,12 @@ export interface IpProfile {
    * rather than a single flag.
    */
   provenance: SourceProvenance;
+  /**
+   * Asset types no source was searched for. A count of zero for one of these is
+   * "not checked", NOT "none found" — the two are indistinguishable in the
+   * number alone, so the distinction has to travel with the profile.
+   */
+  uncheckedAssetTypes?: AssetType[] | undefined;
   /** True only when EVERY record in the profile is demo data. */
   isDemo: boolean;
 }
