@@ -1,0 +1,111 @@
+/**
+ * Local demo persistence adapter.
+ *
+ * Single boundary for every write in the app. Swapping this module for a
+ * database-backed implementation (server functions + Postgres) requires no UI
+ * changes: the exported function signatures are the contract.
+ */
+import type { RecentSearch, ResearchJob, SavedProfile, ShareLink } from "@/domain/types";
+
+const KEYS = {
+  jobs: "prop.jobs.v1",
+  saved: "prop.saved.v1",
+  recent: "prop.recent.v1",
+  shares: "prop.shares.v1",
+  refreshed: "prop.refreshed.v1",
+} as const;
+
+const canUse = () => typeof window !== "undefined" && !!window.localStorage;
+
+function read<T>(key: string, fallback: T): T {
+  if (!canUse()) return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write<T>(key: string, value: T) {
+  if (!canUse()) return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event("prop:store"));
+  } catch {
+    /* ignore quota errors in the demo */
+  }
+}
+
+export function subscribe(listener: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("prop:store", listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener("prop:store", listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+/* ---------- research jobs ---------- */
+
+export const listJobs = () => read<ResearchJob[]>(KEYS.jobs, []);
+export const getJob = (id: string) => listJobs().find((j) => j.id === id);
+
+export function putJob(job: ResearchJob) {
+  const jobs = listJobs().filter((j) => j.id !== job.id);
+  write(KEYS.jobs, [job, ...jobs].slice(0, 30));
+  return job;
+}
+
+/* ---------- saved profiles ---------- */
+
+export const listSaved = () => read<SavedProfile[]>(KEYS.saved, []);
+export const isSaved = (entityId: string) => listSaved().some((s) => s.entityId === entityId);
+
+export function saveProfile(profile: SavedProfile) {
+  const next = [profile, ...listSaved().filter((s) => s.entityId !== profile.entityId)];
+  write(KEYS.saved, next);
+}
+
+export function unsaveProfile(entityId: string) {
+  write(
+    KEYS.saved,
+    listSaved().filter((s) => s.entityId !== entityId),
+  );
+}
+
+/* ---------- recent searches ---------- */
+
+export const listRecent = () => read<RecentSearch[]>(KEYS.recent, []);
+
+export function pushRecent(entry: RecentSearch) {
+  const next = [entry, ...listRecent().filter((r) => r.entityId !== entry.entityId)].slice(0, 8);
+  write(KEYS.recent, next);
+}
+
+/* ---------- share links ---------- */
+
+export const listShares = () => read<ShareLink[]>(KEYS.shares, []);
+export const getShare = (token: string) => listShares().find((s) => s.token === token);
+
+export function createShare(entityId: string, scope: ShareLink["scope"] = "overview"): ShareLink {
+  const existing = listShares().find((s) => s.entityId === entityId && s.scope === scope);
+  if (existing) return existing;
+  const link: ShareLink = {
+    token: `${entityId}-${Math.random().toString(36).slice(2, 8)}`,
+    entityId,
+    scope,
+    createdAt: new Date().toISOString(),
+  };
+  write(KEYS.shares, [link, ...listShares()]);
+  return link;
+}
+
+/* ---------- manual refresh markers ---------- */
+
+export const getRefreshedAt = (entityId: string) => read<Record<string, string>>(KEYS.refreshed, {})[entityId];
+
+export function markRefreshed(entityId: string, at = new Date().toISOString()) {
+  write(KEYS.refreshed, { ...read<Record<string, string>>(KEYS.refreshed, {}), [entityId]: at });
+}
