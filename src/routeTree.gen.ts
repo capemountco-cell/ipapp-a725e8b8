@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as AssetAssetIdRouteImport } from './routes/asset.$assetId'
 import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
 import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
@@ -17,6 +18,11 @@ import { Route as ResearchResearchIdRouteImport } from './routes/research.$resea
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssetAssetIdRoute = AssetAssetIdRouteImport.update({
@@ -37,12 +43,14 @@ const ResearchResearchIdRoute = ResearchResearchIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
@@ -50,6 +58,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
@@ -57,12 +66,22 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/asset/$assetId' | '/profile/$entityId' | '/research/$researchId'
+    | '/'
+    | '/saved'
+    | '/asset/$assetId'
+    | '/profile/$entityId'
+    | '/research/$researchId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/asset/$assetId' | '/profile/$entityId' | '/research/$researchId'
+  to:
+    | '/'
+    | '/saved'
+    | '/asset/$assetId'
+    | '/profile/$entityId'
+    | '/research/$researchId'
   id:
     | '__root__'
     | '/'
+    | '/saved'
     | '/asset/$assetId'
     | '/profile/$entityId'
     | '/research/$researchId'
@@ -70,6 +89,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SavedRoute: typeof SavedRoute
   AssetAssetIdRoute: typeof AssetAssetIdRoute
   ProfileEntityIdRoute: typeof ProfileEntityIdRoute
   ResearchResearchIdRoute: typeof ResearchResearchIdRoute
@@ -82,6 +102,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/asset/$assetId': {
@@ -110,6 +137,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SavedRoute: SavedRoute,
   AssetAssetIdRoute: AssetAssetIdRoute,
   ProfileEntityIdRoute: ProfileEntityIdRoute,
   ResearchResearchIdRoute: ResearchResearchIdRoute,
