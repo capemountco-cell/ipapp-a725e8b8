@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
-import { DemoBadge, EmptyState, SectionHeading } from "@/components/prop/primitives";
+import { EmptyState, SectionHeading, SourceDisclosure } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
-import { loadProfile, useRefreshProfile } from "@/hooks/use-ip-data";
+import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
 import { listJobs, listRecent, listSaved, unsaveProfile } from "@/services/store";
@@ -31,6 +31,7 @@ function SavedPage() {
   const jobs = useStoreSnapshot(listJobs, []);
   const recent = useStoreSnapshot(listRecent, []);
   const refresh = useRefreshProfile();
+  const { data: sourceStatus } = useSourceStatus();
 
   async function handleRefresh(entityId: string, displayName: string) {
     await refresh(entityId);
@@ -60,8 +61,9 @@ function SavedPage() {
             without any UI change.
           </p>
         </div>
-        <DemoBadge />
       </div>
+
+      {sourceStatus ? <SourceDisclosure status={sourceStatus} className="mt-4" /> : null}
 
       <section className="mt-6">
         <SectionHeading title="Saved profiles" />

@@ -29,6 +29,7 @@ import type {
   Register,
   SourceRecord,
 } from "@/domain/types";
+import { summarizeProvenance } from "@/domain/types";
 import { canonicalize } from "./canonicalize";
 import { normalizeIdentifier, normalizeOwnerName } from "./normalize";
 import type { AdapterMeta, IpSourceAdapter, RegisterQuery } from "./ports";
@@ -289,6 +290,7 @@ async function profile(entityId: string): Promise<IpProfile | undefined> {
   const familyIds = new Set(assets.map((a) => a.familyId).filter(Boolean));
   const registerIds = new Set(sourceRecords.map((r) => r.register));
   const registers = demoRegisters.filter((r) => registerIds.has(r.id));
+  const provenance = summarizeProvenance(sourceRecords);
 
   return {
     entity,
@@ -311,7 +313,10 @@ async function profile(entityId: string): Promise<IpProfile | undefined> {
     recentActivity: recentActivity(assets, assignments),
     coverage: coverage(assets, registers),
     lastCheckedAt: getRefreshedAt(entityId) ?? DEMO_RETRIEVED_AT,
-    isDemo: true,
+    // Counted from the records themselves rather than hard-coded, so this
+    // stays correct if a live adapter ever contributes to the same profile.
+    provenance,
+    isDemo: provenance.mode === "demo",
   };
 }
 

@@ -14,7 +14,7 @@ import {
 } from "@/components/prop/ProfileSections";
 import {
   BackLink,
-  DemoBadge,
+  SourceBadge,
   EmptyState,
   LoadingState,
   ResearchDisclaimer,
@@ -192,7 +192,7 @@ function ProfilePage() {
               <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {profile.entity.displayName}
               </h1>
-              <DemoBadge />
+              <SourceBadge provenance={profile.provenance} />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               Canonical / legal name:{" "}
@@ -258,7 +258,10 @@ function ProfilePage() {
           </p>
         ) : null}
 
-        <ResearchDisclaimer className="mt-3 max-w-3xl border-t border-border pt-3" />
+        <ResearchDisclaimer
+          provenance={profile.provenance}
+          className="mt-3 max-w-3xl border-t border-border pt-3"
+        />
       </header>
 
       <nav

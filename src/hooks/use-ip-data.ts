@@ -7,6 +7,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import { demoSource, searchSimilarMarks } from "@/services/demo-source";
+import type { SourceStatus } from "@/services/live/source-status";
+import { DEMO_ONLY_STATUS, getSourceStatus } from "@/services/live/source-status";
 import { markRefreshed } from "@/services/store";
 
 const source = demoSource;
@@ -75,6 +77,23 @@ export function useSimilarMarks(mark: string) {
     queryFn: () => searchSimilarMarks(mark),
     enabled: mark.trim().length >= 2,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * Which live sources are configured on the server.
+ *
+ * Used by screens that show no records of their own (home, saved, register) and
+ * therefore cannot derive provenance from the data in front of them. Returns
+ * booleans only — never a credential.
+ */
+export function useSourceStatus() {
+  return useQuery<SourceStatus>({
+    queryKey: ["source-status"],
+    queryFn: () => getSourceStatus(),
+    staleTime: Infinity,
+    // A failed status check must not imply live data.
+    placeholderData: DEMO_ONLY_STATUS,
   });
 }
 

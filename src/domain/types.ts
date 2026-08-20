@@ -89,7 +89,12 @@ export interface SourceRecord {
   foreignPriority?: ForeignPriority | undefined;
   /** Entity this record was retrieved under. */
   entityId: string;
-  isDemo: true;
+  /**
+   * True when this row came from the seeded demo adapter rather than a live
+   * register. Per-record, because a profile can legitimately mix the two —
+   * live patents alongside seeded trademarks, for instance.
+   */
+  isDemo: boolean;
 }
 
 export interface ForeignPriority {
@@ -217,7 +222,8 @@ export interface IpAsset {
   discrepancyIds: string[];
   /** True when sources assert more than one distinct current recorded owner. */
   hasOwnershipConflict: boolean;
-  isDemo: true;
+  /** True only when EVERY contributing source record is demo data. */
+  isDemo: boolean;
 }
 
 /* ---------- entities ---------- */
@@ -368,7 +374,33 @@ export interface IpProfile {
   /** Earliest and latest filing year covered by the retrieved records. */
   coverage: { fromYear: number; toYear: number; registers: number };
   lastCheckedAt: string;
-  isDemo: true;
+  /**
+   * Counted, not asserted. A profile that mixes live and seeded records must
+   * never be labelled wholly one or the other, so the UI reads these numbers
+   * rather than a single flag.
+   */
+  provenance: SourceProvenance;
+  /** True only when EVERY record in the profile is demo data. */
+  isDemo: boolean;
+}
+
+export type SourceMode = "demo" | "live" | "mixed";
+
+export interface SourceProvenance {
+  demoRecords: number;
+  liveRecords: number;
+  mode: SourceMode;
+}
+
+/** Derives the provenance summary from the records actually retrieved. */
+export function summarizeProvenance(records: Array<{ isDemo: boolean }>): SourceProvenance {
+  const demoRecords = records.filter((r) => r.isDemo).length;
+  const liveRecords = records.length - demoRecords;
+  return {
+    demoRecords,
+    liveRecords,
+    mode: liveRecords === 0 ? "demo" : demoRecords === 0 ? "live" : "mixed",
+  };
 }
 
 export interface SavedProfile {

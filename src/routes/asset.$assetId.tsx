@@ -3,7 +3,7 @@ import { AppShell } from "@/components/prop/AppShell";
 import {
   BackLink,
   ConfidencePill,
-  DemoBadge,
+  SourceBadge,
   EmptyState,
   KeyValue,
   Panel,
@@ -12,6 +12,7 @@ import {
   StatusPill,
 } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
+import { summarizeProvenance } from "@/domain/types";
 import { useAsset } from "@/hooks/use-ip-data";
 import {
   getAsset,
@@ -110,7 +111,7 @@ function AssetPage() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <StatusPill status={asset.status} />
             <ConfidencePill level={asset.confidence} />
-            <DemoBadge />
+            <SourceBadge provenance={summarizeProvenance(sourceRecords)} />
           </div>
         </div>
         {entity ? (
@@ -371,7 +372,10 @@ function AssetPage() {
         </Panel>
       </div>
 
-      <ResearchDisclaimer className="mt-6 border-t border-border pt-4" />
+      <ResearchDisclaimer
+        provenance={summarizeProvenance(sourceRecords)}
+        className="mt-6 border-t border-border pt-4"
+      />
     </AppShell>
   );
 }

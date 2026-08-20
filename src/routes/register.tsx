@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
-import { BackLink, DemoBadge, Panel, SectionHeading } from "@/components/prop/primitives";
+import { BackLink, Panel, SectionHeading } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -110,7 +110,6 @@ function RegisterPage() {
             to USPTO, review, sign, pay the government fee and submit.
           </p>
         </div>
-        <DemoBadge />
       </div>
 
       <p className="mt-3 rounded-md border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">

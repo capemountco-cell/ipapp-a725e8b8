@@ -140,6 +140,43 @@ counterparts, and an entirely inactive portfolio.
 real search pages and the UI says the demo record is not filed there. If you add
 records, keep the `DEMO-` prefix and keep the entities fictional.
 
+## Live sources and the credential boundary
+
+No live adapter is implemented yet. The foundation they plug into is, and it has
+rules that must not be relaxed:
+
+1. **Only `*.server.ts` modules read credentials.** `credentials.server.ts` is
+   the single place an API key is read, and it never exports a secret value —
+   only assembled headers and booleans.
+2. **Never statically import a `*.server` module from client-reachable code.**
+   Use a dynamic `import()` inside a server-function handler. A static import
+   pulls the credential path into the client bundle; the app still builds and
+   runs, so the failure is silent. `scripts/server-only.test.ts` guards this.
+3. **Never prefix a secret with `VITE_`.** Vite inlines `VITE_*` into the client
+   bundle. Only `VITE_SITE_URL` — a public URL — may carry the prefix.
+4. **Provenance is counted, never asserted.** `summarizeProvenance` derives
+   demo / live / mixed from the records themselves. An `IpAsset` is demo only if
+   EVERY contributing source record is demo, so one live record can never be
+   presented as illustrative. Use `SourceBadge`, not a hard-coded `DemoBadge`,
+   anywhere records are shown.
+5. **All live HTTP goes through `http.server.ts`**, which retries only transient
+   failures and redacts credentials from errors. Never retry a 401 or a metered
+   POST.
+
+### What the sources can actually do
+
+Verified by probing: a `401` means the route exists, `403 Missing Authentication
+Token` means it does not.
+
+- **Patents: available.** `POST api.uspto.gov/api/v1/patent/applications/search`
+  supports assignee search; `/{id}/assignment` returns chain of title.
+- **Trademarks: no official search API.** TSDR retrieves a mark BY NUMBER. USPTO
+  publishes nothing that turns an owner name into a portfolio, so trademark
+  records stay seeded until bulk data, assignment-search or a third-party
+  wrapper is chosen. Do not paper over this by inferring marks from other data.
+- **DataForSEO holds no IP data at all** — it is wired to `EntityResolutionPort`
+  only. It must never be used to populate a trademark, patent or owner record.
+
 ## Deferred integrations
 
 Live adapters are **not** implemented. `ports.ts` defines the interfaces;

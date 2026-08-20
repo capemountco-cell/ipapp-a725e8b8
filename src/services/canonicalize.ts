@@ -257,7 +257,9 @@ export function canonicalize(input: CanonicalizeInput): CanonicalizeResult {
       statusEvents: statusEventsFor(group.records),
       discrepancyIds: hasOwnershipConflict ? [`disc-owner-${assetId}`] : [],
       hasOwnershipConflict,
-      isDemo: true,
+      // Demo only when EVERY contributing row is demo. One live record makes
+      // the asset live, so a seeded row can never launder a real one.
+      isDemo: group.records.every((r) => r.isDemo),
     } satisfies IpAsset;
   });
 

@@ -16,9 +16,17 @@ dist-ssr
 .nitro
 *.local
 
+# Secrets. Live-source credentials are server-only and must never be committed
+# — see README § Live sources. Only .env.example, which holds no values, is
+# tracked.
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+.dev.vars.*
 
 # Editor directories and files
 .vscode/*

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
 import {
   BackLink,
-  DemoBadge,
+  SourceBadge,
   EmptyState,
   Panel,
   SectionHeading,
@@ -101,7 +101,7 @@ function ResearchPage() {
             {new Date(job.createdAt).toLocaleTimeString()}
           </p>
         </div>
-        <DemoBadge />
+        {profile ? <SourceBadge provenance={profile.provenance} /> : null}
       </div>
 
       <p className="mt-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">

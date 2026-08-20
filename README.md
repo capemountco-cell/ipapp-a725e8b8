@@ -137,17 +137,59 @@ Components never import an adapter directly — they go through
 `src/hooks/use-ip-data.ts`, so swapping in a live adapter is a one-line change
 there.
 
-### Intended official-source adapters
+### Live sources
 
-All are **deferred**; none is implemented.
+Adapters are **not implemented yet**. The server-side foundation they plug into
+is: credentials are read only by `src/services/live/credentials.server.ts`,
+requests go through `http.server.ts`, and the client learns nothing but booleans
+via the `getSourceStatus` server function.
 
-| Port                          | Intended source                                      | Access required                                                                                   |
-| ----------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `TrademarkSearchPort`         | USPTO Trademark Search / TSDR API                    | USPTO API key; TSDR is rate-limited and returns per-serial documents rather than bulk result sets |
-| `PatentSearchPort`            | USPTO Patent Center / Open Data Portal / PatentsView | PatentsView API key; Patent Center bulk data is large and versioned                               |
-| `AssignmentSearchPort`        | USPTO Patent and Trademark Assignment APIs           | Public, but conveyance text is free-form and reel/frame is the only stable key                    |
-| `InternationalEnrichmentPort` | WIPO Global Brand Database, EUIPO, UKIPO             | EUIPO requires registered API credentials; WIPO's bulk interface is licence-gated                 |
-| `EntityResolutionPort`        | Register owner strings plus a company registry       | A company-registry source (state filings, Companies House, or a commercial provider)              |
+Configure with `.env` (copy `.env.example`). Every live variable is
+**server-only** — none may be prefixed `VITE_`, because Vite inlines `VITE_*`
+into the client bundle.
+
+| Variable                                   | Source                 | Notes                                                                                     |
+| ------------------------------------------ | ---------------------- | ----------------------------------------------------------------------------------------- |
+| `USPTO_ODP_API_KEY`                        | USPTO Open Data Portal | Free. `X-API-KEY` header to `api.uspto.gov`. Covers patent search and patent assignments. |
+| `USPTO_TSDR_API_KEY`                       | USPTO TSDR             | Free. `USPTO-API-KEY` header to `tsdrapi.uspto.gov`. Trademark status **by number only**. |
+| `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | DataForSEO             | Paid. Entity resolution only — see below.                                                 |
+
+Free USPTO keys come from [account.uspto.gov/api-manager](https://account.uspto.gov/api-manager/),
+which needs a USPTO.gov account with MFA. The legacy Developer Hub was
+**decommissioned in June 2026**; older tutorials point at dead endpoints.
+
+### What each source can actually do
+
+Verified by probing the live endpoints — a `401` means the route exists and
+needs a key, a `403 Missing Authentication Token` means there is no such route.
+
+| Port                          | Status                 | Endpoint                                                                          |
+| ----------------------------- | ---------------------- | --------------------------------------------------------------------------------- |
+| `PatentSearchPort`            | ✅ available           | `POST api.uspto.gov/api/v1/patent/applications/search` — supports assignee search |
+| `AssignmentSearchPort`        | ✅ available (patents) | `GET api.uspto.gov/api/v1/patent/applications/{id}/assignment`                    |
+| `TrademarkSearchPort`         | ⚠️ **no official API** | See below                                                                         |
+| `InternationalEnrichmentPort` | ❌ not started         | EUIPO needs registered credentials; WIPO's bulk interface is licence-gated        |
+| `EntityResolutionPort`        | 🟡 vendor selected     | DataForSEO Business Data + WHOIS                                                  |
+
+**The trademark gap.** USPTO publishes no API that turns an owner name into that
+company's list of marks. TSDR retrieves a mark you can already identify by
+serial or registration number; it cannot enumerate a portfolio. Every candidate
+trademark-search path on `api.uspto.gov` returns "no such route". Closing this
+needs one of:
+
+1. **Trademark bulk data** — the full register as daily XML, loaded into an index
+   you run. Real data engineering, and prop currently has no database.
+2. **Trademark Assignment Search** — only covers marks with a recorded
+   assignment, so it is a biased subset, not a portfolio.
+3. **A third-party wrapper** — paid, with licensing and quality to assess.
+
+Until one is chosen, trademark records stay seeded, and the app says so on
+screen rather than only in this file.
+
+**DataForSEO carries no IP data.** Its catalogue is SERP, keywords, backlinks,
+on-page, merchant, app and business data. There is no trademark, patent, USPTO,
+EUIPO or WIPO dataset in it. It is wired to `EntityResolutionPort` only — to
+identify and disambiguate a real company — and can never supply a right.
 
 Keys must live server-side. Do not expose credentials in the client, and do not
 add scraping as a substitute for a documented API.

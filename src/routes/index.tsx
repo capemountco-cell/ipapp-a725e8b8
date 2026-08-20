@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/prop/AppShell";
-import { DemoBadge, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
+import { Panel, SectionHeading, SourceDisclosure, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate } from "@/domain/types";
-import { useCandidates, useSearchExamples } from "@/hooks/use-ip-data";
+import { useCandidates, useSearchExamples, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { createResearchJob } from "@/services/research";
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
@@ -52,6 +52,7 @@ function Home() {
 
   const { data: candidates, isFetching } = useCandidates(submitted);
   const { data: examples } = useSearchExamples();
+  const { data: sourceStatus } = useSourceStatus();
 
   const recent = useStoreSnapshot(listRecent, []);
   const saved = useStoreSnapshot(listSaved, []);
@@ -87,7 +88,6 @@ function Home() {
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center gap-2">
           <Wordmark className="text-4xl sm:text-5xl" />
-          <DemoBadge />
         </div>
         <h1 className="mt-3 text-balance text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           Research and quantify intellectual property.
@@ -154,12 +154,7 @@ function Home() {
           ))}
         </div>
 
-        <p className="mt-4 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
-          <strong className="font-semibold">Demo data.</strong> Every entity, mark, invention and
-          identifier in this build is fictional and seeded for interface evaluation. Identifiers use
-          a <span className="num">DEMO-</span> prefix. No live USPTO, EUIPO, UKIPO or WIPO search
-          runs, and nothing here is legal advice.
-        </p>
+        {sourceStatus ? <SourceDisclosure status={sourceStatus} className="mt-4" /> : null}
 
         {isFetching && submitted ? (
           <p className="mt-8 text-sm text-muted-foreground" role="status">
