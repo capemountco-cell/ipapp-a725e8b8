@@ -17,6 +17,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    // scripts/ holds the brand-asset guards, which read files from public/.
+    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
   },
 });
