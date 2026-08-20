@@ -198,7 +198,9 @@ export function canonicalize(input: CanonicalizeInput): CanonicalizeResult {
       register: r.register,
       value: r.nativeStatus,
     }));
-    const status = resolveStatus(group.records.map((r) => r.nativeStatus));
+    const status = resolveStatus(
+      group.records.map((r) => ({ value: r.nativeStatus, resolved: r.resolvedStatus })),
+    );
 
     const firstFiled = group.records
       .map((r) => r.filingDate)

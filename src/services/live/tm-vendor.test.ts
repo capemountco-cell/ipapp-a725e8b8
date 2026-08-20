@@ -112,6 +112,37 @@ describe("mapping vendor trademark rows", () => {
     expect(metrics.undatedAssets).toBe(metrics.identifiableAssets);
   });
 
+  it("keeps the status resolved from the code through canonicalization", () => {
+    // REGRESSION. canonicalize used to re-derive status by keyword-matching
+    // nativeStatus, which threw away the code-based answer. USPTO's own wording
+    // for a live registration contains no word that says so — "Renewed Post
+    // Reg." and "Section 8 and 15 — Accepted and acknowledged" both normalize
+    // to `unknown` on their text — so 66% of a real portfolio was reported as
+    // status-undetermined when it was registered and active.
+    const records = mapped.records.map((r, i) => ({
+      ...r,
+      // Force the wording that defeats keyword matching onto every record.
+      nativeStatus: i % 2 ? "Renewed Post Reg." : "Section 8 and 15 — Accepted and acknowledged",
+      resolvedStatus: "registered" as const,
+    }));
+
+    const { assets } = canonicalize({ sourceRecords: records, owners: [], assignments: [] });
+    expect(assets.every((a) => a.statusBucket === "active")).toBe(true);
+    expect(assets.some((a) => a.statusBucket === "undetermined")).toBe(false);
+  });
+
+  it("still reads the wording when a source resolved nothing", () => {
+    // The fallback must survive: sources without a status code depend on it.
+    const { assets } = canonicalize({
+      sourceRecords: [
+        { ...mapped.records[0]!, nativeStatus: "Cancelled", resolvedStatus: undefined },
+      ],
+      owners: [],
+      assignments: [],
+    });
+    expect(assets[0]!.statusBucket).toBe("inactive");
+  });
+
   it("finds live marks in the portfolio, not just registrations", () => {
     const { assets } = canonicalize({
       sourceRecords: mapped.records,

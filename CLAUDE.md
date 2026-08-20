@@ -215,8 +215,22 @@ Token` means it does not.
     match, so a query returns similarly-named companies. Keep a row only when
     its owner string normalizes to the researched entity's key, and report what
     was excluded. Never widen this to "close enough".
-- **DataForSEO holds no IP data at all** — it is wired to `EntityResolutionPort`
-  only. It must never be used to populate a trademark, patent or owner record.
+  - **Carry the resolved status on the record.** `SourceRecord.resolvedStatus`
+    exists because canonicalization otherwise re-derives status by keyword-
+    matching `nativeStatus`, and USPTO's trademark wording defeats that:
+    "Renewed Post Reg." and "Section 8 and 15 — Accepted and acknowledged" are
+    live registrations containing no word that says so. Skipping this reported
+    66% of a real portfolio as status-undetermined. Any adapter whose source
+    publishes a status CODE must set it.
+- **Entity resolution spans both registers.** `live-candidates.ts` merges patent
+  applicants and trademark owners onto one owner key, so a company in both is
+  ONE candidate. Trademark owners are found by owner name AND by mark text —
+  that second search is what lets someone search a BRAND and reach the company
+  behind it, which a patent-applicant facet cannot do.
+- **DataForSEO holds no IP data at all.** It is not used. Register-derived
+  resolution replaced it: same job, grounded in IP records rather than SEO
+  signal, and it must never be used to populate a trademark, patent or owner
+  record.
 
 ### Two live behaviours the adapter absorbs
 

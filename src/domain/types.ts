@@ -85,6 +85,14 @@ export interface SourceRecord {
   nativeOwnerName: string;
   /** Status text exactly as the source states it, before normalization. */
   nativeStatus: string;
+  /**
+   * Normalized status, when the source published a status CODE rather than free
+   * text. Set it and downstream never re-parses `nativeStatus` — which matters
+   * because USPTO's own trademark wording defeats keyword matching: "Renewed
+   * Post Reg." and "Section 8 and 15 — Accepted and acknowledged" both describe
+   * live registrations and contain no word that says so.
+   */
+  resolvedStatus?: AssetStatus | undefined;
   /** Absent when the source does not publish one. Never guessed. */
   filingDate?: string | undefined;
   registrationDate?: string | undefined;

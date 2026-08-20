@@ -12,8 +12,8 @@
  */
 import type { SourceRecord } from "@/domain/types";
 import { requestJson } from "./http.server";
-import type { VendorSearchResponse } from "./tm-vendor";
-import { toTrademarkRecords } from "./tm-vendor";
+import type { TrademarkOwnerGroup, VendorSearchResponse } from "./tm-vendor";
+import { groupTrademarkOwners, toTrademarkRecords } from "./tm-vendor";
 
 const DEFAULT_BASE_URL = "https://tmsearchapi.com";
 
@@ -53,26 +53,34 @@ const EMPTY: TrademarkPortfolio = {
  * filtered against, so a substring hit on a different company is dropped rather
  * than merged.
  */
-export async function fetchTrademarkPortfolio(
-  input: { entityId: string; displayName: string; ownerKey: string; retrievedAt: string },
+async function search(
+  path: "/search/owner" | "/search/mark",
+  query: string,
   signal?: AbortSignal | undefined,
-): Promise<TrademarkPortfolio> {
-  // Deliberately the normalization key rather than the display name: the index
-  // matches substrings, so "Halcyon Tech, Inc." would miss a mark recorded as
-  // "Halcyon Tech Inc". The key is punctuation-free and matches every variant;
-  // precision comes back from the owner filter, which reports what it excluded.
-  const query = input.ownerKey.trim() || input.displayName.trim();
-  if (!query || !input.ownerKey) return EMPTY;
-
+): Promise<VendorSearchResponse> {
   const { trademarkIndexBaseUrl, trademarkIndexHeaders } = await import("./credentials.server");
-  const url = new URL("/search/owner", trademarkIndexBaseUrl() || DEFAULT_BASE_URL);
+  const url = new URL(path, trademarkIndexBaseUrl() || DEFAULT_BASE_URL);
   url.searchParams.set("q", query);
 
-  const response = await requestJson<VendorSearchResponse>(url.toString(), {
+  return requestJson<VendorSearchResponse>(url.toString(), {
     headers: trademarkIndexHeaders(),
     signal,
     timeoutMs: 20_000,
   });
+}
+
+export async function fetchTrademarkPortfolio(
+  input: { entityId: string; ownerKey: string; retrievedAt: string },
+  signal?: AbortSignal | undefined,
+): Promise<TrademarkPortfolio> {
+  // Queried with the normalization key, not a display name: the index matches
+  // substrings, so "Halcyon Tech, Inc." would miss a mark recorded as "Halcyon
+  // Tech Inc". The key is punctuation-free and catches every variant; precision
+  // comes back from the owner filter, which reports what it excluded.
+  const query = input.ownerKey.trim();
+  if (!query) return EMPTY;
+
+  const response = await search("/search/owner", query, signal);
 
   const rows = response.results ?? [];
   const capped = rows.slice(0, TRADEMARK_LIMITS.marks);
@@ -83,4 +91,41 @@ export async function fetchTrademarkPortfolio(
     totalMatched: response.total_count ?? rows.length,
     truncated: rows.length > TRADEMARK_LIMITS.marks,
   };
+}
+
+/* ---------- entity resolution ---------- */
+
+/**
+ * Resolves a query to trademark owners.
+ *
+ * Both endpoints are searched because they answer different questions. Owner
+ * search finds a company by its own name; mark search finds it by something it
+ * BRANDS — which is how a search for "Instagram" reaches Instagram, LLC. Most
+ * people search a brand, not a registered legal name.
+ *
+ * A failure on either side degrades the candidate list rather than emptying it.
+ */
+export async function resolveTrademarkOwners(
+  query: string,
+  signal?: AbortSignal | undefined,
+): Promise<TrademarkOwnerGroup[]> {
+  const term = query.trim();
+  if (term.length < 2) return [];
+
+  const [byOwner, byMark] = await Promise.all([
+    search("/search/owner", term, signal).catch(() => ({}) as VendorSearchResponse),
+    search("/search/mark", term, signal).catch(() => ({}) as VendorSearchResponse),
+  ]);
+
+  // Deduplicated by serial number: a mark can match both searches, and counting
+  // it twice would inflate the portfolio size shown on the candidate card.
+  const seen = new Set<string>();
+  const results = [...(byOwner.results ?? []), ...(byMark.results ?? [])].filter((row) => {
+    const serial = row.serial_number?.trim();
+    if (!serial || seen.has(serial)) return false;
+    seen.add(serial);
+    return true;
+  });
+
+  return groupTrademarkOwners({ results });
 }

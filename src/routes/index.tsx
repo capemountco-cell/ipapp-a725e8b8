@@ -201,13 +201,12 @@ function Home() {
                   /* Live-only: an empty result is a real statement about
                      coverage, so it has to say what was and was not searched. */
                   <div className="space-y-2 text-sm text-muted-foreground">
-                    <p>
-                      No applicant matching “{submitted}” is recorded on a US patent application.
-                    </p>
+                    <p>No owner matching “{submitted}” is recorded on a US patent or trademark.</p>
                     <p className="text-xs leading-relaxed">
-                      That is not evidence the company holds no IP. Entities are resolved from
-                      patent applicants only — a company holding trademarks but no patents cannot
-                      appear here, because no trademark index is connected.
+                      That is not evidence the company holds no IP. Only US registers are searched,
+                      so a company whose rights are held outside the United States cannot appear
+                      here — and trademark coverage depends on a third-party index of the USPTO
+                      register rather than the register’s own search.
                     </p>
                   </div>
                 )}

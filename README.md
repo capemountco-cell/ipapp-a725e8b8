@@ -10,10 +10,14 @@ quantified IP profile where every number is traceable to the records behind it.
 > invention, owner and identifier is fictional and exists only to exercise the
 > interface; those identifiers carry a `DEMO-` prefix.
 >
-> Set `USPTO_ODP_API_KEY` and US patent records become real, retrieved live from
-> the USPTO Open Data Portal. Trademarks and international records stay seeded
-> either way — USPTO publishes no owner-name trademark search (see
-> [§ Integrations](#integrations)).
+> **US trademarks are live with no configuration at all** — discovery runs
+> against an open third-party index of the USPTO register, and every mark links
+> to TSDR for verification. Set `USPTO_ODP_API_KEY` and US patents and their
+> recorded assignments go live too. Non-US registers are not implemented, and
+> the product says so rather than reporting zero.
+>
+> Set `VITE_DEMO_DATA=off` to remove seeded data entirely and see exactly what
+> prop can and cannot reach.
 >
 > Every screen states which of the two it is showing, per record. Nothing in the
 > product is legal advice.
@@ -124,18 +128,19 @@ Without it, `og:image`, `twitter:image` and `og:url` fall back to root-relative
 paths, which most — but not all — crawlers resolve. Everything else (favicons,
 touch icon, manifest, theme colours) works either way.
 
-The card carries no figures. Every number in prop is demo data, and a share
-card cannot show its own "demo data" context the way a screen can, so it states
+The card carries no figures. A profile can be live, seeded, or a mix, and a
+share card cannot state its own provenance the way a screen can, so it states
 capabilities only.
 
 ## Integrations
 
 ### Current adapter
 
-| Adapter                                                     | Status        | Notes                                                                                                                                              |
-| ----------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `demoSource` (`src/services/demo-source.ts`)                | Always on     | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. Every record is `isDemo: true`.                                        |
-| USPTO patents (`src/services/live/uspto-patents.server.ts`) | On with a key | Real US patent applications and recorded assignments from the Open Data Portal. Records are `isDemo: false`. Patents only — see the trademark gap. |
+| Adapter                                                     | Status        | Notes                                                                                                                                          |
+| ----------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `demoSource` (`src/services/demo-source.ts`)                | Always on     | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. Every record is `isDemo: true`. Disable with `VITE_DEMO_DATA=off`. |
+| USPTO trademarks (`src/services/live/tm-vendor.server.ts`)  | Always on     | Real US trademarks via a third-party index of the USPTO register. Needs no credential. Each mark links to TSDR for verification.               |
+| USPTO patents (`src/services/live/uspto-patents.server.ts`) | On with a key | Real US patent applications and recorded assignments from the Open Data Portal.                                                                |
 
 Both are offered at once. A search returns live applicants and seeded entities
 side by side, each card saying which it is, and a live entity id is namespaced
@@ -244,10 +249,13 @@ checked** rather than `0`, and the metric card renders that state instead of a
 number. The international step says the same for EUIPO, UKIPO and WIPO, which
 remain unimplemented.
 
-**DataForSEO carries no IP data.** Its catalogue is SERP, keywords, backlinks,
-on-page, merchant, app and business data. There is no trademark, patent, USPTO,
-EUIPO or WIPO dataset in it. It is wired to `EntityResolutionPort` only — to
-identify and disambiguate a real company — and can never supply a right.
+**DataForSEO is not used.** Its catalogue is SERP, keywords, backlinks, on-page,
+merchant, app and business data — no trademark, patent, USPTO, EUIPO or WIPO
+dataset anywhere in it. It was considered for entity resolution only, and
+register-derived resolution turned out to do that job better: it ranks by IP
+actually held rather than by web presence, costs nothing, and keeps every
+candidate traceable to a record. The credential slots remain in `.env.example`
+but nothing reads them.
 
 Keys must live server-side. Do not expose credentials in the client, and do not
 add scraping as a substitute for a documented API.

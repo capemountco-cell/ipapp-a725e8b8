@@ -29,9 +29,20 @@ describe("data mode", () => {
   it("states each gap as a coverage limit, never as a finding", () => {
     // The distinction the whole mode exists to preserve: "not searched" is not
     // "none found". Each note has to carry that in words.
-    expect(LIVE_ONLY_NOTES.trademarks).toMatch(/not a finding that none exist/i);
+    //
+    // Trademarks ARE searched now, so the limit is different in kind: coverage
+    // depends on a third-party index, which makes the count a floor rather than
+    // a total. That has to be said just as plainly as "not checked" was.
+    expect(LIVE_ONLY_NOTES.trademarks).toMatch(/floor, not a guaranteed total/i);
+    expect(LIVE_ONLY_NOTES.trademarks).toMatch(/third-party index/i);
     expect(LIVE_ONLY_NOTES.international).toMatch(/invisible here rather than absent/i);
     expect(LIVE_ONLY_NOTES.entities).toMatch(/will not appear/i);
+  });
+
+  it("does not claim a register it cannot actually search", () => {
+    // Non-US registers have no adapter at all, so nothing may imply otherwise.
+    const combined = Object.values(LIVE_ONLY_NOTES).join(" ");
+    expect(combined).toMatch(/not connected|not searched/i);
   });
 
   it("has seeded data to exclude, so the mode is not vacuous", () => {

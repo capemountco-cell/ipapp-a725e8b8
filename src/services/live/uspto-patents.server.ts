@@ -12,15 +12,19 @@
  * Requests carry the key via `X-API-KEY`; the key itself is read only by
  * credentials.server.ts and never leaves the server.
  */
-import type { AssignmentEvent, Candidate, SourceRecord } from "@/domain/types";
+import type { AssignmentEvent, SourceRecord } from "@/domain/types";
 import { usptoOdpHeaders } from "./credentials.server";
 import { requestJson } from "./http.server";
-import type { MappedRecords, OdpAssignmentResponse, OdpSearchResponse } from "./uspto-patents";
+import type {
+  ApplicantGroup,
+  MappedRecords,
+  OdpAssignmentResponse,
+  OdpSearchResponse,
+} from "./uspto-patents";
 import {
   applicantKeyFromEntityId,
   groupApplicants,
   toAssignmentEvents,
-  toCandidates,
   toSourceRecords,
 } from "./uspto-patents";
 
@@ -89,7 +93,7 @@ async function search(body: unknown, signal?: AbortSignal | undefined): Promise<
 export async function resolveApplicants(
   query: string,
   signal?: AbortSignal | undefined,
-): Promise<Candidate[]> {
+): Promise<ApplicantGroup[]> {
   const term = query.trim();
   if (term.length < 2) return [];
 
@@ -103,7 +107,7 @@ export async function resolveApplicants(
     signal,
   );
 
-  return toCandidates(groupApplicants(response), term);
+  return groupApplicants(response);
 }
 
 /* ---------- patent records ---------- */

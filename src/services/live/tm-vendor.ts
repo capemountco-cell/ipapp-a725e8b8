@@ -147,6 +147,9 @@ export function toTrademarkRecords(
       title: mark,
       nativeOwnerName: owner,
       nativeStatus: status.label,
+      // Resolved from the numeric code. Without this, canonicalization would
+      // re-read the label and file "Renewed Post Reg." as undetermined.
+      resolvedStatus: status.status,
       // This index publishes no filing date. Left absent rather than derived
       // from the serial number — field completeness reports the gap.
       filingDate: undefined,
@@ -165,4 +168,61 @@ export function toTrademarkRecords(
     otherOwnerNames: [...otherOwners].sort(),
     unresolvedStatuses,
   };
+}
+
+/* ---------- entity resolution from the trademark index ---------- */
+
+export interface TrademarkOwnerGroup {
+  /** Owner normalization key — the identity that spelling variants collapse to. */
+  key: string;
+  /** The spelling seen most often, used for display. */
+  displayName: string;
+  /** Every spelling the index carries, so the variance is visible. */
+  variants: string[];
+  marks: number;
+}
+
+/**
+ * Groups vendor rows by owner.
+ *
+ * This is what lets a search for a BRAND find the company behind it: searching
+ * "Instagram" as mark text returns the INSTAGRAM registration and, with it,
+ * "Instagram, LLC" as an owner. A patent-applicant facet cannot make that leap,
+ * because the applicant on Meta's patents is Meta.
+ */
+export function groupTrademarkOwners(response: VendorSearchResponse): TrademarkOwnerGroup[] {
+  const groups = new Map<string, TrademarkOwnerGroup & { counts: Map<string, number> }>();
+
+  for (const row of response.results ?? []) {
+    const owner = trimmed(row.owner_name);
+    // The same three fields `toTrademarkRecords` requires. Counting a row here
+    // that the profile later drops would make the candidate card promise more
+    // marks than the profile shows.
+    if (!owner || !trimmed(row.serial_number) || !trimmed(row.mark)) continue;
+
+    const key = normalizeOwnerName(owner);
+    if (!key) continue;
+
+    const existing = groups.get(key);
+    if (existing) {
+      existing.marks += 1;
+      existing.counts.set(owner, (existing.counts.get(owner) ?? 0) + 1);
+      if (!existing.variants.includes(owner)) existing.variants.push(owner);
+      // Display the spelling the index uses most often for this owner.
+      const best = [...existing.counts.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best) existing.displayName = best[0];
+    } else {
+      groups.set(key, {
+        key,
+        displayName: owner,
+        variants: [owner],
+        marks: 1,
+        counts: new Map([[owner, 1]]),
+      });
+    }
+  }
+
+  return [...groups.values()]
+    .map(({ counts: _counts, ...group }) => group)
+    .sort((a, b) => b.marks - a.marks);
 }

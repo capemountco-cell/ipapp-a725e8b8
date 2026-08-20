@@ -109,8 +109,16 @@ const STATUS_PRECEDENCE: AssetStatus[] = [
   "unknown",
 ];
 
-export function resolveStatus(nativeStatuses: string[]): AssetStatus {
-  const normalized = nativeStatuses.map(normalizeStatus);
+export function resolveStatus(
+  nativeStatuses: Array<string | { value: string; resolved?: AssetStatus | undefined }>,
+): AssetStatus {
+  // A source that resolved its own status wins over keyword-matching its text.
+  // Re-reading the words would discard a definite answer for a guess.
+  const normalized = nativeStatuses.map((entry) =>
+    typeof entry === "string"
+      ? normalizeStatus(entry)
+      : (entry.resolved ?? normalizeStatus(entry.value)),
+  );
   if (normalized.length === 0) return "unknown";
   for (const candidate of STATUS_PRECEDENCE) {
     if (normalized.includes(candidate)) return candidate;

@@ -20,34 +20,38 @@ import {
 import { canonicalize } from "../canonicalize";
 import { computeMetrics } from "../quantify";
 import { normalizeOwnerName } from "../normalize";
-import { isLiveEntityId } from "./uspto-patents";
+import { isLiveEntityId, liveEntityId } from "./uspto-patents";
 
 const configured = !!process.env["USPTO_ODP_API_KEY"];
 const RETRIEVED = "2026-08-20T10:00:00.000Z";
 
 describe.skipIf(!configured)("USPTO live API", () => {
   it("resolves a query to real applicants", { timeout: 40_000 }, async () => {
-    const candidates = await resolveApplicants("Halcyon");
+    const groups = await resolveApplicants("Halcyon");
 
-    expect(candidates.length).toBeGreaterThan(0);
-    for (const candidate of candidates) {
-      expect(isLiveEntityId(candidate.entityId)).toBe(true);
-      expect(candidate.title.trim()).not.toBe("");
-      expect(candidate.recordHint).toMatch(/US patent application/);
-      // The id must be derivable from the display name, or the profile lookup
+    expect(groups.length).toBeGreaterThan(0);
+    for (const group of groups) {
+      expect(group.key.trim()).not.toBe("");
+      expect(group.displayName.trim()).not.toBe("");
+      expect(group.applications).toBeGreaterThan(0);
+      // The key must be derivable from the display name, or the profile lookup
       // that follows would query for something else entirely.
-      expect(candidate.entityId).toContain(normalizeOwnerName(candidate.title));
+      expect(group.key).toBe(normalizeOwnerName(group.displayName));
+      expect(isLiveEntityId(liveEntityId(group.displayName))).toBe(true);
     }
 
     // Distinct companies sharing a word must stay distinct.
-    expect(new Set(candidates.map((c) => c.entityId)).size).toBe(candidates.length);
+    expect(new Set(groups.map((g) => g.key)).size).toBe(groups.length);
   });
 
   it("returns a real portfolio that survives the pipeline", { timeout: 40_000 }, async () => {
-    const candidates = await resolveApplicants("Halcyon Tech");
-    expect(candidates.length).toBeGreaterThan(0);
+    const groups = await resolveApplicants("Halcyon Tech");
+    expect(groups.length).toBeGreaterThan(0);
 
-    const portfolio = await fetchApplicantPortfolio(candidates[0]!.entityId, RETRIEVED);
+    const portfolio = await fetchApplicantPortfolio(
+      liveEntityId(groups[0]!.displayName),
+      RETRIEVED,
+    );
     expect(portfolio.records.length).toBeGreaterThan(0);
     expect(portfolio.totalAvailable).toBeGreaterThanOrEqual(portfolio.records.length);
 
@@ -73,7 +77,9 @@ describe.skipIf(!configured)("USPTO live API", () => {
 
     // The same reconciliation the seeded data must satisfy.
     expect(metrics.trademarks + metrics.patents).toBe(metrics.identifiableAssets);
-    expect(metrics.active + metrics.pending + metrics.inactive).toBe(metrics.identifiableAssets);
+    expect(metrics.active + metrics.pending + metrics.inactive + metrics.undetermined).toBe(
+      metrics.identifiableAssets,
+    );
     expect(metrics.identifiableAssets + metrics.deduplicatedRecords).toBe(metrics.sourceRecords);
 
     // A live status the normalizer does not recognise buckets as inactive and
@@ -86,8 +92,11 @@ describe.skipIf(!configured)("USPTO live API", () => {
   });
 
   it("retrieves recorded assignments for real applications", { timeout: 60_000 }, async () => {
-    const candidates = await resolveApplicants("Halcyon Tech");
-    const portfolio = await fetchApplicantPortfolio(candidates[0]!.entityId, RETRIEVED);
+    const groups = await resolveApplicants("Halcyon Tech");
+    const portfolio = await fetchApplicantPortfolio(
+      liveEntityId(groups[0]!.displayName),
+      RETRIEVED,
+    );
 
     const { assignments, checked } = await fetchAssignments(portfolio.records.slice(0, 5));
     expect(checked).toBeGreaterThan(0);

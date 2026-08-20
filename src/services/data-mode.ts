@@ -33,9 +33,9 @@ export const liveOnly: boolean = !demoDataEnabled;
  */
 export const LIVE_ONLY_NOTES = {
   trademarks:
-    "Trademarks are not searched. USPTO publishes no API that lists a company’s marks from an owner name, and no trademark index is connected — so this is a gap in coverage, not a finding that none exist.",
+    "US trademarks are searched through a third-party index of the USPTO register, because USPTO publishes no owner-name trademark search of its own. Each mark links to TSDR for verification, and completeness depends on that index — the count is a floor, not a guaranteed total.",
   international:
     "EUIPO, UKIPO and WIPO are not connected. Only US records are searched, so cross-border counterparts are invisible here rather than absent.",
   entities:
-    "Entities are resolved from applicants recorded on US patent applications. A company holding only trademarks will not appear.",
+    "Entities are resolved from owners recorded on US patents and trademarks, including by mark text — so searching a brand can find the company behind it. A company with no US filings of either kind will not appear.",
 } as const;
