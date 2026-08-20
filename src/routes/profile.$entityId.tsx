@@ -21,12 +21,12 @@ import { createShare, isSaved, listShares, markRefreshed, pushRecent, saveProfil
 
 type Tab = "overview" | "assets";
 
-interface ProfileSearch extends AssetFilters {
-  tab: Tab;
-}
+type ProfileSearch = { [K in keyof AssetFilters]?: AssetFilters[K] | undefined } & {
+  tab?: Tab | undefined;
+};
 
 export const Route = createFileRoute("/profile/$entityId")({
-  validateSearch: (search: Record<string, unknown>): Partial<ProfileSearch> => {
+  validateSearch: (search: Record<string, unknown>): ProfileSearch => {
     const str = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : String(v));
     return {
       tab: search["tab"] === "assets" ? "assets" : "overview",
