@@ -21,19 +21,26 @@ import { createShare, isSaved, listShares, markRefreshed, pushRecent, saveProfil
 
 type Tab = "overview" | "assets";
 
+interface ProfileSearch extends AssetFilters {
+  tab: Tab;
+}
+
 export const Route = createFileRoute("/profile/$entityId")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    tab: (search.tab === "assets" ? "assets" : "overview") as Tab,
-    q: String(search.q ?? ""),
-    type: String(search.type ?? "all") as AssetFilters["type"],
-    status: String(search.status ?? "all") as AssetFilters["status"],
-    ownerId: String(search.ownerId ?? "all"),
-    jurisdiction: String(search.jurisdiction ?? "all"),
-    filingYear: String(search.filingYear ?? "all"),
-    niceClass: String(search.niceClass ?? "all"),
-    assignmentHistory: String(search.assignmentHistory ?? "all") as AssetFilters["assignmentHistory"],
-    confidence: String(search.confidence ?? "all") as AssetFilters["confidence"],
-  }),
+  validateSearch: (search: Record<string, unknown>): Partial<ProfileSearch> => {
+    const str = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : String(v));
+    return {
+      tab: search["tab"] === "assets" ? "assets" : "overview",
+      q: str(search["q"]),
+      type: str(search["type"]) as AssetFilters["type"] | undefined,
+      status: str(search["status"]) as AssetFilters["status"] | undefined,
+      ownerId: str(search["ownerId"]),
+      jurisdiction: str(search["jurisdiction"]),
+      filingYear: str(search["filingYear"]),
+      niceClass: str(search["niceClass"]),
+      assignmentHistory: str(search["assignmentHistory"]) as AssetFilters["assignmentHistory"] | undefined,
+      confidence: str(search["confidence"]) as AssetFilters["confidence"] | undefined,
+    };
+  },
   head: () => ({
     meta: [
       { title: "IP profile — prop" },
@@ -71,16 +78,18 @@ function ProfilePage() {
     );
   }
 
+  const p = profile;
+  const tab: Tab = search.tab ?? "overview";
   const filters: AssetFilters = {
-    q: search.q,
-    type: search.type,
-    status: search.status,
-    ownerId: search.ownerId,
-    jurisdiction: search.jurisdiction,
-    filingYear: search.filingYear,
-    niceClass: search.niceClass,
-    assignmentHistory: search.assignmentHistory,
-    confidence: search.confidence,
+    q: search.q ?? "",
+    type: search.type ?? "all",
+    status: search.status ?? "all",
+    ownerId: search.ownerId ?? "all",
+    jurisdiction: search.jurisdiction ?? "all",
+    filingYear: search.filingYear ?? "all",
+    niceClass: search.niceClass ?? "all",
+    assignmentHistory: search.assignmentHistory ?? "all",
+    confidence: search.confidence ?? "all",
   };
   const filtered = applyFilters(profile.assets, filters);
 
@@ -97,10 +106,10 @@ function ProfilePage() {
     }
     saveProfile({
       entityId,
-      displayName: profile.entity.displayName,
+      displayName: p.entity.displayName,
       savedAt: new Date().toISOString(),
-      lastCheckedAt: profile.lastCheckedAt,
-      assetCount: profile.assets.length,
+      lastCheckedAt: p.lastCheckedAt,
+      assetCount: p.assets.length,
     });
     toast.success("Profile saved to this device");
   }
@@ -108,7 +117,7 @@ function ProfilePage() {
   function handleRefresh() {
     const at = new Date().toISOString();
     markRefreshed(entityId, at);
-    pushRecent({ query: profile.entity.displayName, entityId, at });
+    pushRecent({ query: p.entity.displayName, entityId, at });
     toast.success("Refresh simulated", {
       description: "Demo adapters re-ran and returned the same seeded record set.",
     });
@@ -173,23 +182,23 @@ function ProfilePage() {
       </header>
 
       <nav className="mt-5 flex gap-1 border-b border-border" aria-label="Profile sections">
-        {(["overview", "assets"] as const).map((tab) => (
+        {(["overview", "assets"] as const).map((t) => (
           <button
-            key={tab}
+            key={t}
             type="button"
-            onClick={() => patch({ tab })}
+            onClick={() => patch({ tab: t })}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium capitalize transition-colors ${
-              search.tab === tab
+              tab === t
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {tab === "assets" ? `Asset explorer (${profile.assets.length})` : "Overview"}
+            {t === "assets" ? `Asset explorer (${profile.assets.length})` : "Overview"}
           </button>
         ))}
       </nav>
 
-      {search.tab === "overview" ? (
+      {tab === "overview" ? (
         <div className="mt-5 space-y-4">
           <SectionHeading
             title="Quantified overview"

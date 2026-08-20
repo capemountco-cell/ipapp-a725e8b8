@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
 import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileEntityIdRoute = ProfileEntityIdRouteImport.update({
+  id: '/profile/$entityId',
+  path: '/profile/$entityId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResearchResearchIdRoute = ResearchResearchIdRouteImport.update({
@@ -25,27 +31,31 @@ const ResearchResearchIdRoute = ResearchResearchIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/research/$researchId'
+  fullPaths: '/' | '/profile/$entityId' | '/research/$researchId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/research/$researchId'
-  id: '__root__' | '/' | '/research/$researchId'
+  to: '/' | '/profile/$entityId' | '/research/$researchId'
+  id: '__root__' | '/' | '/profile/$entityId' | '/research/$researchId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProfileEntityIdRoute: typeof ProfileEntityIdRoute
   ResearchResearchIdRoute: typeof ResearchResearchIdRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$entityId': {
+      id: '/profile/$entityId'
+      path: '/profile/$entityId'
+      fullPath: '/profile/$entityId'
+      preLoaderRoute: typeof ProfileEntityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/research/$researchId': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProfileEntityIdRoute: ProfileEntityIdRoute,
   ResearchResearchIdRoute: ResearchResearchIdRoute,
 }
 export const routeTree = rootRouteImport
