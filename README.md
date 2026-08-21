@@ -316,8 +316,9 @@ Needs `USPTO_ODP_API_KEY`, or there is nothing left to search at all.
 
 ## Current limitations
 
-- **Persistence** is `localStorage` (`src/services/store.ts`) — saved profiles,
-  research jobs and share tokens live in one browser and do not sync.
+- **Persistence** is `localStorage` (`src/services/store.ts`) — research jobs and
+  share tokens live in one browser and do not sync. Saved profiles follow an
+  account when one is configured; see § Accounts.
 - **Share links** resolve only in the browser that created them, because the
   token is stored client-side. Production sharing needs a server-side share
   record; the route and read-only view are already built for it.
@@ -327,7 +328,43 @@ Needs `USPTO_ODP_API_KEY`, or there is nothing left to search at all.
 - **Every search is a live request.** There is no cache, so a profile is
   re-retrieved on each visit and the app is only as available as the registers
   are. Retrieval is capped per profile — see the coverage notes on screen.
-- **No database, no authentication, no server-side persistence of user data.**
+- **Accounts are optional and cover saved profiles only.** Nothing else is
+  stored server-side, and prop runs fully without them.
+
+## Accounts
+
+Optional. With no Supabase project attached, prop works exactly as before and
+saved research stays in the browser — the account menu says so rather than
+offering a sign-in that cannot succeed.
+
+The surface is **username + password**, with an optional 6-digit PIN for
+re-unlocking on the same device. No email is collected, shown or sent.
+
+- Supabase Auth has no username-only provider, so the address it registers is
+  **derived** from the username (`name@prop.internal`). No lookup table means no
+  anonymously-readable list of every username in the system. `.internal` is
+  ICANN-reserved and can never resolve; `.invalid` was tried first and Supabase
+  rejects it as `email_address_invalid`.
+- The **PIN never leaves the device.** It seals the refresh token in local
+  storage under PBKDF2 (600,000 iterations) plus AES-GCM, so there is no
+  server-side hash to disclose and no endpoint to attack.
+
+### Setting it up
+
+1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Both are public
+   by design — see the note in `.env.example` for why they alone may carry the
+   `VITE_` prefix, and why the service-role key never may.
+2. Run `supabase/migrations/0001_prop_saved_profiles.sql` against the project.
+3. **Turn off Authentication → Email → "Confirm email".** Required, not
+   optional: with it on, Supabase mails a confirmation link to an address that
+   can never receive one, so no account can ever be completed. `signUp` detects
+   the state and says so rather than appearing to succeed.
+
+The migration grants table privileges as well as defining RLS policies, and both
+are load-bearing. RLS decides which rows a role may touch; it does not grant the
+role access to the table at all. Policies without grants look correct in the
+dashboard and fail every signed-in request with `42501 permission denied` before
+RLS is consulted — sign-in works, saving does not, and nothing points at why.
 
 ## Not implemented, by design
 
