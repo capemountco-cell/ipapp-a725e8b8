@@ -195,7 +195,7 @@ export function buildPacket(draft: RegistrationDraft, similar: IpAsset[]): strin
   const suggestions = suggestClasses(draft.goodsServices);
 
   return [
-    "prop — TRADEMARK APPLICATION PREPARATION PACKET (DEMO)",
+    "prop — TRADEMARK APPLICATION PREPARATION PACKET",
     "=".repeat(60),
     "",
     "prop does not file, sign, pay for or submit anything on your behalf.",
@@ -260,13 +260,13 @@ export function buildPacket(draft: RegistrationDraft, similar: IpAsset[]): strin
           .join("\n")
       : "  No class suggestion — describe the goods or services in more detail.",
     "",
-    "PRELIMINARY SUMMARY — SEEDED DEMO RECORDS ONLY",
+    "PRELIMINARY SUMMARY — NOT A CLEARANCE SEARCH",
     "-".repeat(60),
     similar.length
       ? similar
           .map((a) => `  · ${a.title} — ${a.status}, ${a.jurisdiction}, filed ${a.filingDate}`)
           .join("\n")
-      : "  No similar records in the demo dataset. This is NOT a clearance search.",
+      : "  No similar mark found in the US trademark index. This is NOT a clearance search.",
     "",
     "OUTSTANDING ITEMS",
     "-".repeat(60),
@@ -275,6 +275,6 @@ export function buildPacket(draft: RegistrationDraft, similar: IpAsset[]): strin
       : "  Every field this flow checks has an answer. An attorney should still review.",
     "",
     "-".repeat(60),
-    "Prepared by prop. All comparison records are fictional demo data.",
+    "Prepared by prop. Comparison records come from a third-party index of the US trademark register and cover US registrations only.",
   ].join("\n");
 }

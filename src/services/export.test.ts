@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import type { IpAsset, Owner } from "@/domain/types";
 import { DEMO_ORIGIN_NOTE, LIVE_ORIGIN_NOTE, assetsToCsv, originNote } from "./export";
-import { demoSource } from "./demo-source";
+import { fixtureProfile } from "./live/__fixtures__/profiles";
 
 const owners: Owner[] = [
   { id: "own-a", name: "Veyra OpCo, LLC", normalizedKey: "veyra", aliases: [] },
@@ -63,17 +63,18 @@ describe("export origin", () => {
     expect(rows[1]).toContain("LIVE REGISTER DATA");
   });
 
-  it("still labels every seeded asset in a real demo profile", async () => {
-    const profile = (await demoSource.profile("veyra-opco"))!;
+  it("labels every row of a real profile as live register data", () => {
+    const profile = fixtureProfile();
     const csv = assetsToCsv(profile.assets, profile.owners);
     const rows = csv.trim().split("\n").slice(1);
 
     expect(rows).toHaveLength(profile.assets.length);
-    expect(rows.every((r) => r.includes("DEMO DATA"))).toBe(true);
+    expect(rows.every((r) => r.includes("LIVE REGISTER DATA"))).toBe(true);
+    expect(csv).not.toContain("DEMO DATA");
   });
 
-  it("exports exactly the rows it is given, so totals reconcile", async () => {
-    const profile = (await demoSource.profile("veyra-opco"))!;
+  it("exports exactly the rows it is given, so totals reconcile", () => {
+    const profile = fixtureProfile();
     const subset = profile.assets.slice(0, 2);
     expect(assetsToCsv(subset, profile.owners).trim().split("\n")).toHaveLength(subset.length + 1);
   });

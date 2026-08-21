@@ -33,15 +33,14 @@ Before finishing any change: `bun run format && bun run lint && bun run typechec
 ```
 src/domain/
   types.ts          Domain models. SourceRecord vs IpAsset is the key distinction.
-  demo-data.ts      Seeded FICTIONAL source records, owners, entities, assignments.
+  registers.ts      The registers prop cites, with their public search URLs.
 
 src/services/
   ports.ts          Typed integration interfaces. Every external source enters here.
-  demo-source.ts    Seeded adapter. Implements every port.
   normalize.ts      Status / owner-name / jurisdiction / identifier normalization.
   canonicalize.ts   Source records -> canonical assets. Dedup + derived conflicts.
   quantify.ts       Pure selectors. The ONLY place headline numbers are produced.
-  research.ts       Research-job engine: seeded timeline + live request lifecycle.
+  research.ts       Research-job engine, driven by the real request lifecycle.
   registration.ts   Trademark preparation helpers (class hints, packet, gaps).
   export.ts         CSV / JSON export. Origin is stamped per record.
   store.ts          localStorage persistence boundary (saved, shares, jobs).
@@ -52,16 +51,23 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   uspto-patents.ts          PURE mappers — importable anywhere, no I/O.
   uspto-patents.server.ts   The requests. Caps live in `LIMITS`.
   live-source.server.ts     Assembles a live IpProfile through the same pipeline.
+  tm-vendor.ts              PURE trademark-index mappers.
+  tm-vendor.server.ts       Trademark requests: by owner, by mark text.
+  tm-status-codes.ts        USPTO's numeric status codes -> normalized status.
+  live-candidates.ts        Merges patent + trademark owners onto one entity.
   source-status.ts          Server functions. Returns booleans, never a credential.
+  __fixtures__/             Responses captured off the live APIs, used by tests.
 
 src/hooks/use-ip-data.ts   React Query bindings. Components use these, not the adapter.
 src/components/prop/       App-specific UI (AppShell, primitives, profile, explorer).
 src/components/ui/         shadcn/Radix primitives — treat as vendored.
 ```
 
-Data flow: `demo-data | live adapter → canonicalize → quantify → useProfile → route`.
-There is no live-only counting path; both go through the same normalization,
-canonicalization and quantification, so every invariant holds for both.
+Data flow: `live adapter → canonicalize → quantify → useProfile → route`.
+
+**There is no seeded dataset.** Every record prop displays was retrieved from a
+register and links back to it. A source that cannot be reached is reported as
+unchecked; nothing fills the gap.
 
 ## Routes
 
@@ -96,9 +102,11 @@ Break one of these and the product stops being trustworthy.
    one asset normalize to different owner keys, `canonicalize.ts` sets
    `hasOwnershipConflict`, clears `recordedOwnerId`, and emits a discrepancy.
    Never hand-write an ownership discrepancy in the seed data.
-8. **Unrelated entities are never combined.** Halcyon Labs and Halcyon Brewing
-   share a name and nothing else; entity resolution offers both and the user
-   picks. Only an explicit `memberEntityIds` ecosystem entity aggregates.
+8. **Unrelated entities are never combined.** Companies sharing a word stay
+   separate: entity resolution offers each and the user picks. The trademark
+   index matches owner names as substrings, so filtering by normalized owner key
+   is what keeps "Halcyon Tech, Inc." and "Halcyon Technologies, LLC" apart —
+   and what was excluded is reported.
 
 ## Quantification rules
 
@@ -135,26 +143,26 @@ export contains exactly the rows currently visible.
 Never hard-code a headline number. If you need a new metric, add it to
 `computeMetrics` and add a reconciliation assertion to `quantify.test.ts`.
 
-## Demo data
+## Test fixtures
 
-Everything in `src/domain/demo-data.ts` is **fictional**: Veyra OpCo, Veyra
-Holdings, Veyra EMEA, Halcyon Labs, Halcyon Brewing, Fernwood Systems / Paperkite.
-Every identifier carries a `DEMO-` prefix, enforced by a test.
+`src/services/live/__fixtures__/` holds responses captured off the live APIs,
+plus `profiles.ts`, which assembles them into complete `IpProfile`s through the
+same pipeline the server uses. Offline tests run against those.
 
-The dataset deliberately exercises: an exact match, an ambiguous query with two
-unrelated owners, a no-results query, cross-register duplicates, one
-irreconcilable ownership conflict, an ecosystem roll-up, international
-counterparts, and an entirely inactive portfolio.
+They are real records, so `isDemo` is false throughout and no identifier is
+invented. Keeping them real is the point: the reconciliation invariants are
+asserted over shapes the registers actually produce — a PCT application with
+neither a patent nor a publication number, a mark with no filing date, a status
+code outside the mapped table — rather than over data written to satisfy them.
 
-**Never present seeded data as live official data.** Register links open the
-real search pages and the UI says the demo record is not filed there. If you add
-records, keep the `DEMO-` prefix and keep the entities fictional.
+Fixtures never reach the app. `bun run test` stays offline; re-capture a fixture
+from the live API when a schema changes rather than editing it by hand.
 
 ## Live sources and the credential boundary
 
-The USPTO **patent** adapter is implemented and runs against the real register
-when `USPTO_ODP_API_KEY` is set. With no key the app is wholly seeded and no
-screen claims otherwise. Rules that must not be relaxed:
+US trademarks are live with no credential at all; US patents go live when
+`USPTO_ODP_API_KEY` is set. With no key, patents are reported as **not checked**
+— never as zero. Rules that must not be relaxed:
 
 1. **Only `*.server.ts` modules read credentials.** `credentials.server.ts` is
    the single place an API key is read, and it never exports a secret value —
@@ -165,20 +173,22 @@ screen claims otherwise. Rules that must not be relaxed:
    runs, so the failure is silent. `scripts/server-only.test.ts` guards this.
 3. **Never prefix a secret with `VITE_`.** Vite inlines `VITE_*` into the client
    bundle. Only `VITE_SITE_URL` — a public URL — may carry the prefix.
-4. **Provenance is counted, never asserted.** `summarizeProvenance` derives
-   demo / live / mixed from the records themselves. An `IpAsset` is demo only if
-   EVERY contributing source record is demo, so one live record can never be
-   presented as illustrative. Use `SourceBadge`, not a hard-coded `DemoBadge`,
-   anywhere records are shown, and stamp export origin per row.
+4. **Provenance is counted, never asserted.** `isDemo` is false on everything
+   today because everything is retrieved. It stays as the enforcement point: any
+   future source that is not a fresh retrieval — a cache, a fixture, an offline
+   mode — must set it, and `summarizeProvenance` will then label the screen
+   accordingly. Never hard-code an origin label; never delete the field to
+   "simplify".
 5. **All live HTTP goes through `http.server.ts`**, which retries only transient
    failures and redacts credentials from errors. Never retry a 401 or a metered
    POST.
-6. **A source that was not searched is `not-checked`, never `0`.** That job
-   state and the `coverage` discrepancies exist precisely for this. Reporting an
-   unchecked register as an empty result is the most misleading thing this
-   product could do. `IpProfile.uncheckedAssetTypes` carries it to the metric
-   card, and must be set only when the search genuinely did not run — with a
-   working search, a zero is a real zero and is shown as one.
+6. **A source that was not searched is `not-checked`, never `0`.** With no
+   seeded data to fall back on this is the load-bearing rule: an unreachable
+   register leaves a genuine hole, and reporting that hole as an empty result is
+   the most misleading thing this product could do. The `not-checked` job state,
+   the `coverage` discrepancies and `IpProfile.uncheckedAssetTypes` all exist
+   for it. Set them only when the search really did not run — with a working
+   search, a zero is a real zero and is shown as one.
 7. **An unresolved status is `undetermined`, never `inactive`.** Registers carry
    more status values than any table holds. Bucketing an unrecognised one as
    dead would report live, prosecutable rights as expired; `undetermined` is a
@@ -244,34 +254,19 @@ Token` means it does not.
 `bun run test` stays offline. `uspto-patents.live.test.ts` skips unless
 `USPTO_ODP_API_KEY` is set — run it deliberately after changing the adapter.
 
-## Live-only mode
-
-`VITE_DEMO_DATA=off` runs the app against live registers only — nothing seeded
-is searched, resolved or displayed. It exists so gaps are visible, and the rules
-follow from that:
-
-- An unsearched source is stated, never left empty. `data-mode.ts` holds the
-  wording; `LIVE_ONLY_NOTES` covers trademarks, international registers and the
-  limits of patent-applicant entity resolution.
-- A headline metric for an unsearched source renders **Not checked**, not `0`,
-  and is not clickable. `IpProfile.uncheckedAssetTypes` carries the fact from
-  the adapter (`UNCHECKED_ASSET_TYPES` in `uspto-patents.ts`) to the card.
-- The registration flow's similarity step says no check was performed. An empty
-  result there would read as a clearance result, which is the most consequential
-  thing this product could get wrong.
-- The `VITE_` prefix on this one flag is deliberate — it is a public display
-  toggle and the UI needs it synchronously. `scripts/server-only.test.ts` pins
-  the allowed public list; never add a secret to it.
-
 ## Deferred integrations
 
-Trademark and international adapters are **not** implemented. `ports.ts` defines
-the interfaces; `README.md § Integrations` records the credentials, normalization
-assumptions and data-quality limits each one needs. Do not add API keys to client
-code and do not add scraping.
+International adapters are **not** implemented — EUIPO, UKIPO and WIPO. Every
+screen that would otherwise imply coverage says so instead. `ports.ts` defines
+the interfaces; `README.md § Integrations` records what each one needs. Do not
+add API keys to client code and do not add scraping.
 
 Also deferred: a server-side share store (tokens live in the browser that
 created them), a production database, and authentication.
+
+**Do not reintroduce seeded data.** If a screen looks empty, that is prop
+correctly reporting what the registers returned. Fix it by widening real
+coverage or by stating the gap — never by shipping records nobody filed.
 
 ## Out of scope — do not build
 

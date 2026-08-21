@@ -12,46 +12,29 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
-export function DemoBadge({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-warning-foreground",
-        className,
-      )}
-      title="Every record shown here is seeded illustrative data, not live register data."
-    >
-      demo data
-    </span>
-  );
-}
-
 const SOURCE_BADGE: Record<SourceMode, { label: string; className: string; title: string }> = {
-  demo: {
-    label: "demo data",
-    className: "border-warning/40 bg-warning/10 text-warning-foreground",
-    title: "Every record shown here is seeded illustrative data, not live register data.",
-  },
   live: {
     label: "live records",
     className: "border-positive/30 bg-positive/10 text-positive",
     title: "Every record shown here was retrieved from a live register.",
   },
+  // Neither of the following can occur while prop has no non-live source. They
+  // stay because `isDemo` is the enforcement point for anything that is not a
+  // fresh retrieval — a cache or an offline mode would land here, and a silent
+  // fallthrough would present such a record as freshly retrieved.
+  demo: {
+    label: "not live",
+    className: "border-warning/40 bg-warning/10 text-warning-foreground",
+    title: "These records did not come from a live register retrieval.",
+  },
   mixed: {
     label: "mixed sources",
     className: "border-border-strong bg-secondary text-foreground",
     title:
-      "Some records here came from a live register and some are seeded demo data. Check each record's contributing sources.",
+      "Some records here came from a live register and some did not. Check each record's contributing sources.",
   },
 };
 
-/**
- * States where the records on screen actually came from.
- *
- * Driven by counted provenance rather than a hard-coded flag, so a profile that
- * mixes a live register with seeded data can never be labelled wholly one or
- * the other. Nothing in prop may claim live data it did not retrieve.
- */
 export function SourceBadge({
   provenance,
   className,
@@ -82,8 +65,8 @@ export function SourceBadge({
  * The standing research disclaimer. Shown on every screen that presents
  * quantified output.
  *
- * The provenance sentence is driven by counted records: pass `provenance` and
- * the wording follows the data. Omit it only where no records are on screen.
+ * The provenance sentence is driven by counted records, so it can never claim
+ * an origin the records contradict.
  */
 export function ResearchDisclaimer({
   provenance,
@@ -93,13 +76,9 @@ export function ResearchDisclaimer({
   className?: string;
 }) {
   const origin =
-    provenance === undefined
-      ? "Records in this build may be seeded demo data — check the badge on each screen."
-      : provenance.mode === "demo"
-        ? "All records shown are seeded demo data."
-        : provenance.mode === "live"
-          ? "Records shown were retrieved from live registers and may lag the register itself."
-          : `${provenance.liveRecords} of ${provenance.liveRecords + provenance.demoRecords} records shown came from live registers; the rest are seeded demo data.`;
+    provenance && provenance.demoRecords > 0
+      ? `${provenance.liveRecords} of ${provenance.liveRecords + provenance.demoRecords} records shown came from a live register retrieval; the rest did not.`
+      : "Records shown were retrieved from live registers and may lag the register itself.";
 
   return (
     <p className={cn("text-xs leading-relaxed text-muted-foreground", className)}>
@@ -117,32 +96,29 @@ export function SourceDisclosure({
   status,
   className,
 }: {
-  status: { mode: SourceMode; notes: string[]; demoData?: boolean };
+  status: { usptoPatents: boolean; notes: string[] };
   className?: string;
 }) {
-  const isDemo = status.mode === "demo";
-  // Live-only is the mode that shows real coverage: nothing seeded fills a gap,
-  // so what is missing here is genuinely missing.
-  const isLiveOnly = status.demoData === false;
+  // Patents are the one source that needs a credential. When it is missing the
+  // gap is real and worth flagging: nothing fills it.
+  const incomplete = !status.usptoPatents;
 
   return (
     <div
       className={cn(
         "rounded-md border p-3 text-xs leading-relaxed",
-        isDemo
+        incomplete
           ? "border-warning/30 bg-warning/10 text-warning-foreground"
           : "border-border bg-surface text-muted-foreground",
         className,
       )}
     >
       <strong className="font-semibold">
-        {isDemo ? "Demo data." : isLiveOnly ? "Live sources only." : "Partial live coverage."}
+        {incomplete ? "Partial coverage." : "Live register data."}
       </strong>{" "}
-      {isDemo
-        ? "Every entity, mark, invention and identifier in this build is fictional and seeded for interface evaluation. Identifiers use a DEMO- prefix, no live register search runs, and nothing here is legal advice."
-        : isLiveOnly
-          ? "Seeded demo data is switched off, so only what a live register returns is shown. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."
-          : "Some sources are live and some are seeded. Nothing here is legal advice."}
+      {incomplete
+        ? "Trademarks are live; patents are not configured, so patent records cannot be retrieved at all. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."
+        : "Every record shown was retrieved from a register and links back to it. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."}
       {status.notes.length ? (
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
           {status.notes.map((note) => (

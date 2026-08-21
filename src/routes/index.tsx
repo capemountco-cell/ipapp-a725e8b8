@@ -5,7 +5,7 @@ import { Panel, SectionHeading, SourceDisclosure, Wordmark } from "@/components/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate } from "@/domain/types";
-import { useCandidates, useSearchExamples, useSourceStatus } from "@/hooks/use-ip-data";
+import { useCandidates, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { createResearchJob } from "@/services/research";
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
@@ -30,6 +30,17 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+/**
+ * Real searches that demonstrate distinct behaviours: a brand resolving to the
+ * company behind it, a company in both registers, and a name several unrelated
+ * companies share. Nothing seeded — each hits the live registers.
+ */
+const EXAMPLES = [
+  { query: "Instagram", note: "Brand — resolves to the company that owns the mark" },
+  { query: "Halcyon Tech", note: "Company recorded in both the patent and trademark registers" },
+  { query: "Halcyon", note: "Ambiguous — several unrelated companies share the name" },
+] as const;
+
 const researchScope = [
   "Trademark records",
   "Patent records & families",
@@ -51,7 +62,6 @@ function Home() {
   const [submitted, setSubmitted] = useState("");
 
   const { data: candidates, isFetching } = useCandidates(submitted);
-  const { data: examples } = useSearchExamples();
   const { data: sourceStatus } = useSourceStatus();
 
   const recent = useStoreSnapshot(listRecent, []);
@@ -123,14 +133,8 @@ function Home() {
         </form>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {(examples ?? []).length ? (
-            <span className="text-xs text-muted-foreground">Try</span>
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              Search any company recorded as an applicant on a US patent.
-            </span>
-          )}
-          {(examples ?? []).map((example) => (
+          <span className="text-xs text-muted-foreground">Try</span>
+          {EXAMPLES.map((example) => (
             <button
               key={example.query}
               type="button"
@@ -180,36 +184,15 @@ function Home() {
             />
             {candidates.length === 0 ? (
               <Panel>
-                {(examples ?? []).length ? (
-                  <p className="text-sm text-muted-foreground">
-                    This build ships a seeded demo dataset. Try{" "}
-                    {(examples ?? []).map((example, i) => (
-                      <span key={example.query}>
-                        {i > 0 ? ", " : ""}
-                        <button
-                          type="button"
-                          onClick={() => runSearch(example.query)}
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {example.query}
-                        </button>
-                      </span>
-                    ))}{" "}
-                    to walk the full research flow.
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <p>No owner matching “{submitted}” is recorded on a US patent or trademark.</p>
+                  <p className="text-xs leading-relaxed">
+                    That is not evidence the company holds no IP. Only US registers are searched, so
+                    rights held outside the United States cannot appear here, and trademark coverage
+                    depends on a third-party index of the USPTO register rather than the register’s
+                    own search.
                   </p>
-                ) : (
-                  /* Live-only: an empty result is a real statement about
-                     coverage, so it has to say what was and was not searched. */
-                  <div className="space-y-2 text-sm text-muted-foreground">
-                    <p>No owner matching “{submitted}” is recorded on a US patent or trademark.</p>
-                    <p className="text-xs leading-relaxed">
-                      That is not evidence the company holds no IP. Only US registers are searched,
-                      so a company whose rights are held outside the United States cannot appear
-                      here — and trademark coverage depends on a third-party index of the USPTO
-                      register rather than the register’s own search.
-                    </p>
-                  </div>
-                )}
+                </div>
               </Panel>
             ) : (
               <ul className="space-y-2">

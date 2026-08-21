@@ -1,14 +1,13 @@
 /**
- * Assembles a full IpProfile from live USPTO patent data.
+ * Assembles a full IpProfile from live USPTO patent and trademark data.
  *
  * Live rows go through exactly the same canonicalization, normalization and
- * quantification as the seeded ones — there is no live-only counting path — so
- * every invariant and reconciliation the demo data satisfies holds here too.
+ * quantification, so every reconciliation invariant holds for both registers.
  *
- * What it deliberately does NOT do: invent trademark coverage. USPTO publishes
- * no owner-name trademark search, so a live profile contains patents only and
- * says so, rather than quietly reporting zero trademarks as though the register
- * had been checked and come back empty.
+ * Both registers are searched independently, so a company may hold only
+ * patents, only trademarks, or both. A source that could not be reached is
+ * reported as unchecked rather than counted as zero — the two are not the same
+ * claim, and only one of them is true.
  */
 import type {
   AssignmentEvent,

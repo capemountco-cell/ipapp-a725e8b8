@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { summarizeProvenance } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
-import { getAsset, getRegister } from "@/services/demo-source";
+import { getRegister } from "@/domain/registers";
 
 export const Route = createFileRoute("/asset/$assetId")({
   validateSearch: (search: Record<string, unknown>): { from?: string | undefined } => {
@@ -44,16 +44,13 @@ function AssetPage() {
   const { from } = Route.useSearch();
 
   /*
-   * Everything on this page is derived from the owning entity's profile rather
-   * than from per-id lookups. A live record only exists inside its applicant's
-   * portfolio — the register has no "fetch one application by prop's canonical
-   * id" endpoint — and deriving provenance from an empty lookup would label a
-   * live record as demo data.
-   *
-   * `from` carries the entity on links out of a profile. A bare deep link falls
-   * back to the seeded dataset, which can resolve an asset's entity locally.
+   * Everything on this page is derived from the owning entity's profile. A
+   * record exists only inside its owner's portfolio — no register offers "fetch
+   * one record by prop's canonical id" — so the entity has to come from the
+   * link that got here. `from` carries it; without it there is nothing to
+   * resolve against, and the not-found state says so.
    */
-  const entityId = from ?? getAsset(assetId)?.entityId ?? "";
+  const entityId = from ?? "";
   const { data: profile, isPending } = useProfile(entityId);
   const asset = profile?.assets.find((a) => a.id === assetId);
 
@@ -143,7 +140,7 @@ function AssetPage() {
             <KeyValue label="Publication / patent number">
               {asset.publicationNumber ?? "—"}
             </KeyValue>
-            <KeyValue label="Filing date">{asset.filingDate}</KeyValue>
+            <KeyValue label="Filing date">{asset.filingDate ?? "—"}</KeyValue>
             <KeyValue label={asset.type === "patent" ? "Grant date" : "Registration date"}>
               {asset.registrationDate ?? "—"}
             </KeyValue>

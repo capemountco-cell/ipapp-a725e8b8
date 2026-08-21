@@ -19,61 +19,54 @@ const caps = (over: Partial<SourceCapabilityFlags> = {}): SourceCapabilityFlags 
   ...over,
 });
 
-const all = (flags: SourceCapabilityFlags, demo: boolean) => sourceNotes(flags, demo).join(" ");
+const all = (flags: SourceCapabilityFlags) => sourceNotes(flags).join(" ");
 
 describe("source disclosure", () => {
   it("never calls trademarks seeded, in any configuration", () => {
     // Trademark discovery needs no credential, so it is live every time.
-    for (const demo of [true, false]) {
+    {
       for (const patents of [true, false]) {
-        const text = all(caps({ usptoPatents: patents }), demo);
-        expect(text, `demo=${demo} patents=${patents}`).not.toMatch(
-          /trademark records are seeded/i,
-        );
+        const text = all(caps({ usptoPatents: patents }));
+        expect(text, `patents=${patents}`).not.toMatch(/trademark records are seeded/i);
         expect(text).not.toMatch(/trademark portfolios cannot be assembled live/i);
       }
     }
   });
 
   it("says trademarks are live and where to verify them", () => {
-    for (const demo of [true, false]) {
-      const text = all(caps(), demo);
+    {
+      const text = all(caps());
       expect(text).toMatch(/trademarks are searched/i);
       expect(text).toMatch(/TSDR/);
     }
   });
 
   it("describes patents by whether the key is actually configured", () => {
-    expect(all(caps({ usptoPatents: true }), true)).toMatch(
-      /live from the USPTO Open Data Portal/i,
-    );
-    expect(all(caps({ usptoPatents: false }), true)).toMatch(/not configured/i);
-    expect(all(caps({ usptoPatents: false }), true)).toMatch(/seeded demo data/i);
+    expect(all(caps({ usptoPatents: true }))).toMatch(/live from the USPTO Open Data Portal/i);
+    expect(all(caps({ usptoPatents: false }))).toMatch(/not configured/i);
+    // And says what a zero means, so it cannot be read as a finding.
+    expect(all(caps({ usptoPatents: false }))).toMatch(/not checked, not none/i);
   });
 
   it("never claims a non-US register was searched", () => {
-    for (const demo of [true, false]) {
-      const text = all(caps(), demo);
+    {
+      const text = all(caps());
       expect(text).toMatch(/EUIPO/);
       expect(text).toMatch(/not connected/i);
     }
   });
 
-  it("never presents records as seeded when seeded data is off", () => {
-    // Saying "seeded data is switched off" is correct and useful; claiming any
-    // record IS seeded would not be, because none is being shown.
-    const liveOnly = all(caps({ usptoPatents: true }), false);
-    expect(liveOnly).not.toMatch(/are seeded/i);
-    expect(liveOnly).not.toMatch(/seeded demo data/i);
-    expect(liveOnly).not.toMatch(/come from the seeded dataset/i);
-
-    // With seeded data on, the mixture has to be stated outright.
-    expect(all(caps(), true)).toMatch(/seeded/i);
+  it("never describes any record as seeded, because none is", () => {
+    for (const patents of [true, false]) {
+      const text = all(caps({ usptoPatents: patents }));
+      expect(text, `patents=${patents}`).not.toMatch(/seeded/i);
+      expect(text).not.toMatch(/demo/i);
+    }
   });
 
   it("states the patent gap plainly when nothing at all can be searched", () => {
     // No key and no seeded data: the screen would otherwise be silently empty.
-    const text = all(caps({ usptoPatents: false }), false);
-    expect(text).toMatch(/no patent records can be retrieved at all/i);
+    const text = all(caps({ usptoPatents: false }));
+    expect(text).toMatch(/no patent records can be retrieved/i);
   });
 });

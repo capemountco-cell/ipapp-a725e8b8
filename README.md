@@ -6,21 +6,18 @@ Search a company, person, brand, product, trademark or patent. prop resolves the
 legal entity, retrieves register records, normalizes them, and returns a
 quantified IP profile where every number is traceable to the records behind it.
 
-> **Out of the box this runs on seeded demo data.** Every seeded entity, mark,
-> invention, owner and identifier is fictional and exists only to exercise the
-> interface; those identifiers carry a `DEMO-` prefix.
+> **Every record comes from a live register.** There is no seeded dataset, no
+> sample mode and no illustrative record — prop shows what the registers return
+> and nothing else.
 >
-> **US trademarks are live with no configuration at all** — discovery runs
-> against an open third-party index of the USPTO register, and every mark links
-> to TSDR for verification. Set `USPTO_ODP_API_KEY` and US patents and their
-> recorded assignments go live too. Non-US registers are not implemented, and
-> the product says so rather than reporting zero.
+> US trademarks work with no configuration at all, through a third-party index
+> of the USPTO register; each mark links to TSDR so any row can be verified. Set
+> `USPTO_ODP_API_KEY` and US patents and their recorded assignments go live too.
+> Non-US registers are not implemented, and every screen that would otherwise
+> imply coverage says so instead.
 >
-> Set `VITE_DEMO_DATA=off` to remove seeded data entirely and see exactly what
-> prop can and cannot reach.
->
-> Every screen states which of the two it is showing, per record. Nothing in the
-> product is legal advice.
+> A source prop cannot reach is reported as **not checked**, never as zero.
+> Nothing here is legal advice.
 
 ## Getting started
 
@@ -60,9 +57,9 @@ bunx vite dev --host 127.0.0.1 --port 8080
 | `/share/$token`         | Read-only shared profile view                                                                                     |
 | `/register`             | Trademark application preparation flow                                                                            |
 
-Try **Veyra** (one brand, several recorded owners), **Halcyon** (two unrelated
-companies sharing a name), **Lumenflow** (a record with an ownership conflict),
-or **Paperkite** (a discontinued line, entirely inactive).
+Try **Instagram** (a brand, resolving to the company that owns the mark),
+**Halcyon Tech** (one company in both registers), or **Halcyon** (several
+unrelated companies sharing a name). All three hit the live registers.
 
 ## How the numbers are produced
 
@@ -142,11 +139,9 @@ capabilities only.
 | USPTO trademarks (`src/services/live/tm-vendor.server.ts`)  | Always on     | Real US trademarks via a third-party index of the USPTO register. Needs no credential. Each mark links to TSDR for verification.               |
 | USPTO patents (`src/services/live/uspto-patents.server.ts`) | On with a key | Real US patent applications and recorded assignments from the Open Data Portal.                                                                |
 
-Both are offered at once. A search returns live applicants and seeded entities
-side by side, each card saying which it is, and a live entity id is namespaced
-`usp:` so no route can confuse the two. Provenance is **counted, not flagged**:
-`summarizeProvenance` derives demo / live / mixed from the records themselves,
-so a screen can never inherit a stale label.
+Entity ids are namespaced `usp:` so a route always knows which adapter owns one.
+Provenance is **counted, not flagged**: `summarizeProvenance` derives the origin
+label from the records themselves, so a screen can never inherit a stale one.
 
 Every external source enters through the typed interfaces in
 `src/services/ports.ts`: `TrademarkSearchPort`, `PatentSearchPort`,
@@ -319,18 +314,19 @@ footer. A headline metric for an unsearched source reads **Not checked**, never
 
 Needs `USPTO_ODP_API_KEY`, or there is nothing left to search at all.
 
-## Demo limitations
+## Current limitations
 
 - **Persistence** is `localStorage` (`src/services/store.ts`) — saved profiles,
   research jobs and share tokens live in one browser and do not sync.
 - **Share links** resolve only in the browser that created them, because the
   token is stored client-side. Production sharing needs a server-side share
   record; the route and read-only view are already built for it.
-- **Refresh** re-runs the demo pipeline and stamps a new "last verified" time;
-  the seeded adapter returns the same records.
-- **Research jobs** are timed against a fixed script and derived from
-  `startedAt`, so they survive a reload — but the international step fails once
-  by design to exercise the retryable path. Retry or skip it to continue.
+- **A record page needs its owning entity.** No register offers "fetch one
+  record by id", so an asset is resolved inside its owner's portfolio. Links
+  carry the entity as a `from` param; a bare deep link cannot resolve.
+- **Every search is a live request.** There is no cache, so a profile is
+  re-retrieved on each visit and the app is only as available as the registers
+  are. Retrieval is capped per profile — see the coverage notes on screen.
 - **No database, no authentication, no server-side persistence of user data.**
 
 ## Not implemented, by design

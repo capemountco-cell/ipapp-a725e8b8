@@ -11,16 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { ResearchStep } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
-import { useNow, useStoreSnapshot } from "@/hooks/use-store-snapshot";
-import { isLiveEntityId } from "@/services/live/uspto-patents";
-import {
-  hydrateJob,
-  hydrateLiveJob,
-  progressPct,
-  retryInternational,
-  skipInternational,
-  stepSummaries,
-} from "@/services/research";
+import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
+import { hydrateJob, progressPct } from "@/services/research";
 import { listJobs } from "@/services/store";
 
 export const Route = createFileRoute("/research/$researchId")({
@@ -65,25 +57,19 @@ function ResearchPage() {
   const jobs = useStoreSnapshot(listJobs, []);
   const stored = jobs.find((j) => j.id === researchId);
 
-  const isLive = isLiveEntityId(stored?.entityId ?? "");
   const { data: profile, isPending, isError, refetch } = useProfile(stored?.entityId ?? "");
 
-  // A live job has no timeline to advance, so the clock is only started for the
-  // seeded pipeline. A live job's steps follow the real request instead.
-  const now = useNow(500, !!stored && !isLive);
-
-  const job = !stored
-    ? undefined
-    : isLive
-      ? hydrateLiveJob(stored, isError ? "failed" : isPending ? "running" : "settled", profile)
-      : hydrateJob(stored, now || stored.startedAt, stepSummaries(profile));
+  // Steps follow the real request lifecycle — there is no timeline to advance.
+  const job = stored
+    ? hydrateJob(stored, isError ? "failed" : isPending ? "running" : "settled", profile)
+    : undefined;
 
   if (!job) {
     return (
       <AppShell>
         <EmptyState
           title="Research job not found"
-          body="Research jobs are stored on this device in the demo build. Start a new search to create one."
+          body="Research jobs are stored on this device. Start a new search to create one."
           action={
             <Button asChild size="sm">
               <Link to="/">New search</Link>
@@ -116,20 +102,10 @@ function ResearchPage() {
       </div>
 
       <p className="mt-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
-        {isLive ? (
-          <>
-            <strong className="font-semibold">Live USPTO retrieval.</strong> These steps query the
-            USPTO Open Data Portal for real patent applications and recorded assignments. Steps
-            marked <em>Not checked</em> were not performed at all — their absence from the totals is
-            a coverage limit, not a finding.
-          </>
-        ) : (
-          <>
-            <strong className="font-semibold">Demonstration pipeline.</strong> These steps run
-            against the seeded demo adapter. No live USPTO, EUIPO, UKIPO or WIPO search is
-            performed. The counts in each result line are real totals from the demo record set.
-          </>
-        )}
+        <strong className="font-semibold">Live register retrieval.</strong> These steps query the
+        USPTO trademark register and the USPTO Open Data Portal for real records. A step marked{" "}
+        <em>Not checked</em> was not performed at all — its absence from the totals is a coverage
+        limit, not a finding.
       </p>
 
       <Panel className="mt-5">
@@ -143,9 +119,7 @@ function ResearchPage() {
                   : "Researching…"}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {isLive
-                ? "Retrieval runs on the server against the USPTO Open Data Portal."
-                : "You can leave this page — the job resumes where it left off."}
+              Retrieval runs on the server, against the registers directly.
             </p>
           </div>
           <span className="num text-2xl font-semibold text-foreground">{pct}%</span>
@@ -163,7 +137,7 @@ function ResearchPage() {
               <Link to="/">Research something else</Link>
             </Button>
           </div>
-        ) : isLive && isError ? (
+        ) : isError ? (
           <div className="mt-4 flex flex-wrap gap-2">
             <Button onClick={() => void refetch()}>Retry retrieval</Button>
             <Button asChild variant="outline">
@@ -202,17 +176,6 @@ function ResearchPage() {
                     >
                       {step.resultSummary}
                     </p>
-                  ) : null}
-
-                  {step.state === "failed" && step.retryable ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button size="sm" onClick={() => retryInternational(job.id)}>
-                        Retry step
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => skipInternational(job.id)}>
-                        Continue without it
-                      </Button>
-                    </div>
                   ) : null}
                 </div>
 

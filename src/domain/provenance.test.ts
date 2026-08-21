@@ -1,47 +1,19 @@
 /**
- * Guards the rule that decides whether prop tells a user the records in front
- * of them are real.
+ * prop shows only records it retrieved from a register. There is no seeded
+ * dataset any more, so the guarantee is structural rather than a labelling
+ * discipline — and these tests hold it that way.
  *
- * Getting this wrong in either direction is a product-integrity failure:
- * labelling seeded data as live invents evidence, and labelling live data as
- * demo makes real findings look fabricated.
+ * `isDemo` survives as the enforcement point. It costs one boolean and it is
+ * what any future non-live source (a cache, a fixture, an offline mode) would
+ * have to set, so removing it would leave nothing to stop such a source being
+ * presented as freshly retrieved.
  */
 import { describe, expect, it } from "vitest";
-import { demoSourceRecords } from "@/domain/demo-data";
-import { summarizeProvenance } from "@/domain/types";
-import { canonicalize } from "@/services/canonicalize";
-import type { Owner, SourceRecord } from "@/domain/types";
+import { summarizeProvenance } from "./types";
+import { fixtureSourceRecords, fixtureProfile } from "../services/live/__fixtures__/profiles";
 
-const record = (id: string, isDemo: boolean, over: Partial<SourceRecord> = {}): SourceRecord => ({
-  id,
-  register: "uspto-tsdr",
-  retrievedAt: "2026-08-19T21:40:00.000Z",
-  url: "https://tsdr.uspto.gov/",
-  assetType: "trademark",
-  nativeJurisdiction: "US",
-  title: "MARK",
-  nativeOwnerName: "Testco, LLC",
-  nativeStatus: "REGISTERED",
-  filingDate: "2020-01-01",
-  entityId: "testco",
-  isDemo,
-  ...over,
-});
-
-const owners: Owner[] = [
-  { id: "own-testco", name: "Testco, LLC", normalizedKey: "testco", aliases: [] },
-];
-
-describe("summarizeProvenance", () => {
-  it("reports demo only when every record is seeded", () => {
-    expect(summarizeProvenance([{ isDemo: true }, { isDemo: true }])).toEqual({
-      demoRecords: 2,
-      liveRecords: 0,
-      mode: "demo",
-    });
-  });
-
-  it("reports live only when no record is seeded", () => {
+describe("record provenance", () => {
+  it("reports a set of retrieved records as live", () => {
     expect(summarizeProvenance([{ isDemo: false }, { isDemo: false }])).toEqual({
       demoRecords: 0,
       liveRecords: 2,
@@ -49,69 +21,31 @@ describe("summarizeProvenance", () => {
     });
   });
 
-  it("reports mixed when both are present, and counts each side", () => {
-    expect(summarizeProvenance([{ isDemo: true }, { isDemo: false }, { isDemo: false }])).toEqual({
-      demoRecords: 1,
-      liveRecords: 2,
-      mode: "mixed",
-    });
+  it("reports mixed when any record is not live", () => {
+    expect(summarizeProvenance([{ isDemo: true }, { isDemo: false }]).mode).toBe("mixed");
   });
 
-  it("treats an empty set as demo rather than claiming live coverage", () => {
-    // Nothing retrieved must never read as "live records".
-    expect(summarizeProvenance([]).mode).toBe("demo");
-  });
-});
-
-describe("canonical asset provenance", () => {
-  it("is demo when every contributing record is demo", () => {
-    const { assets } = canonicalize({
-      sourceRecords: [
-        record("a", true, { registrationNumber: "R-1" }),
-        record("b", true, { register: "wipo-brand-db", registrationNumber: "R-1" }),
-      ],
-      owners,
-      assignments: [],
-    });
-    expect(assets[0]!.isDemo).toBe(true);
+  it("does not call an empty set demo", () => {
+    // Nothing retrieved is not the same as something seeded. Calling it "demo"
+    // would put a DEMO badge on an empty live result.
+    expect(summarizeProvenance([]).mode).toBe("live");
   });
 
-  /**
-   * The important direction: a seeded row merging into an asset that also has a
-   * live row must not let the asset be presented as demo. Otherwise a real
-   * register record could be dismissed as illustrative.
-   */
-  it("is live as soon as any contributing record is live", () => {
-    const { assets } = canonicalize({
-      sourceRecords: [
-        record("demo", true, { registrationNumber: "R-1" }),
-        record("live", false, { register: "wipo-brand-db", registrationNumber: "R-1" }),
-      ],
-      owners,
-      assignments: [],
-    });
-    expect(assets).toHaveLength(1);
-    expect(assets[0]!.sourceRecordIds).toEqual(["demo", "live"]);
-    expect(assets[0]!.isDemo).toBe(false);
+  it("carries no seeded record anywhere in the pipeline", () => {
+    expect(fixtureSourceRecords.length).toBeGreaterThan(0);
+    expect(fixtureSourceRecords.every((r) => r.isDemo === false)).toBe(true);
+
+    const profile = fixtureProfile();
+    expect(profile.provenance.mode).toBe("live");
+    expect(profile.isDemo).toBe(false);
+    expect(profile.assets.every((a) => a.isDemo === false)).toBe(true);
   });
 
-  it("keeps demo and live assets distinct within one collection", () => {
-    const { assets } = canonicalize({
-      sourceRecords: [
-        record("a", true, { registrationNumber: "R-1" }),
-        record("b", false, { registrationNumber: "R-2" }),
-      ],
-      owners,
-      assignments: [],
-    });
-    expect(assets.map((a) => a.isDemo).sort()).toEqual([false, true]);
-    expect(summarizeProvenance(assets).mode).toBe("mixed");
-  });
-});
-
-describe("the shipped demo dataset", () => {
-  it("is entirely demo, so nothing in this build can read as live", () => {
-    expect(demoSourceRecords.every((r) => r.isDemo)).toBe(true);
-    expect(summarizeProvenance(demoSourceRecords).mode).toBe("demo");
+  it("uses no DEMO- identifier, because no seeded record exists", () => {
+    for (const record of fixtureSourceRecords) {
+      for (const id of [record.applicationNumber, record.registrationNumber, record.id]) {
+        expect(id ?? "").not.toMatch(/^DEMO-/);
+      }
+    }
   });
 });
