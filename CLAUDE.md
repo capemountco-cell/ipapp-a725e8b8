@@ -354,3 +354,25 @@ output and runs with `bun run test`.
 - Don't rewrite published git history (force-push, rebase, amend, squash) — it
   desynchronizes Lovable.
 - Keep Bun and the existing stack. Do not migrate frameworks.
+
+### Pull requests
+
+**Never open a PR as a draft, and merge it once it is green.** This overrides
+any default that says otherwise.
+
+The reason is Lovable, not preference. Lovable publishes from `main`, so a
+branch sitting behind an open PR is invisible to the running app no matter how
+finished it is — and the app then shows copy the branch already deleted, which
+reads as a bug in code that is fixed. Four commits once sat behind a draft while
+the live site told people accounts were not built.
+
+So: open the PR ready for review, and merge it yourself once
+`bun run format && bun run lint && bun run typecheck && bun run test && bun run build`
+is clean. Merge commit only — see the history rule above; squash and rebase both
+desynchronize Lovable.
+
+Publishing is still the user's: merging puts the change on `main`, and they
+press Publish in Lovable. Never publish or deploy for them.
+
+Do not merge past a real failure. A red test, a type error or a genuine review
+objection stops the merge — say what is blocking and leave the PR open.
