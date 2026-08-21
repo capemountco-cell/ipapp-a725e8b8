@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Search as SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { AppShell } from "@/components/prop/AppShell";
-import { Panel, SectionHeading, SourceDisclosure, Wordmark } from "@/components/prop/primitives";
+import { CoverageNote, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate } from "@/domain/types";
@@ -41,20 +42,20 @@ const EXAMPLES = [
   { query: "Halcyon", note: "Ambiguous — several unrelated companies share the name" },
 ] as const;
 
-const researchScope = [
-  "Trademark records",
-  "Patent records & families",
-  "Recorded ownership",
-  "Assignment chains",
-  "Jurisdictions",
-  "Register status",
-];
-
 const strengthLabel: Record<Candidate["matchStrength"], string> = {
   high: "Strong match",
   medium: "Partial match",
   low: "Weak match",
 };
+
+/**
+ * Company names carry their own full stop — "Halcyon Tech, Inc." — so appending
+ * one to a sentence that ends in an alias renders "INC..". Only the terminal
+ * period is absorbed; a name ending in any other character still gets one.
+ */
+function endSentence(text: string) {
+  return text.endsWith(".") ? text : `${text}.`;
+}
 
 function Home() {
   const navigate = useNavigate();
@@ -91,80 +92,90 @@ function Home() {
     void navigate({ to: "/research/$researchId", params: { researchId: job.id } });
   }
 
-  const showResults = submitted.length > 0 && !isFetching && candidates !== undefined;
+  const searching = submitted.length > 0;
+  const showResults = searching && !isFetching && candidates !== undefined;
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-3xl">
-        <div className="flex items-center gap-2">
-          <Wordmark className="text-4xl sm:text-5xl" />
-        </div>
-        <h1 className="mt-3 text-balance text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-          Research and quantify intellectual property.
-        </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Search a company, person, brand, product, trademark or patent. prop resolves the legal
-          entity, retrieves register records, normalizes them and returns a quantified profile with
-          clickable supporting evidence.
-        </p>
-
-        <form
-          className="mt-6 flex flex-col gap-2 sm:flex-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            runSearch(query);
-          }}
-          role="search"
+      <div className="mx-auto w-full max-w-2xl">
+        {/*
+          Two states, the way a search product actually works: a quiet centred
+          landing with nothing but the input, and a compact bar once there is a
+          result to look at. Everything that used to sit between the two —
+          scope tags, a paragraph of positioning, an expanded coverage panel —
+          was explaining the product to someone who has already opened it.
+        */}
+        <div
+          className={
+            searching
+              ? "flex flex-col gap-4 border-b border-border pb-5"
+              : "flex min-h-[58vh] flex-col items-center justify-center gap-6 text-center"
+          }
         >
-          <label className="flex-1">
-            <span className="sr-only">Search a company, person, trademark, patent or product</span>
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a company, person, trademark, patent, or product"
-              className="h-12 text-base"
-              autoComplete="off"
-              type="search"
-            />
-          </label>
-          <Button type="submit" size="lg" className="h-12 sm:w-32">
-            Research
-          </Button>
-        </form>
+          {searching ? null : (
+            <div>
+              <Wordmark className="text-5xl sm:text-6xl" />
+              <p className="mt-2 text-sm text-muted-foreground">
+                Research and quantify intellectual property.
+              </p>
+            </div>
+          )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">Try</span>
-          {EXAMPLES.map((example) => (
-            <button
-              key={example.query}
-              type="button"
-              onClick={() => runSearch(example.query)}
-              title={example.note}
-              className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-secondary"
-            >
-              {example.query}
-            </button>
-          ))}
-          <Link
-            to="/register"
-            className="ml-auto text-xs font-medium text-primary underline-offset-4 hover:underline"
+          <form
+            className={searching ? "w-full" : "w-full max-w-xl"}
+            onSubmit={(e) => {
+              e.preventDefault();
+              runSearch(query);
+            }}
+            role="search"
           >
-            Register a trademark →
-          </Link>
-        </div>
+            <div className="relative">
+              <label>
+                <span className="sr-only">
+                  Search a company, person, trademark, patent or product
+                </span>
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search a company, brand, trademark or patent"
+                  className="h-12 rounded-full pl-5 pr-14 text-base shadow-panel"
+                  autoComplete="off"
+                  autoFocus={!searching}
+                  type="search"
+                />
+              </label>
+              <Button
+                type="submit"
+                size="icon"
+                aria-label="Research"
+                className="absolute right-1.5 top-1.5 size-9 rounded-full"
+                disabled={!query.trim()}
+              >
+                <SearchIcon />
+              </Button>
+            </div>
+          </form>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {researchScope.map((item) => (
-            <span
-              key={item}
-              className="rounded-md bg-surface px-2 py-1 text-[11px] text-muted-foreground"
-            >
-              {item}
-            </span>
-          ))}
-        </div>
+          {searching ? null : (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example.query}
+                  type="button"
+                  onClick={() => runSearch(example.query)}
+                  title={example.note}
+                  className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+                >
+                  {example.query}
+                </button>
+              ))}
+            </div>
+          )}
 
-        {sourceStatus ? <SourceDisclosure status={sourceStatus} className="mt-4" /> : null}
+          {searching || !sourceStatus ? null : (
+            <CoverageNote status={sourceStatus} className="w-full max-w-xl" />
+          )}
+        </div>
 
         {isFetching && submitted ? (
           <p className="mt-8 text-sm text-muted-foreground" role="status">
@@ -203,11 +214,16 @@ function Home() {
                       onClick={() => startResearch(candidate)}
                       className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-colors hover:border-primary/40 hover:bg-accent/40"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-foreground">{candidate.title}</p>
+                          {/*
+                            One meta line instead of five stacked ones. What the
+                            entity is, where, and how much it holds — the three
+                            things that decide which candidate to pick.
+                          */}
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            {candidate.entityTypeLabel} · {candidate.jurisdiction}
+                            {candidate.entityTypeLabel} · {candidate.recordHint}
                           </p>
                         </div>
                         <span className="shrink-0 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] text-muted-foreground">
@@ -215,28 +231,18 @@ function Home() {
                         </span>
                       </div>
 
-                      <p className="mt-2 text-xs leading-relaxed text-foreground">
-                        {candidate.summary}
-                      </p>
-
-                      {candidate.aliases.length ? (
-                        <p className="mt-1.5 text-[11px] text-muted-foreground">
-                          Known aliases: {candidate.aliases.join(" · ")}
-                        </p>
-                      ) : null}
-
-                      <p className="mt-1.5 text-[11px] italic text-muted-foreground">
+                      {/*
+                        Kept, quietly: why this candidate matched is the claim
+                        prop is making, and the spelling variance it collapsed is
+                        the product's whole premise. Both belong on the card that
+                        asks the user to choose.
+                      */}
+                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
                         {candidate.matchReason}
+                        {candidate.aliases.length > 1
+                          ? ` ${endSentence(`Also recorded as ${candidate.aliases.slice(1).join(", ")}`)}`
+                          : ""}
                       </p>
-
-                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2 text-[11px] text-muted-foreground">
-                        <span className="num">{candidate.recordHint}</span>
-                        <span className="ml-auto font-medium text-primary">
-                          {candidate.kind === "ecosystem"
-                            ? "Research brand ecosystem →"
-                            : "Research this entity →"}
-                        </span>
-                      </div>
                     </button>
                   </li>
                 ))}
@@ -262,7 +268,19 @@ function Home() {
           </section>
         ) : null}
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+        {/*
+          On a first visit both lists are empty, and two headings explaining
+          that nothing has happened yet is exactly the clutter a search landing
+          cannot afford. They appear once there is something to show — or as
+          soon as the user has searched, where "recent" is useful context.
+        */}
+        <div
+          className={
+            searching || recent.length > 0 || saved.length > 0
+              ? "mt-10 grid gap-6 sm:grid-cols-2"
+              : "hidden"
+          }
+        >
           <section>
             <SectionHeading title="Recent research" />
             {recent.length === 0 ? (

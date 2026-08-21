@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
-import { isLiveEntityId } from "@/services/live/uspto-patents";
 import { listJobs, listRecent, listSaved, unsaveProfile } from "@/services/store";
 
 export const Route = createFileRoute("/saved")({
@@ -35,12 +34,9 @@ function SavedPage() {
   const { data: sourceStatus } = useSourceStatus();
 
   async function handleRefresh(entityId: string, displayName: string) {
-    const live = isLiveEntityId(entityId);
     await refresh(entityId);
-    toast.success(live ? "Re-queried the USPTO register" : "Re-ran the demo research pipeline", {
-      description: live
-        ? `${displayName} re-checked against the USPTO Open Data Portal.`
-        : `${displayName} re-checked against the seeded adapter.`,
+    toast.success("Re-queried the registers", {
+      description: `${displayName} re-checked against USPTO.`,
     });
   }
 
@@ -61,8 +57,8 @@ function SavedPage() {
             Saved research
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Stored in this browser in the demo build. A database can back the same service boundary
-            without any UI change.
+            Saved here is a pointer, not a copy: each profile is re-retrieved from the registers
+            when you open it, so a saved entry never goes stale — and never survives this browser.
           </p>
         </div>
       </div>

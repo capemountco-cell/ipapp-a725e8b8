@@ -2,9 +2,9 @@
  * Integration ports.
  *
  * Every external data source prop will ever talk to enters through one of these
- * interfaces. The seeded demo adapter (src/services/demo-source.ts) implements
- * all of them today; live adapters implement the same signatures later and the
- * UI does not change.
+ * interfaces. The live USPTO adapter (src/services/live/) implements the ones
+ * that are wired up today; the rest are the shape an international adapter has
+ * to satisfy, so adding EUIPO or WIPO changes no UI.
  *
  * Signatures are async because live adapters do network I/O. Read
  * README.md § Integrations for what each live adapter needs.
@@ -27,7 +27,7 @@ import type {
 export interface AdapterMeta {
   id: string;
   label: string;
-  /** True when the adapter returns seeded illustrative data, not live records. */
+  /** True when the adapter returns anything that is not a fresh retrieval. */
   isDemo: boolean;
   registers: Register[];
 }

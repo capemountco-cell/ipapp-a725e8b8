@@ -89,6 +89,7 @@ function AssetPage() {
     b.recordedAt.localeCompare(a.recordedAt),
   );
   const sourceRecords = byId(profile.sourceRecords, asset.sourceRecordIds);
+  const notLiveRecords = sourceRecords.filter((r) => r.isDemo).length;
   const discrepancies = byId(profile.discrepancies, asset.discrepancyIds);
   const family = profile.families.find((f) => f.id === asset.familyId);
   const entity = profile.entity;
@@ -231,6 +232,11 @@ function AssetPage() {
               title="Contributing source records"
               hint="Every raw row that describes this right, kept as provenance."
             />
+            {sourceRecords.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No contributing rows are attached to this record.
+              </p>
+            ) : null}
             <ul className="space-y-3">
               {sourceRecords.map((record) => {
                 const register = getRegister(record.register);
@@ -257,13 +263,21 @@ function AssetPage() {
                 );
               })}
             </ul>
-            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              {sourceRecords.every((r) => r.isDemo)
-                ? "Links open each register’s real search page. This demo record is not filed there."
-                : sourceRecords.some((r) => r.isDemo)
-                  ? "Links open each register’s real search page. The live rows above can be verified there; the seeded ones are not filed there."
-                  : "Each link opens this record on the register that published it, where the values above can be verified."}
-            </p>
+            {/*
+              Counted, never asserted. `every` on an empty array is `true`, so
+              testing it directly would label a record with no contributing rows
+              as "not from a live register" — the one claim this screen must
+              never make by accident.
+            */}
+            {sourceRecords.length === 0 ? null : (
+              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                {notLiveRecords === 0
+                  ? "Each link opens this record on the register that published it, where the values above can be verified."
+                  : notLiveRecords === sourceRecords.length
+                    ? "Links open each register’s search page. No row above came from a live retrieval, so none of them can be verified there."
+                    : `Links open each register’s search page. ${sourceRecords.length - notLiveRecords} of ${sourceRecords.length} rows above came from a live retrieval and can be verified there; the rest did not.`}
+              </p>
+            )}
           </Panel>
         </div>
       </div>
