@@ -112,13 +112,14 @@ function ResearchPage() {
         {profile ? <SourceBadge provenance={profile.provenance} /> : null}
       </div>
 
-      <p className="mt-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
-        <strong className="font-semibold">Live register retrieval.</strong> These steps query the
-        USPTO trademark register and the USPTO Open Data Portal for real records. A step marked{" "}
-        <em>Not checked</em> was not performed at all — its absence from the totals is a coverage
-        limit, not a finding.
-      </p>
-
+      {/*
+        The standing "Live register retrieval" banner is gone. What it explained
+        — that a `Not checked` step was not performed at all — is not lost: each
+        step carries its own detail line saying exactly why, right beside the
+        chip, which is where a reader actually looks. A permanent warning-styled
+        band above every job said it once, in advance, about steps the reader
+        had not reached yet.
+      */}
       <Panel className="mt-5">
         <div className="flex items-center justify-between gap-4">
           <div>
