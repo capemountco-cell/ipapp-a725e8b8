@@ -18,6 +18,7 @@ import {
   EmptyState,
   LoadingState,
   ResearchDisclaimer,
+  SegmentedControl,
 } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import {
@@ -193,7 +194,13 @@ function ProfilePage() {
 
       <header className="mt-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
+          {/*
+            `basis-full` on small screens, not just `flex-1`: a flex item that
+            is allowed to shrink to zero will do exactly that rather than force
+            the sibling to wrap, which crushed the entity name to one word per
+            line next to the action buttons.
+          */}
+          <div className="min-w-0 flex-1 basis-full sm:basis-72">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {profile.entity.displayName}
@@ -290,26 +297,17 @@ function ProfilePage() {
         />
       </header>
 
-      <nav
-        className="print-hidden mt-5 flex gap-1 border-b border-border"
-        aria-label="Profile sections"
-      >
-        {(["overview", "assets"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => patch({ tab: value })}
-            aria-current={tab === value ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-              tab === value
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {value === "assets" ? `Asset explorer (${profile.assets.length})` : "Overview"}
-          </button>
-        ))}
-      </nav>
+      <div className="print-hidden mt-5">
+        <SegmentedControl
+          label="Profile sections"
+          value={tab}
+          onChange={(value) => patch({ tab: value })}
+          options={[
+            { value: "overview", label: "Overview" },
+            { value: "assets", label: `Records (${profile.assets.length})` },
+          ]}
+        />
+      </div>
 
       {tab === "overview" ? (
         <div className="mt-5 space-y-4">
