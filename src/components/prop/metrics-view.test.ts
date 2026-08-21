@@ -16,9 +16,9 @@
  * the other 41 are expired rights.
  */
 import { describe, expect, it } from "vitest";
-import type { IpProfile, Metrics } from "@/domain/types";
+import type { Discrepancy, IpProfile, Metrics } from "@/domain/types";
 import { fixtureProfile } from "@/services/live/__fixtures__/profiles";
-import { PRIMARY_KEYS, metricDefs, partitionMetrics } from "./metrics-view";
+import { PRIMARY_KEYS, conflictsOpenByDefault, metricDefs, partitionMetrics } from "./metrics-view";
 
 /** A profile is only ever read for `metrics` and `uncheckedAssetTypes` here. */
 const withMetrics = (patch: Partial<Metrics>): IpProfile => {
@@ -106,5 +106,40 @@ describe("partitionMetrics", () => {
     for (const def of defs) {
       expect(filters.get(def.key)).toEqual(def.filter);
     }
+  });
+});
+
+describe("conflictsOpenByDefault", () => {
+  const d = (severity: "info" | "warning"): Discrepancy => ({
+    id: `d-${severity}`,
+    kind: severity === "warning" ? "ownership" : "coverage",
+    severity,
+    summary: "s",
+    detail: "d",
+    assetIds: [],
+  });
+
+  it("opens itself for a real ownership conflict", () => {
+    // The one finding this product exists to surface. Folding it away to
+    // shorten the page is the presentational version of reporting an
+    // unsearched source as zero.
+    expect(conflictsOpenByDefault([d("warning")])).toBe(true);
+    expect(conflictsOpenByDefault([d("info"), d("warning")])).toBe(true);
+  });
+
+  it("stays folded when there are only coverage notes", () => {
+    // They matter and are counted on the closed header, but they can wait.
+    expect(conflictsOpenByDefault([d("info"), d("info")])).toBe(false);
+  });
+
+  it("stays folded when there is nothing at all", () => {
+    expect(conflictsOpenByDefault([])).toBe(false);
+  });
+
+  it("keys off severity, never off the count", () => {
+    // A hundred coverage notes are still not a conflict; one conflict is.
+    const many = Array.from({ length: 100 }, () => d("info"));
+    expect(conflictsOpenByDefault(many)).toBe(false);
+    expect(conflictsOpenByDefault([...many, d("warning")])).toBe(true);
   });
 });

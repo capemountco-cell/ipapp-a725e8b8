@@ -1,5 +1,5 @@
 /**
- * Which headline numbers a profile shows, and which of them lead.
+ * What the profile screen shows first, and what it folds away.
  *
  * Pure and separate from the component for the same reason the register mappers
  * are separate from the requests: the rules here decide what a reader sees
@@ -10,7 +10,7 @@
  * which `quantify.ts` derives from the same canonical asset list the asset
  * explorer filters — so a drill-down always reconciles with the card.
  */
-import type { AssetFilters, IpProfile } from "@/domain/types";
+import type { AssetFilters, Discrepancy, IpProfile } from "@/domain/types";
 
 export interface MetricDef {
   key: string;
@@ -152,4 +152,21 @@ export function partitionMetrics(defs: MetricDef[]): {
     primary: defs.filter((d) => keys.has(d.key)),
     secondary: defs.filter((d) => !keys.has(d.key)),
   };
+}
+
+/**
+ * Whether the conflicts panel opens itself.
+ *
+ * Collapsing panels is what makes the profile readable on a phone, but it is
+ * only safe while folding defers rather than hides. A `warning` discrepancy is
+ * a real conflict — two registers asserting different owners for one right —
+ * and it is the single finding this product exists to surface. Folding one away
+ * to shorten the page would be the presentational version of reporting an
+ * unsearched source as zero.
+ *
+ * Everything else in that panel is a coverage note: it matters, it is counted
+ * on the closed header, and it can wait behind a click.
+ */
+export function conflictsOpenByDefault(discrepancies: readonly Discrepancy[]): boolean {
+  return discrepancies.some((d) => d.severity === "warning");
 }

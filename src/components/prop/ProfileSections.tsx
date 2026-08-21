@@ -13,8 +13,8 @@ import {
 import type { AssetFilters, DistributionSlice, IpProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import type { MetricDef } from "./metrics-view";
-import { metricDefs, partitionMetrics } from "./metrics-view";
-import { Panel, SectionHeading } from "./primitives";
+import { conflictsOpenByDefault, metricDefs, partitionMetrics } from "./metrics-view";
+import { CollapsiblePanel, Panel, SectionHeading } from "./primitives";
 
 function MetricCard({
   metric,
@@ -179,11 +179,12 @@ function Bars({
 export function CoveragePanel({ profile }: { profile: IpProfile }) {
   const m = profile.metrics;
   return (
-    <Panel className="print-keep">
-      <SectionHeading
-        title="Data coverage"
-        hint="What this profile is built from, and how complete those records are."
-      />
+    <CollapsiblePanel
+      title="Data coverage"
+      hint="What this profile is built from, and how complete those records are."
+      meta={`${m.dataCompletenessPct}% complete`}
+      defaultOpen={false}
+    >
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
         <div>
           <dt className="label-eyebrow">Source records</dt>
@@ -215,7 +216,7 @@ export function CoveragePanel({ profile }: { profile: IpProfile }) {
         recorded owner, and a classification. As of{" "}
         <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
       </p>
-    </Panel>
+    </CollapsiblePanel>
   );
 }
 
@@ -227,11 +228,11 @@ export function OwnershipPanel({
   onPickOwner?: ((ownerId: string) => void) | undefined;
 }) {
   return (
-    <Panel className="print-keep">
-      <SectionHeading
-        title="Ownership structure"
-        hint="Owner strings as recorded. Recorded ownership is not a determination of title."
-      />
+    <CollapsiblePanel
+      title="Ownership structure"
+      hint="Owner strings as recorded. Recorded ownership is not a determination of title."
+      meta={`${profile.owners.length} recorded`}
+    >
       <Bars slices={profile.ownerBreakdown} onPick={onPickOwner} />
 
       <ul className="mt-4 divide-y divide-border border-t border-border">
@@ -260,7 +261,7 @@ export function OwnershipPanel({
           </ul>
         </div>
       ) : null}
-    </Panel>
+    </CollapsiblePanel>
   );
 }
 
@@ -272,11 +273,16 @@ export function TrendPanel({ profile }: { profile: IpProfile }) {
   const data = profile.filingTrend;
   const undated = profile.metrics.undatedAssets;
   return (
-    <Panel className="print-keep">
-      <SectionHeading
-        title="Filing activity over time"
-        hint="Canonical assets by filing year. Gap years are shown so the timeline is not compressed."
-      />
+    <CollapsiblePanel
+      title="Filing activity over time"
+      hint="Canonical assets by filing year. Gap years are shown so the timeline is not compressed."
+      meta={
+        profile.coverage.fromYear
+          ? `${profile.coverage.fromYear}–${profile.coverage.toYear}`
+          : undefined
+      }
+      defaultOpen={false}
+    >
       {data.length === 0 ? (
         <p className="text-sm text-muted-foreground">No filing dates in the retrieved records.</p>
       ) : (
@@ -351,7 +357,7 @@ export function TrendPanel({ profile }: { profile: IpProfile }) {
           the register exposes, not a year with no filings.
         </p>
       ) : null}
-    </Panel>
+    </CollapsiblePanel>
   );
 }
 
@@ -389,8 +395,12 @@ export function DistributionPanel({
 
 export function ActivityPanel({ profile }: { profile: IpProfile }) {
   return (
-    <Panel className="print-keep">
-      <SectionHeading title="Recent activity" hint="Status and assignment events, newest first." />
+    <CollapsiblePanel
+      title="Recent activity"
+      hint="Status and assignment events, newest first."
+      meta={`${profile.recentActivity.length} events`}
+      defaultOpen={false}
+    >
       {profile.recentActivity.length === 0 ? (
         <p className="text-sm text-muted-foreground">No dated events in the retrieved records.</p>
       ) : (
@@ -419,7 +429,7 @@ export function ActivityPanel({ profile }: { profile: IpProfile }) {
           ))}
         </ol>
       )}
-    </Panel>
+    </CollapsiblePanel>
   );
 }
 
@@ -432,32 +442,42 @@ export function ConflictsPanel({
 }) {
   if (profile.discrepancies.length === 0) {
     return (
-      <Panel className="print-keep">
-        <SectionHeading title="Unresolved ownership and source conflicts" />
+      <CollapsiblePanel
+        title="Unresolved ownership and source conflicts"
+        meta="none found"
+        defaultOpen={false}
+      >
         <p className="text-sm text-muted-foreground">
           No source discrepancies found across the retrieved records.
         </p>
-      </Panel>
+      </CollapsiblePanel>
     );
   }
 
+  /*
+   * This is the one panel that decides its own default.
+   *
+   * A `warning` is a real conflict — two registers asserting different owners
+   * for one right. Everything else here is a coverage note, which matters but
+   * can wait behind a click. Folding away a genuine conflict to shorten the
+   * page would hide the single finding this product exists to surface, so a
+   * warning forces the panel open and the count says so on the header either
+   * way.
+   */
+  const warnings = profile.discrepancies.filter((d) => d.severity === "warning").length;
+  const open = conflictsOpenByDefault(profile.discrepancies);
+
   return (
-    <Panel className="print-keep">
-      <SectionHeading
-        title="Unresolved ownership and source conflicts"
-        hint="Stated as recorded. prop does not resolve them or score legal risk."
-        action={
-          onShowConflicts ? (
-            <button
-              type="button"
-              onClick={onShowConflicts}
-              className="print-hidden text-xs font-medium text-primary hover:underline"
-            >
-              Filter records
-            </button>
-          ) : undefined
-        }
-      />
+    <CollapsiblePanel
+      title="Unresolved ownership and source conflicts"
+      hint="Stated as recorded. prop does not resolve them or score legal risk."
+      meta={
+        warnings > 0
+          ? `${warnings} to review`
+          : `${profile.discrepancies.length} coverage note${profile.discrepancies.length === 1 ? "" : "s"}`
+      }
+      defaultOpen={open}
+    >
       <ul className="space-y-3">
         {profile.discrepancies.map((d) => (
           <li key={d.id} className="rounded-md border border-border bg-surface/60 p-3">
@@ -496,7 +516,20 @@ export function ConflictsPanel({
           </li>
         ))}
       </ul>
-    </Panel>
+      {/*
+        Moved out of the header: the header is now the disclosure button, and a
+        button cannot be nested inside another button.
+      */}
+      {onShowConflicts ? (
+        <button
+          type="button"
+          onClick={onShowConflicts}
+          className="print-hidden mt-3 text-xs font-medium text-primary hover:underline"
+        >
+          Filter records to these →
+        </button>
+      ) : null}
+    </CollapsiblePanel>
   );
 }
 
@@ -508,8 +541,12 @@ export function ConflictsPanel({
  */
 export function SourcesPanel({ profile }: { profile: IpProfile }) {
   return (
-    <Panel className="print-keep">
-      <SectionHeading title="Sources" hint="Registers these records were retrieved from." />
+    <CollapsiblePanel
+      title="Sources"
+      hint="Registers these records were retrieved from."
+      meta={`${profile.registers.length} registers`}
+      defaultOpen={false}
+    >
       <ul className="space-y-2">
         {profile.registers.map((register) => {
           const records = profile.sourceRecords.filter((r) => r.register === register.id);
@@ -547,6 +584,6 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
         Each link opens the register this record was retrieved from, where it can be verified.{" "}
         Retrieved <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
       </p>
-    </Panel>
+    </CollapsiblePanel>
   );
 }

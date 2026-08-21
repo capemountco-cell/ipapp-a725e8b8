@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 import type { AssetStatus, Confidence, SourceMode, SourceProvenance } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { bucketForStatus } from "@/services/normalize";
@@ -311,6 +312,68 @@ export function Panel({ className, children }: { className?: string; children: R
     >
       {children}
     </section>
+  );
+}
+
+/**
+ * A panel whose body folds away.
+ *
+ * The profile stacks ten of these, which on a phone ran to roughly nine
+ * thousand pixels — every supporting breakdown demanding the same attention as
+ * the headline numbers. Folding the supporting ones shortens the page without
+ * removing anything: `meta` keeps the contents legible while closed, so
+ * collapsing is a deferral rather than a disappearance.
+ *
+ * Closed panels are hidden, never unmounted, so a printed report still carries
+ * every section regardless of what was open on screen.
+ *
+ * Deliberately not a `<details>`: a closed one does not print, and the printed
+ * report is a deliverable here.
+ */
+export function CollapsiblePanel({
+  title,
+  hint,
+  meta,
+  defaultOpen = true,
+  className,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  /** Shown on the closed header, so folding never hides what is inside. */
+  meta?: string | undefined;
+  defaultOpen?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+
+  return (
+    <Panel className={cn("print-keep", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={bodyId}
+        className="flex w-full items-start justify-between gap-3 text-left"
+      >
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
+          {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+        </div>
+        <span className="print-hidden flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+          {meta}
+          <ChevronDown
+            aria-hidden
+            className={cn("size-4 transition-transform", open && "rotate-180")}
+          />
+        </span>
+      </button>
+      <div id={bodyId} className={open ? "mt-3" : "hidden print:mt-3 print:block"}>
+        {children}
+      </div>
+    </Panel>
   );
 }
 
