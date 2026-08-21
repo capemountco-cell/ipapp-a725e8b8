@@ -14,7 +14,7 @@
  */
 import type { Candidate } from "@/domain/types";
 import { normalizeOwnerName } from "../normalize";
-import type { TrademarkOwnerGroup } from "./tm-vendor";
+import type { TrademarkOwnerGroup } from "./markbase";
 import { LIVE_ENTITY_PREFIX } from "./uspto-patents";
 import type { ApplicantGroup } from "./uspto-patents";
 

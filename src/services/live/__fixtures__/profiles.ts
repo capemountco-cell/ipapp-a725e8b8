@@ -26,11 +26,11 @@ import {
 } from "../../quantify";
 import assignmentFixture from "./uspto-patent-assignment.json";
 import patentFixture from "./uspto-patent-search.json";
-import tmFixture from "./tm-vendor-owner.json";
+import tmFixture from "./markbase-owner.json";
 import type { OdpAssignmentResponse, OdpSearchResponse } from "../uspto-patents";
 import { toAssignmentEvents, toSourceRecords } from "../uspto-patents";
-import type { VendorSearchResponse } from "../tm-vendor";
-import { toTrademarkRecords } from "../tm-vendor";
+import type { MarkbaseOwnerResponse } from "../markbase";
+import { toTrademarkRecords } from "../markbase";
 
 export const FIXTURE_ENTITY = "usp:halcyon tech";
 export const FIXTURE_OWNER_KEY = normalizeOwnerName("Halcyon Tech, Inc.");
@@ -45,7 +45,7 @@ export const fixturePatentRecords: SourceRecord[] = toSourceRecords(
 
 /** Trademark source records for the same company. */
 export const fixtureTrademarkRecords: SourceRecord[] = toTrademarkRecords(
-  tmFixture as VendorSearchResponse,
+  tmFixture as MarkbaseOwnerResponse,
   {
     entityId: FIXTURE_ENTITY,
     ownerKey: FIXTURE_OWNER_KEY,

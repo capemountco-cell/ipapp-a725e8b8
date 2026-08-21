@@ -16,6 +16,7 @@ const caps = (over: Partial<SourceCapabilityFlags> = {}): SourceCapabilityFlags 
   usptoTrademarkStatus: false,
   entityResolution: false,
   trademarkIndex: true,
+  trademarkIndexKeyed: true,
   ...over,
 });
 
@@ -68,5 +69,24 @@ describe("source disclosure", () => {
     // No key and no seeded data: the screen would otherwise be silently empty.
     const text = all(caps({ usptoPatents: false }));
     expect(text).toMatch(/no patent records can be retrieved/i);
+  });
+
+  /*
+   * The open tier is a real, invisible coverage gap: without a key the index
+   * caps a page at 10 records, so a 402-mark portfolio comes back as a sample.
+   * Nothing on screen distinguishes a sample from a portfolio, which makes this
+   * exactly the kind of limit that has to be stated in words.
+   */
+  it("states the open-tier cap only when the index is unkeyed", () => {
+    expect(all(caps({ trademarkIndexKeyed: false }))).toMatch(/without a key/i);
+    expect(all(caps({ trademarkIndexKeyed: true }))).not.toMatch(/without a key/i);
+  });
+
+  it("never describes a limit a keyed deployment does not have", () => {
+    // Claiming a cap that is not in force misreports coverage in the other
+    // direction — it invites a reader to distrust a total that is sound.
+    const keyed = all(caps({ trademarkIndexKeyed: true, usptoPatents: true }));
+    expect(keyed).not.toMatch(/1,000 requests/i);
+    expect(keyed).not.toMatch(/caps a page/i);
   });
 });

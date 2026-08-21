@@ -1,0 +1,52 @@
+{
+  "mark": "HALCYONIC",
+  "class": null,
+  "highest_risk": "high",
+  "matches": [
+    {
+      "serial_number": "77850912",
+      "word_mark": "HALCYONICS",
+      "owner_name": "PARK SYSTEMS GMBH",
+      "status_code": "800",
+      "international_codes": ["009"],
+      "similarity": 0.85,
+      "risk": "high"
+    },
+    {
+      "serial_number": "76049614",
+      "word_mark": "HALCYONICS",
+      "owner_name": "Halcyonics GmbH",
+      "status_code": "710",
+      "international_codes": ["009"],
+      "similarity": 0.85,
+      "risk": "high"
+    },
+    {
+      "serial_number": "99671736",
+      "word_mark": "HALCYON",
+      "owner_name": "Hermeus Corporation",
+      "status_code": "686",
+      "international_codes": ["012", "039", "042"],
+      "similarity": 0.85,
+      "risk": "high"
+    },
+    {
+      "serial_number": "99124499",
+      "word_mark": "HALCYON",
+      "owner_name": "Halcyon Hospitality Inc.",
+      "status_code": "602",
+      "international_codes": ["009", "042", "043"],
+      "similarity": 0.85,
+      "risk": "high"
+    },
+    {
+      "serial_number": "99050908",
+      "word_mark": "HALCYON",
+      "owner_name": "Murari Sharma",
+      "status_code": "602",
+      "international_codes": ["006", "011"],
+      "similarity": 0.85,
+      "risk": "high"
+    }
+  ]
+}

@@ -8,15 +8,22 @@
  * register, and a source that could not be reached is reported as unreachable
  * rather than filled in.
  */
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
-import type { SourceStatus } from "@/services/live/source-status";
+import type { MarkSuggestion } from "@/services/live/markbase";
+import type {
+  AdvancedSearchInput,
+  AdvancedSearchOutcome,
+  SourceStatus,
+} from "@/services/live/source-status";
 import {
   UNCONFIGURED_STATUS,
   getLiveProfile,
   getSourceStatus,
+  runAdvancedSearch,
   searchLiveCandidates,
   searchSimilarMarks,
+  suggestMarkNames,
 } from "@/services/live/source-status";
 import { markRefreshed } from "@/services/store";
 
@@ -53,6 +60,42 @@ export function useAsset(assetId: string, fromEntityId?: string | undefined) {
     },
     enabled: assetId.length > 0 && !!fromEntityId,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * Typeahead suggestions for the search box.
+ *
+ * `keepPreviousData` is what stops the list flickering empty between
+ * keystrokes: without it every new query blanks the dropdown while its request
+ * is in flight, so the suggestions strobe as the user types. Holding the last
+ * result until the next arrives is honest here — it is a suggestion list, not a
+ * count, and it is replaced the moment there is something better.
+ *
+ * Two characters minimum, matching the adapter. A one-letter query matches most
+ * of a 14-million-record index and returns nothing useful for a whole request.
+ */
+export function useMarkSuggestions(query: string, enabled: boolean) {
+  const term = query.trim();
+  return useQuery<MarkSuggestion[]>({
+    queryKey: ["mark-suggest", term],
+    queryFn: () => suggestMarkNames({ data: term }),
+    enabled: enabled && term.length >= 2,
+    placeholderData: (previous) => previous,
+    staleTime: 300_000,
+  });
+}
+
+/**
+ * An advanced search: several marks, or several serial numbers, with filters.
+ *
+ * A mutation rather than a query because it is a submission, not a view. It
+ * costs one index request per mark and must run when the user asks for it
+ * rather than whenever a component happens to mount.
+ */
+export function useAdvancedSearch() {
+  return useMutation<AdvancedSearchOutcome, Error, AdvancedSearchInput>({
+    mutationFn: (input) => runAdvancedSearch({ data: input }),
   });
 }
 

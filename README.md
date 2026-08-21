@@ -133,11 +133,11 @@ capabilities only.
 
 ### Current adapter
 
-| Adapter                                                     | Status        | Notes                                                                                                                                          |
-| ----------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `demoSource` (`src/services/demo-source.ts`)                | Always on     | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. Every record is `isDemo: true`. Disable with `VITE_DEMO_DATA=off`. |
-| USPTO trademarks (`src/services/live/tm-vendor.server.ts`)  | Always on     | Real US trademarks via a third-party index of the USPTO register. Needs no credential. Each mark links to TSDR for verification.               |
-| USPTO patents (`src/services/live/uspto-patents.server.ts`) | On with a key | Real US patent applications and recorded assignments from the Open Data Portal.                                                                |
+| Adapter                                                     | Status        | Notes                                                                                                                                                                                                                         |
+| ----------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `demoSource` (`src/services/demo-source.ts`)                | Always on     | In-memory seeded dataset. Implements every port in `src/services/ports.ts`. Every record is `isDemo: true`. Disable with `VITE_DEMO_DATA=off`.                                                                                |
+| USPTO trademarks (`src/services/live/markbase.server.ts`)   | Always on     | Real US trademarks via the Markbase index of the USPTO register — 14.2M records, refreshed daily. Answers with no credential on an open tier; `MARKBASE_API_KEY` raises the limits. Each mark links to TSDR for verification. |
+| USPTO patents (`src/services/live/uspto-patents.server.ts`) | On with a key | Real US patent applications and recorded assignments from the Open Data Portal.                                                                                                                                               |
 
 Entity ids are namespaced `usp:` so a route always knows which adapter owns one.
 Provenance is **counted, not flagged**: `summarizeProvenance` derives the origin

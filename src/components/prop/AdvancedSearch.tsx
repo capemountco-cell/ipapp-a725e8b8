@@ -1,0 +1,400 @@
+/**
+ * The advanced trademark search.
+ *
+ * Folded behind one link on the landing page, because the default search
+ * answers "which company is this" and this answers a different question —
+ * "what does the register hold for these specific marks". Putting nine controls
+ * on a page whose whole point is one input would trade the second question for
+ * the first.
+ *
+ * WHAT THE TWO MODES ACTUALLY ARE. They are not a display preference. Mark mode
+ * is one index search per mark, because searching by mark TEXT has no batch form
+ * at any plan. Serial mode uses the index's real batch endpoint where the plan
+ * allows it. Presenting them as one control with a toggle is only honest
+ * because each states what it did with what it was given — including the
+ * numbers it could not reach.
+ */
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useAdvancedSearch } from "@/hooks/use-ip-data";
+import { cn } from "@/lib/utils";
+import type { AdvancedFilters } from "@/services/live/markbase";
+import { MAX_MARKS_PER_SEARCH, parseMarkList, parseSerialList } from "@/services/live/markbase";
+import type { AdvancedSearchOutcome, AdvancedSearchRow } from "@/services/live/source-status";
+import { assetSubtitle } from "./asset-view";
+import { Panel, SectionHeading, StatusPill } from "./primitives";
+
+/**
+ * Status options as USPTO's own codes, because that is what the index filters
+ * on. The label says what the code means so nobody has to know the table.
+ */
+const STATUS_OPTIONS = [
+  { value: "all", label: "Any status" },
+  { value: "700", label: "Registered (700)" },
+  { value: "710", label: "Cancelled — Section 8 (710)" },
+  { value: "602", label: "Abandoned — no response (602)" },
+  { value: "606", label: "Abandoned — no statement of use (606)" },
+  { value: "688", label: "Notice of allowance issued (688)" },
+  { value: "641", label: "Non-final action mailed (641)" },
+  { value: "900", label: "Expired (900)" },
+] as const;
+
+const SORT_OPTIONS = [
+  { value: "relevance", label: "Best match" },
+  { value: "filing_date:desc", label: "Newest filing" },
+  { value: "filing_date:asc", label: "Oldest filing" },
+] as const;
+
+/** `all` and `relevance` are the UI's way of saying "no filter". */
+const real = (value: string): string | undefined =>
+  value === "all" || value === "relevance" || value.trim() === "" ? undefined : value.trim();
+
+/** `2019-03-04` from a date input to the `YYYYMMDD` the index wants. */
+const toIndexDate = (value: string): string | undefined =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.replace(/-/g, "") : undefined;
+
+function ResultRow({ row, from }: { row: AdvancedSearchRow; from: string }) {
+  return (
+    <li className="border-b border-border py-3 last:border-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold text-foreground">{row.query}</p>
+        {row.error ? (
+          <span className="text-xs font-medium text-destructive">Could not be searched</span>
+        ) : (
+          <span className="num text-xs text-muted-foreground">
+            {/*
+              The index reports 1000 for anything at least that large. Printing
+              it bare would state a total that is short by however many records
+              sit above the ceiling — for a common word, thousands.
+            */}
+            {row.saturated
+              ? `1,000+ matches`
+              : `${row.totalMatched} match${row.totalMatched === 1 ? "" : "es"}`}
+          </span>
+        )}
+      </div>
+
+      {row.error ? (
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          This one mark failed while the others returned. Nothing was retrieved for it — that is a
+          gap, not a finding about the register.
+        </p>
+      ) : row.assets.length === 0 ? (
+        <p className="mt-1 text-xs text-muted-foreground">
+          No US trademark record matches this exactly.
+        </p>
+      ) : (
+        <ul className="mt-2 space-y-2">
+          {row.assets.map((asset) => (
+            <li key={asset.id} className="min-w-0">
+              <Link
+                to="/asset/$assetId"
+                params={{ assetId: asset.id }}
+                search={{ from }}
+                className="spring-snappy block rounded-md border border-border bg-surface/60 p-2.5 transition-[border-color,transform] hover:border-border-strong active:scale-[0.99]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 flex-1 basis-40 truncate text-sm font-medium text-foreground">
+                    {asset.title}
+                  </span>
+                  <StatusPill status={asset.status} />
+                </div>
+                <p className="num mt-0.5 truncate text-[11px] text-muted-foreground">
+                  {assetSubtitle(asset)}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function Outcome({ outcome }: { outcome: AdvancedSearchOutcome }) {
+  const searched = outcome.rows.length;
+  if (searched === 0 && outcome.dropped === 0 && outcome.notChecked.length === 0) {
+    return (
+      <p className="mt-4 text-sm text-muted-foreground">
+        Nothing to search. Enter one or more marks, separated by commas.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-4">
+      <SectionHeading
+        title={`Results for ${searched} ${searched === 1 ? "entry" : "entries"}`}
+        hint="Each entry keeps its own result, so a row can always be traced to the value that asked for it."
+      />
+
+      {/*
+        Everything the search could NOT do, stated before the results rather
+        than after. A partial answer presented as a complete one is the single
+        failure this product is arranged to prevent, and a list of fifty inputs
+        that quietly returned forty is exactly that.
+      */}
+      {outcome.dropped > 0 || outcome.notChecked.length > 0 || outcome.notFound.length > 0 ? (
+        <div className="mb-3 space-y-1.5 rounded-lg border border-warning/30 bg-warning/8 p-3 text-xs leading-relaxed text-warning-foreground">
+          {outcome.dropped > 0 ? (
+            <p>
+              <span className="num font-medium">{outcome.dropped}</span> entr
+              {outcome.dropped === 1 ? "y was" : "ies were"} beyond the {MAX_MARKS_PER_SEARCH}-entry
+              limit and {outcome.dropped === 1 ? "was" : "were"} not searched.
+            </p>
+          ) : null}
+          {outcome.notChecked.length > 0 ? (
+            <p>
+              <span className="num font-medium">{outcome.notChecked.length}</span> serial number
+              {outcome.notChecked.length === 1 ? " was" : "s were"} not looked up: the index&apos;s
+              batch endpoint needs a higher plan, and the one-at-a-time fallback stops short of the
+              request limit rather than failing partway down the list.
+            </p>
+          ) : null}
+          {outcome.notFound.length > 0 ? (
+            <p>
+              No record for <span className="num">{outcome.notFound.slice(0, 8).join(", ")}</span>
+              {outcome.notFound.length > 8 ? ` and ${outcome.notFound.length - 8} more` : ""}.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <Panel>
+        <ul>
+          {outcome.rows.map((row) => (
+            <ResultRow key={row.query} row={row} from="tm-search" />
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState(initialQuery);
+  const [mode, setMode] = useState<"marks" | "serials">("marks");
+  const [status, setStatus] = useState("all");
+  const [niceClass, setNiceClass] = useState("");
+  const [country, setCountry] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [sort, setSort] = useState("relevance");
+
+  const search = useAdvancedSearch();
+
+  // Parsed as the user types, so the count under the box is the count that will
+  // actually be searched — including what the mode rejects.
+  const parsed = mode === "serials" ? parseSerialList(query) : parseMarkList(query);
+
+  function submit() {
+    const filters: AdvancedFilters = {
+      statusCode: real(status),
+      internationalCode: real(niceClass),
+      ownerCountry: real(country.toUpperCase()),
+      filingDateFrom: toIndexDate(from),
+      filingDateTo: toIndexDate(to),
+      sort: real(sort),
+    };
+    search.mutate({ query, mode, filters, perMark: 10 });
+  }
+
+  return (
+    <div className="w-full">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="advanced-search"
+        className="spring-snappy rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+      >
+        {open ? "Hide advanced search" : "Advanced search"}
+      </button>
+
+      {/*
+        The same `0fr -> 1fr` reveal the collapsible panels use, so the panel
+        opens to its own height rather than a guessed one, and `inert` keeps a
+        keyboard out of a form that is not on screen.
+      */}
+      <div
+        id="advanced-search"
+        {...(open ? {} : { inert: true })}
+        className={cn(
+          "spring grid transition-[grid-template-rows]",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <Panel className="mt-3 text-left">
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { value: "marks", label: "By mark text" },
+                  { value: "serials", label: "By serial number" },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setMode(option.value)}
+                  aria-pressed={mode === option.value}
+                  className={cn(
+                    "spring-snappy rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-95",
+                    mode === option.value
+                      ? "border-primary/40 bg-accent text-primary"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+
+            <label className="mt-3 block">
+              <span className="label-eyebrow">
+                {mode === "serials" ? "Serial numbers" : "Marks"}
+              </span>
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={mode === "serials" ? "90792662, 87512521" : "nike, adidas, puma"}
+                className="mt-1 h-10"
+              />
+            </label>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Separate with commas — up to {MAX_MARKS_PER_SEARCH}.{" "}
+              <span className="num">{parsed.marks.length}</span> will be searched
+              {parsed.dropped > 0 ? (
+                <span className="text-warning-foreground">
+                  {" "}
+                  · <span className="num">{parsed.dropped}</span> over the limit
+                </span>
+              ) : null}
+              {mode === "serials" && parsed.marks.length === 0 && query.trim() !== "" ? (
+                <span className="text-warning-foreground"> · a serial number is 7 or 8 digits</span>
+              ) : null}
+            </p>
+
+            {/*
+              Filters apply to mark search only. The index has no filter
+              parameters on a serial lookup, and offering controls that silently
+              do nothing is worse than not offering them.
+            */}
+            {mode === "marks" ? (
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <label className="block">
+                  <span className="label-eyebrow">Status</span>
+                  <Select value={status} onValueChange={setStatus}>
+                    <SelectTrigger className="mt-1 h-9 w-full text-sm [&>span]:min-w-0 [&>span]:truncate">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATUS_OPTIONS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </label>
+
+                <label className="block">
+                  <span className="label-eyebrow">Nice class</span>
+                  <Input
+                    value={niceClass}
+                    onChange={(e) => setNiceClass(e.target.value)}
+                    placeholder="025"
+                    inputMode="numeric"
+                    className="mt-1 h-9"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="label-eyebrow">Owner country</span>
+                  <Input
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="US"
+                    maxLength={2}
+                    className="mt-1 h-9 uppercase"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="label-eyebrow">Filed from</span>
+                  <Input
+                    type="date"
+                    value={from}
+                    onChange={(e) => setFrom(e.target.value)}
+                    className="mt-1 h-9"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="label-eyebrow">Filed to</span>
+                  <Input
+                    type="date"
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                    className="mt-1 h-9"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="label-eyebrow">Sort</span>
+                  <Select value={sort} onValueChange={setSort}>
+                    <SelectTrigger className="mt-1 h-9 w-full text-sm [&>span]:min-w-0 [&>span]:truncate">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SORT_OPTIONS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </label>
+              </div>
+            ) : (
+              <p className="mt-4 rounded-md border border-border bg-surface/60 p-3 text-xs leading-relaxed text-muted-foreground">
+                A serial lookup returns one exact record per number, so the filters above do not
+                apply to it — the index offers no filter parameters on this endpoint, and controls
+                that quietly did nothing would be worse than none.
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <Button onClick={submit} disabled={search.isPending || parsed.marks.length === 0}>
+                {search.isPending
+                  ? "Searching…"
+                  : `Search ${parsed.marks.length || ""} ${parsed.marks.length === 1 ? "entry" : "entries"}`.trim()}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                US trademark register only. One index request per entry.
+              </p>
+            </div>
+
+            {search.isError ? (
+              <p className="mt-3 text-xs text-destructive">
+                The search did not complete. Nothing was retrieved — that is a gap, not a result.
+              </p>
+            ) : null}
+          </Panel>
+
+          {search.data ? <Outcome outcome={search.data} /> : null}
+        </div>
+      </div>
+    </div>
+  );
+}

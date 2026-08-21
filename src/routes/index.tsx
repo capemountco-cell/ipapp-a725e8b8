@@ -1,13 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search as SearchIcon } from "lucide-react";
 import { useState } from "react";
+import { AdvancedSearch } from "@/components/prop/AdvancedSearch";
 import { AppShell } from "@/components/prop/AppShell";
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { CoverageNote, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate } from "@/domain/types";
-import { useCandidates, useSourceStatus } from "@/hooks/use-ip-data";
+import { useCandidates, useMarkSuggestions, useSourceStatus } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { createResearchJob } from "@/services/research";
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
@@ -108,8 +109,12 @@ function Home() {
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [showAllCandidates, setShowAllCandidates] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
 
   const { data: candidates, isFetching } = useCandidates(submitted);
+  // Only while the box is being typed in AND before a search has been run —
+  // a dropdown floating over a result list is noise, not help.
+  const { data: suggestions = [] } = useMarkSuggestions(query, suggestOpen);
   const { data: sourceStatus } = useSourceStatus();
 
   const recent = useStoreSnapshot(listRecent, []);
@@ -125,6 +130,7 @@ function Home() {
     // A new query gets a fresh fold. Leaving it open carries one search's
     // "show everything" decision onto the next one's result set.
     setShowAllCandidates(false);
+    setSuggestOpen(false);
   }
 
   function startResearch(candidate: Candidate) {
@@ -145,6 +151,7 @@ function Home() {
   const searching = submitted.length > 0;
   const showResults = searching && !isFetching && candidates !== undefined;
   const { lead, rest } = partitionCandidates(candidates ?? []);
+  const showSuggestions = suggestOpen && query.trim().length >= 2 && suggestions.length > 0;
 
   return (
     // No header bar and no footer here. The landing states its own coverage
@@ -207,12 +214,24 @@ function Home() {
                 */}
                 <Input
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSuggestOpen(true);
+                  }}
+                  onFocus={() => setSuggestOpen(true)}
+                  // A blur that lands on a suggestion must not close the list
+                  // before the click registers. `onMouseDown` on the option
+                  // fires first, so a short deferral is enough and does not
+                  // need a click-outside listener.
+                  onBlur={() => window.setTimeout(() => setSuggestOpen(false), 120)}
                   placeholder="Search a company or brand"
                   className="h-12 truncate rounded-full pl-5 pr-14 text-base shadow-panel"
                   autoComplete="off"
                   autoFocus={!searching}
                   type="search"
+                  role="combobox"
+                  aria-expanded={showSuggestions}
+                  aria-controls="mark-suggestions"
                 />
               </label>
               <Button
@@ -224,8 +243,56 @@ function Home() {
               >
                 <SearchIcon />
               </Button>
+
+              {/*
+                Marks matching what is being typed, from the register itself.
+                Each carries its OWNER, because that is the thing being chosen:
+                "NIKE" is on hundreds of records held by unrelated people, and a
+                bare list of mark texts would not narrow anything. Picking one
+                searches its owner, which is how a brand reaches its company.
+              */}
+              {showSuggestions ? (
+                <ul
+                  id="mark-suggestions"
+                  role="listbox"
+                  aria-label="Marks matching this text"
+                  className="spring absolute left-0 right-0 top-14 z-30 overflow-hidden rounded-xl border border-border bg-card py-1 text-left shadow-lift"
+                >
+                  {suggestions.map((suggestion) => (
+                    <li key={suggestion.serialNumber}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        onMouseDown={() => runSearch(suggestion.owner)}
+                        className="spring-snappy block w-full px-4 py-2 text-left transition-colors hover:bg-accent/50"
+                      >
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {suggestion.mark}
+                          </span>
+                          <span className="shrink-0 text-[11px] capitalize text-muted-foreground">
+                            {suggestion.status === "unknown" ? "undetermined" : suggestion.status}
+                          </span>
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                          {suggestion.owner}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </form>
+
+          {/*
+            One link, not a panel. The landing answers "which company is this";
+            advanced search answers "what does the register hold for these
+            marks", and putting nine controls on a page whose point is one input
+            would trade the second question for the first.
+          */}
+          <AdvancedSearch initialQuery={searching ? submitted : ""} />
 
           {searching ? null : (
             <div className="flex flex-wrap items-center justify-center gap-2">
