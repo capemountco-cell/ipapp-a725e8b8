@@ -100,7 +100,16 @@ export interface MappedTrademarks {
  */
 export function toTrademarkRecords(
   response: VendorSearchResponse,
-  input: { entityId: string; ownerKey: string; retrievedAt: string },
+  input: {
+    entityId: string;
+    /**
+     * Owner key to filter to. Omit ONLY when every owner is wanted — the
+     * similarity look-up is the one such case, because a conflicting mark is
+     * interesting precisely because someone else owns it.
+     */
+    ownerKey?: string | undefined;
+    retrievedAt: string;
+  },
 ): MappedTrademarks {
   const records: SourceRecord[] = [];
   const otherOwners = new Set<string>();
@@ -119,7 +128,7 @@ export function toTrademarkRecords(
       continue;
     }
 
-    if (normalizeOwnerName(owner) !== input.ownerKey) {
+    if (input.ownerKey && normalizeOwnerName(owner) !== input.ownerKey) {
       otherOwners.add(owner);
       continue;
     }

@@ -96,7 +96,6 @@ describe("server-only module boundary", () => {
     // carry the prefix, and the list is pinned here so it cannot drift.
     const publicVars = [
       "VITE_SITE_URL", // the deploy origin — a public URL
-      "VITE_DEMO_DATA", // a display toggle, on/off
     ];
 
     const example = readFileSync(path.join(root, ".env.example"), "utf8");

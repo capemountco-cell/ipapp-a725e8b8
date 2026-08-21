@@ -524,31 +524,16 @@ export function ConflictsPanel({
 /**
  * Where the records came from.
  *
- * Every label here is derived from the records themselves, per register, because
- * a profile can be seeded, live, or a mix. Calling a live record "demo" is as
- * damaging as the reverse: it tells the user that an application they could open
- * in Patent Center right now is fictional.
+ * Counts are derived per register from the records themselves, so a register
+ * that contributed nothing shows nothing rather than a hardcoded label.
  */
 export function SourcesPanel({ profile }: { profile: IpProfile }) {
-  const { mode } = profile.provenance;
-
   return (
     <Panel className="print-keep">
-      <SectionHeading
-        title="Sources"
-        hint={
-          mode === "live"
-            ? "Registers these records were retrieved from."
-            : mode === "mixed"
-              ? "Registers these records came from. Demo records are modelled on them, not filed in them."
-              : "Registers these records were modelled on. Demo records are not filed in them."
-        }
-      />
+      <SectionHeading title="Sources" hint="Registers these records were retrieved from." />
       <ul className="space-y-2">
         {profile.registers.map((register) => {
           const records = profile.sourceRecords.filter((r) => r.register === register.id);
-          const demo = records.filter((r) => r.isDemo).length;
-          const live = records.length - demo;
 
           // The assignment register supplies conveyance events, not source
           // records, so counting records alone would print "0" beside a
@@ -559,11 +544,7 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
 
           const label = events
             ? `${events} assignment record${events === 1 ? "" : "s"}`
-            : demo && live
-              ? `${live} live · ${demo} demo`
-              : demo
-                ? `${demo} demo record${demo === 1 ? "" : "s"}`
-                : `${live} record${live === 1 ? "" : "s"}`;
+            : `${records.length} record${records.length === 1 ? "" : "s"}`;
 
           return (
             <li key={register.id} className="flex flex-wrap items-baseline justify-between gap-2">
@@ -584,11 +565,7 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
         })}
       </ul>
       <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-        {mode === "live"
-          ? "Links open each register’s real search page, where these records can be verified."
-          : mode === "mixed"
-            ? "Links open each register’s real search page. Live records can be verified there; the demo records in this build are fictional and are not present."
-            : "Links open each register’s real search page. The records in this build are fictional and are not present there."}{" "}
+        Each link opens the register this record was retrieved from, where it can be verified.{" "}
         Retrieved <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
       </p>
     </Panel>

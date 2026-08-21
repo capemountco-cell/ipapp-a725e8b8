@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoOwners } from "@/domain/demo-data";
+import { fixtureOwners } from "./live/__fixtures__/profiles";
 import {
   bucketForStatus,
   dedupKey,
@@ -85,7 +85,7 @@ describe("owner-name normalization", () => {
   });
 
   it("agrees with every normalizedKey declared in the demo dataset", () => {
-    for (const owner of demoOwners) {
+    for (const owner of fixtureOwners()) {
       expect(normalizeOwnerName(owner.name)).toBe(owner.normalizedKey);
       for (const alias of owner.aliases) {
         expect(normalizeOwnerName(alias)).toBe(owner.normalizedKey);

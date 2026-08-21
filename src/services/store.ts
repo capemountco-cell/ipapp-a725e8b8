@@ -1,5 +1,5 @@
 /**
- * Local demo persistence adapter.
+ * Local persistence adapter.
  *
  * Single boundary for every write in the app. Swapping this module for a
  * database-backed implementation (server functions + Postgres) requires no UI
@@ -45,7 +45,7 @@ function write<T>(key: string, value: T) {
     cache.set(key, { raw, value });
     window.dispatchEvent(new Event("prop:store"));
   } catch {
-    /* ignore quota errors in the demo */
+    /* ignore quota errors */
   }
 }
 

@@ -129,3 +129,24 @@ export async function resolveTrademarkOwners(
 
   return groupTrademarkOwners({ results });
 }
+
+/**
+ * Marks whose text resembles a proposed one, across every owner.
+ *
+ * Deliberately unfiltered by owner: a conflicting mark matters precisely
+ * because somebody else holds it. This is a look at the register, not a
+ * clearance search — see the caller for the wording that has to accompany it.
+ */
+export async function searchMarkText(
+  mark: string,
+  retrievedAt: string,
+  signal?: AbortSignal | undefined,
+): Promise<SourceRecord[]> {
+  const term = mark.trim();
+  if (term.length < 2) return [];
+
+  const response = await search("/search/mark", term, signal);
+  const rows = (response.results ?? []).slice(0, TRADEMARK_LIMITS.marks);
+
+  return toTrademarkRecords({ results: rows }, { entityId: "tm-similarity", retrievedAt }).records;
+}

@@ -1,9 +1,9 @@
 /**
  * prop — typed domain models.
  *
- * These models are transport-agnostic. The seeded demo adapter in
- * src/services/demo-source.ts produces them today; live USPTO / WIPO adapters
- * can produce the same shapes later without any UI change.
+ * These models are transport-agnostic: the live USPTO adapters produce them
+ * today, and another register's adapter can produce the same shapes without any
+ * UI change.
  *
  * The central invariant: a SourceRecord is a raw row retrieved from ONE
  * register. An IpAsset is the CANONICAL right that one or more source records
@@ -50,7 +50,7 @@ export interface Register {
   id: RegisterId;
   /** Register name as a person would cite it. */
   label: string;
-  /** Search entry point for the real register. Demo records are NOT filed there. */
+  /** Search entry point for the register. */
   searchUrl: string;
   authority: string;
 }
@@ -109,9 +109,12 @@ export interface SourceRecord {
   /** Entity this record was retrieved under. */
   entityId: string;
   /**
-   * True when this row came from the seeded demo adapter rather than a live
-   * register. Per-record, because a profile can legitimately mix the two —
-   * live patents alongside seeded trademarks, for instance.
+   * False for anything retrieved from a register, which today is everything.
+   *
+   * Kept as the enforcement point rather than deleted: any future source that
+   * is not a fresh retrieval — a cache, a fixture, an offline mode — must set
+   * it, and without the field there would be nothing to stop such a record
+   * being presented as freshly retrieved.
    */
   isDemo: boolean;
 }
@@ -439,7 +442,10 @@ export function summarizeProvenance(records: Array<{ isDemo: boolean }>): Source
   return {
     demoRecords,
     liveRecords,
-    mode: liveRecords === 0 ? "demo" : demoRecords === 0 ? "live" : "mixed",
+    // An empty set is NOT seeded data. Reporting "demo" for zero records would
+    // put a demo badge on an empty live result — a claim about origin made
+    // where there is no record to have an origin.
+    mode: demoRecords === 0 ? "live" : liveRecords === 0 ? "demo" : "mixed",
   };
 }
 

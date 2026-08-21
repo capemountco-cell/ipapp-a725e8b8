@@ -2,7 +2,7 @@ import { useCallback, useRef, useSyncExternalStore } from "react";
 import { subscribe } from "@/services/store";
 
 /**
- * SSR-safe subscription to the local demo store.
+ * SSR-safe subscription to the local store.
  * `server` is the value rendered on the server / first hydration pass.
  */
 export function useStoreSnapshot<T>(read: () => T, server: T): T {

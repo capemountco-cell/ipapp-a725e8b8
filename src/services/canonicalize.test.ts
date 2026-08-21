@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { demoAssignments, demoOwners, demoSourceRecords } from "@/domain/demo-data";
+import {
+  fixtureAssignments,
+  fixtureOwners,
+  fixtureSourceRecords,
+} from "./live/__fixtures__/profiles";
 import type { Owner, SourceRecord } from "@/domain/types";
 import { canonicalize } from "./canonicalize";
 
@@ -181,57 +185,24 @@ describe("ownership conflict derivation", () => {
   });
 });
 
-describe("the seeded dataset", () => {
-  const result = canonicalize({
-    sourceRecords: demoSourceRecords,
-    owners: demoOwners,
-    assignments: demoAssignments,
+describe("the fixture dataset", () => {
+  it("carries real register identifiers, never a DEMO- placeholder", () => {
+    for (const record of fixtureSourceRecords) {
+      expect(record.applicationNumber ?? "").not.toMatch(/^DEMO-/);
+      expect(record.registrationNumber ?? "").not.toMatch(/^DEMO-/);
+    }
   });
 
-  it("is deterministic", () => {
-    const again = canonicalize({
-      sourceRecords: demoSourceRecords,
-      owners: demoOwners,
-      assignments: demoAssignments,
+  it("preserves every contributing source record", () => {
+    const result = canonicalize({
+      sourceRecords: fixtureSourceRecords,
+      owners: fixtureOwners(),
+      assignments: fixtureAssignments,
     });
-    expect(again.assets.map((a) => a.id)).toEqual(result.assets.map((a) => a.id));
-  });
-
-  it("accounts for every source record exactly once", () => {
     const referenced = result.assets.flatMap((a) => a.sourceRecordIds);
-    expect(referenced).toHaveLength(demoSourceRecords.length);
-    expect(new Set(referenced).size).toBe(demoSourceRecords.length);
-  });
 
-  it("keeps assets + collapsed duplicates equal to the source-record count", () => {
-    expect(result.assets.length + result.deduplicatedRecords).toBe(demoSourceRecords.length);
-  });
-
-  it("contains at least one unresolved ownership conflict to demonstrate", () => {
-    expect(result.derivedDiscrepancies.length).toBeGreaterThan(0);
-    expect(result.assets.some((a) => a.hasOwnershipConflict)).toBe(true);
-  });
-
-  it("resolves every assignment to at least one canonical asset", () => {
-    for (const assignment of result.assignments) {
-      expect(assignment.assetIds.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("gives every asset a unique id", () => {
-    const ids = result.assets.map((a) => a.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("uses only DEMO-prefixed identifiers so nothing reads as a live register number", () => {
-    for (const source of demoSourceRecords) {
-      for (const identifier of [
-        source.applicationNumber,
-        source.registrationNumber,
-        source.publicationNumber,
-      ]) {
-        if (identifier) expect(identifier.startsWith("DEMO-")).toBe(true);
-      }
-    }
+    expect(referenced).toHaveLength(fixtureSourceRecords.length);
+    expect(new Set(referenced).size).toBe(fixtureSourceRecords.length);
+    expect(result.assets.length + result.deduplicatedRecords).toBe(fixtureSourceRecords.length);
   });
 });

@@ -18,7 +18,6 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RegistrationDraft } from "@/domain/types";
 import { emptyRegistrationDraft } from "@/domain/types";
 import { useSimilarMarks } from "@/hooks/use-ip-data";
-import { demoDataEnabled } from "@/services/data-mode";
 import { downloadFile } from "@/services/export";
 import {
   buildPacket,
@@ -87,7 +86,7 @@ function RegisterPage() {
 
   function downloadPacket() {
     downloadFile(
-      "prop-trademark-preparation-packet-demo.txt",
+      "prop-trademark-preparation-packet.txt",
       buildPacket(draft, similar),
       "text/plain;charset=utf-8",
     );
@@ -501,31 +500,18 @@ function RegisterPage() {
           <div className="space-y-4">
             <SectionHeading
               title="Preliminary research summary"
-              hint={
-                demoDataEnabled
-                  ? "Prepared from the seeded demo dataset. Not a clearance search and not an opinion."
-                  : "No trademark index is connected, so no comparison was run. Not a clearance search."
-              }
+              hint="Marks resembling yours in the US trademark register. Not a clearance search."
             />
-            {!demoDataEnabled ? (
-              /* Live-only: showing "no similar marks" here would read as a
-                 clearance result. Nothing was searched, and it has to say so. */
-              <div className="space-y-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground">
-                <p className="font-medium">No similarity check was performed.</p>
-                <p className="text-xs leading-relaxed">
-                  prop has no connected trademark register, so “{draft.mark || "your mark"}” was not
-                  compared against anything. Treat this step as unavailable, not as a clear result —
-                  an existing conflicting mark would look identical to this screen.
-                </p>
-              </div>
-            ) : draft.mark.trim().length < 2 ? (
+            {draft.mark.trim().length < 2 ? (
               <p className="text-sm text-muted-foreground">
-                Enter a proposed mark in step 1 to see similar demo records.
+                Enter a proposed mark in step 1 to search the register.
               </p>
             ) : similar.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No similar records for “{draft.mark}” in the demo dataset. A live search would cover
-                the full register.
+                No mark matching “{draft.mark}” is recorded in the US trademark index. That is not a
+                clearance result — the index covers US registrations only, matches on mark text
+                rather than on the similarity standards an examiner applies, and cannot see
+                common-law rights at all.
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -534,13 +520,14 @@ function RegisterPage() {
                     key={asset.id}
                     className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"
                   >
-                    <Link
-                      to="/asset/$assetId"
-                      params={{ assetId: asset.id }}
+                    <a
+                      href={`https://tsdr.uspto.gov/#caseNumber=${asset.applicationNumber}&caseType=SERIAL_NO&searchType=statusSearch`}
+                      target="_blank"
+                      rel="noreferrer"
                       className="text-foreground hover:text-primary hover:underline"
                     >
                       {asset.title}
-                    </Link>
+                    </a>
                     <span className="num text-xs text-muted-foreground">
                       {asset.status} · {asset.jurisdiction} · class{" "}
                       {(asset.niceClasses ?? []).join(", ") || "—"}
