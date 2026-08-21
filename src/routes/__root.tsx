@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -166,6 +167,14 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {/*
+        Required for the same reason. Every `toast()` in the app renders through
+        this one mount, and without it they fail silently — the call succeeds,
+        nothing appears. That took Share with it: the handler copies the share
+        URL to the clipboard and then relies on the toast to tell the user the
+        link exists, so the whole action looked like a no-op.
+      */}
+      <Toaster />
     </QueryClientProvider>
   );
 }
