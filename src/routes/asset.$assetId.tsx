@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
+import { DesignMatches } from "@/components/prop/DesignMatches";
 import {
   BackLink,
   ConfidencePill,
@@ -322,6 +323,16 @@ function AssetPage() {
               </ol>
             )}
           </Panel>
+
+          {/*
+            Trademarks only, and only where a serial number identifies the
+            record: the comparison is over USPTO design classifications, which
+            patents do not carry and which cannot be looked up without the
+            number the index is keyed by.
+          */}
+          {asset.type === "trademark" && asset.applicationNumber ? (
+            <DesignMatches serial={asset.applicationNumber} mark={asset.title} />
+          ) : null}
         </div>
 
         <div className="space-y-4">

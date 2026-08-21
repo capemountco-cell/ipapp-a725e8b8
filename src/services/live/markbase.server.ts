@@ -11,6 +11,8 @@ import type { SourceRecord } from "@/domain/types";
 import { requestJson } from "./http.server";
 import type {
   AdvancedFilters,
+  DesignMatch,
+  DesignSearchResult,
   MarkbaseClearanceResponse,
   MarkbaseOwnerResponse,
   MarkbaseRecord,
@@ -22,10 +24,20 @@ import type {
   TrademarkOwnerGroup,
 } from "./markbase";
 import {
+  REGISTER_FREQUENCY,
+  codeRarity,
+  designSimilarity,
+  markDrawingUrl,
+  parseDesignCodes,
+  sharedDesign,
+} from "./design-codes";
+import { resolveTrademarkStatusCode } from "./tm-status-codes";
+import {
   MAX_MARKS_PER_SEARCH,
   groupTrademarkOwners,
   isSaturated,
   ownerRecordTotal,
+  parseClasses,
   toSimilarMarks,
   toSuggestions,
   toTrademarkRecords,
@@ -78,6 +90,44 @@ async function markbase<T>(
     signal,
     timeoutMs: 25_000,
   });
+}
+
+/**
+ * One page of a paged search, with an empty page confirmed before it is
+ * believed.
+ *
+ * THE INDEX INTERMITTENTLY ANSWERS `200 {"hits": []}` UNDER LOAD. Established
+ * by probing: a request for page 1 of class 009 came back with nothing, and the
+ * same request returned ten rows on each of six immediate retries. There is no
+ * error, no status code and no field that distinguishes that blip from a
+ * genuine end of results.
+ *
+ * Every paging loop here stops on an empty page, because that is what the end
+ * of a result set looks like. So a blip on page 1 reported a real owner's
+ * portfolio as EMPTY, and a blip on page 4 reported a portion of one as all of
+ * it — silently, which is the part that matters: `truncated` stays false
+ * because as far as the loop knows it read everything.
+ *
+ * `http.server.ts` cannot catch this. Its retry covers transport failures and
+ * 5xx; a 200 carrying a well-formed empty result is not a failure by any HTTP
+ * measure, and only a caller that knows this index's behaviour can tell.
+ *
+ * Asking once more is enough, and costs one extra request per completed paging
+ * run — the page that legitimately ends a result set is asked for twice. A page
+ * that is empty twice really is the end.
+ */
+async function markbasePage<T extends { hits?: unknown[] | undefined }>(
+  path: string,
+  params: Record<string, string | undefined>,
+  signal?: AbortSignal | undefined,
+): Promise<T> {
+  const first = await markbase<T>(path, params, signal);
+  if ((first.hits ?? []).length > 0) return first;
+
+  // A failed confirmation leaves the original answer standing: this is a
+  // second opinion on an empty page, not a reason to fail a search that
+  // already returned.
+  return await markbase<T>(path, params, signal).catch(() => first);
 }
 
 /* ---------- portfolio ---------- */
@@ -143,7 +193,7 @@ export async function fetchTrademarkPortfolio(
   let pageSize = 0;
 
   for (let page = 1; page <= TRADEMARK_LIMITS.maxPages; page += 1) {
-    const response = await markbase<MarkbaseOwnerResponse>(
+    const response = await markbasePage<MarkbaseOwnerResponse>(
       "/owner",
       { name, page: String(page), limit: String(TRADEMARK_LIMITS.pageSize) },
       signal,
@@ -483,6 +533,158 @@ export async function lookupSerials(
     notChecked,
     batched: false,
   };
+}
+
+/* ---------- design-code similarity ---------- */
+
+/**
+ * Marks whose design classification resembles one given mark's.
+ *
+ * THE HONEST LIMIT, AND IT IS THE WHOLE DESIGN OF THIS FUNCTION. The index
+ * cannot be queried by design code — every parameter spelling was tried and
+ * rejected — so there is no way to ask it for "marks classified like this one".
+ * What prop can do is pull a pool of marks from the same Nice class, read the
+ * classifications already on those records, and rank within the pool.
+ *
+ * That means this NEVER finds the most similar marks in the register. It finds
+ * the most similar marks among the several hundred it retrieved. `poolSize` and
+ * `poolWithCodes` travel out with the result precisely so the caller can say
+ * so, because a ranked list with a hidden denominator is exactly the kind of
+ * confident, partial answer this product exists not to give.
+ */
+export async function findSimilarByDesign(
+  serial: string,
+  options: { pages?: number; limit?: number; targetCandidates?: number } = {},
+  signal?: AbortSignal | undefined,
+): Promise<DesignSearchResult | undefined> {
+  const id = serial.trim();
+  if (!id) return undefined;
+
+  const subject = await markbase<MarkbaseRecord>(
+    `/trademark/${encodeURIComponent(id)}`,
+    {},
+    signal,
+  ).catch(() => undefined);
+  if (!subject) return undefined;
+
+  const subjectCodes = parseDesignCodes(subject.design_search_codes);
+  const base = {
+    subject: {
+      serialNumber: id,
+      mark: subject.word_mark?.trim() || undefined,
+      owner: subject.owner_name?.trim() ?? "Owner not recorded",
+      codes: subjectCodes.map((c) => c.formatted),
+      drawingUrl: markDrawingUrl(id),
+    },
+    matches: [],
+    poolSize: 0,
+    poolWithCodes: 0,
+    classes: parseClasses(subject.international_codes) ?? [],
+  } satisfies DesignSearchResult;
+
+  if (subjectCodes.length === 0) {
+    return {
+      ...base,
+      unavailable:
+        "This mark carries no design classification. Standard-character marks are registered as text with no claim to styling, so there is no figurative element to compare.",
+    };
+  }
+
+  const classes = base.classes.slice(0, 2);
+  if (classes.length === 0) {
+    return { ...base, unavailable: "This mark has no Nice class, so no comparison pool exists." };
+  }
+
+  /*
+   * The pool, paged to a target number of CLASSIFIED candidates rather than to
+   * a fixed number of pages.
+   *
+   * Two facts make the fixed-page version wrong. Half the corpus is
+   * standard-character marks carrying no design classification at all, so a
+   * page of ten rows may yield two comparable ones. And the tier clamps the
+   * page size — 100 on a keyed plan, 10 without — so "three pages" means 300
+   * candidates in production and 30 on the open tier, which is the difference
+   * between a ranking and a coincidence.
+   *
+   * Counting what it actually got, and stopping when it has enough, behaves
+   * correctly on both. The page budget is what stops a thin class from walking
+   * the whole index looking for classified marks that are not there.
+   */
+  const target = Math.max(1, options.targetCandidates ?? 150);
+  const budget = Math.max(1, options.pages ?? TRADEMARK_LIMITS.maxPages);
+  const limit = options.limit ?? TRADEMARK_LIMITS.pageSize;
+  const pool: MarkbaseRecord[] = [];
+  let classified = 0;
+
+  for (const classCode of classes) {
+    let pageSize = 0;
+
+    for (let page = 1; page <= budget && classified < target; page += 1) {
+      const response = await markbasePage<MarkbaseSearchResponse>(
+        "/search",
+        { international_code: classCode, page: String(page), limit: String(limit) },
+        signal,
+      ).catch(() => undefined);
+
+      const hits = response?.hits ?? [];
+      // Learned from the first page that ARRIVES. Taking it from page 1
+      // unconditionally would record a blip's zero as the page size, and every
+      // subsequent full page would then read as longer than expected.
+      if (pageSize === 0) pageSize = hits.length;
+      pool.push(...hits);
+      classified += hits.filter((row) => (row.design_search_codes ?? []).length > 0).length;
+
+      // A short page is the index saying there is no more of this class —
+      // confirmed empty by `markbasePage` before it is believed.
+      if (hits.length === 0 || hits.length < pageSize) break;
+    }
+  }
+
+  /*
+   * Rarity is settled before anything is ranked, from the register-wide sample
+   * POOLED with what this query retrieved. Decorative border and lettering
+   * codes sit on two thirds of all figurative marks and would otherwise
+   * dominate every ranking; the pool alone is far too small to establish that
+   * — see `codeRarity`.
+   */
+  const poolCodes = pool
+    .map((row) => parseDesignCodes(row.design_search_codes))
+    .filter((codes) => codes.length > 0);
+  const rarity = codeRarity(poolCodes, REGISTER_FREQUENCY);
+
+  const seen = new Set<string>([id]);
+  const matches: DesignMatch[] = [];
+  let withCodes = 0;
+
+  for (const row of pool) {
+    const rowSerial = row.serial_number?.trim();
+    if (!rowSerial || seen.has(rowSerial)) continue;
+    seen.add(rowSerial);
+
+    const codes = parseDesignCodes(row.design_search_codes);
+    if (codes.length === 0) continue;
+    withCodes += 1;
+
+    const similarity = designSimilarity(subjectCodes, codes, rarity);
+    if (similarity <= 0) continue;
+
+    matches.push({
+      serialNumber: rowSerial,
+      mark: row.word_mark?.trim() || undefined,
+      owner: row.owner_name?.trim() ?? "Owner not recorded",
+      status: resolveTrademarkStatusCode(row.status_code?.trim()).status,
+      similarity,
+      shared: sharedDesign(subjectCodes, codes),
+      codes: codes.map((c) => c.formatted),
+      drawingUrl: markDrawingUrl(rowSerial),
+    });
+  }
+
+  matches.sort(
+    (a, b) => b.similarity - a.similarity || a.serialNumber.localeCompare(b.serialNumber),
+  );
+
+  return { ...base, matches, poolSize: seen.size - 1, poolWithCodes: withCodes };
 }
 
 /** The index's prosecution timeline for one mark. */

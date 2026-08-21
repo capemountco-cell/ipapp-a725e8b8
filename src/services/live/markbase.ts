@@ -29,6 +29,7 @@
  */
 import type { SourceRecord } from "@/domain/types";
 import { normalizeOwnerName } from "../normalize";
+import type { SharedDesign } from "./design-codes";
 import { resolveTrademarkStatusCode } from "./tm-status-codes";
 
 /* ---------- the shapes the index returns ---------- */
@@ -489,4 +490,46 @@ export function toSimilarMarks(response: MarkbaseClearanceResponse): SimilarMark
   }
 
   return out.sort((a, b) => b.similarity - a.similarity);
+}
+
+/* ---------- design-code similarity ---------- */
+
+/*
+ * The RESULT of a design search lives here rather than beside the request that
+ * produces it, because a component has to be able to name this type and
+ * `markbase.server.ts` is unreachable from client code — even by an
+ * `import type`, which `scripts/server-only.test.ts` rejects along with every
+ * other static path into a `.server` module. Erased-at-compile-time or not, the
+ * boundary is worth more than the convenience of one import.
+ */
+
+export interface DesignMatch {
+  serialNumber: string;
+  mark: string | undefined;
+  owner: string;
+  status: string;
+  /** 0–1, from `designSimilarity`. Shown with the codes that produced it. */
+  similarity: number;
+  shared: SharedDesign;
+  codes: string[];
+  drawingUrl: string;
+}
+
+export interface DesignSearchResult {
+  subject: {
+    serialNumber: string;
+    mark: string | undefined;
+    owner: string;
+    codes: string[];
+    drawingUrl: string;
+  };
+  matches: DesignMatch[];
+  /** Records actually compared against. The denominator of any claim made. */
+  poolSize: number;
+  /** Of those, how many carried a design classification at all. */
+  poolWithCodes: number;
+  /** Nice classes the pool was drawn from. */
+  classes: string[];
+  /** Set when no comparison could be made, saying why in the reader's terms. */
+  unavailable?: string;
 }
