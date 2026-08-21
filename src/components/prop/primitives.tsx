@@ -335,6 +335,7 @@ export function CollapsiblePanel({
   hint,
   meta,
   defaultOpen = true,
+  onOpenChange,
   className,
   children,
 }: {
@@ -343,6 +344,12 @@ export function CollapsiblePanel({
   /** Shown on the closed header, so folding never hides what is inside. */
   meta?: string | undefined;
   defaultOpen?: boolean;
+  /**
+   * Fired on every toggle. Panels whose content costs a metered request use it
+   * to fetch on first open — the body stays mounted while closed, so mounting
+   * cannot be the trigger.
+   */
+  onOpenChange?: ((open: boolean) => void) | undefined;
   className?: string;
   children: ReactNode;
 }) {
@@ -353,7 +360,13 @@ export function CollapsiblePanel({
     <Panel className={cn("print-keep", className)}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        // Computed outside the updater deliberately: React invokes a state
+        // updater twice in development, so a callback fired inside one runs
+        // twice and would send two requests for a single click.
+        onClick={() => {
+          setOpen(!open);
+          onOpenChange?.(!open);
+        }}
         aria-expanded={open}
         aria-controls={bodyId}
         className="flex w-full items-start justify-between gap-3 text-left"

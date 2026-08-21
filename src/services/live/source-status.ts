@@ -11,7 +11,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
-import type { AdvancedFilters, MarkSuggestion } from "./markbase";
+import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 
 /**
  * What each source can and cannot reach, stated wherever a screen would
@@ -312,5 +312,32 @@ export const searchSimilarMarks = createServerFn({ method: "GET" })
     } catch (error) {
       console.error("similar mark search failed", error);
       return [];
+    }
+  });
+
+/* ---------- design-code similarity ---------- */
+
+/**
+ * Marks classified under the same USPTO design elements as one given mark.
+ *
+ * Fetched on demand rather than with the profile. It costs several requests
+ * against a metered index to build a comparison pool, and most readers open a
+ * record without ever asking what resembles it — so the panel asks for this
+ * only when it is opened.
+ *
+ * A failure returns `undefined` and the panel says the comparison could not
+ * run. It must never return an empty match list on error: that reads as
+ * "nothing resembles this mark", which is a finding, and prop would not have
+ * made it.
+ */
+export const findDesignMatches = createServerFn({ method: "GET" })
+  .inputValidator((serial: string) => serial)
+  .handler(async ({ data: serial }): Promise<DesignSearchResult | undefined> => {
+    try {
+      const { findSimilarByDesign } = await import("./markbase.server");
+      return await findSimilarByDesign(serial);
+    } catch (error) {
+      console.error("design match search failed", error);
+      return undefined;
     }
   });

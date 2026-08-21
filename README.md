@@ -186,12 +186,34 @@ needs a key, a `403 Missing Authentication Token` means there is no such route.
 | `AssignmentSearchPort`        | ✅ **implemented** | `GET api.uspto.gov/api/v1/patent/applications/{id}/assignment` — one call per application |
 | `EntityResolutionPort`        | ✅ **implemented** | The same search endpoint's `firstApplicantName` facet, grouped by owner key               |
 | `TrademarkSearchPort`         | ✅ **implemented** | Third-party index of the USPTO trademark register, searched by owner name                 |
+| Design-code similarity        | ✅ **implemented** | The index's own `design_search_codes`, ranked in `design-codes.ts` — see below            |
 | `InternationalEnrichmentPort` | ❌ not started     | EUIPO needs registered credentials; WIPO's bulk interface is licence-gated                |
 
 Entity resolution uses the register's own facet counts rather than a third-party
 business directory, so candidates are ranked by who actually holds patents. It
 also demonstrates the product's premise directly: the register really does carry
 one company under several spellings, and the owner key is what collapses them.
+
+**Visual similarity, without an image model.** Every trademark with a figurative
+element is classified by a USPTO examiner into a hierarchy of design elements,
+and that classification travels on the record. prop compares those codes, so a
+match is something a reader can check against the drawing rather than a number
+prop invented. Three limits are stated on the screen itself:
+
+- **It ranks within a pool, not within the register.** No public index accepts a
+  design code as a search parameter, so prop retrieves marks from the subject's
+  own Nice class and ranks among those. The panel prints the denominator.
+- **It cannot start from an uploaded image.** Turning a picture into a design
+  code is the examiner's classification job, and there is no corpus to train on:
+  USPTO's bulk catalogue labels all eight trademark products "(No Images)".
+- **Common codes are discounted, using a measured sample.** Category 26 — the
+  geometric borders drawn around artwork — sits on 65% of design-classified
+  marks, so counting it equally ranks any two framed logos as similar. The
+  frequency table in `design-code-frequency.ts` is generated from 11,407 marks
+  across all 45 classes by `scripts/capture-design-frequency.ts`.
+
+Drawings come from `tsdr.uspto.gov/img/{serial}/large`, which serves them with no
+credential — the documented `tsdrapi.uspto.gov` route requires a TSDR key.
 
 Two API behaviours the adapter has to absorb, both verified live:
 

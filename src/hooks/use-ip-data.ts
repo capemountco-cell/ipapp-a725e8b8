@@ -10,7 +10,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
-import type { MarkSuggestion } from "@/services/live/markbase";
+import type { DesignSearchResult, MarkSuggestion } from "@/services/live/markbase";
 import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
@@ -18,6 +18,7 @@ import type {
 } from "@/services/live/source-status";
 import {
   UNCONFIGURED_STATUS,
+  findDesignMatches,
   getLiveProfile,
   getSourceStatus,
   runAdvancedSearch,
@@ -131,6 +132,30 @@ export function useSimilarMarks(mark: string) {
     queryFn: () => searchSimilarMarks({ data: mark }),
     enabled: mark.trim().length >= 2,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * Marks whose USPTO design classification resembles one mark's.
+ *
+ * `enabled` is the point of this hook's shape: the panel passes a serial only
+ * once the reader opens it, because building a comparison pool costs several
+ * requests against a metered index and most readers never ask.
+ *
+ * Long `staleTime` because the answer barely moves. Design classifications are
+ * assigned once during examination and effectively never revised, so a result
+ * from ten minutes ago is the same result.
+ */
+export function useDesignMatches(serial: string | undefined, enabled: boolean) {
+  return useQuery<DesignSearchResult | undefined>({
+    queryKey: ["design-matches", serial ?? ""],
+    queryFn: () => findDesignMatches({ data: serial ?? "" }),
+    enabled: enabled && !!serial?.trim(),
+    staleTime: 10 * 60_000,
+    // One retry only. The pool walk is several requests already, and a reader
+    // waiting on a panel is better served by "this did not run" than by a
+    // spinner that keeps trying.
+    retry: 1,
   });
 }
 
