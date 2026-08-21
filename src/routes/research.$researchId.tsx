@@ -87,7 +87,7 @@ function ResearchPage() {
       <BackLink to="/" label="New search" />
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="label-eyebrow">Research job</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             {profile?.entity.displayName ?? job.query}
@@ -157,7 +157,7 @@ function ResearchPage() {
               aria-current={step.state === "running" ? "step" : undefined}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="num text-[11px] text-muted-foreground">
                       {String(index + 1).padStart(2, "0")}

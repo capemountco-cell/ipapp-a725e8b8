@@ -204,10 +204,20 @@ export function SectionHeading({
   );
 }
 
+/**
+ * `min-w-0` is load-bearing, not decoration. A grid or flex item defaults to
+ * `min-width: auto`, which refuses to shrink below its content — so one long
+ * unbroken string inside a card widens the column, then the page, and the whole
+ * layout scrolls sideways. Every Panel is a grid item somewhere; this is the
+ * one place to stop it.
+ */
 export function Panel({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <section
-      className={cn("rounded-lg border border-border bg-card p-4 shadow-panel sm:p-5", className)}
+      className={cn(
+        "min-w-0 rounded-lg border border-border bg-card p-4 shadow-panel sm:p-5",
+        className,
+      )}
     >
       {children}
     </section>

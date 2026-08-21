@@ -261,7 +261,7 @@ export function AssetCollection({
                   className="block rounded-lg border border-border bg-card p-4 shadow-panel transition-colors hover:border-border-strong"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="label-eyebrow">{asset.type}</p>
                       <p className="mt-0.5 text-sm font-semibold text-foreground">{asset.title}</p>
                     </div>
@@ -284,7 +284,7 @@ export function AssetCollection({
                     </div>
                     <div className="min-w-0">
                       <dt className="text-muted-foreground">Filed</dt>
-                      <dd className="num text-foreground">{asset.filingDate}</dd>
+                      <dd className="num text-foreground">{asset.filingDate ?? "—"}</dd>
                     </div>
                   </dl>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -355,7 +355,9 @@ export function AssetCollection({
                     <td className="num px-3 py-2.5 text-xs text-muted-foreground">
                       {primaryNumber(asset)}
                     </td>
-                    <td className="num px-3 py-2.5 text-muted-foreground">{asset.filingDate}</td>
+                    <td className="num px-3 py-2.5 text-muted-foreground">
+                      {asset.filingDate ?? "—"}
+                    </td>
                     <td className="num px-3 py-2.5 text-xs text-muted-foreground">
                       {classesOf(asset).length
                         ? classesOf(asset).join(", ")

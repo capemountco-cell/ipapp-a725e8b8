@@ -89,7 +89,7 @@ function SavedPage() {
                 className="rounded-lg border border-border bg-card p-4 shadow-panel"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <Link
                       to="/profile/$entityId"
                       params={{ entityId: entry.entityId }}
