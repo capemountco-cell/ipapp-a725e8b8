@@ -1,0 +1,68 @@
+/**
+ * Guards against the page scrolling sideways on a phone.
+ *
+ * This is a real regression, not a hypothetical: a profile whose records had
+ * long titles pushed the whole document to 433px inside a 390px viewport, so
+ * every screen was shifted and the left edge of the content was cut off.
+ *
+ * The cause is the CSS default that surprises everyone: a grid or flex item has
+ * `min-width: auto`, which refuses to shrink below its content. One long
+ * unbroken string inside a card therefore widens the card, then the column,
+ * then the page. `min-w-0` is what opts out of it, and `truncate` only works on
+ * an element that is allowed to be narrower than its text.
+ *
+ * These are string assertions, which is a blunt instrument — they cannot prove
+ * the layout is correct, only that the specific defences that fixed it are
+ * still in place. Measuring real widths needs a browser, and Playwright is
+ * deliberately not a dependency of this project.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel: string) => readFileSync(path.join(root, rel), "utf8");
+
+describe("mobile layout guards", () => {
+  it("keeps min-w-0 on Panel, so a card can never widen the page", () => {
+    const source = read("src/components/prop/primitives.tsx");
+    const panel = source.slice(source.indexOf("export function Panel("));
+    const classes = panel.slice(panel.indexOf("cn("), panel.indexOf("</section>"));
+
+    expect(classes, "Panel must carry min-w-0 — see this file's header").toContain("min-w-0");
+  });
+
+  it("pairs min-w-0 with flex-1 on the truncating row content", () => {
+    // Both are needed together. `min-w-0` allows the item to shrink; `flex-1`
+    // makes it claim the remaining space instead of sizing to its text. With
+    // only the first, the row still grows to fit and `truncate` never engages.
+    const activity = read("src/components/prop/ProfileSections.tsx");
+    const row = activity.slice(
+      activity.indexOf("export function ActivityPanel("),
+      activity.indexOf("export function DiscrepancyPanel("),
+    );
+
+    expect(row).toContain('className="min-w-0 flex-1"');
+    expect(row).toContain("truncate");
+  });
+
+  it("renders an em dash for an absent filing date, never an empty cell", () => {
+    // `filingDate` is optional — the trademark index publishes none — so every
+    // render site has to say so rather than leaving a blank the reader has to
+    // interpret.
+    const offenders: string[] = [];
+    for (const file of [
+      "src/components/prop/AssetCollection.tsx",
+      "src/routes/asset.$assetId.tsx",
+      "src/routes/share.$token.tsx",
+    ]) {
+      const source = read(file);
+      for (const match of source.matchAll(/\{(\w+)\.filingDate\}/g)) {
+        offenders.push(`${file}: {${match[1]}.filingDate} has no ?? fallback`);
+      }
+    }
+
+    expect(offenders, offenders.join("\n")).toEqual([]);
+  });
+});

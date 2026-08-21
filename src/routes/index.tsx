@@ -204,7 +204,7 @@ function Home() {
                       className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-colors hover:border-primary/40 hover:bg-accent/40"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-foreground">{candidate.title}</p>
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             {candidate.entityTypeLabel} · {candidate.jurisdiction}
