@@ -322,6 +322,37 @@ Two layout traps this codebase has already hit twice — see
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
 
+### Motion
+
+Two spring curves in `styles.css`, sampled from an actual damped-harmonic
+solution and expressed as `linear()`. No animation library — a cubic-bezier is
+monotonic between its endpoints and cannot express overshoot at all, which is
+why "ease-out with a bit of bounce" always reads as a slide.
+
+- `spring` / `--ease-spring` (600ms, 4.6% overshoot) — layout: panels opening,
+  bars filling, anything that moves a box.
+- `spring-snappy` / `--ease-spring-snappy` (300ms, barely overshoots) —
+  controls: chips, cards, markers, press feedback.
+- `useSpringNumber` integrates the same model per frame for a **value** that
+  animates, which CSS cannot interpolate. Reduced motion jumps to the target.
+- Duration travels with the curve. A 150ms spring is a slide with a kink in it.
+- Overshoot stays under 10%. Past that it reads as a toy rather than as weight.
+  `scripts/motion-guards.test.ts` pins the curves and asserts they land exactly
+  on 1 — a curve ending at 0.998 parks every element it drives just short of
+  its target, silently.
+
+**An infinite animation needs its own reduced-motion resting state.** The global
+rule collapses animations to one 0.001ms pass rather than removing them, which
+parks them on the FINAL frame — a travelling band ends up off the edge of a
+track that then looks empty, and gradient-clipped text stays transparent. Both
+are given explicit static states; the guard test requires it of any new one.
+
+**A progress bar states what is measured, or it is indeterminate.** The research
+retrieval is one server request that reports no milestones, so while it runs the
+bar shows a travelling band and a live elapsed time — both true — and no
+percentage. A bar creeping upward on a timer is a number nobody measured, which
+is the one thing this product does not do. See `ResearchProgress.tsx`.
+
 ## Brand assets
 
 `public/` is generated, not hand-drawn. Sources: `public/favicon.svg` (the

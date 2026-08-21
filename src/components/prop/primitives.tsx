@@ -259,7 +259,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm transition-colors",
+              "spring-snappy rounded-full px-3.5 py-1.5 text-sm transition-[color,background-color,box-shadow,transform] active:scale-[0.97]",
               selected
                 ? "bg-card font-medium text-foreground shadow-panel"
                 : "text-muted-foreground hover:text-foreground",
@@ -366,12 +366,38 @@ export function CollapsiblePanel({
           {meta}
           <ChevronDown
             aria-hidden
-            className={cn("size-4 transition-transform", open && "rotate-180")}
+            className={cn("spring-snappy size-4 transition-transform", open && "rotate-180")}
           />
         </span>
       </button>
-      <div id={bodyId} className={open ? "mt-3" : "hidden print:mt-3 print:block"}>
-        {children}
+      {/*
+        Folding as motion rather than a `hidden` toggle.
+        `grid-template-rows: 0fr -> 1fr` is the one way to animate to a height
+        nothing has measured — the row resolves to the content's own height, so
+        a panel with two bars and one with forty both open at their real size.
+        A `max-height` guess would either clip the tall one or make the short
+        one appear to hang.
+
+        `min-h-0` on the inner element is load-bearing: a grid item defaults to
+        `min-height: auto` and refuses to shrink below its content, which pins
+        the row open at full height and defeats the whole mechanism.
+
+        `inert` while closed keeps a keyboard out of content that cannot be
+        seen — the fold is visual, and without it Tab walks into a hidden panel.
+        Print still forces the row open, so a report carries every section.
+      */}
+      <div
+        id={bodyId}
+        {...(open ? {} : { inert: true })}
+        className={cn(
+          "spring grid transition-[grid-template-rows]",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+          "print:grid-rows-[1fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="pt-3">{children}</div>
+        </div>
       </div>
     </Panel>
   );

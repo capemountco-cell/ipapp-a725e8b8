@@ -212,6 +212,152 @@
   }
 }
 
+/*
+ * ---------------------------------------------------------------------------
+ * Motion
+ * ---------------------------------------------------------------------------
+ *
+ * Two spring curves, sampled from an actual damped-harmonic solution rather
+ * than eyeballed as a cubic-bezier:
+ *
+ *   x(t) = 1 − e^(−ζωₙt) · (cos ω_d t + (ζωₙ / ω_d) · sin ω_d t)
+ *
+ * `linear()` takes those samples directly, so the browser interpolates a real
+ * spring with no animation library and no per-frame JavaScript. A bezier cannot
+ * express the overshoot at all — it is monotonic between its endpoints — which
+ * is why an "ease-out with a bit of bounce" always reads as a slide.
+ *
+ * The overshoot is deliberately small. 4.6% on the long curve is enough for a
+ * panel to feel like it has weight and settles; past roughly 10% it reads as a
+ * toy, which is the opposite of what a research terminal should feel like.
+ */
+@theme {
+  /* ζ=0.70 ωₙ=14 — 4.6% overshoot. Layout: panels, progress fills, reveals. */
+  --ease-spring: linear(
+    0 0%,
+    0.0343 3.3%,
+    0.1197 6.7%,
+    0.2342 10%,
+    0.3609 13.3%,
+    0.4876 16.7%,
+    0.6063 20%,
+    0.7119 23.3%,
+    0.8018 26.7%,
+    0.8753 30%,
+    0.933 33.3%,
+    0.9763 36.7%,
+    1.0071 40%,
+    1.0275 43.3%,
+    1.0394 46.7%,
+    1.045 50%,
+    1.0458 53.3%,
+    1.0435 56.7%,
+    1.0391 60%,
+    1.0336 63.3%,
+    1.0277 66.7%,
+    1.0219 70%,
+    1.0166 73.3%,
+    1.012 76.7%,
+    1.0081 80%,
+    1.0049 83.3%,
+    1.0024 86.7%,
+    1.0006 90%,
+    0.9994 93.3%,
+    0.9985 96.7%,
+    1 100%
+  );
+
+  /* ζ=0.85 ωₙ=22 — barely overshoots. Controls: chips, buttons, small state. */
+  --ease-spring-snappy: linear(
+    0 0%,
+    0.0324 4.2%,
+    0.1107 8.3%,
+    0.2132 12.5%,
+    0.3246 16.7%,
+    0.435 20.8%,
+    0.5381 25%,
+    0.6304 29.2%,
+    0.7104 33.3%,
+    0.7779 37.5%,
+    0.8336 41.7%,
+    0.8784 45.8%,
+    0.9138 50%,
+    0.9412 54.2%,
+    0.9619 58.3%,
+    0.9771 62.5%,
+    0.988 66.7%,
+    0.9956 70.8%,
+    1.0006 75%,
+    1.0037 79.2%,
+    1.0054 83.3%,
+    1.0062 87.5%,
+    1.0063 91.7%,
+    1.006 95.8%,
+    1 100%
+  );
+
+  --duration-spring: 600ms;
+  --duration-spring-snappy: 300ms;
+}
+
+/* A spring is only a spring over its full settling time — a 150ms one is a
+   slide with a kink in it — so duration travels with the curve. */
+@utility spring {
+  transition-timing-function: var(--ease-spring);
+  transition-duration: var(--duration-spring);
+}
+
+@utility spring-snappy {
+  transition-timing-function: var(--ease-spring-snappy);
+  transition-duration: var(--duration-spring-snappy);
+}
+
+/*
+ * The indeterminate bar.
+ *
+ * A band travelling under a translucent track, for work whose completion prop
+ * genuinely cannot measure — one request is in flight and the server reports no
+ * milestones. It moves because the request is live and stops when it resolves,
+ * so what it signals is true. A percentage there would be invented, which is
+ * the one thing this product does not do with a number.
+ */
+@keyframes prop-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+@utility indeterminate-band {
+  animation: prop-indeterminate 1.45s var(--ease-spring-snappy) infinite;
+}
+
+/* A shimmer that travels across a surface, for text whose value is pending. */
+@keyframes prop-shimmer {
+  from {
+    background-position: -160% 0;
+  }
+  to {
+    background-position: 260% 0;
+  }
+}
+
+@utility shimmer-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-muted-foreground) 20%,
+    var(--color-foreground) 42%,
+    var(--color-muted-foreground) 64%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: prop-shimmer 2.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -220,6 +366,26 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /*
+   * The global rule above collapses an infinite animation to a single 0.001ms
+   * pass, which parks these two on their final frame — a band sitting off the
+   * right edge of a track that then looks empty, and text left transparent
+   * because the gradient it was clipped from never moved. Both are given a
+   * static resting state instead, so the meaning survives without the motion.
+   */
+  .indeterminate-band {
+    animation: none !important;
+    transform: none !important;
+    width: 100% !important;
+    opacity: 0.55;
+  }
+
+  .shimmer-text {
+    background-image: none !important;
+    color: var(--color-muted-foreground) !important;
+    -webkit-text-fill-color: var(--color-muted-foreground);
   }
 }
 

@@ -69,7 +69,7 @@ function CandidateCard({
     <button
       type="button"
       onClick={() => onPick(candidate)}
-      className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-colors hover:border-primary/40 hover:bg-accent/40"
+      className="spring-snappy w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-[border-color,background-color,transform] hover:border-primary/40 hover:bg-accent/40 active:scale-[0.99]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -235,7 +235,7 @@ function Home() {
                   type="button"
                   onClick={() => runSearch(example.query)}
                   title={example.note}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+                  className="spring-snappy rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-[color,border-color,transform] hover:border-border-strong hover:text-foreground active:scale-95"
                 >
                   {example.query}
                 </button>

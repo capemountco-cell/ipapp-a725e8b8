@@ -162,6 +162,14 @@ export interface StatusEvent {
   /** Source-native status code. */
   code: string;
   description: string;
+  /**
+   * The status this event resolved to, when the source published a code rather
+   * than only wording. Same reason as `SourceRecord.resolvedStatus`: USPTO's
+   * trademark vocabulary defeats keyword matching, and "Notice of Allowance —
+   * Cancelled" is a live application whose text contains a terminal word.
+   * Reading the words would paint that event as the death of the right.
+   */
+  resolvedStatus?: AssetStatus | undefined;
 }
 
 export interface PatentFamily {

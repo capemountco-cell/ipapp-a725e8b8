@@ -12,11 +12,14 @@ import {
   StatusPill,
 } from "@/components/prop/primitives";
 import {
+  EVENT_TONE_STYLE,
   isNotableConfidence,
   isNotableProvenance,
   statusLabel,
 } from "@/components/prop/asset-view";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { statusEventTone } from "@/services/normalize";
 import { summarizeProvenance } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
 import { getRegister } from "@/domain/registers";
@@ -174,20 +177,21 @@ function AssetPage() {
       </header>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
-        <Panel className="lg:col-span-2">
-          <SectionHeading
-            title="Recorded detail"
-            hint="Values as they appear on the register records that describe this right."
-          />
-          <dl className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
-            {recorded.map((field) => (
-              <KeyValue key={field.label} label={field.label}>
-                {field.value}
-              </KeyValue>
-            ))}
-          </dl>
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+          <Panel>
+            <SectionHeading
+              title="Recorded detail"
+              hint="Values as they appear on the register records that describe this right."
+            />
+            <dl className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+              {recorded.map((field) => (
+                <KeyValue key={field.label} label={field.label}>
+                  {field.value}
+                </KeyValue>
+              ))}
+            </dl>
 
-          {/*
+            {/*
             Absent fields, named but not laid out.
             A register publishes what it publishes: the trademark index carries
             no filing date, no priority date and no family, so a third of this
@@ -195,72 +199,130 @@ function AssetPage() {
             reads as a broken page rather than as a fact about the record.
             Naming them keeps the fact and drops the grid.
           */}
-          {absent.length > 0 ? (
-            <details className="group mt-3 border-t border-border pt-3">
-              <summary className="cursor-pointer list-none text-xs text-muted-foreground transition-colors hover:text-foreground">
-                <span className="num">{absent.length}</span> field
-                {absent.length === 1 ? "" : "s"} not published for this record{" "}
-                <span className="underline decoration-border underline-offset-4 group-open:hidden">
-                  Show
-                </span>
-                <span className="hidden underline decoration-border underline-offset-4 group-open:inline">
-                  Hide
-                </span>
-              </summary>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                {absent.map((field) => field.label).join(", ")}. Nothing was retrieved for{" "}
-                {absent.length === 1 ? "it" : "these"} — an absence in what the register exposes,
-                not a value of zero or none.
-              </p>
-            </details>
-          ) : null}
+            {absent.length > 0 ? (
+              <details className="group mt-3 border-t border-border pt-3">
+                <summary className="cursor-pointer list-none text-xs text-muted-foreground transition-colors hover:text-foreground">
+                  <span className="num">{absent.length}</span> field
+                  {absent.length === 1 ? "" : "s"} not published for this record{" "}
+                  <span className="underline decoration-border underline-offset-4 group-open:hidden">
+                    Show
+                  </span>
+                  <span className="hidden underline decoration-border underline-offset-4 group-open:inline">
+                    Hide
+                  </span>
+                </summary>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  {absent.map((field) => field.label).join(", ")}. Nothing was retrieved for{" "}
+                  {absent.length === 1 ? "it" : "these"} — an absence in what the register exposes,
+                  not a value of zero or none.
+                </p>
+              </details>
+            ) : null}
 
-          <div className="mt-3 border-t border-border pt-3">
-            <p className="label-eyebrow">Source-native status</p>
-            <ul className="mt-1.5 space-y-1">
-              {asset.nativeStatuses.map((native, index) => (
-                <li key={`${native.register}-${index}`} className="text-sm text-foreground">
-                  <span className="text-muted-foreground">
-                    {getRegister(native.register)?.label ?? native.register}:
-                  </span>{" "}
-                  {native.value}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Normalized to{" "}
-              <span className="font-medium text-foreground">{statusLabel(asset.status)}</span>. A
-              terminal status reported by any register is never presented as active.
-            </p>
-          </div>
-
-          {asset.foreignPriority ? (
             <div className="mt-3 border-t border-border pt-3">
-              <p className="label-eyebrow">Foreign priority claimed</p>
-              <p className="mt-1 text-sm text-foreground">
-                {asset.foreignPriority.jurisdiction} ·{" "}
-                <span className="num">{asset.foreignPriority.applicationNumber}</span> · filed{" "}
-                <span className="num">{asset.foreignPriority.filedOn}</span>
+              <p className="label-eyebrow">Source-native status</p>
+              <ul className="mt-1.5 space-y-1">
+                {asset.nativeStatuses.map((native, index) => (
+                  <li key={`${native.register}-${index}`} className="text-sm text-foreground">
+                    <span className="text-muted-foreground">
+                      {getRegister(native.register)?.label ?? native.register}:
+                    </span>{" "}
+                    {native.value}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                Normalized to{" "}
+                <span className="font-medium text-foreground">{statusLabel(asset.status)}</span>. A
+                terminal status reported by any register is never presented as active.
               </p>
             </div>
-          ) : null}
 
-          {asset.goodsAndServices ? (
-            <div className="mt-3 border-t border-border pt-3">
-              <p className="label-eyebrow">Goods &amp; services</p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground">
-                {asset.goodsAndServices}
+            {asset.foreignPriority ? (
+              <div className="mt-3 border-t border-border pt-3">
+                <p className="label-eyebrow">Foreign priority claimed</p>
+                <p className="mt-1 text-sm text-foreground">
+                  {asset.foreignPriority.jurisdiction} ·{" "}
+                  <span className="num">{asset.foreignPriority.applicationNumber}</span> · filed{" "}
+                  <span className="num">{asset.foreignPriority.filedOn}</span>
+                </p>
+              </div>
+            ) : null}
+
+            {asset.goodsAndServices ? (
+              <div className="mt-3 border-t border-border pt-3">
+                <p className="label-eyebrow">Goods &amp; services</p>
+                <p className="mt-1 text-sm leading-relaxed text-foreground">
+                  {asset.goodsAndServices}
+                </p>
+              </div>
+            ) : null}
+
+            {asset.abstract ? (
+              <div className="mt-3 border-t border-border pt-3">
+                <p className="label-eyebrow">Abstract</p>
+                <p className="mt-1 text-sm leading-relaxed text-foreground">{asset.abstract}</p>
+              </div>
+            ) : null}
+          </Panel>
+
+          {/*
+            Directly under the recorded detail, because it is the same question
+            continued: the detail says what this right IS, the history says how
+            it got there. It used to sit in the fourth row beside the assignment
+            chain, below three panels about provenance — so the one line that
+            says when the right actually issued was the last thing on the page a
+            reader reached.
+          */}
+          <Panel>
+            <SectionHeading
+              title="Status history"
+              hint="Dated milestones as the registers recorded them, oldest first."
+            />
+            {asset.statusEvents.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No dated events accompany this record.
               </p>
-            </div>
-          ) : null}
-
-          {asset.abstract ? (
-            <div className="mt-3 border-t border-border pt-3">
-              <p className="label-eyebrow">Abstract</p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground">{asset.abstract}</p>
-            </div>
-          ) : null}
-        </Panel>
+            ) : (
+              <ol className="relative space-y-4 pl-6">
+                {asset.statusEvents.map((event) => {
+                  const tone = EVENT_TONE_STYLE[statusEventTone(event)];
+                  return (
+                    <li key={event.id} className="relative">
+                      {/*
+                        The rail segment belongs to the event BELOW it, so its
+                        colour is that event's — the line leading into a grant
+                        is green, the line leading into an abandonment is red.
+                        Drawn per item rather than as one full-height rule so
+                        the history reads as a sequence of transitions.
+                      */}
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute -left-6 top-3 h-full w-px",
+                          tone.rail,
+                          "last:hidden",
+                        )}
+                      />
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "spring-snappy absolute -left-[26px] top-1 size-2 rounded-full ring-4 transition-colors",
+                          tone.dot,
+                        )}
+                      />
+                      <p className="num text-[11px] text-muted-foreground">{event.at}</p>
+                      <p className={cn("mt-0.5 text-sm font-medium", tone.label)}>{event.code}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {event.description}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </Panel>
+        </div>
 
         <div className="space-y-4">
           <Panel>
@@ -379,23 +441,6 @@ function AssetPage() {
           )}
         </Panel>
 
-        <Panel>
-          <SectionHeading title="Status history" hint="Dated events across the source records." />
-          <ol className="divide-y divide-border">
-            {asset.statusEvents.map((event) => (
-              <li key={event.id} className="flex gap-3 py-2.5">
-                <span className="num w-20 shrink-0 text-xs text-muted-foreground">{event.at}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">{event.code}</p>
-                  <p className="text-xs text-muted-foreground">{event.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel>
           <SectionHeading
             title="Related records"
