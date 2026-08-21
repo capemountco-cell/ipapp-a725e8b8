@@ -96,7 +96,11 @@ function Home() {
   const showResults = searching && !isFetching && candidates !== undefined;
 
   return (
-    <AppShell>
+    // No header bar and no footer here. The landing states its own coverage
+    // through `CoverageNote`, so the footer's disclosure is duplicated rather
+    // than lost — see the trailing note below, which keeps it on screen once
+    // results push the hero copy away.
+    <AppShell chrome="minimal">
       <div className="mx-auto w-full max-w-2xl">
         {/*
           Two states, the way a search product actually works: a quiet centred
@@ -284,9 +288,12 @@ function Home() {
           <section>
             <SectionHeading title="Recent research" />
             {recent.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nothing yet — run your first search above.
-              </p>
+              /*
+                Not "run your first search" — this block is now visible while a
+                search is on screen, and recent research is only recorded once a
+                candidate is picked.
+              */
+              <p className="text-sm text-muted-foreground">Nothing researched yet.</p>
             ) : (
               <ul className="space-y-2">
                 {recent.map((entry) => (
@@ -340,6 +347,17 @@ function Home() {
             )}
           </section>
         </div>
+
+        {/*
+          The footer carried prop's standing coverage statement on every other
+          screen, and this page no longer has one. On the landing the note sits
+          under the hero; once a search pushes that away it reappears here, so
+          the page never presents a candidate list — or an empty one — without
+          saying which registers were actually searched.
+        */}
+        {searching && sourceStatus ? (
+          <CoverageNote status={sourceStatus} className="mt-10 border-t border-border pt-5" />
+        ) : null}
       </div>
     </AppShell>
   );
