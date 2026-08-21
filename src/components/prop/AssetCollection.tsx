@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { useId, useState } from "react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -10,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import type { AssetFilters, AssetSortKey, IpAsset, Owner } from "@/domain/types";
 import { emptyFilters } from "@/domain/types";
+import { CONFIDENCE_BASELINE, assetSubtitle, isNotableConfidence } from "./asset-view";
 import { ConfidencePill, EmptyState, StatusPill } from "./primitives";
 
 interface Props {
@@ -66,6 +69,23 @@ function FilterSelect({
   );
 }
 
+/** The cuts that stay on screen. Everything else in `emptyFilters` folds. */
+const VISIBLE_FILTER_KEYS = new Set<keyof AssetFilters>(["q", "type", "status"]);
+
+/**
+ * How many folded filters are currently in force.
+ *
+ * Derived from `emptyFilters` rather than a hand-written list, so a filter added
+ * later is counted automatically. A filter that is applied but out of sight is
+ * the one thing this fold must never produce — the record count above it would
+ * be a subset with nothing on screen saying why.
+ */
+function countFoldedFilters(filters: AssetFilters): number {
+  return (Object.keys(emptyFilters) as Array<keyof AssetFilters>).filter(
+    (key) => !VISIBLE_FILTER_KEYS.has(key) && filters[key] !== emptyFilters[key],
+  ).length;
+}
+
 const primaryNumber = (a: IpAsset) =>
   a.registrationNumber ?? a.publicationNumber ?? a.applicationNumber ?? "—";
 
@@ -83,6 +103,26 @@ export function AssetCollection({
   onExport,
   fromEntityId,
 }: Props) {
+  const moreFiltersId = useId();
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const foldedFilterCount = countFoldedFilters(filters);
+
+  /*
+   * A drill-down opens the fold.
+   *
+   * "Assignment events" and "Unresolved conflict" are metric cards on the
+   * profile above, and both apply a filter that lives behind this fold. Landing
+   * on a filtered list whose filter is out of sight reads as a wrong count, so
+   * the panel reveals itself the moment one is applied — adjusted during render
+   * rather than in an effect, so there is no frame showing the closed state.
+   * The user can still close it afterwards.
+   */
+  const [seenFoldedCount, setSeenFoldedCount] = useState(foldedFilterCount);
+  if (seenFoldedCount !== foldedFilterCount) {
+    setSeenFoldedCount(foldedFilterCount);
+    if (foldedFilterCount > 0) setShowMoreFilters(true);
+  }
+
   const jurisdictions = [...new Set(assets.map((a) => a.jurisdiction))].sort();
   const years = [
     ...new Set(assets.map((a) => a.filingYear).filter((y): y is number => y !== undefined)),
@@ -98,17 +138,34 @@ export function AssetCollection({
     <div className="space-y-4">
       <div className="print-hidden rounded-lg border border-border bg-card p-4 shadow-panel">
         <label className="block">
-          <span className="sr-only">Search within this portfolio</span>
+          <span className="sr-only">
+            Search within this portfolio — marks, titles, numbers, goods, abstracts and classes
+          </span>
+          {/*
+            The field list moved into the label. Spelled out as a placeholder it
+            was cut to "Search marks, titles, numbe" on a phone, which told the
+            reader less than the short version and looked broken doing it.
+          */}
           <Input
             value={filters.q}
             onChange={(e) => onChange({ q: e.target.value })}
-            placeholder="Search marks, titles, numbers, goods, abstracts or classes"
-            className="h-10"
+            placeholder="Search these records"
+            className="h-10 truncate"
             type="search"
           />
         </label>
 
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {/*
+          Three filters, then a fold.
+
+          Ten of them stacked five rows deep on a phone and pushed the records
+          themselves — the thing being filtered — entirely off screen. Type and
+          status are the two cuts that answer what a reader opens a portfolio
+          asking; the other seven are refinements of an answer they do not have
+          yet. Nothing is removed, and the button counts what is applied inside
+          the fold so a filter can never be silently in force.
+        */}
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <FilterSelect
             label="Type"
             value={filters.type}
@@ -135,6 +192,38 @@ export function AssetCollection({
                 : []),
             ]}
           />
+          <FilterSelect
+            label="Sort"
+            value={sort}
+            onValueChange={(v) => onSort(v as AssetSortKey)}
+            options={[
+              { value: "filed-desc", label: "Newest filing" },
+              { value: "filed-asc", label: "Oldest filing" },
+              { value: "title-asc", label: "Title A–Z" },
+              { value: "status", label: "Status" },
+              { value: "type", label: "Type" },
+            ]}
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowMoreFilters((v) => !v)}
+          aria-expanded={showMoreFilters}
+          aria-controls={moreFiltersId}
+          className="mt-3 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+        >
+          {showMoreFilters ? "Fewer filters" : "More filters"}
+          {foldedFilterCount > 0 ? ` · ${foldedFilterCount} applied` : ""}
+        </button>
+
+        <div
+          id={moreFiltersId}
+          className={cn(
+            "gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+            showMoreFilters ? "mt-3 grid" : "hidden",
+          )}
+        >
           <FilterSelect
             label="Recorded owner"
             value={filters.ownerId}
@@ -204,18 +293,6 @@ export function AssetCollection({
               { value: "unresolved", label: "Unresolved conflict only" },
             ]}
           />
-          <FilterSelect
-            label="Sort"
-            value={sort}
-            onValueChange={(v) => onSort(v as AssetSortKey)}
-            options={[
-              { value: "filed-desc", label: "Newest filing" },
-              { value: "filed-asc", label: "Oldest filing" },
-              { value: "title-asc", label: "Title A–Z" },
-              { value: "status", label: "Status" },
-              { value: "type", label: "Type" },
-            ]}
-          />
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
@@ -260,14 +337,21 @@ export function AssetCollection({
                   search={{ from: fromEntityId }}
                   className="block rounded-lg border border-border bg-card p-4 shadow-panel transition-colors hover:border-border-strong"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="label-eyebrow">{asset.type}</p>
-                      <p className="mt-0.5 text-sm font-semibold text-foreground">{asset.title}</p>
-                    </div>
-                    <StatusPill status={asset.status} />
-                  </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                  {/*
+                    Title on its own row. Given a status chip to compete with it
+                    shrank to nothing and broke one word per line — the trap in
+                    CLAUDE.md § Design, hit here by a 53-record portfolio whose
+                    marks are long.
+                  */}
+                  <p className="text-sm font-semibold text-foreground">{asset.title}</p>
+                  {/*
+                    Type, jurisdiction and filing date on one line, and the date
+                    only when the register published one. As dl cells they were
+                    two of four boxes, and "Filed —" repeated down every card of
+                    an index that publishes no filing dates at all.
+                  */}
+                  <p className="num mt-0.5 text-xs text-muted-foreground">{assetSubtitle(asset)}</p>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 text-xs">
                     <div className="min-w-0">
                       <dt className="text-muted-foreground">Recorded owner</dt>
                       <dd className="truncate text-foreground">
@@ -275,20 +359,16 @@ export function AssetCollection({
                       </dd>
                     </div>
                     <div className="min-w-0">
-                      <dt className="text-muted-foreground">Jurisdiction</dt>
-                      <dd className="truncate text-foreground">{asset.jurisdiction}</dd>
-                    </div>
-                    <div className="min-w-0">
                       <dt className="text-muted-foreground">Number</dt>
                       <dd className="num truncate text-foreground">{primaryNumber(asset)}</dd>
                     </div>
-                    <div className="min-w-0">
-                      <dt className="text-muted-foreground">Filed</dt>
-                      <dd className="num text-foreground">{asset.filingDate ?? "—"}</dd>
-                    </div>
                   </dl>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <ConfidencePill level={asset.confidence} />
+                    <StatusPill status={asset.status} />
+                    {/* Only when it departs from the baseline stated below. */}
+                    {isNotableConfidence(asset.confidence) ? (
+                      <ConfidencePill level={asset.confidence} />
+                    ) : null}
                     {classesOf(asset).length ? (
                       <span className="num text-[11px] text-muted-foreground">
                         {classesOf(asset).join(", ")}
@@ -304,6 +384,12 @@ export function AssetCollection({
               </li>
             ))}
           </ul>
+
+          {/*
+            Mobile only. The table below has a Confidence column on every row,
+            so the baseline needs stating exactly where the chip is conditional.
+          */}
+          <p className="mt-3 text-xs text-muted-foreground lg:hidden">{CONFIDENCE_BASELINE}</p>
 
           {/* Desktop: dense table. */}
           <div className="hidden overflow-x-auto rounded-lg border border-border bg-card shadow-panel lg:block">

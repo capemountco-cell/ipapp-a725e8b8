@@ -59,7 +59,7 @@ describe("favicon.svg", () => {
 
   it("uses the resolved brand tokens", () => {
     expect(svg).toContain("#3755b1"); // primary  oklch(0.48 0.15 267)
-    expect(svg).toContain("#fdfdfe"); // background oklch(0.994 0.001 265)
+    expect(svg).toContain("#f7f6f3"); // background oklch(0.973 0.004 85)
   });
 });
 

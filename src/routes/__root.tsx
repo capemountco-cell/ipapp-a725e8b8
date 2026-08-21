@@ -148,7 +148,7 @@ function RootShell({ children }: { children: ReactNode }) {
           media-scoped tags into one and leaves light-mode browsers wearing the
           dark chrome colour.
         */}
-        <meta name="theme-color" content="#fdfdfe" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#0d0f15" media="(prefers-color-scheme: dark)" />
         <HeadContent />
       </head>
@@ -174,7 +174,11 @@ function RootComponent() {
         URL to the clipboard and then relies on the toast to tell the user the
         link exists, so the whole action looked like a no-op.
       */}
-      <Toaster />
+      {/*
+        Bottom-anchored: the default centre placement dropped the toast across
+        the metric cards, hiding the numbers the action had just changed.
+      */}
+      <Toaster position="bottom-center" />
     </QueryClientProvider>
   );
 }

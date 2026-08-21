@@ -32,17 +32,11 @@ import {
 import type { AssetFilters, AssetSortKey } from "@/domain/types";
 import { emptyFilters } from "@/domain/types";
 import { useProfile, useRefreshProfile } from "@/hooks/use-ip-data";
+import { useSavedProfiles } from "@/hooks/use-saved-profiles";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
 import { applyFilters, sortAssets } from "@/services/quantify";
-import {
-  createShare,
-  isSaved,
-  listShares,
-  pushRecent,
-  saveProfile,
-  unsaveProfile,
-} from "@/services/store";
+import { createShare, listShares, pushRecent } from "@/services/store";
 
 type Tab = "overview" | "assets";
 
@@ -97,7 +91,8 @@ function ProfilePage() {
   const { data: profile, isPending, isError } = useProfile(entityId);
   const refresh = useRefreshProfile();
 
-  const saved = useStoreSnapshot(() => isSaved(entityId), false);
+  const { isSaved: isProfileSaved, save, unsave, source } = useSavedProfiles();
+  const saved = isProfileSaved(entityId);
   const shares = useStoreSnapshot(listShares, []);
   const shareLink = shares.find((s) => s.entityId === entityId);
 
@@ -150,18 +145,25 @@ function ProfilePage() {
 
   function handleSave() {
     if (saved) {
-      unsaveProfile(entityId);
+      void unsave(entityId);
       toast("Removed from saved profiles");
       return;
     }
-    saveProfile({
+    void save({
       entityId,
       displayName: profile!.entity.displayName,
       savedAt: new Date().toISOString(),
       lastCheckedAt: profile!.lastCheckedAt,
       assetCount: profile!.assets.length,
     });
-    toast.success("Profile saved to this device");
+    // Says where it actually went. "Saved to this device" was a lie once
+    // accounts existed, and the difference is the whole point of signing in.
+    toast.success(
+      source === "account" ? "Saved to your account" : "Saved to this browser",
+      source === "account"
+        ? undefined
+        : { description: "Sign in to carry saved research between devices." },
+    );
   }
 
   async function handleRefresh() {
@@ -231,7 +233,13 @@ function ProfilePage() {
             taking the same thing away, so they belong behind one verb rather
             than competing with each other for the header.
           */}
-          <div className="print-hidden flex flex-wrap gap-2">
+          {/*
+            Centred on a phone, where these wrap onto their own full-width row
+            and a left edge with nothing above it reads as misaligned. From `sm`
+            up the cluster sits opposite the entity name in the same row, so it
+            keeps its natural alignment there.
+          */}
+          <div className="print-hidden flex w-full flex-wrap justify-center gap-2 sm:w-auto sm:justify-start">
             <Button size="sm" variant={saved ? "secondary" : "default"} onClick={handleSave}>
               {saved ? "Saved" : "Save profile"}
             </Button>
@@ -298,7 +306,7 @@ function ProfilePage() {
         />
       </header>
 
-      <div className="print-hidden mt-5">
+      <div className="print-hidden mt-5 flex justify-center sm:justify-start">
         <SegmentedControl
           label="Profile sections"
           value={tab}
@@ -337,7 +345,7 @@ function ProfilePage() {
           <ActivityPanel profile={profile} />
           <CoveragePanel profile={profile} />
           <SourcesPanel profile={profile} />
-          <div className="print-hidden">
+          <div className="print-hidden flex justify-center sm:justify-start">
             <Button variant="outline" size="sm" onClick={() => patch({ tab: "assets" })}>
               Open the asset explorer →
             </Button>

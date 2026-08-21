@@ -105,9 +105,17 @@ export function MetricGrid({
 
   return (
     <div className="space-y-2">
+      {/*
+        The last-child rule is the fix for the orphan: at two columns an odd
+        card count leaves a half-width box beside a hole, which reads as a
+        missing metric rather than as the end of the row. Widening the final
+        card closes it. Scoped to the two-column layout — from `sm` up the row
+        is wide enough that a short last row is unremarkable.
+      */}
       <div
         className={cn(
-          "grid gap-2",
+          "grid gap-2 [&>*:last-child:nth-child(odd)]:col-span-2",
+          "sm:[&>*:last-child:nth-child(odd)]:col-span-1",
           primary.length > 4
             ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
             : "grid-cols-2 sm:grid-cols-4",

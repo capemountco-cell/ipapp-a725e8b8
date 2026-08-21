@@ -105,6 +105,55 @@ describe("partitionMetrics", () => {
     }
   });
 
+  it("demotes a component that equals its own total", () => {
+    // "Identifiable assets 53" beside "Trademarks 53" is one number drawn
+    // twice, and it cost a lead slot on the row a reader looks at first.
+    const defs = metricDefs(withMetrics({ identifiableAssets: 53, trademarks: 53, patents: 0 }));
+    const { primary, secondary } = partitionMetrics(defs);
+
+    expect(primary.map((d) => d.key)).not.toContain("trademarks");
+    expect(secondary.map((d) => d.key)).toContain("trademarks");
+    expect(primary.map((d) => d.key)).toContain("assets");
+  });
+
+  it("keeps the composition on screen when it folds the card that carried it", () => {
+    // Demoting the card must not lose the fact that every asset is one type.
+    const assets = metricDefs(withMetrics({ identifiableAssets: 53, trademarks: 53 })).find(
+      (d) => d.key === "assets",
+    );
+    expect(assets?.hint).toMatch(/all trademarks/);
+  });
+
+  it("keeps both type cards when the portfolio is actually mixed", () => {
+    const defs = metricDefs(withMetrics({ identifiableAssets: 39, trademarks: 24, patents: 15 }));
+    const { primary } = partitionMetrics(defs);
+
+    expect(primary.map((d) => d.key)).toEqual([...PRIMARY_KEYS]);
+    expect(defs.find((d) => d.key === "assets")?.hint).not.toMatch(/all /);
+  });
+
+  it("never demotes an unchecked source, however the numbers line up", () => {
+    // With no patent key, patents is `Not checked` and trademarks equals the
+    // total — so the redundancy rule fires on trademarks. It must not fire on
+    // the card reporting a source that was never searched: an unsearched
+    // register is the opposite of a restated number.
+    const base = withMetrics({ identifiableAssets: 53, trademarks: 53, patents: 0 });
+    const { primary } = partitionMetrics(metricDefs({ ...base, uncheckedAssetTypes: ["patent"] }));
+
+    expect(primary.map((d) => d.key)).toContain("patents");
+    expect(primary.find((d) => d.key === "patents")?.notChecked).toBe(true);
+  });
+
+  it("leaves an empty portfolio's cards alone", () => {
+    // Every count is zero, so every component trivially equals the total.
+    // Folding on that would empty the lead row of a profile that has nothing
+    // else to say for itself.
+    const { primary } = partitionMetrics(
+      metricDefs(withMetrics({ identifiableAssets: 0, trademarks: 0, patents: 0 })),
+    );
+    expect(primary.map((d) => d.key)).toEqual([...PRIMARY_KEYS]);
+  });
+
   it("keeps every drillable measure drillable in either tier", () => {
     // Demoting a card must not quietly drop its filter — the promise is that
     // every headline number opens the records behind it.

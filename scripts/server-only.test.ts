@@ -95,6 +95,13 @@ describe("server-only module boundary", () => {
     // so a VITE_ variable is PUBLISHED. Only values that are safe to publish may
     // carry the prefix, and the list is pinned here so it cannot drift.
     const publicVars = [
+      // Supabase's project URL is an address, and its publishable key
+      // identifies the project while granting nothing on its own — every table
+      // it can reach is gated by row level security. Both are designed to ship
+      // in the client bundle. The service-role key is a different object and is
+      // barred outright, below.
+      "VITE_SUPABASE_URL",
+      "VITE_SUPABASE_PUBLISHABLE_KEY",
       "VITE_SITE_URL", // the deploy origin — a public URL
     ];
 
@@ -102,9 +109,39 @@ describe("server-only module boundary", () => {
     const viteVars = [...example.matchAll(/^\s*#?\s*(VITE_[A-Z0-9_]+)=/gm)].map((m) => m[1]!);
 
     expect(viteVars).toEqual(publicVars);
+
+    // The substring heuristic still runs, but only against names NOT on the
+    // reviewed list — so adding a new VITE_*_KEY still fails here and has to be
+    // argued for above rather than slipping through.
     for (const name of viteVars) {
+      if (publicVars.includes(name)) continue;
       expect(name).not.toMatch(/KEY|SECRET|PASSWORD|TOKEN|LOGIN|CREDENTIAL/i);
     }
+
+    // Nothing on the reviewed list may ever be a service-role credential, which
+    // bypasses row level security entirely and would hand every table in the
+    // shared project to anyone who opened the bundle.
+    for (const name of viteVars) {
+      expect(name).not.toMatch(/SERVICE_ROLE|SERVICE_KEY|SECRET/i);
+    }
+  });
+
+  it("never mentions a service-role key in client-reachable code", () => {
+    // prop shares its Supabase project with another application, so a
+    // service-role key leaking here would expose that application's tables too,
+    // not just prop's. Named separately from the VITE_ rule because a
+    // service-role key hardcoded as a bare string would pass that one.
+    const offenders: string[] = [];
+
+    for (const file of files) {
+      if (isServerOnly(file) || isTest(file)) continue;
+      const source = readFileSync(file, "utf8");
+      if (/service_role|SERVICE_ROLE_KEY|SUPABASE_SERVICE/i.test(source)) {
+        offenders.push(`${rel(file)} mentions a service-role credential`);
+      }
+    }
+
+    expect(offenders, offenders.join("\n")).toEqual([]);
   });
 
   it("gitignores env files so a filled-in .env cannot be committed", () => {

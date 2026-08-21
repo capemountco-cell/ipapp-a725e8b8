@@ -45,10 +45,25 @@ export const TM_STATUS_CODES: Record<string, { label: string; status: AssetStatu
   "641": { label: "Non-final action — Mailed", status: "pending" },
   "654": { label: "Report completed suspension check — Case still suspended", status: "pending" },
   "661": { label: "Response after non-final action — Entered", status: "pending" },
+  "680": { label: "Approved for publication", status: "pending" },
   "681": { label: "Publication/Registration review complete", status: "pending" },
+  "686": { label: "Published for Opposition", status: "pending" },
   // Allowance is its own milestone: examination has succeeded and only the
   // statement of use remains, so it is `allowed` rather than merely `pending`.
   "688": { label: "Notice of Allowance — Issued", status: "allowed" },
+  /*
+   * The 689–694 withdrawals all read like endings and none of them is one.
+   * Every code here pulls an application BACK — out of allowance, out of
+   * publication, out of registration — and returns it to prosecution, so the
+   * right is alive and `pending`. Bucketing any of them as inactive on the
+   * strength of the word "withdrawn" is precisely the failure the numeric
+   * table exists to prevent.
+   */
+  "689": { label: "Notice of Allowance — Withdrawn", status: "pending" },
+  "690": { label: "Notice of Allowance — Cancelled", status: "pending" },
+  "692": { label: "Withdrawn from publication", status: "pending" },
+  "693": { label: "Withdrawn from registration — Jurisdiction restored", status: "pending" },
+  "694": { label: "Withdrawn from registration", status: "pending" },
   "700": { label: "Registered", status: "registered" },
   "701": { label: "Section 8 — Accepted", status: "registered" },
   "702": { label: "Section 8 and 15 — Accepted and acknowledged", status: "registered" },
@@ -79,6 +94,7 @@ const TM_STATUS_RANGES: Array<{ from: number; to: number; group: string; status:
   { from: 650, to: 659, group: "suspension", status: "pending" },
   { from: 660, to: 669, group: "response to office action", status: "pending" },
   { from: 680, to: 687, group: "publication", status: "pending" },
+  { from: 688, to: 699, group: "allowance and withdrawal", status: "pending" },
   { from: 700, to: 709, group: "registration maintenance", status: "registered" },
   { from: 710, to: 716, group: "cancellation", status: "cancelled" },
   { from: 718, to: 743, group: "intent-to-use extension", status: "pending" },
@@ -125,8 +141,15 @@ export function resolveTrademarkStatusCode(code: string | undefined): ResolvedTr
     };
   }
 
+  /*
+   * "Not recognised" put the fault on the register: it reads as though USPTO
+   * published something malformed, when what actually happened is that prop's
+   * table has no entry for a code USPTO documents perfectly well. The gap is
+   * prop's, and the label says whose it is — which is also the sentence that
+   * tells a maintainer what to do about it.
+   */
   return {
-    label: `USPTO status ${key} — not recognised`,
+    label: `USPTO status ${key} — not mapped by prop`,
     status: "unknown",
     derived: false,
     unrecognised: true,

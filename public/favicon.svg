@@ -7,7 +7,7 @@
     dependency.
 
     Colours are the resolved sRGB values of the design tokens in
-    src/styles.css: #3755b1 is the indigo primary, #fdfdfe the background.
+    src/styles.css: #3755b1 is the indigo primary, #f7f6f3 the background.
 
     Geometry on a 64 unit grid: stroke weight 8, bowl outer radius 15, stem
     left edge aligned to the bowl left edge at x=17, glyph bounding box
@@ -23,7 +23,7 @@
     into HTML, which makes the breakage easy to miss.
   -->
   <rect width="64" height="64" rx="13" fill="#3755b1" />
-  <g fill="none" stroke="#fdfdfe" stroke-width="8">
+  <g fill="none" stroke="#f7f6f3" stroke-width="8">
     <!-- stem: x-height down through a short descender -->
     <path d="M21 12V52" />
     <!-- bowl -->
