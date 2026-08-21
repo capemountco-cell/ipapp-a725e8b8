@@ -231,7 +231,13 @@ function ProfilePage() {
             taking the same thing away, so they belong behind one verb rather
             than competing with each other for the header.
           */}
-          <div className="print-hidden flex flex-wrap gap-2">
+          {/*
+            Centred on a phone, where these wrap onto their own full-width row
+            and a left edge with nothing above it reads as misaligned. From `sm`
+            up the cluster sits opposite the entity name in the same row, so it
+            keeps its natural alignment there.
+          */}
+          <div className="print-hidden flex w-full flex-wrap justify-center gap-2 sm:w-auto sm:justify-start">
             <Button size="sm" variant={saved ? "secondary" : "default"} onClick={handleSave}>
               {saved ? "Saved" : "Save profile"}
             </Button>
@@ -298,7 +304,7 @@ function ProfilePage() {
         />
       </header>
 
-      <div className="print-hidden mt-5">
+      <div className="print-hidden mt-5 flex justify-center sm:justify-start">
         <SegmentedControl
           label="Profile sections"
           value={tab}
@@ -337,7 +343,7 @@ function ProfilePage() {
           <ActivityPanel profile={profile} />
           <CoveragePanel profile={profile} />
           <SourcesPanel profile={profile} />
-          <div className="print-hidden">
+          <div className="print-hidden flex justify-center sm:justify-start">
             <Button variant="outline" size="sm" onClick={() => patch({ tab: "assets" })}>
               Open the asset explorer →
             </Button>
