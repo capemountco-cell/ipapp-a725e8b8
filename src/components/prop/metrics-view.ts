@@ -197,8 +197,22 @@ export function partitionMetrics(defs: MetricDef[]): {
  * Everything else in that panel is a coverage note: it matters, it is counted
  * on the closed header, and it can wait behind a click.
  */
-export function conflictsOpenByDefault(discrepancies: readonly Discrepancy[]): boolean {
-  return discrepancies.some((d) => d.severity === "warning");
+export function conflictsOpenByDefault(_discrepancies: readonly Discrepancy[]): boolean {
+  /*
+   * Everything now opens closed, by product decision.
+   *
+   * This function used to open the panel for a `warning` discrepancy, on the
+   * reasoning that folding away a real ownership conflict hides the one finding
+   * this product exists to surface. That reasoning still holds for HIDING — but
+   * folding is not hiding here, and the difference is `meta`: the closed header
+   * carries "2 to review", so the conflict is announced on a shut panel and the
+   * click reveals detail rather than existence.
+   *
+   * Kept as a function rather than deleted at the call sites. It is the single
+   * place this decision is written down, and the next person to argue that a
+   * conflict should spring open needs to find this comment.
+   */
+  return false;
 }
 
 /**
@@ -226,25 +240,20 @@ export function splitDiscrepancies(discrepancies: readonly Discrepancy[]): {
  * reader cannot know that from the numbers. An `info` note qualifies a count
  * without changing what it counts, so it can sit folded behind its own count.
  */
-export function coverageOpenByDefault(coverage: readonly Discrepancy[]): boolean {
-  return coverage.some((d) => d.severity === "warning");
+export function coverageOpenByDefault(_coverage: readonly Discrepancy[]): boolean {
+  // Closed, like everything else. The header counts what is inside —
+  // "2 affecting totals" — so a reader still learns that the numbers above are
+  // qualified without the panel unfolding itself on arrival.
+  return false;
 }
 
 /**
- * Whether the ownership panel opens itself.
- *
- * "Ownership structure" is only a structure when there is more than one party
- * to it. One owner holding everything with no unresolved conflict and no
- * relationship hints is the "Recorded owners: 1" metric drawn as a single
- * full-width bar — it restates a number the reader already passed. Anything
- * else is the panel doing its job, and opens.
+ * Whether the ownership panel opens itself. It does not — see
+ * `conflictsOpenByDefault` for why every panel now starts closed.
  */
-export function ownershipOpenByDefault(profile: IpProfile): boolean {
-  return (
-    profile.owners.length > 1 ||
-    profile.metrics.ownershipClarityPct < 100 ||
-    profile.entity.relationships.length > 0
-  );
+export function ownershipOpenByDefault(_profile: IpProfile): boolean {
+  // Closed. "5 recorded" on the header is the fact this used to open to show.
+  return false;
 }
 
 /**

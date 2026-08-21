@@ -159,9 +159,18 @@ export function AppShell({
       </a>
 
       {minimal ? (
-        // In normal flow rather than absolutely positioned: an overlaid control
-        // collides with the content at 320px, and this page has to work there.
-        <div className="print-hidden mx-auto flex w-full max-w-6xl justify-end px-4 pt-4 sm:px-6">
+        /*
+          In normal flow rather than absolutely positioned: an overlaid control
+          collides with the content at 320px, and this page has to work there.
+
+          `pb-5` is the separation, and it is not decoration. With only `pt-4`
+          the row was exactly as tall as the avatar, so the avatar's bottom edge
+          and the search field's top edge landed on the same pixel — two
+          circular controls touching at the same right margin, which reads as
+          one overlapping the other rather than as a masthead above a search
+          box.
+        */
+        <div className="print-hidden mx-auto flex w-full max-w-6xl justify-end px-4 pb-5 pt-4 sm:px-6">
           <AccountMenu />
         </div>
       ) : null}

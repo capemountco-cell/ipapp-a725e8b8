@@ -405,15 +405,30 @@ export function DistributionPanel({
    */
   const showJurisdictions = isInformativeBreakdown(profile.jurisdictionFootprint);
 
+  /*
+   * The closed header has to carry the split, because this panel is the only
+   * place pending and inactive appear at all — the headline row shows Active
+   * and nothing else. Folding it without a summary would leave a reader who
+   * sees "246 assets, 49 active" unable to tell whether the other 197 are in
+   * prosecution or dead, which is the most consequential thing about a
+   * portfolio. "154 pending · 41 inactive" on a shut panel answers it.
+   */
+  const statusMeta = profile.statusDistribution
+    .filter((slice) => slice.key !== "active" && slice.count > 0)
+    .map((slice) => `${slice.count} ${slice.label.toLowerCase()}`)
+    .join(" · ");
+
   return (
     <>
-      <Panel className="print-keep">
-        <SectionHeading
-          title="Status"
-          hint="Normalized register status across every canonical asset."
-        />
+      <CollapsiblePanel
+        title="Status"
+        hint="Normalized register status across every canonical asset."
+        meta={statusMeta || undefined}
+        defaultOpen={false}
+        className="print-keep"
+      >
         <Bars slices={profile.statusDistribution} onPick={onPickStatus} />
-      </Panel>
+      </CollapsiblePanel>
 
       <CollapsiblePanel
         title="Other breakdowns"

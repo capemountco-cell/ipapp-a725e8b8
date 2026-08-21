@@ -167,38 +167,60 @@ describe("partitionMetrics", () => {
   });
 });
 
-describe("conflictsOpenByDefault", () => {
-  const d = (severity: "info" | "warning"): Discrepancy => ({
-    id: `d-${severity}`,
-    kind: severity === "warning" ? "ownership" : "coverage",
+describe("panels start closed", () => {
+  /*
+   * Every panel now opens closed, by product decision.
+   *
+   * These functions used to spring a panel open for a real ownership conflict,
+   * an unsearched register, or a multi-party owner structure. The reasoning was
+   * that folding those away hides what matters — and it would, if folding were
+   * hiding. It is not: `CollapsiblePanel` prints `meta` on the shut header, so
+   * "2 to review" and "2 affecting totals" are announced by a closed panel and
+   * the click reveals detail rather than existence.
+   *
+   * The load-bearing half of that bargain is the meta, and it is asserted in
+   * ProfileSections rather than here. What these tests pin is that nothing
+   * opens itself, whatever it holds.
+   */
+  const discrepancy = (severity: "info" | "warning", kind: Discrepancy["kind"]): Discrepancy => ({
+    id: `d-${severity}-${kind}`,
+    kind,
     severity,
     summary: "s",
     detail: "d",
     assetIds: [],
   });
 
-  it("opens itself for a real ownership conflict", () => {
-    // The one finding this product exists to surface. Folding it away to
-    // shorten the page is the presentational version of reporting an
-    // unsearched source as zero.
-    expect(conflictsOpenByDefault([d("warning")])).toBe(true);
-    expect(conflictsOpenByDefault([d("info"), d("warning")])).toBe(true);
-  });
-
-  it("stays folded when there are only coverage notes", () => {
-    // They matter and are counted on the closed header, but they can wait.
-    expect(conflictsOpenByDefault([d("info"), d("info")])).toBe(false);
-  });
-
-  it("stays folded when there is nothing at all", () => {
+  it("keeps source conflicts closed, including a real ownership conflict", () => {
     expect(conflictsOpenByDefault([])).toBe(false);
+    expect(conflictsOpenByDefault([discrepancy("warning", "ownership")])).toBe(false);
+    expect(
+      conflictsOpenByDefault([discrepancy("info", "status"), discrepancy("warning", "ownership")]),
+    ).toBe(false);
   });
 
-  it("keys off severity, never off the count", () => {
-    // A hundred coverage notes are still not a conflict; one conflict is.
-    const many = Array.from({ length: 100 }, () => d("info"));
+  it("keeps coverage limits closed, including an unsearched register", () => {
+    expect(coverageOpenByDefault([])).toBe(false);
+    expect(coverageOpenByDefault([discrepancy("warning", "coverage")])).toBe(false);
+  });
+
+  it("keeps ownership closed, however many parties there are", () => {
+    const base = fixtureProfile();
+    const many: IpProfile = {
+      ...base,
+      owners: Array.from({ length: 5 }, (_, i) => ({ ...base.owners[0]!, id: `o-${i}` })),
+      metrics: { ...base.metrics, ownershipClarityPct: 62 },
+    };
+
+    expect(ownershipOpenByDefault(base)).toBe(false);
+    expect(ownershipOpenByDefault(many)).toBe(false);
+  });
+
+  it("never opens on volume", () => {
+    // A hundred notes is still not a reason to unfold on arrival.
+    const many = Array.from({ length: 100 }, () => discrepancy("warning", "coverage"));
+    expect(coverageOpenByDefault(many)).toBe(false);
     expect(conflictsOpenByDefault(many)).toBe(false);
-    expect(conflictsOpenByDefault([...many, d("warning")])).toBe(true);
   });
 });
 
@@ -230,72 +252,6 @@ describe("splitDiscrepancies", () => {
     const all = [mk("coverage"), mk("coverage"), mk("ownership")];
     const { coverage, conflicts } = splitDiscrepancies(all);
     expect(coverage.length + conflicts.length).toBe(all.length);
-  });
-});
-
-describe("coverageOpenByDefault", () => {
-  const mk = (severity: "info" | "warning"): Discrepancy => ({
-    id: `c-${severity}`,
-    kind: "coverage",
-    severity,
-    summary: "s",
-    detail: "d",
-    assetIds: [],
-  });
-
-  it("opens when a register was not searched or the retrieval was truncated", () => {
-    // Those are the `warning` cases, and they mean the totals above describe
-    // less than the portfolio — which the numbers themselves cannot say.
-    expect(coverageOpenByDefault([mk("warning")])).toBe(true);
-    expect(coverageOpenByDefault([mk("info"), mk("warning")])).toBe(true);
-  });
-
-  it("stays folded for qualifiers that do not change what was counted", () => {
-    expect(coverageOpenByDefault([mk("info"), mk("info")])).toBe(false);
-    expect(coverageOpenByDefault([])).toBe(false);
-  });
-});
-
-describe("ownershipOpenByDefault", () => {
-  const withOwners = (count: number, clarityPct: number, relationships = 0): IpProfile => {
-    const base = fixtureProfile();
-    return {
-      ...base,
-      owners: Array.from({ length: count }, (_, i) => ({
-        ...base.owners[0]!,
-        id: `o-${i}`,
-        name: `Owner ${i}`,
-      })),
-      entity: {
-        ...base.entity,
-        relationships: Array.from({ length: relationships }, () => ({
-          relatedName: "Other Co",
-          kind: "affiliate" as const,
-          note: "n",
-          certainty: "inferred" as const,
-        })),
-      },
-      metrics: { ...base.metrics, ownershipClarityPct: clarityPct },
-    };
-  };
-
-  it("folds when one owner holds everything cleanly", () => {
-    // That is the "Recorded owners: 1" metric drawn as a single full-width bar.
-    expect(ownershipOpenByDefault(withOwners(1, 100))).toBe(false);
-  });
-
-  it("opens as soon as there is more than one party", () => {
-    expect(ownershipOpenByDefault(withOwners(2, 100))).toBe(true);
-  });
-
-  it("opens when clarity is short of 100%, even with one owner", () => {
-    // Sub-100% clarity means at least one asset has an unresolved conflict or
-    // no resolved owner — the panel is the place that shows it.
-    expect(ownershipOpenByDefault(withOwners(1, 97))).toBe(true);
-  });
-
-  it("opens when there are relationship hints to show", () => {
-    expect(ownershipOpenByDefault(withOwners(1, 100, 1))).toBe(true);
   });
 });
 
