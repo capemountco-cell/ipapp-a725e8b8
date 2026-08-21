@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAccount } from "@/hooks/use-account";
 import { useSourceStatus } from "@/hooks/use-ip-data";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "./primitives";
@@ -42,6 +43,42 @@ const navGroups: ReadonlyArray<{ label: string; items: readonly NavItem[] }> = [
 ];
 
 const nav = navGroups.flatMap((group) => group.items);
+
+/**
+ * The account row in the menu.
+ *
+ * Three states, because all three are true at different times and conflating
+ * them misleads: signed in, signed out, and no account service attached at all.
+ * The last is not an error — prop works without one; saved research just stays
+ * in this browser — so it says that rather than offering a sign-in that cannot
+ * succeed.
+ */
+function AccountItem() {
+  const { account, loading, configured } = useAccount();
+
+  if (!configured) {
+    return (
+      <DropdownMenuItem
+        onSelect={() =>
+          toast("Accounts are not configured here", {
+            description:
+              "This deployment has no account service attached, so saved research stays in this browser. Search, research and profiles are unaffected.",
+          })
+        }
+      >
+        Log in or sign up
+      </DropdownMenuItem>
+    );
+  }
+
+  return (
+    <DropdownMenuItem asChild>
+      <Link to="/account">
+        {loading ? "Account" : account ? `Signed in as ${account.username}` : "Log in or sign up"}
+      </Link>
+    </DropdownMenuItem>
+  );
+}
 
 /**
  * The landing page's only chrome.
@@ -83,22 +120,7 @@ function AccountMenu({ onDark = false }: { onDark?: boolean }) {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        {/*
-          There is no account to sign in to — prop has no server-side store and
-          no auth. The item stays, because that is genuinely useful to know
-          before someone saves work they expect to find on another device, but
-          it says so rather than opening a form that cannot do anything.
-        */}
-        <DropdownMenuItem
-          onSelect={() =>
-            toast("Accounts are not built yet", {
-              description:
-                "Saved profiles and share links live in this browser only — nothing is stored on a server, so there is nothing to sign in to.",
-            })
-          }
-        >
-          Log in or sign up
-        </DropdownMenuItem>
+        <AccountItem />
       </DropdownMenuContent>
     </DropdownMenu>
   );

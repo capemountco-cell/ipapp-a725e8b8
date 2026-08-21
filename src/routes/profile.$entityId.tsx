@@ -32,17 +32,11 @@ import {
 import type { AssetFilters, AssetSortKey } from "@/domain/types";
 import { emptyFilters } from "@/domain/types";
 import { useProfile, useRefreshProfile } from "@/hooks/use-ip-data";
+import { useSavedProfiles } from "@/hooks/use-saved-profiles";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
 import { applyFilters, sortAssets } from "@/services/quantify";
-import {
-  createShare,
-  isSaved,
-  listShares,
-  pushRecent,
-  saveProfile,
-  unsaveProfile,
-} from "@/services/store";
+import { createShare, listShares, pushRecent } from "@/services/store";
 
 type Tab = "overview" | "assets";
 
@@ -97,7 +91,8 @@ function ProfilePage() {
   const { data: profile, isPending, isError } = useProfile(entityId);
   const refresh = useRefreshProfile();
 
-  const saved = useStoreSnapshot(() => isSaved(entityId), false);
+  const { isSaved: isProfileSaved, save, unsave, source } = useSavedProfiles();
+  const saved = isProfileSaved(entityId);
   const shares = useStoreSnapshot(listShares, []);
   const shareLink = shares.find((s) => s.entityId === entityId);
 
@@ -150,18 +145,25 @@ function ProfilePage() {
 
   function handleSave() {
     if (saved) {
-      unsaveProfile(entityId);
+      void unsave(entityId);
       toast("Removed from saved profiles");
       return;
     }
-    saveProfile({
+    void save({
       entityId,
       displayName: profile!.entity.displayName,
       savedAt: new Date().toISOString(),
       lastCheckedAt: profile!.lastCheckedAt,
       assetCount: profile!.assets.length,
     });
-    toast.success("Profile saved to this device");
+    // Says where it actually went. "Saved to this device" was a lie once
+    // accounts existed, and the difference is the whole point of signing in.
+    toast.success(
+      source === "account" ? "Saved to your account" : "Saved to this browser",
+      source === "account"
+        ? undefined
+        : { description: "Sign in to carry saved research between devices." },
+    );
   }
 
   async function handleRefresh() {

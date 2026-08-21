@@ -4,9 +4,10 @@ import { AppShell } from "@/components/prop/AppShell";
 import { EmptyState, SectionHeading, SourceDisclosure } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-data";
+import { useSavedProfiles } from "@/hooks/use-saved-profiles";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
-import { listJobs, listRecent, listSaved, unsaveProfile } from "@/services/store";
+import { listJobs, listRecent } from "@/services/store";
 
 export const Route = createFileRoute("/saved")({
   head: () => ({
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/saved")({
 });
 
 function SavedPage() {
-  const saved = useStoreSnapshot(listSaved, []);
+  const { saved, source, unsave } = useSavedProfiles();
   const jobs = useStoreSnapshot(listJobs, []);
   const recent = useStoreSnapshot(listRecent, []);
   const refresh = useRefreshProfile();
@@ -56,7 +57,10 @@ function SavedPage() {
           <h1 className="display text-2xl text-foreground sm:text-3xl">Saved research</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Saved here is a pointer, not a copy: each profile is re-retrieved from the registers
-            when you open it, so a saved entry never goes stale — and never survives this browser.
+            when you open it, so a saved entry never goes stale.{" "}
+            {source === "account"
+              ? "These follow your account."
+              : "These live in this browser — sign in to carry them between devices."}
           </p>
         </div>
       </div>
@@ -116,7 +120,7 @@ function SavedPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => {
-                        unsaveProfile(entry.entityId);
+                        void unsave(entry.entityId);
                         toast("Removed from saved profiles");
                       }}
                     >
