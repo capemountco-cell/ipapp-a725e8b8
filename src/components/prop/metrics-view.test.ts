@@ -16,9 +16,18 @@
  * the other 41 are expired rights.
  */
 import { describe, expect, it } from "vitest";
-import type { IpProfile, Metrics } from "@/domain/types";
+import type { Discrepancy, IpProfile, Metrics } from "@/domain/types";
 import { fixtureProfile } from "@/services/live/__fixtures__/profiles";
-import { PRIMARY_KEYS, metricDefs, partitionMetrics } from "./metrics-view";
+import {
+  PRIMARY_KEYS,
+  conflictsOpenByDefault,
+  coverageOpenByDefault,
+  isInformativeBreakdown,
+  metricDefs,
+  ownershipOpenByDefault,
+  partitionMetrics,
+  splitDiscrepancies,
+} from "./metrics-view";
 
 /** A profile is only ever read for `metrics` and `uncheckedAssetTypes` here. */
 const withMetrics = (patch: Partial<Metrics>): IpProfile => {
@@ -106,5 +115,149 @@ describe("partitionMetrics", () => {
     for (const def of defs) {
       expect(filters.get(def.key)).toEqual(def.filter);
     }
+  });
+});
+
+describe("conflictsOpenByDefault", () => {
+  const d = (severity: "info" | "warning"): Discrepancy => ({
+    id: `d-${severity}`,
+    kind: severity === "warning" ? "ownership" : "coverage",
+    severity,
+    summary: "s",
+    detail: "d",
+    assetIds: [],
+  });
+
+  it("opens itself for a real ownership conflict", () => {
+    // The one finding this product exists to surface. Folding it away to
+    // shorten the page is the presentational version of reporting an
+    // unsearched source as zero.
+    expect(conflictsOpenByDefault([d("warning")])).toBe(true);
+    expect(conflictsOpenByDefault([d("info"), d("warning")])).toBe(true);
+  });
+
+  it("stays folded when there are only coverage notes", () => {
+    // They matter and are counted on the closed header, but they can wait.
+    expect(conflictsOpenByDefault([d("info"), d("info")])).toBe(false);
+  });
+
+  it("stays folded when there is nothing at all", () => {
+    expect(conflictsOpenByDefault([])).toBe(false);
+  });
+
+  it("keys off severity, never off the count", () => {
+    // A hundred coverage notes are still not a conflict; one conflict is.
+    const many = Array.from({ length: 100 }, () => d("info"));
+    expect(conflictsOpenByDefault(many)).toBe(false);
+    expect(conflictsOpenByDefault([...many, d("warning")])).toBe(true);
+  });
+});
+
+describe("splitDiscrepancies", () => {
+  const mk = (kind: Discrepancy["kind"]): Discrepancy => ({
+    id: `d-${kind}`,
+    kind,
+    severity: "info",
+    summary: "s",
+    detail: "d",
+    assetIds: [],
+  });
+
+  it("separates coverage limits from source conflicts", () => {
+    // They are different claims. A coverage note says a number here is a floor;
+    // a conflict says two registers contradict each other about the entity.
+    const { coverage, conflicts } = splitDiscrepancies([
+      mk("coverage"),
+      mk("ownership"),
+      mk("status"),
+      mk("alias"),
+    ]);
+
+    expect(coverage.map((d) => d.kind)).toEqual(["coverage"]);
+    expect(conflicts.map((d) => d.kind)).toEqual(["ownership", "status", "alias"]);
+  });
+
+  it("loses nothing in the split", () => {
+    const all = [mk("coverage"), mk("coverage"), mk("ownership")];
+    const { coverage, conflicts } = splitDiscrepancies(all);
+    expect(coverage.length + conflicts.length).toBe(all.length);
+  });
+});
+
+describe("coverageOpenByDefault", () => {
+  const mk = (severity: "info" | "warning"): Discrepancy => ({
+    id: `c-${severity}`,
+    kind: "coverage",
+    severity,
+    summary: "s",
+    detail: "d",
+    assetIds: [],
+  });
+
+  it("opens when a register was not searched or the retrieval was truncated", () => {
+    // Those are the `warning` cases, and they mean the totals above describe
+    // less than the portfolio — which the numbers themselves cannot say.
+    expect(coverageOpenByDefault([mk("warning")])).toBe(true);
+    expect(coverageOpenByDefault([mk("info"), mk("warning")])).toBe(true);
+  });
+
+  it("stays folded for qualifiers that do not change what was counted", () => {
+    expect(coverageOpenByDefault([mk("info"), mk("info")])).toBe(false);
+    expect(coverageOpenByDefault([])).toBe(false);
+  });
+});
+
+describe("ownershipOpenByDefault", () => {
+  const withOwners = (count: number, clarityPct: number, relationships = 0): IpProfile => {
+    const base = fixtureProfile();
+    return {
+      ...base,
+      owners: Array.from({ length: count }, (_, i) => ({
+        ...base.owners[0]!,
+        id: `o-${i}`,
+        name: `Owner ${i}`,
+      })),
+      entity: {
+        ...base.entity,
+        relationships: Array.from({ length: relationships }, () => ({
+          relatedName: "Other Co",
+          kind: "affiliate" as const,
+          note: "n",
+          certainty: "inferred" as const,
+        })),
+      },
+      metrics: { ...base.metrics, ownershipClarityPct: clarityPct },
+    };
+  };
+
+  it("folds when one owner holds everything cleanly", () => {
+    // That is the "Recorded owners: 1" metric drawn as a single full-width bar.
+    expect(ownershipOpenByDefault(withOwners(1, 100))).toBe(false);
+  });
+
+  it("opens as soon as there is more than one party", () => {
+    expect(ownershipOpenByDefault(withOwners(2, 100))).toBe(true);
+  });
+
+  it("opens when clarity is short of 100%, even with one owner", () => {
+    // Sub-100% clarity means at least one asset has an unresolved conflict or
+    // no resolved owner — the panel is the place that shows it.
+    expect(ownershipOpenByDefault(withOwners(1, 97))).toBe(true);
+  });
+
+  it("opens when there are relationship hints to show", () => {
+    expect(ownershipOpenByDefault(withOwners(1, 100, 1))).toBe(true);
+  });
+});
+
+describe("isInformativeBreakdown", () => {
+  it("rejects a single-category breakdown", () => {
+    // One bar at 100% restates the count above it and says nothing else.
+    expect(isInformativeBreakdown([{ count: 39 }])).toBe(false);
+    expect(isInformativeBreakdown([])).toBe(false);
+  });
+
+  it("accepts a breakdown with something to compare", () => {
+    expect(isInformativeBreakdown([{ count: 24 }, { count: 15 }])).toBe(true);
   });
 });

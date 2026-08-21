@@ -5,6 +5,7 @@ import { AssetCollection } from "@/components/prop/AssetCollection";
 import {
   ActivityPanel,
   ConflictsPanel,
+  CoverageLimitsPanel,
   CoveragePanel,
   DistributionPanel,
   MetricGrid,
@@ -310,26 +311,31 @@ function ProfilePage() {
       </div>
 
       {tab === "overview" ? (
+        /*
+          Ordered by what a reader has to know to read the number above it.
+          The counts come first; what those counts exclude comes second, because
+          several of these notes are the reason a figure here is a floor rather
+          than a total. Then the status split, which is the only breakdown the
+          headline row does not already carry. Everything after is supporting
+          detail and folds.
+        */
         <div className="mt-5 space-y-4">
           <MetricGrid profile={profile} onDrill={drill} />
-          <CoveragePanel profile={profile} />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <OwnershipPanel profile={profile} onPickOwner={(ownerId) => drill({ ownerId })} />
-            <TrendPanel profile={profile} />
-          </div>
+          <CoverageLimitsPanel profile={profile} />
           <DistributionPanel
             profile={profile}
             onPickType={(key) => drill({ type: key as AssetFilters["type"] })}
             onPickStatus={(key) => drill({ status: key as AssetFilters["status"] })}
             onPickJurisdiction={(key) => drill({ jurisdiction: key })}
           />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <ActivityPanel profile={profile} />
-            <ConflictsPanel
-              profile={profile}
-              onShowConflicts={() => drill({ conflicts: "unresolved" })}
-            />
-          </div>
+          <ConflictsPanel
+            profile={profile}
+            onShowConflicts={() => drill({ conflicts: "unresolved" })}
+          />
+          <OwnershipPanel profile={profile} onPickOwner={(ownerId) => drill({ ownerId })} />
+          <TrendPanel profile={profile} />
+          <ActivityPanel profile={profile} />
+          <CoveragePanel profile={profile} />
           <SourcesPanel profile={profile} />
           <div className="print-hidden">
             <Button variant="outline" size="sm" onClick={() => patch({ tab: "assets" })}>
