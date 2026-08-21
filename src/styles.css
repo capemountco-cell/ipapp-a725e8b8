@@ -178,6 +178,30 @@
 }
 
 /*
+ * Native date controls size themselves, and the size they pick is wide.
+ *
+ * A `type="date"` input renders a platform widget whose intrinsic width comes
+ * from the OS, not from anything in this codebase — on iOS it is wide enough to
+ * hold a spelled-out date. Combined with the `min-width: auto` default on grid
+ * and flex items, that widget refuses to shrink and pushes itself out of its
+ * cell and over its neighbour. It is the same trap as a long unbroken string,
+ * except the content is chosen by the platform, so no amount of shorter copy
+ * fixes it.
+ *
+ * Set here rather than per-input: every date field in the app has this problem,
+ * and the one that gets added next will have it too.
+ */
+input[type="date"] {
+  min-width: 0;
+}
+
+/* iOS centres the value inside that oversized widget; left-align it so the
+   field reads like every other input on the row. */
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/*
  * Page titles. A serif against sans body copy is what separates a research
  * document from a dashboard — it says the thing you are reading was composed,
  * not just rendered. Titles only: a serif in a dense table or a metric card
