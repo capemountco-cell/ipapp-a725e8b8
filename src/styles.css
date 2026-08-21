@@ -6,13 +6,30 @@
 
 /*
  * prop — design system
- * Research-terminal restraint: neutral light surfaces, near-black type,
- * a single cool indigo accent, hairline borders, tight radii.
+ * Research-terminal restraint: near-black type, a single restrained indigo
+ * accent, hairline borders, generous spacing.
+ *
+ * The ground is a warm off-white and cards are pure white, so a card is
+ * separated by its own value rather than by a heavy border or shadow. That one
+ * relationship carries most of the surface design: on a near-white ground a
+ * white card is invisible and every panel has to be outlined to read at all.
  */
 
 @theme inline {
   --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /*
+   * Page titles only. No webfont: this project is system-stack by design, and
+   * `ui-serif` resolves to the platform's own text serif — New York on Apple —
+   * which is what gives the reference its editorial weight.
+   */
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
 
   --radius-sm: calc(var(--radius) - 3px);
   --radius-md: calc(var(--radius) - 1px);
@@ -52,26 +69,29 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --shadow-panel: 0 1px 2px oklch(0.2 0.02 265 / 6%);
-  --shadow-lift: 0 8px 24px -12px oklch(0.2 0.02 265 / 18%);
+  --shadow-panel: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);
+  --shadow-lift: 0 10px 30px -14px oklch(0.25 0.02 85 / 22%);
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.994 0.001 265);
-  --foreground: oklch(0.19 0.014 265);
-  --surface: oklch(0.972 0.003 265);
-  --surface-foreground: oklch(0.19 0.014 265);
+  /* 12px. Enough to read as soft, short of the pill-shaped cards the
+     reference login screen uses — those belong to a neumorphic language this
+     product is not in. */
+  --radius: 0.75rem;
+  --background: oklch(0.973 0.004 85);
+  --foreground: oklch(0.2 0.006 85);
+  --surface: oklch(0.955 0.005 85);
+  --surface-foreground: oklch(0.2 0.006 85);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.014 265);
+  --card-foreground: oklch(0.2 0.006 85);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.014 265);
+  --popover-foreground: oklch(0.2 0.006 85);
   --primary: oklch(0.48 0.15 267);
   --primary-foreground: oklch(0.99 0.002 265);
-  --secondary: oklch(0.962 0.004 265);
-  --secondary-foreground: oklch(0.28 0.016 265);
-  --muted: oklch(0.966 0.003 265);
-  --muted-foreground: oklch(0.52 0.014 265);
+  --secondary: oklch(0.945 0.005 85);
+  --secondary-foreground: oklch(0.29 0.008 85);
+  --muted: oklch(0.951 0.005 85);
+  --muted-foreground: oklch(0.505 0.009 85);
   --accent: oklch(0.951 0.017 267);
   --accent-foreground: oklch(0.4 0.14 267);
   --destructive: oklch(0.55 0.19 25);
@@ -80,10 +100,20 @@
   --warning-foreground: oklch(0.29 0.07 65);
   --positive: oklch(0.52 0.09 175);
   --positive-foreground: oklch(0.99 0.002 265);
-  --border: oklch(0.918 0.004 265);
-  --border-strong: oklch(0.86 0.006 265);
-  --input: oklch(0.9 0.005 265);
+  --border: oklch(0.905 0.005 85);
+  --border-strong: oklch(0.845 0.007 85);
+  --input: oklch(0.888 0.006 85);
   --ring: oklch(0.48 0.15 267);
+  /*
+   * The sidebar is dark in both themes. It is the one fixed edge of the app,
+   * and holding it constant is what lets the content beside it stay pale
+   * without the whole screen reading as a blank sheet.
+   */
+  --sidebar: oklch(0.21 0.006 85);
+  --sidebar-foreground: oklch(0.97 0.003 85);
+  --sidebar-muted: oklch(0.7 0.008 85);
+  --sidebar-accent: oklch(0.28 0.008 85);
+  --sidebar-border: oklch(1 0 0 / 12%);
   --chart-1: oklch(0.48 0.15 267);
   --chart-2: oklch(0.62 0.1 240);
   --chart-3: oklch(0.72 0.07 260);
@@ -145,6 +175,18 @@
 @utility num {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+/*
+ * Page titles. A serif against sans body copy is what separates a research
+ * document from a dashboard — it says the thing you are reading was composed,
+ * not just rendered. Titles only: a serif in a dense table or a metric card
+ * reads as decoration.
+ */
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 @utility label-eyebrow {

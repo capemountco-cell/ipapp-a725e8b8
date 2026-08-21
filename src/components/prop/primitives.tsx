@@ -172,10 +172,10 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium capitalize",
-        bucket === "active" && "border-positive/30 bg-positive/10 text-positive",
-        bucket === "pending" && "border-warning/35 bg-warning/10 text-warning-foreground",
-        bucket === "inactive" && "border-border-strong bg-muted text-muted-foreground",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize",
+        bucket === "active" && "border-positive/25 bg-positive/10 text-positive",
+        bucket === "pending" && "border-warning/30 bg-warning/10 text-warning-foreground",
+        bucket === "inactive" && "border-border bg-muted text-muted-foreground",
         // Dashed, not grey: "we could not tell" must not look like "dead".
         bucket === "undetermined" &&
           "border-dashed border-border-strong bg-surface text-foreground",
@@ -216,6 +216,59 @@ export function ConfidencePill({ level, className }: { level: Confidence; classN
     >
       {level} source confidence
     </span>
+  );
+}
+
+/**
+ * A track with one raised selected segment.
+ *
+ * Preferred over an underlined tab row because it reads as a choice between
+ * two views of the same thing rather than as navigation to somewhere else —
+ * which is what switching between an overview and its underlying records is.
+ */
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  className,
+}: {
+  value: T;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  onChange: (value: T) => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border border-border bg-secondary p-1",
+        className,
+      )}
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-sm transition-colors",
+              selected
+                ? "bg-card font-medium text-foreground shadow-panel"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

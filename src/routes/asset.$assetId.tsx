@@ -105,9 +105,7 @@ function AssetPage() {
           <p className="label-eyebrow">
             {asset.type === "trademark" ? "Trademark record" : "Patent record"}
           </p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            {asset.title}
-          </h1>
+          <h1 className="display mt-1 text-2xl text-foreground sm:text-3xl">{asset.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <StatusPill status={asset.status} />
             <ConfidencePill level={asset.confidence} />

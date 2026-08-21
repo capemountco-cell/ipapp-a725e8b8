@@ -53,9 +53,7 @@ function SavedPage() {
     <AppShell>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Saved research
-          </h1>
+          <h1 className="display text-2xl text-foreground sm:text-3xl">Saved research</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Saved here is a pointer, not a copy: each profile is re-retrieved from the registers
             when you open it, so a saved entry never goes stale — and never survives this browser.

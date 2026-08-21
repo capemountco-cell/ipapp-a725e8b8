@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { User } from "lucide-react";
+import { Bookmark, FilePlus2, Search, User, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -11,13 +11,37 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSourceStatus } from "@/hooks/use-ip-data";
+import { cn } from "@/lib/utils";
 import { Wordmark } from "./primitives";
 
-const nav = [
-  { to: "/", label: "Search" },
-  { to: "/saved", label: "Saved" },
-  { to: "/register", label: "Register" },
-] as const;
+/**
+ * Grouped rather than flat: prop does two different jobs, and a three-item row
+ * gave no hint which of them "Register" belongs to.
+ *
+ * `to` is a union of literals rather than `string` so the typed Link keeps
+ * checking these paths against the generated route tree.
+ */
+type NavItem = {
+  to: "/" | "/saved" | "/register";
+  label: string;
+  icon: LucideIcon;
+};
+
+const navGroups: ReadonlyArray<{ label: string; items: readonly NavItem[] }> = [
+  {
+    label: "Research",
+    items: [
+      { to: "/", label: "Search", icon: Search },
+      { to: "/saved", label: "Saved", icon: Bookmark },
+    ],
+  },
+  {
+    label: "Prepare",
+    items: [{ to: "/register", label: "Register a mark", icon: FilePlus2 }],
+  },
+];
+
+const nav = navGroups.flatMap((group) => group.items);
 
 /**
  * The landing page's only chrome.
@@ -26,20 +50,30 @@ const nav = [
  * `/register` is linked from nowhere else in the app, so dropping it here would
  * leave prop's second flow unreachable from the page most people arrive on.
  */
-function AccountMenu() {
+function AccountMenu({ onDark = false }: { onDark?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label="Account and navigation"
-          className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn(
+            "flex w-full items-center gap-2.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+            onDark
+              ? "px-2 py-1.5 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-muted focus-visible:ring-offset-sidebar"
+              : "w-auto hover:opacity-80 focus-visible:ring-ring focus-visible:ring-offset-background",
+          )}
         >
-          <Avatar className="size-9 border border-border">
-            <AvatarFallback className="bg-card text-muted-foreground">
+          <Avatar className={cn("size-9 shrink-0", onDark ? "" : "border border-border")}>
+            <AvatarFallback
+              className={
+                onDark ? "bg-sidebar-accent text-sidebar-muted" : "bg-card text-muted-foreground"
+              }
+            >
               <User className="size-4" aria-hidden />
             </AvatarFallback>
           </Avatar>
+          {onDark ? <span>Account</span> : null}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -103,52 +137,89 @@ export function AppShell({
         <div className="print-hidden mx-auto flex w-full max-w-6xl justify-end px-4 pt-4 sm:px-6">
           <AccountMenu />
         </div>
+      ) : null}
+
+      {minimal ? (
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
+          {children}
+        </main>
       ) : (
-        <header className="print-hidden sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <Link to="/" className="flex items-center gap-2 rounded-sm">
-              <Wordmark className="text-lg" />
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">
-                IP research &amp; quantification
-              </span>
+        <div className="flex flex-1 flex-col lg:flex-row">
+          {/*
+            The sidebar is desktop-only. Below `lg` it becomes a slim bar with
+            the same destinations inside the account menu — a drawer would be
+            more chrome to open before reaching a screen that is mostly one
+            scrolling column anyway.
+          */}
+          {/*
+            `self-start` + a fixed height are both required: a flex child
+            stretches to the row's full height by default, and a sticky element
+            as tall as its scroll container has nowhere to stick — the nav would
+            scroll away on every long profile.
+          */}
+          <aside
+            className="print-hidden sticky top-0 hidden h-svh w-60 shrink-0 flex-col self-start overflow-y-auto bg-sidebar px-3 py-4 text-sidebar-foreground lg:flex"
+            aria-label="Main"
+          >
+            <Link to="/" className="mb-7 flex items-center gap-2 rounded-sm px-2">
+              <Wordmark className="text-xl text-sidebar-foreground" />
             </Link>
-            <nav className="flex items-center gap-0.5" aria-label="Main">
-              {nav.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  activeOptions={{ exact: item.to === "/" }}
-                  className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  activeProps={{ className: "bg-secondary text-foreground font-medium" }}
-                >
-                  {item.label}
-                </Link>
+
+            <nav className="flex flex-1 flex-col gap-6">
+              {navGroups.map((group) => (
+                <div key={group.label}>
+                  <p className="label-eyebrow px-2 pb-1.5 text-sidebar-muted">{group.label}</p>
+                  <ul className="space-y-0.5">
+                    {group.items.map((item) => (
+                      <li key={item.to}>
+                        <Link
+                          to={item.to}
+                          activeOptions={{ exact: item.to === "/" }}
+                          className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                          activeProps={{
+                            className: "bg-sidebar-accent text-sidebar-foreground font-medium",
+                          }}
+                        >
+                          <item.icon className="size-4 shrink-0" aria-hidden />
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </nav>
-          </div>
-        </header>
-      )}
 
-      <main
-        id="main"
-        className={
-          minimal
-            ? "mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6"
-            : "mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8"
-        }
-      >
-        {children}
-      </main>
+            <div className="mt-4 border-t border-sidebar-border pt-3">
+              <AccountMenu onDark />
+            </div>
+          </aside>
 
-      {minimal ? null : (
-        <footer className="border-t border-border bg-surface/50">
-          <div className="mx-auto w-full max-w-6xl px-4 py-5 text-xs leading-relaxed text-muted-foreground sm:px-6">
-            <Wordmark className="text-xs" /> ·{" "}
-            {patentsLive
-              ? "Every record comes from a live register — US trademarks through a third-party index of the USPTO register, US patents and their recorded assignments from the USPTO Open Data Portal. Non-US registers are not searched, so their absence is a coverage gap rather than a finding. Register data may lag the register itself, and nothing here is legal advice."
-              : "Every record comes from a live register. US trademarks are searched; US patents are not, because no USPTO patent key is configured — so a patent count of zero means not checked. Non-US registers are not searched either. Nothing here is legal advice."}
+          <header className="print-hidden sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-border bg-background/85 px-4 backdrop-blur sm:px-6 lg:hidden">
+            <Link to="/" className="flex items-center gap-2 rounded-sm">
+              <Wordmark className="text-lg" />
+            </Link>
+            <AccountMenu />
+          </header>
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <main
+              id="main"
+              className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8"
+            >
+              {children}
+            </main>
+
+            <footer className="border-t border-border">
+              <div className="mx-auto w-full max-w-5xl px-4 py-5 text-xs leading-relaxed text-muted-foreground sm:px-6">
+                <Wordmark className="text-xs" /> ·{" "}
+                {patentsLive
+                  ? "Every record comes from a live register — US trademarks through a third-party index of the USPTO register, US patents and their recorded assignments from the USPTO Open Data Portal. Non-US registers are not searched, so their absence is a coverage gap rather than a finding. Register data may lag the register itself, and nothing here is legal advice."
+                  : "Every record comes from a live register. US trademarks are searched; US patents are not, because no USPTO patent key is configured — so a patent count of zero means not checked. Non-US registers are not searched either. Nothing here is legal advice."}
+              </div>
+            </footer>
           </div>
-        </footer>
+        </div>
       )}
     </div>
   );

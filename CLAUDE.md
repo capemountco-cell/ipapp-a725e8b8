@@ -288,9 +288,21 @@ implying a live government search ran when it did not.
 
 ## Design
 
-A premium financial-research terminal simplified for a normal customer. Neutral
-light surfaces, near-black text, one restrained indigo accent, hairline borders,
-tight radii, generous spacing, tabular numerals for figures.
+A premium financial-research terminal simplified for a normal customer.
+Near-black text, one restrained indigo accent, hairline borders, generous
+spacing, tabular numerals for figures.
+
+**The ground is a warm off-white and cards are pure white.** A card is separated
+by its own value, not by a heavy border or shadow — that single relationship
+carries most of the surface design, and it is why panels can stay quiet. On a
+near-white ground a white card is invisible and every panel has to be outlined
+to read at all, which is what the interface used to do.
+
+Radius is 12px (`--radius: 0.75rem`): soft, but short of the pill-shaped cards
+of a neumorphic kit. Recurring patterns: a **segmented pill control** for
+switching between views of the same thing, **rounded status chips**, grouped
+cards under an eyebrow label, and a left sidebar for navigation on interior
+routes — the landing page deliberately has none.
 
 Avoid: game or cartoon styling, neon, glassmorphism, heavy gradients, excessive
 green, oversized rounded cards, decorative dashboard clutter, AI sparkle effects.
@@ -298,6 +310,14 @@ green, oversized rounded cards, decorative dashboard clutter, AI sparkle effects
 Support 320px through large desktop. Semantic headings, labelled form controls,
 visible focus, keyboard navigation, and loading / empty / error / completion
 states everywhere. Reduced motion is honoured globally in `styles.css`.
+
+Two layout traps this codebase has already hit twice — see
+`scripts/layout-guards.test.ts`:
+
+- A grid or flex item defaults to `min-width: auto` and will not shrink below
+  its content, so one long string widens the page. `min-w-0` opts out.
+- A flex item that _may_ shrink to zero will do that rather than force its
+  sibling to wrap. Give it a `basis-*` when it must keep a usable width.
 
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
