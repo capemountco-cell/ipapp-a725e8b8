@@ -10,10 +10,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { AssetFilters, DistributionSlice, IpProfile } from "@/domain/types";
+import type { AssetFilters, Discrepancy, DistributionSlice, IpProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import type { MetricDef } from "./metrics-view";
-import { conflictsOpenByDefault, metricDefs, partitionMetrics } from "./metrics-view";
+import {
+  conflictsOpenByDefault,
+  coverageOpenByDefault,
+  isInformativeBreakdown,
+  metricDefs,
+  ownershipOpenByDefault,
+  partitionMetrics,
+  splitDiscrepancies,
+} from "./metrics-view";
 import { CollapsiblePanel, Panel, SectionHeading } from "./primitives";
 
 function MetricCard({
@@ -232,6 +240,7 @@ export function OwnershipPanel({
       title="Ownership structure"
       hint="Owner strings as recorded. Recorded ownership is not a determination of title."
       meta={`${profile.owners.length} recorded`}
+      defaultOpen={ownershipOpenByDefault(profile)}
     >
       <Bars slices={profile.ownerBreakdown} onPick={onPickOwner} />
 
@@ -372,24 +381,56 @@ export function DistributionPanel({
   onPickStatus?: ((key: string) => void) | undefined;
   onPickJurisdiction?: ((key: string) => void) | undefined;
 }) {
+  /*
+   * Only the status split survives as its own panel, and it is deliberately the
+   * one that leads.
+   *
+   * The headline row already carries Active. Pending and inactive appear
+   * nowhere else above the fold, so a reader who sees "39 assets, 21 active"
+   * cannot tell whether the other 18 are in prosecution or dead — which is the
+   * single most consequential thing about a portfolio.
+   *
+   * Asset type is the exception in the other direction: its two bars are the
+   * Trademarks and Patents cards restated, so it folds. A jurisdiction
+   * breakdown with one entry is one bar at 100%, which restates the
+   * "Jurisdictions" metric and is dropped rather than folded.
+   */
+  const showJurisdictions = isInformativeBreakdown(profile.jurisdictionFootprint);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <>
       <Panel className="print-keep">
-        <SectionHeading title="Asset type" hint="Share of canonical assets by type." />
-        <Bars slices={profile.typeDistribution} onPick={onPickType} />
-      </Panel>
-      <Panel className="print-keep">
-        <SectionHeading title="Status" hint="Normalized register status." />
+        <SectionHeading
+          title="Status"
+          hint="Normalized register status across every canonical asset."
+        />
         <Bars slices={profile.statusDistribution} onPick={onPickStatus} />
       </Panel>
-      <Panel className="print-keep sm:col-span-2 lg:col-span-1">
-        <SectionHeading
-          title="Jurisdictional footprint"
-          hint="Records by normalized jurisdiction."
-        />
-        <Bars slices={profile.jurisdictionFootprint} onPick={onPickJurisdiction} />
-      </Panel>
-    </div>
+
+      <CollapsiblePanel
+        title="Other breakdowns"
+        hint={
+          showJurisdictions
+            ? "Composition by asset type and jurisdiction."
+            : "Composition by asset type."
+        }
+        meta={showJurisdictions ? "type · jurisdiction" : "type"}
+        defaultOpen={false}
+      >
+        <div className={cn("grid gap-6", showJurisdictions && "sm:grid-cols-2")}>
+          <div>
+            <p className="label-eyebrow pb-2">Asset type</p>
+            <Bars slices={profile.typeDistribution} onPick={onPickType} />
+          </div>
+          {showJurisdictions ? (
+            <div>
+              <p className="label-eyebrow pb-2">Jurisdiction</p>
+              <Bars slices={profile.jurisdictionFootprint} onPick={onPickJurisdiction} />
+            </div>
+          ) : null}
+        </div>
+      </CollapsiblePanel>
+    </>
   );
 }
 
@@ -433,6 +474,86 @@ export function ActivityPanel({ profile }: { profile: IpProfile }) {
   );
 }
 
+/** Coverage limits and source conflicts render identically; only the framing differs. */
+function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: IpProfile }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((d) => (
+        <li key={d.id} className="rounded-md border border-border bg-surface/60 p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]",
+                d.severity === "warning"
+                  ? "bg-destructive/10 text-destructive"
+                  : "bg-secondary text-muted-foreground",
+              )}
+            >
+              {d.kind}
+            </span>
+            <p className="text-sm font-medium text-foreground">{d.summary}</p>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{d.detail}</p>
+          {/* Portfolio-level notes carry no asset ids — nothing to link. */}
+          <div className={cn("mt-2 flex flex-wrap gap-1.5", !d.assetIds.length && "hidden")}>
+            {d.assetIds.map((id) => {
+              const asset = profile.assets.find((a) => a.id === id);
+              if (!asset) return null;
+              return (
+                <Link
+                  key={id}
+                  to="/asset/$assetId"
+                  params={{ assetId: id }}
+                  search={{ from: profile.entity.id }}
+                  className="rounded border border-border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:border-primary/40 hover:text-primary"
+                >
+                  {asset.title}
+                </Link>
+              );
+            })}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * What the counts above do not include.
+ *
+ * Promoted to sit directly under the headline numbers, because that is what it
+ * qualifies. These notes are the reason a figure on this screen can be a floor
+ * rather than a total — "the trademark count is a floor rather than a
+ * guaranteed total", "totals describe the retrieved set only" — and they spent
+ * this product's life so far ninth on the page under a heading that said
+ * "conflicts", which is a different claim entirely.
+ */
+export function CoverageLimitsPanel({ profile }: { profile: IpProfile }) {
+  const { coverage } = splitDiscrepancies(profile.discrepancies);
+  if (coverage.length === 0) return null;
+
+  const warnings = coverage.filter((d) => d.severity === "warning").length;
+
+  return (
+    <CollapsiblePanel
+      title="What these counts do not include"
+      hint="Limits of the retrieval itself. A gap here is missing coverage, not a finding about the entity."
+      meta={
+        warnings > 0
+          ? `${warnings} affecting totals`
+          : `${coverage.length} limit${coverage.length === 1 ? "" : "s"}`
+      }
+      defaultOpen={coverageOpenByDefault(coverage)}
+    >
+      <DiscrepancyList items={coverage} profile={profile} />
+    </CollapsiblePanel>
+  );
+}
+
+/**
+ * Registers contradicting each other — a different claim from a coverage gap,
+ * and the only one that is a finding about the entity rather than about prop.
+ */
 export function ConflictsPanel({
   profile,
   onShowConflicts,
@@ -440,82 +561,28 @@ export function ConflictsPanel({
   profile: IpProfile;
   onShowConflicts?: (() => void) | undefined;
 }) {
-  if (profile.discrepancies.length === 0) {
+  const { conflicts } = splitDiscrepancies(profile.discrepancies);
+
+  if (conflicts.length === 0) {
     return (
-      <CollapsiblePanel
-        title="Unresolved ownership and source conflicts"
-        meta="none found"
-        defaultOpen={false}
-      >
+      <CollapsiblePanel title="Source conflicts" meta="none found" defaultOpen={false}>
         <p className="text-sm text-muted-foreground">
-          No source discrepancies found across the retrieved records.
+          No register contradicts another across the retrieved records.
         </p>
       </CollapsiblePanel>
     );
   }
 
-  /*
-   * This is the one panel that decides its own default.
-   *
-   * A `warning` is a real conflict — two registers asserting different owners
-   * for one right. Everything else here is a coverage note, which matters but
-   * can wait behind a click. Folding away a genuine conflict to shorten the
-   * page would hide the single finding this product exists to surface, so a
-   * warning forces the panel open and the count says so on the header either
-   * way.
-   */
-  const warnings = profile.discrepancies.filter((d) => d.severity === "warning").length;
-  const open = conflictsOpenByDefault(profile.discrepancies);
+  const warnings = conflicts.filter((d) => d.severity === "warning").length;
 
   return (
     <CollapsiblePanel
-      title="Unresolved ownership and source conflicts"
+      title="Source conflicts"
       hint="Stated as recorded. prop does not resolve them or score legal risk."
-      meta={
-        warnings > 0
-          ? `${warnings} to review`
-          : `${profile.discrepancies.length} coverage note${profile.discrepancies.length === 1 ? "" : "s"}`
-      }
-      defaultOpen={open}
+      meta={warnings > 0 ? `${warnings} to review` : `${conflicts.length} noted`}
+      defaultOpen={conflictsOpenByDefault(conflicts)}
     >
-      <ul className="space-y-3">
-        {profile.discrepancies.map((d) => (
-          <li key={d.id} className="rounded-md border border-border bg-surface/60 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]",
-                  d.severity === "warning"
-                    ? "bg-destructive/10 text-destructive"
-                    : "bg-secondary text-muted-foreground",
-                )}
-              >
-                {d.kind}
-              </span>
-              <p className="text-sm font-medium text-foreground">{d.summary}</p>
-            </div>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{d.detail}</p>
-            {/* Portfolio-level notes carry no asset ids — nothing to link. */}
-            <div className={cn("mt-2 flex flex-wrap gap-1.5", !d.assetIds.length && "hidden")}>
-              {d.assetIds.map((id) => {
-                const asset = profile.assets.find((a) => a.id === id);
-                if (!asset) return null;
-                return (
-                  <Link
-                    key={id}
-                    to="/asset/$assetId"
-                    params={{ assetId: id }}
-                    search={{ from: profile.entity.id }}
-                    className="rounded border border-border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:border-primary/40 hover:text-primary"
-                  >
-                    {asset.title}
-                  </Link>
-                );
-              })}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <DiscrepancyList items={conflicts} profile={profile} />
       {/*
         Moved out of the header: the header is now the disclosure button, and a
         button cannot be nested inside another button.

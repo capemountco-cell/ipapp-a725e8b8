@@ -3,6 +3,7 @@ import { AppShell } from "@/components/prop/AppShell";
 import {
   ActivityPanel,
   ConflictsPanel,
+  CoverageLimitsPanel,
   CoveragePanel,
   DistributionPanel,
   MetricGrid,
@@ -124,17 +125,15 @@ function SharePage() {
       />
 
       <div className="mt-5 space-y-4">
+        {/* Same order as the owner's view — see the note in profile.$entityId.tsx. */}
         <MetricGrid profile={profile} />
-        <CoveragePanel profile={profile} />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <OwnershipPanel profile={profile} />
-          <TrendPanel profile={profile} />
-        </div>
+        <CoverageLimitsPanel profile={profile} />
         <DistributionPanel profile={profile} />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ActivityPanel profile={profile} />
-          <ConflictsPanel profile={profile} />
-        </div>
+        <ConflictsPanel profile={profile} />
+        <OwnershipPanel profile={profile} />
+        <TrendPanel profile={profile} />
+        <ActivityPanel profile={profile} />
+        <CoveragePanel profile={profile} />
         <SourcesPanel profile={profile} />
 
         <Panel>

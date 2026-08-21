@@ -170,3 +170,60 @@ export function partitionMetrics(defs: MetricDef[]): {
 export function conflictsOpenByDefault(discrepancies: readonly Discrepancy[]): boolean {
   return discrepancies.some((d) => d.severity === "warning");
 }
+
+/**
+ * Coverage limits and source conflicts are different claims, and the domain
+ * already models them as different `kind`s. Rendering them in one list under a
+ * heading that says "conflicts" buries the more consequential half: a coverage
+ * note does not say two registers disagree, it says a number on this screen is
+ * a floor rather than a total.
+ */
+export function splitDiscrepancies(discrepancies: readonly Discrepancy[]): {
+  coverage: Discrepancy[];
+  conflicts: Discrepancy[];
+} {
+  return {
+    coverage: discrepancies.filter((d) => d.kind === "coverage"),
+    conflicts: discrepancies.filter((d) => d.kind !== "coverage"),
+  };
+}
+
+/**
+ * Whether the coverage panel opens itself.
+ *
+ * A `warning` here means a register was not searched at all, or the retrieval
+ * was truncated — the totals above it describe less than the portfolio and the
+ * reader cannot know that from the numbers. An `info` note qualifies a count
+ * without changing what it counts, so it can sit folded behind its own count.
+ */
+export function coverageOpenByDefault(coverage: readonly Discrepancy[]): boolean {
+  return coverage.some((d) => d.severity === "warning");
+}
+
+/**
+ * Whether the ownership panel opens itself.
+ *
+ * "Ownership structure" is only a structure when there is more than one party
+ * to it. One owner holding everything with no unresolved conflict and no
+ * relationship hints is the "Recorded owners: 1" metric drawn as a single
+ * full-width bar — it restates a number the reader already passed. Anything
+ * else is the panel doing its job, and opens.
+ */
+export function ownershipOpenByDefault(profile: IpProfile): boolean {
+  return (
+    profile.owners.length > 1 ||
+    profile.metrics.ownershipClarityPct < 100 ||
+    profile.entity.relationships.length > 0
+  );
+}
+
+/**
+ * A ranked breakdown of one category is not a breakdown.
+ *
+ * A single-jurisdiction portfolio renders one bar at 100%, which carries no
+ * information the "Jurisdictions" metric did not already give. The same holds
+ * for any distribution reduced to one slice.
+ */
+export function isInformativeBreakdown(slices: readonly { count: number }[]): boolean {
+  return slices.length > 1;
+}
