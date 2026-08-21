@@ -100,4 +100,36 @@ describe("mobile layout guards", () => {
     const styles = read("src/styles.css");
     expect(styles).toMatch(/input\[type="date"\]\s*{[^}]*min-width:\s*0/);
   });
+
+  /*
+   * Folding is only deferral while the shut header still says what is inside.
+   *
+   * Every panel on the profile now starts closed. That is safe because
+   * `CollapsiblePanel` prints `meta` on the closed header — "2 affecting
+   * totals", "154 pending · 41 inactive", "5 recorded" — so a reader learns
+   * that the numbers above are qualified without opening anything. A panel that
+   * folds with NO meta is the one shape this must never take: it removes the
+   * fact and the notice of the fact together.
+   */
+  it("gives every collapsed profile panel a meta on its shut header", () => {
+    const source = read("src/components/prop/ProfileSections.tsx");
+    const panels = source.split("<CollapsiblePanel").slice(1);
+
+    expect(panels.length, "collapsible panels on the profile").toBeGreaterThanOrEqual(6);
+    for (const panel of panels) {
+      const props = panel.slice(0, panel.indexOf(">"));
+      const title = props.match(/title="([^"]*)"/)?.[1] ?? "(untitled)";
+      expect(props, `"${title}" folds away with nothing on its closed header`).toMatch(/meta=/);
+    }
+  });
+
+  it("keeps the status split legible while the panel is shut", () => {
+    // Status is the only place pending and inactive appear at all — the
+    // headline row carries Active and nothing else. Folding it without the
+    // split would leave "246 assets, 49 active" with no way to tell whether the
+    // other 197 are in prosecution or dead.
+    const source = read("src/components/prop/ProfileSections.tsx");
+    expect(source).toContain("statusMeta");
+    expect(source).toMatch(/slice\.key !== "active"/);
+  });
 });

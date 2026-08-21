@@ -299,11 +299,6 @@ function ProfilePage() {
             </Link>
           </p>
         ) : null}
-
-        <ResearchDisclaimer
-          provenance={profile.provenance}
-          className="mt-3 max-w-3xl border-t border-border pt-3"
-        />
       </header>
 
       <div className="print-hidden mt-5 flex justify-center sm:justify-start">
@@ -367,6 +362,23 @@ function ProfilePage() {
           />
         </div>
       )}
+
+      {/*
+        The standing disclaimer, at the foot of the page rather than under the
+        action buttons.
+
+        It is four lines of legal text, and above the fold it was the first
+        thing between the entity name and the numbers the reader came for — on
+        every visit, on a screen where four lines is most of the viewport. It
+        loses nothing down here: provenance is still counted from the records
+        rather than asserted, the compressed form sits in the footer on every
+        screen, and a disclosure that gets scrolled past is worth less than one
+        placed where a reader lands after reading.
+      */}
+      <ResearchDisclaimer
+        provenance={profile.provenance}
+        className="mt-8 max-w-3xl border-t border-border pt-4"
+      />
     </AppShell>
   );
 }
