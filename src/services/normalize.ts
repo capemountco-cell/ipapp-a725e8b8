@@ -126,6 +126,64 @@ export function resolveStatus(
   return "unknown";
 }
 
+/* ---------- status events ---------- */
+
+/**
+ * What a dated event on a record's history MEANS, for the reader.
+ *
+ * Distinct from `AssetStatus`, which answers "is this right alive right now".
+ * A history is a sequence of milestones, and the two most common ones are not
+ * states at all: a filing is an entry into the register, and a grant is the
+ * moment the right issued. Colouring a filing the same amber as an office
+ * action says the application is stuck when it has only just begun.
+ */
+export type StatusEventTone = "granted" | "filed" | "pending" | "terminal" | "neutral";
+
+/**
+ * The one distinction `normalizeStatus` cannot draw.
+ *
+ * A filing is a milestone, not a state, and `STATUS_RULES` correctly buckets
+ * `\bFILED\b` as `pending` — a filed application IS pending. But on a timeline
+ * that paints the first line of every history the same amber as a suspension,
+ * which reads as an application already in difficulty on the day it was lodged.
+ */
+const FILING_MILESTONE = /\bFILED\b|\bNEW APPLICATION\b|\bAPPLICATION RECEIVED\b|\bDOCKETED\b/;
+
+const TONE_FOR_BUCKET: Record<StatusBucket, StatusEventTone> = {
+  active: "granted",
+  pending: "pending",
+  inactive: "terminal",
+  // Never coloured. An event prop could not read is a dated line to render
+  // plainly, not one to paint with a meaning nobody published.
+  undetermined: "neutral",
+};
+
+/**
+ * Tone for one status-event line.
+ *
+ * Deliberately NOT a second keyword table. It reads `resolvedStatus` when the
+ * source published a status code, and otherwise routes the wording through
+ * `normalizeStatus` — the same table, already pinned against the register's
+ * real vocabulary by `uspto-status-vocabulary.test.ts`. A parallel table would
+ * drift from that one, and the drift would show up as a colour contradicting
+ * the status chip beside it.
+ *
+ * The filing check runs first and on the wording alone, because a filing is a
+ * milestone that no `AssetStatus` value distinguishes.
+ */
+export function statusEventTone(event: {
+  code: string;
+  description?: string | undefined;
+  resolvedStatus?: AssetStatus | undefined;
+}): StatusEventTone {
+  const flat = flattenStatus([event.code, event.description].filter(Boolean).join(" "));
+  if (!flat) return "neutral";
+  if (FILING_MILESTONE.test(flat)) return "filed";
+
+  const status = event.resolvedStatus ?? normalizeStatus(flat);
+  return TONE_FOR_BUCKET[bucketForStatus(status)];
+}
+
 /* ---------- owner names ---------- */
 
 /**

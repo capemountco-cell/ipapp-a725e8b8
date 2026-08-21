@@ -335,7 +335,7 @@ export function AssetCollection({
                   to="/asset/$assetId"
                   params={{ assetId: asset.id }}
                   search={{ from: fromEntityId }}
-                  className="block rounded-lg border border-border bg-card p-4 shadow-panel transition-colors hover:border-border-strong"
+                  className="spring-snappy block rounded-lg border border-border bg-card p-4 shadow-panel transition-[border-color,transform] hover:border-border-strong active:scale-[0.99]"
                 >
                   {/*
                     Title on its own row. Given a status chip to compete with it

@@ -111,6 +111,9 @@ function statusEventsFor(records: SourceRecord[]): StatusEvent[] {
           record.assetType === "patent"
             ? "Patent issued by the examining authority."
             : "Mark entered on the register.",
+        // Not inferred from the wording — this event is synthesized from a
+        // registration date, which is the register stating the right issued.
+        resolvedStatus: record.assetType === "patent" ? "granted" : "registered",
       });
     }
 
@@ -121,6 +124,10 @@ function statusEventsFor(records: SourceRecord[]): StatusEvent[] {
         at: record.statusChangedOn,
         code: record.nativeStatus,
         description: `Status change recorded by ${record.register}.`,
+        // Carried, never re-derived. An adapter whose source publishes a status
+        // CODE resolved it once already; reading `nativeStatus` again would
+        // hand a keyword matcher wording built to defeat it.
+        resolvedStatus: record.resolvedStatus,
       });
     }
   }

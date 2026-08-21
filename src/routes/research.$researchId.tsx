@@ -8,12 +8,12 @@ import {
   Panel,
   SectionHeading,
 } from "@/components/prop/primitives";
+import { ResearchProgress } from "@/components/prop/ResearchProgress";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import type { ResearchStep } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
-import { hydrateJob, progressPct } from "@/services/research";
+import { hydrateJob } from "@/services/research";
 import { listJobs } from "@/services/store";
 
 export const Route = createFileRoute("/research/$researchId")({
@@ -91,8 +91,6 @@ function ResearchPage() {
     );
   }
 
-  const pct = progressPct(job);
-
   return (
     <AppShell>
       <BackLink to="/" label="New search" />
@@ -120,44 +118,7 @@ function ResearchPage() {
         band above every job said it once, in advance, about steps the reader
         had not reached yet.
       */}
-      <Panel className="mt-5">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-foreground">
-              {job.state === "done"
-                ? "Research complete"
-                : job.state === "needs-attention"
-                  ? "Needs attention"
-                  : "Researching…"}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Retrieval runs on the server, against the registers directly.
-            </p>
-          </div>
-          <span className="num text-2xl font-semibold text-foreground">{pct}%</span>
-        </div>
-        <Progress value={pct} className="mt-3 h-1.5" aria-label="Research progress" />
-
-        {job.state === "done" ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to="/profile/$entityId" params={{ entityId: job.entityId }}>
-                View IP profile
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/">Research something else</Link>
-            </Button>
-          </div>
-        ) : isError ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={() => void refetch()}>Retry retrieval</Button>
-            <Button asChild variant="outline">
-              <Link to="/">Research something else</Link>
-            </Button>
-          </div>
-        ) : null}
-      </Panel>
+      <ResearchProgress job={job} isError={isError} onRetry={() => void refetch()} />
 
       <Panel className="mt-4">
         <SectionHeading title="Activity" hint="Structured job events, in execution order." />
@@ -182,9 +143,15 @@ function ResearchPage() {
                 className="relative"
                 aria-current={step.state === "running" ? "step" : undefined}
               >
+                {/*
+                  The marker springs as a step settles. `transition-[colors,transform]`
+                  rather than `transition-all`: animating every property means
+                  animating the border-radius and width too, which on a circle
+                  reads as a wobble rather than a state change.
+                */}
                 <span
                   aria-hidden
-                  className={`absolute -left-7 top-0.5 flex size-[19px] items-center justify-center rounded-full border bg-background ${stepMarker[step.state]}`}
+                  className={`spring-snappy absolute -left-7 top-0.5 flex size-[19px] items-center justify-center rounded-full border bg-background transition-[color,background-color,border-color,transform] ${stepMarker[step.state]} ${done ? "scale-100" : "scale-95"}`}
                 >
                   {done ? (
                     <Check className="size-3" strokeWidth={3} />
@@ -199,15 +166,15 @@ function ResearchPage() {
                   <p
                     className={
                       done
-                        ? "text-sm text-muted-foreground line-through decoration-border-strong"
-                        : "text-sm font-medium text-foreground"
+                        ? "spring text-sm text-muted-foreground line-through decoration-border-strong transition-colors"
+                        : "spring text-sm font-medium text-foreground transition-colors"
                     }
                   >
                     {step.label}
                   </p>
                   {done ? null : (
                     <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${stateStyles[step.state]}`}
+                      className={`spring-snappy shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors ${stateStyles[step.state]}`}
                     >
                       {stateLabel[step.state]}
                     </span>

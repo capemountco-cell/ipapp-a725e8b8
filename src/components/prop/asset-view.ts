@@ -7,6 +7,7 @@
  * while crowding out the thing that does.
  */
 import type { AssetStatus, Confidence, IpAsset, SourceProvenance } from "@/domain/types";
+import type { StatusEventTone } from "@/services/normalize";
 
 const TYPE_LABEL: Record<IpAsset["type"], string> = {
   trademark: "Trademark",
@@ -61,6 +62,51 @@ export const CONFIDENCE_BASELINE = "Medium source confidence unless a record say
 export function isNotableProvenance(provenance: SourceProvenance): boolean {
   return provenance.mode !== "live";
 }
+
+/**
+ * How each tone of status event is drawn.
+ *
+ * The tones come from `normalize.ts` — this is only the paint. Four of the five
+ * carry colour and the fifth deliberately does not: an event prop could not
+ * read gets the plain treatment rather than a colour that would assert a
+ * meaning nobody published.
+ *
+ * Green is spent on one thing only, the moment the right issued. That is the
+ * single most consequential line in any history, and it stays legible precisely
+ * because nothing else on the screen competes for the colour.
+ */
+export const EVENT_TONE_STYLE: Record<
+  StatusEventTone,
+  { dot: string; label: string; rail: string }
+> = {
+  granted: {
+    dot: "bg-positive ring-positive/20",
+    label: "text-positive",
+    rail: "bg-positive/30",
+  },
+  // The filing. A milestone, not a state — black on grey, the way the rest of
+  // the record reads, because nothing is wrong and nothing has been won yet.
+  filed: {
+    dot: "bg-foreground ring-foreground/15",
+    label: "text-foreground",
+    rail: "bg-border-strong",
+  },
+  pending: {
+    dot: "bg-warning ring-warning/20",
+    label: "text-warning-foreground",
+    rail: "bg-warning/30",
+  },
+  terminal: {
+    dot: "bg-destructive ring-destructive/20",
+    label: "text-destructive",
+    rail: "bg-destructive/30",
+  },
+  neutral: {
+    dot: "bg-border-strong ring-border",
+    label: "text-muted-foreground",
+    rail: "bg-border",
+  },
+};
 
 /**
  * A status the register published but prop could not map.

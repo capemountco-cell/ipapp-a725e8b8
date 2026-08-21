@@ -168,13 +168,27 @@ export function hydrateJob(
 }
 
 /**
+ * Steps that will not change again, and the total.
+ *
  * A `not-checked` step counts as settled: the job is not waiting on it and
  * never will be. Leaving it out would park a finished job below 100%.
+ *
+ * This is the honest measure of a running job, and it is a coarse one. The
+ * retrieval is a single server request that reports no milestones, so while it
+ * is in flight every step it covers is `running` at once — the count moves from
+ * "1 of 8" to "8 of 8" with nothing in between. That is why the progress bar is
+ * indeterminate until the request resolves: there is no intermediate figure to
+ * show, and a percentage that drifted upward on a timer would be invented.
  */
-export function progressPct(job: ResearchJob): number {
+export function stepProgress(job: ResearchJob): { settled: number; total: number } {
   const settled = job.steps.filter(
     (s) => s.state === "complete" || s.state === "partial" || s.state === "not-checked",
   ).length;
+  return { settled, total: SPEC.length };
+}
+
+export function progressPct(job: ResearchJob): number {
+  const { settled, total } = stepProgress(job);
   const running = job.steps.some((s) => s.state === "running") ? 0.5 : 0;
-  return Math.min(100, Math.round(((settled + running) / SPEC.length) * 100));
+  return Math.min(100, Math.round(((settled + running) / total) * 100));
 }

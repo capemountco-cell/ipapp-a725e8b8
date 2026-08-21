@@ -47,8 +47,8 @@ function MetricCard({
         // 8px lower than their neighbours and the headline numbers did not line
         // up across the row. Flex column anchors content to the top in both the
         // button and div cases.
-        "print-keep group flex flex-col rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
-        clickable && "hover:border-primary/40 hover:bg-accent/40",
+        "print-keep spring-snappy group flex flex-col rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-[border-color,background-color,transform]",
+        clickable && "hover:border-primary/40 hover:bg-accent/40 active:scale-[0.985]",
         metric.notChecked && "border-dashed bg-surface/60",
         size === "lead" && "sm:p-4",
       )}
@@ -180,7 +180,7 @@ function Bars({
               </div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface">
                 <div
-                  className="h-full rounded-full bg-primary/70 transition-all group-hover:bg-primary"
+                  className="spring h-full rounded-full bg-primary/70 transition-[width,background-color] group-hover:bg-primary"
                   style={{ width: `${(slice.count / max) * 100}%` }}
                 />
               </div>
