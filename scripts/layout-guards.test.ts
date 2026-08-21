@@ -65,4 +65,39 @@ describe("mobile layout guards", () => {
 
     expect(offenders, offenders.join("\n")).toEqual([]);
   });
+
+  /*
+   * The advanced-search filters, which hit this trap through a control whose
+   * content width the platform picks.
+   *
+   * A native `type="date"` widget is as wide as the OS decides, so no shorter
+   * copy or narrower font fixes it — combined with `min-width: auto` it pushed
+   * out of its grid cell and rendered on top of the field beside it.
+   */
+  it("gives every advanced-search filter cell min-w-0", () => {
+    const source = read("src/components/prop/AdvancedSearch.tsx");
+    const filters = source.slice(source.indexOf('mode === "marks" ?'));
+    const cells = filters.match(/className="(?:block )?min-w-0"/g) ?? [];
+
+    expect(cells.length, "filter cells opting out of min-width:auto").toBeGreaterThanOrEqual(5);
+  });
+
+  it("lets both date inputs shrink inside the range pair", () => {
+    // Comments stripped first: this file explains the trap in prose, and the
+    // prose contains the very string the match is looking for.
+    const source = read("src/components/prop/AdvancedSearch.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+    const dates = source.match(/type="date"[\s\S]{0,260}?className="[^"]*"/g) ?? [];
+
+    expect(dates, "both ends of the filed-between range").toHaveLength(2);
+    for (const input of dates) {
+      expect(input, "a date input that cannot shrink overlaps its neighbour").toContain("min-w-0");
+    }
+  });
+
+  it("clears the platform minimum on every date input, app-wide", () => {
+    // Per-component classes cannot reach the native widget's own intrinsic
+    // width; this is the rule that does.
+    const styles = read("src/styles.css");
+    expect(styles).toMatch(/input\[type="date"\]\s*{[^}]*min-width:\s*0/);
+  });
 });

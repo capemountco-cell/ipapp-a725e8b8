@@ -271,18 +271,33 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                 className="mt-1 h-10"
               />
             </label>
+            {/*
+              The count appears once there is something to count.
+              On an empty field it read "0 will be searched", which beside a
+              greyed-out placeholder looks exactly like the parser failing to
+              see the example text sitting in the box. Nothing was wrong — but
+              a line that reads as a bug is a bug.
+            */}
             <p className="mt-1 text-xs text-muted-foreground">
-              Separate with commas — up to {MAX_MARKS_PER_SEARCH}.{" "}
-              <span className="num">{parsed.marks.length}</span> will be searched
-              {parsed.dropped > 0 ? (
-                <span className="text-warning-foreground">
+              Separate with commas — up to {MAX_MARKS_PER_SEARCH}.
+              {query.trim() === "" ? null : (
+                <>
                   {" "}
-                  · <span className="num">{parsed.dropped}</span> over the limit
-                </span>
-              ) : null}
-              {mode === "serials" && parsed.marks.length === 0 && query.trim() !== "" ? (
-                <span className="text-warning-foreground"> · a serial number is 7 or 8 digits</span>
-              ) : null}
+                  <span className="num">{parsed.marks.length}</span> will be searched
+                  {parsed.dropped > 0 ? (
+                    <span className="text-warning-foreground">
+                      {" "}
+                      · <span className="num">{parsed.dropped}</span> over the limit
+                    </span>
+                  ) : null}
+                  {mode === "serials" && parsed.marks.length === 0 ? (
+                    <span className="text-warning-foreground">
+                      {" "}
+                      · a serial number is 7 or 8 digits
+                    </span>
+                  ) : null}
+                </>
+              )}
             </p>
 
             {/*
@@ -291,80 +306,111 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
               do nothing is worse than not offering them.
             */}
             {mode === "marks" ? (
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <label className="block">
-                  <span className="label-eyebrow">Status</span>
-                  <Select value={status} onValueChange={setStatus}>
-                    <SelectTrigger className="mt-1 h-9 w-full text-sm [&>span]:min-w-0 [&>span]:truncate">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {STATUS_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </label>
+              /*
+                Two rows rather than one six-cell grid.
 
-                <label className="block">
-                  <span className="label-eyebrow">Nice class</span>
-                  <Input
-                    value={niceClass}
-                    onChange={(e) => setNiceClass(e.target.value)}
-                    placeholder="025"
-                    inputMode="numeric"
-                    className="mt-1 h-9"
-                  />
-                </label>
+                The first row is the three single-value cuts. The second pairs
+                the two dates into ONE control — they are two ends of a range
+                and a reader sets them together, so splitting them across a grid
+                left "Filed from" beside an unrelated field and "Filed to"
+                orphaned on the next row.
 
-                <label className="block">
-                  <span className="label-eyebrow">Owner country</span>
-                  <Input
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    placeholder="US"
-                    maxLength={2}
-                    className="mt-1 h-9 uppercase"
-                  />
-                </label>
+                `min-w-0` on every cell is load-bearing, not tidiness. A grid
+                item defaults to `min-width: auto` and refuses to shrink below
+                its content, and a native `type="date"` carries a wide intrinsic
+                width on iOS — so the date cells pushed past the card edge and
+                overlapped their neighbours. This is the trap in CLAUDE.md
+                § Design, hit by a control whose content width is set by the
+                platform rather than by anything in this file.
+              */
+              <div className="mt-4 space-y-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <label className="block min-w-0">
+                    <span className="label-eyebrow">Status</span>
+                    <Select value={status} onValueChange={setStatus}>
+                      <SelectTrigger className="mt-1 h-9 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATUS_OPTIONS.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </label>
 
-                <label className="block">
-                  <span className="label-eyebrow">Filed from</span>
-                  <Input
-                    type="date"
-                    value={from}
-                    onChange={(e) => setFrom(e.target.value)}
-                    className="mt-1 h-9"
-                  />
-                </label>
+                  <label className="block min-w-0">
+                    <span className="label-eyebrow">Nice class</span>
+                    <Input
+                      value={niceClass}
+                      onChange={(e) => setNiceClass(e.target.value)}
+                      placeholder="025"
+                      inputMode="numeric"
+                      className="mt-1 h-9 w-full min-w-0"
+                    />
+                  </label>
 
-                <label className="block">
-                  <span className="label-eyebrow">Filed to</span>
-                  <Input
-                    type="date"
-                    value={to}
-                    onChange={(e) => setTo(e.target.value)}
-                    className="mt-1 h-9"
-                  />
-                </label>
+                  <label className="block min-w-0">
+                    <span className="label-eyebrow">Owner country</span>
+                    <Input
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      placeholder="US"
+                      maxLength={2}
+                      className="mt-1 h-9 w-full min-w-0 uppercase"
+                    />
+                  </label>
+                </div>
 
-                <label className="block">
-                  <span className="label-eyebrow">Sort</span>
-                  <Select value={sort} onValueChange={setSort}>
-                    <SelectTrigger className="mt-1 h-9 w-full text-sm [&>span]:min-w-0 [&>span]:truncate">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SORT_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {/*
+                    A range, so it reads as one control with one label. Not a
+                    <label> element: it governs two inputs, and a label may only
+                    point at one — each date carries its own `aria-label`
+                    instead, which is what a screen reader needs to tell the
+                    two ends apart.
+                  */}
+                  <div className="min-w-0">
+                    <span className="label-eyebrow">Filed between</span>
+                    <div className="mt-1 flex items-center gap-2">
+                      <Input
+                        type="date"
+                        aria-label="Filed on or after"
+                        value={from}
+                        onChange={(e) => setFrom(e.target.value)}
+                        className="h-9 w-full min-w-0 flex-1"
+                      />
+                      <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
+                        –
+                      </span>
+                      <Input
+                        type="date"
+                        aria-label="Filed on or before"
+                        value={to}
+                        onChange={(e) => setTo(e.target.value)}
+                        className="h-9 w-full min-w-0 flex-1"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="block min-w-0">
+                    <span className="label-eyebrow">Sort</span>
+                    <Select value={sort} onValueChange={setSort}>
+                      <SelectTrigger className="mt-1 h-9 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SORT_OPTIONS.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </label>
+                </div>
               </div>
             ) : (
               <p className="mt-4 rounded-md border border-border bg-surface/60 p-3 text-xs leading-relaxed text-muted-foreground">
