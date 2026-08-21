@@ -36,8 +36,8 @@ import {
   TRADEMARK_LIMITS,
   fetchTrademarkPortfolio,
   resolveTrademarkOwners,
-} from "./tm-vendor.server";
-import type { TrademarkPortfolio } from "./tm-vendor.server";
+} from "./markbase.server";
+import type { TrademarkPortfolio } from "./markbase.server";
 import {
   fetchApplicantPortfolio,
   fetchAssignments,

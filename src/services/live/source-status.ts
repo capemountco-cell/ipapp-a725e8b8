@@ -11,6 +11,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
+import type { AdvancedFilters, MarkSuggestion } from "./markbase";
 
 /**
  * What each source can and cannot reach, stated wherever a screen would
@@ -20,6 +21,8 @@ import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 export const SOURCE_NOTES = {
   trademarks:
     "US trademarks are searched through a third-party index of the USPTO register, because USPTO publishes no owner-name trademark search of its own. Each mark links to TSDR for verification, and completeness depends on that index — the count is a floor, not a guaranteed total.",
+  trademarkIndexOpenTier:
+    "That index is running without a key, which caps a page at 10 records and the month at 1,000 requests. A large portfolio is therefore retrieved in part: what is shown is a sample of the owner's marks, not the portfolio.",
   international:
     "EUIPO, UKIPO and WIPO are not connected. Only US records are searched, so cross-border counterparts are invisible here rather than absent.",
   entities:
@@ -33,6 +36,8 @@ export interface SourceStatus {
   entityResolution: boolean;
   /** Trademark discovery through the third-party index. True with no key. */
   trademarkIndex: boolean;
+  /** Whether that index is keyed. False means the reduced open tier. */
+  trademarkIndexKeyed: boolean;
   /**
    * What each source can and cannot reach. Surfaced so the
    * limitation is visible in the product, not buried in a README.
@@ -49,6 +54,7 @@ export const UNCONFIGURED_STATUS: SourceStatus = {
   usptoTrademarkStatus: false,
   entityResolution: false,
   trademarkIndex: false,
+  trademarkIndexKeyed: false,
   notes: ["Source availability could not be checked."],
 };
 
@@ -58,6 +64,7 @@ export interface SourceCapabilityFlags {
   usptoTrademarkStatus: boolean;
   entityResolution: boolean;
   trademarkIndex: boolean;
+  trademarkIndexKeyed: boolean;
 }
 
 /**
@@ -77,6 +84,9 @@ export function sourceNotes(caps: SourceCapabilityFlags): string[] {
       : "USPTO patent search is not configured, so no patent records can be retrieved. A patent count of zero means not checked, not none.",
   );
   notes.push(SOURCE_NOTES.trademarks);
+  // Only when it applies. On a keyed plan this line would describe a limit the
+  // deployment does not have, which is its own kind of misreport.
+  if (!caps.trademarkIndexKeyed) notes.push(SOURCE_NOTES.trademarkIndexOpenTier);
   notes.push(SOURCE_NOTES.international);
   notes.push(SOURCE_NOTES.entities);
 
@@ -93,24 +103,32 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
       usptoTrademarkStatus: caps.usptoTrademarkStatus,
       entityResolution: caps.entityResolution,
       trademarkIndex: caps.trademarkIndex,
+      trademarkIndexKeyed: caps.trademarkIndexKeyed,
       notes: sourceNotes(caps),
     };
   },
 );
 
 /**
- * Live applicant candidates from the USPTO register.
+ * Live candidates from the US registers.
  *
- * Returns an empty list rather than throwing when USPTO is unconfigured or
- * unreachable. There is nothing to fall back to, so the caller renders the
- * "nothing matched" panel, which states that only US registers were searched
- * rather than implying the entity holds no IP.
+ * NOT gated on the patent key. Entity resolution spans both registers and the
+ * trademark index answers without a credential, so a deployment with no patent
+ * key can still resolve a company — through the marks it owns. Requiring
+ * patents here returned an empty candidate list on every search, which reads as
+ * "no such company" when the truth is that half the resolution was switched
+ * off. `resolveLiveCandidates` already degrades per register.
+ *
+ * Returns an empty list rather than throwing when a source is unreachable.
+ * There is nothing to fall back to, so the caller renders the "nothing matched"
+ * panel, which states that only US registers were searched rather than
+ * implying the entity holds no IP.
  */
 export const searchLiveCandidates = createServerFn({ method: "GET" })
   .inputValidator((query: string) => query)
   .handler(async ({ data: query }): Promise<Candidate[]> => {
-    const { capabilities } = await import("./credentials.server");
-    if (!capabilities().usptoPatents) return [];
+    const { hasAnyLiveSource } = await import("./credentials.server");
+    if (!hasAnyLiveSource()) return [];
 
     try {
       const { resolveLiveCandidates } = await import("./live-source.server");
@@ -121,15 +139,157 @@ export const searchLiveCandidates = createServerFn({ method: "GET" })
     }
   });
 
-/** A full profile for a live applicant entity, or null when unavailable. */
+/**
+ * A full profile for a live entity, or null when unavailable.
+ *
+ * Same reasoning as the candidate search: a trademark-only profile is a real
+ * profile, and the patents it does not have are reported as `not-checked`
+ * rather than as zero. Refusing to build one because a patent key is missing
+ * discards the trademark records that were successfully retrieved.
+ */
 export const getLiveProfile = createServerFn({ method: "GET" })
   .inputValidator((entityId: string) => entityId)
   .handler(async ({ data: entityId }): Promise<IpProfile | null> => {
-    const { capabilities } = await import("./credentials.server");
-    if (!capabilities().usptoPatents) return null;
+    const { hasAnyLiveSource } = await import("./credentials.server");
+    if (!hasAnyLiveSource()) return null;
 
     const { buildLiveProfile } = await import("./live-source.server");
     return (await buildLiveProfile(entityId)) ?? null;
+  });
+
+/* ---------- advanced trademark search ---------- */
+
+/**
+ * Typeahead for the search box.
+ *
+ * Debounced by the caller, aborted on every keystroke that supersedes it. An
+ * empty list on failure rather than an error: a suggestion list that cannot
+ * load must never block the search the user is already typing.
+ */
+export const suggestMarkNames = createServerFn({ method: "GET" })
+  .inputValidator((query: string) => query)
+  .handler(async ({ data: query }): Promise<MarkSuggestion[]> => {
+    try {
+      const { suggestMarks } = await import("./markbase.server");
+      return await suggestMarks(query);
+    } catch (error) {
+      console.error("mark suggest failed", error);
+      return [];
+    }
+  });
+
+/** One row of an advanced search: the query, what it matched, and the caveats. */
+export interface AdvancedSearchRow {
+  query: string;
+  assets: IpAsset[];
+  /** What the index reports for this query. Saturates — see `saturated`. */
+  totalMatched: number;
+  /** True when `totalMatched` is the index ceiling, so it means "at least". */
+  saturated: boolean;
+  /** Set when this one query failed while the others succeeded. */
+  error?: string | undefined;
+}
+
+export interface AdvancedSearchOutcome {
+  rows: AdvancedSearchRow[];
+  /** Marks beyond the per-search ceiling, dropped and counted. */
+  dropped: number;
+  /** Serials the index holds no record for, in serial mode. */
+  notFound: string[];
+  /** Serials not looked up at all, because the fallback path caps lower. */
+  notChecked: string[];
+  /** True when a serial lookup used the index's real batch endpoint. */
+  batched: boolean;
+}
+
+export interface AdvancedSearchInput {
+  /** Raw text from the box. Commas separate marks or serial numbers. */
+  query: string;
+  mode: "marks" | "serials";
+  filters: AdvancedFilters;
+  perMark: number;
+}
+
+const EMPTY_OUTCOME: AdvancedSearchOutcome = {
+  rows: [],
+  dropped: 0,
+  notFound: [],
+  notChecked: [],
+  batched: false,
+};
+
+/**
+ * Several marks, or several serial numbers, in one submission.
+ *
+ * The two modes are genuinely different operations and are not interchangeable.
+ * Mark mode is one `/search` per mark, because searching by mark TEXT has no
+ * batch form at any plan. Serial mode uses the index's real batch endpoint
+ * where the plan allows it and degrades to individual lookups where it does
+ * not — reporting which path ran, and what it could not reach.
+ */
+export const runAdvancedSearch = createServerFn({ method: "POST" })
+  .inputValidator((input: AdvancedSearchInput) => input)
+  .handler(async ({ data: input }): Promise<AdvancedSearchOutcome> => {
+    const retrievedAt = new Date().toISOString();
+
+    try {
+      const { parseMarkList, parseSerialList } = await import("./markbase");
+      const { lookupSerials, searchMarks } = await import("./markbase.server");
+      const { canonicalize } = await import("../canonicalize");
+      const assetsOf = (records: Parameters<typeof canonicalize>[0]["sourceRecords"]) =>
+        canonicalize({ sourceRecords: records, owners: [], assignments: [] }).assets;
+
+      if (input.mode === "serials") {
+        const { marks: serials, dropped } = parseSerialList(input.query);
+        if (serials.length === 0) return { ...EMPTY_OUTCOME, dropped };
+
+        const result = await lookupSerials(serials, retrievedAt);
+        return {
+          // One row per serial, so a result stays tied to the number that asked
+          // for it — a flat list of marks cannot be reconciled against a
+          // fifty-line input.
+          rows: serials
+            .filter((serial) => !result.notChecked.includes(serial))
+            .map((serial) => {
+              const records = result.records.filter((r) => r.applicationNumber === serial);
+              return {
+                query: serial,
+                assets: assetsOf(records),
+                totalMatched: records.length,
+                saturated: false,
+              };
+            }),
+          dropped,
+          notFound: result.notFound,
+          notChecked: result.notChecked,
+          batched: result.batched,
+        };
+      }
+
+      const { marks, dropped } = parseMarkList(input.query);
+      if (marks.length === 0) return { ...EMPTY_OUTCOME, dropped };
+
+      const results = await searchMarks(marks, input.filters, retrievedAt, {
+        limit: input.perMark,
+      });
+
+      return {
+        rows: results.map((result) => ({
+          query: result.query,
+          assets: assetsOf(result.records),
+          totalMatched: result.totalMatched,
+          saturated: result.saturated,
+          error: result.error,
+        })),
+        dropped,
+        notFound: [],
+        notChecked: [],
+        batched: false,
+      };
+    } catch (error) {
+      console.error("advanced search failed", error);
+      return EMPTY_OUTCOME;
+    }
   });
 
 /**
@@ -144,7 +304,7 @@ export const searchSimilarMarks = createServerFn({ method: "GET" })
   .inputValidator((mark: string) => mark)
   .handler(async ({ data: mark }): Promise<IpAsset[]> => {
     try {
-      const { searchMarkText } = await import("./tm-vendor.server");
+      const { searchMarkText } = await import("./markbase.server");
       const { canonicalize } = await import("../canonicalize");
 
       const records = await searchMarkText(mark, new Date().toISOString());

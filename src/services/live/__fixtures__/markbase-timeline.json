@@ -1,0 +1,9 @@
+{
+  "serial_number": "90792662",
+  "word_mark": "NIKE",
+  "events": [
+    { "date": "2021-04-10", "label": "First use in commerce", "type": "first_use" },
+    { "date": "2021-06-24", "label": "Filed", "type": "filing" },
+    { "date": "2022-10-11", "label": "Current status (602)", "type": "status" }
+  ]
+}

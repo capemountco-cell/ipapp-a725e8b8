@@ -51,8 +51,8 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   uspto-patents.ts          PURE mappers — importable anywhere, no I/O.
   uspto-patents.server.ts   The requests. Caps live in `LIMITS`.
   live-source.server.ts     Assembles a live IpProfile through the same pipeline.
-  tm-vendor.ts              PURE trademark-index mappers.
-  tm-vendor.server.ts       Trademark requests: by owner, by mark text.
+  markbase.ts               PURE trademark-index mappers.
+  markbase.server.ts        Trademark requests: owner, mark, suggest, serial.
   tm-status-codes.ts        USPTO's numeric status codes -> normalized status.
   live-candidates.ts        Merges patent + trademark owners onto one entity.
   source-status.ts          Server functions. Returns booleans, never a credential.
@@ -214,7 +214,7 @@ Token` means it does not.
   the register's own counts.
 - **Trademarks: implemented through a third-party index**, because USPTO
   publishes nothing that turns an owner name into a portfolio — TSDR retrieves a
-  mark BY NUMBER only. `tm-vendor.ts` maps the index; `tm-status-codes.ts`
+  mark BY NUMBER only. `markbase.ts` maps the index; `tm-status-codes.ts`
   resolves status. Two rules there are load-bearing:
   - **Status resolves from the numeric code, never from its wording.** USPTO's
     own text sends the `normalize.ts` keyword rules wrong: "Fourth
@@ -232,6 +232,42 @@ Token` means it does not.
     live registrations containing no word that says so. Skipping this reported
     66% of a real portfolio as status-undetermined. Any adapter whose source
     publishes a status CODE must set it.
+
+### Markbase, specifically
+
+The index is Markbase — 14.2M USPTO trademark records, refreshed daily. Five
+things about it are load-bearing and none is documented by the vendor; each was
+established by probing the live API.
+
+- **`total_hits` saturates at 1000 and is NOT a total.** Both `/search` and
+  `/owner` report exactly 1000 for any result set at least that large: "Nike,
+  Inc." reports 1000 while its own status facets sum to 6122. `isSaturated`
+  marks it and `ownerRecordTotal` recovers the true figure from `by_status`.
+  Never sum `by_class` for a record count — a mark in three classes appears
+  three times there, which is why Nike's class facets total 7692.
+- **The tier clamps the page size.** `limit` is documented up to 100; the open
+  tier returns 10 rows however large a limit is sent. So the real page size is
+  LEARNED from the first response — assuming the requested one makes page 1 look
+  short, which reads as "no more records" and retrieves 10 of an owner's 402.
+- **`x-api-key` is the header the index validates.** A bogus value there answers
+  `401 {"error":"invalid API key"}`; the same value on `Authorization`,
+  `api-key` or `X-Markbase-Key` is ignored and the request silently falls back
+  to the open tier. A key on the wrong header therefore looks like it worked.
+- **`POST /trademark/batch` is gated behind the Scale plan** and answers
+  `{"error":"batch lookups require the Scale plan"}` below it. It takes serial
+  NUMBERS, never mark text — searching by mark has no batch form at any plan, so
+  a multi-mark search is one request per mark. `lookupSerials` degrades to
+  individual lookups and reports which path ran and what it skipped.
+- **`/clearance` returns a `risk` label and prop drops it.** A vendor's
+  three-bucket verdict on whether a mark is safe to file is a legal-risk score,
+  which § Out of scope forbids. The similarity figure and the matched records
+  survive, because both are things a reader can inspect.
+
+There is **no image or design-code search**, here or anywhere public. Markbase
+returns `design_search_codes` on a record but accepts no parameter to query by
+one, and `smcronin/uspto-cli` downloads a mark's drawing rather than searching
+by it. Do not build a reverse-image feature on either — nothing behind it works.
+
 - **Entity resolution spans both registers.** `live-candidates.ts` merges patent
   applicants and trademark owners onto one owner key, so a company in both is
   ONE candidate. Trademark owners are found by owner name AND by mark text —

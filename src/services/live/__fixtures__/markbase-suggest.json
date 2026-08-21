@@ -1,0 +1,66 @@
+{
+  "query": "halcy",
+  "suggestions": [
+    {
+      "serial_number": "99894164",
+      "word_mark": "HALCY",
+      "owner_name": "Huzhou Huiyu Technology Co., Ltd.",
+      "status_code": "630",
+      "_formatted": {
+        "serial_number": "99894164",
+        "word_mark": "<em>HALCY</em>",
+        "owner_name": "Huzhou Huiyu Technology Co., Ltd.",
+        "status_code": "630"
+      }
+    },
+    {
+      "serial_number": "99608072",
+      "word_mark": "HALCYRIS",
+      "owner_name": "Bozhou Yuanlai E-commerce Co., Ltd",
+      "status_code": "700",
+      "_formatted": {
+        "serial_number": "99608072",
+        "word_mark": "<em>HALCY</em>RIS",
+        "owner_name": "Bozhou Yuanlai E-commerce Co., Ltd",
+        "status_code": "700"
+      }
+    },
+    {
+      "serial_number": "88014220",
+      "word_mark": "HALCYON SALSA",
+      "owner_name": "Halcyon Brands, LLC",
+      "status_code": "700",
+      "_formatted": {
+        "serial_number": "88014220",
+        "word_mark": "<em>HALCY</em>ON SALSA",
+        "owner_name": "Halcyon Brands, LLC",
+        "status_code": "700"
+      }
+    },
+    {
+      "serial_number": "87788666",
+      "word_mark": "HALCYON SALSA SO GOOD YOU EAT IT WITH A SPOON",
+      "owner_name": "Halcyon Brands, LLC",
+      "status_code": "602",
+      "_formatted": {
+        "serial_number": "87788666",
+        "word_mark": "<em>HALCY</em>ON SALSA SO GOOD YOU EAT IT WITH A SPOON",
+        "owner_name": "Halcyon Brands, LLC",
+        "status_code": "602"
+      }
+    },
+    {
+      "serial_number": "85951886",
+      "word_mark": "HALCYON VAPORS",
+      "owner_name": "WOODSIDE HOLDINGS, LLC",
+      "status_code": "710",
+      "_formatted": {
+        "serial_number": "85951886",
+        "word_mark": "<em>HALCY</em>ON VAPORS",
+        "owner_name": "WOODSIDE HOLDINGS, LLC",
+        "status_code": "710"
+      }
+    }
+  ],
+  "processing_time_ms": 61
+}

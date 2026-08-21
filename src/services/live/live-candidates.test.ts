@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { mergeOwnerGroups, toLiveCandidates } from "./live-candidates";
-import type { TrademarkOwnerGroup } from "./tm-vendor";
-import { groupTrademarkOwners } from "./tm-vendor";
+import type { TrademarkOwnerGroup } from "./markbase";
+import { groupTrademarkOwners } from "./markbase";
 import type { ApplicantGroup } from "./uspto-patents";
 import { isLiveEntityId } from "./uspto-patents";
 import { normalizeOwnerName } from "../normalize";
@@ -98,10 +98,14 @@ describe("merging candidates across registers", () => {
     // Searching "Halcyon" hits the owner "Halcyon Tech, Inc." AND the mark
     // "HALCYON" it owns. Counting that serial twice would inflate the card.
     const rows = [
-      { serial_number: "97194516", mark: "HALCYON", owner_name: "Halcyon Tech, Inc." },
-      { serial_number: "99339282", mark: "RANSOMWARE DEFEATED", owner_name: "Halcyon Tech, Inc." },
+      { serial_number: "97194516", word_mark: "HALCYON", owner_name: "Halcyon Tech, Inc." },
+      {
+        serial_number: "99339282",
+        word_mark: "RANSOMWARE DEFEATED",
+        owner_name: "Halcyon Tech, Inc.",
+      },
     ];
-    const groups = groupTrademarkOwners({ results: rows });
+    const groups = groupTrademarkOwners({ hits: rows });
 
     expect(groups).toHaveLength(1);
     expect(groups[0]!.marks).toBe(2);
@@ -109,9 +113,9 @@ describe("merging candidates across registers", () => {
 
   it("ignores rows with no serial number when counting owners", () => {
     const groups = groupTrademarkOwners({
-      results: [
-        { serial_number: "1", mark: "A", owner_name: "Real Co" },
-        { mark: "B", owner_name: "Real Co" },
+      hits: [
+        { serial_number: "1", word_mark: "A", owner_name: "Real Co" },
+        { word_mark: "B", owner_name: "Real Co" },
       ],
     });
     expect(groups[0]!.marks).toBe(1);

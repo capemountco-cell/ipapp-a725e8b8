@@ -39,9 +39,17 @@ export interface SourceCapabilities {
   entityResolution: boolean;
   /**
    * Trademark discovery through a third-party USPTO index. True even with no
-   * key, because the default index is open — a key only swaps the provider.
+   * key, because the index answers on an open tier — a key raises its limits.
    */
   trademarkIndex: boolean;
+  /**
+   * Whether that index is running on a key rather than the open tier. Reported
+   * because the difference is visible in the results: the open tier caps a page
+   * at 10 records and the month at 1,000 requests, so a large portfolio is
+   * retrieved less completely. A capped retrieval is a coverage gap, and
+   * coverage gaps are stated rather than absorbed.
+   */
+  trademarkIndexKeyed: boolean;
 }
 
 export function capabilities(): SourceCapabilities {
@@ -50,6 +58,7 @@ export function capabilities(): SourceCapabilities {
     usptoTrademarkStatus: !!env("USPTO_TSDR_API_KEY"),
     entityResolution: !!env("DATAFORSEO_LOGIN") && !!env("DATAFORSEO_PASSWORD"),
     trademarkIndex: true,
+    trademarkIndexKeyed: !!env("MARKBASE_API_KEY"),
   };
 }
 
@@ -99,19 +108,30 @@ export function dataForSeoHeaders(): Record<string, string> | undefined {
 /* ---------- trademark index ---------- */
 
 /**
- * Third-party USPTO trademark index, used because USPTO publishes no
+ * Markbase, the USPTO trademark index prop searches, because USPTO publishes no
  * owner-name trademark search of its own.
  *
- * Both settings are optional: the default index needs no credential, so
- * trademark coverage works out of the box. Set `TRADEMARK_API_KEY` to swap in
- * a paid index without any code change.
+ * The key is OPTIONAL and raises limits rather than unlocking the API: without
+ * one the index answers on its open tier — verified at 30 requests a minute,
+ * 1,000 a month, 10 results a page — and with one it answers on whatever plan
+ * the key carries. So trademark coverage works out of the box and gets deeper
+ * when a key is present, which is why `trademarkIndex` is unconditionally true
+ * while `trademarkIndexKeyed` reports the difference.
+ *
+ * `x-api-key` is the header the index actually validates. Verified by probing:
+ * a bogus value there answers `401 {"error":"invalid API key"}`, while the same
+ * value sent as `Authorization`, `api-key` or `X-Markbase-Key` is ignored and
+ * the request silently falls back to the open tier. Sending the key on the
+ * wrong header would therefore look like it worked and quietly cost the
+ * coverage the key was bought for. `http.server.ts` already lists `x-api-key`
+ * among the headers it redacts from errors.
  */
-export function trademarkIndexHeaders(): Record<string, string> | undefined {
-  const key = env("TRADEMARK_API_KEY");
-  return key ? { Authorization: `Bearer ${key}` } : undefined;
+export function markbaseHeaders(): Record<string, string> | undefined {
+  const key = env("MARKBASE_API_KEY");
+  return key ? { "x-api-key": key } : undefined;
 }
 
-export const trademarkIndexBaseUrl = (): string | undefined => env("TRADEMARK_API_BASE_URL");
+export const markbaseBaseUrl = (): string => env("MARKBASE_BASE_URL") ?? "https://api.markbase.co";
 
 /** DataForSEO origin. The sandbox returns fixed data and costs nothing. */
 export const dataForSeoBaseUrl = (): string =>
