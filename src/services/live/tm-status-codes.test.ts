@@ -63,6 +63,37 @@ describe("trademark status codes", () => {
     }
   });
 
+  /*
+   * The withdrawal block, 689–694, is the worst trap in the whole table and it
+   * shipped unmapped: 692 fell into the gap between the publication range
+   * (…687) and the registration range (700…), so a real prosecution event
+   * surfaced on screen as "not recognised".
+   *
+   * Every one of these pulls an application BACK into prosecution — out of
+   * allowance, out of publication, out of registration. The right is alive. Two
+   * of them contain a word that says the opposite.
+   */
+  it("keeps the 689–694 withdrawals in prosecution rather than killing them", () => {
+    for (const code of ["689", "690", "692", "693", "694"]) {
+      const resolved = resolveTrademarkStatusCode(code);
+      expect(resolved.unrecognised, `code ${code}`).toBe(false);
+      expect(bucketForStatus(resolved.status), `code ${code}`).toBe("pending");
+    }
+  });
+
+  it("would have reported the withdrawals as dead rights without the code table", () => {
+    // Prove the trap: "Withdrawn from publication" hits the WITHDRAWN rule and
+    // "Notice of Allowance-Cancelled" hits the CANCELLED rule, and both of
+    // those are terminal — so the keyword path buries a live application.
+    for (const code of ["690", "692", "694"]) {
+      const resolved = resolveTrademarkStatusCode(code);
+      expect(bucketForStatus(normalizeStatus(resolved.label)), `code ${code} wording`).toBe(
+        "inactive",
+      );
+      expect(bucketForStatus(resolved.status), `code ${code}`).toBe("pending");
+    }
+  });
+
   it("buckets registrations active and terminations inactive", () => {
     for (const code of ["700", "701", "702", "800"]) {
       expect(bucketForStatus(resolveTrademarkStatusCode(code).status), `code ${code}`).toBe(

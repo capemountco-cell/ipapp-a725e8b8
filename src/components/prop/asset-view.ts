@@ -1,0 +1,76 @@
+/**
+ * How a record reads in a list.
+ *
+ * Pure and separate from the components so the rules can be tested, because
+ * both of them exist to stop the same failure: a row that spends its width on
+ * something that is identical in every row, and so tells the reader nothing
+ * while crowding out the thing that does.
+ */
+import type { AssetStatus, Confidence, IpAsset, SourceProvenance } from "@/domain/types";
+
+const TYPE_LABEL: Record<IpAsset["type"], string> = {
+  trademark: "Trademark",
+  patent: "Patent",
+};
+
+/**
+ * The line under a record's title.
+ *
+ * A filing date appears only when the register published one. The trademark
+ * index publishes none at all, so "filed —" rendered on every one of a
+ * 53-record portfolio: an em dash repeated fifty-three times, saying nothing
+ * each time, in a row that had no width to spare.
+ */
+export function assetSubtitle(
+  asset: Pick<IpAsset, "type" | "jurisdiction" | "filingDate">,
+): string {
+  const parts = [TYPE_LABEL[asset.type], asset.jurisdiction];
+  if (asset.filingDate) parts.push(`filed ${asset.filingDate}`);
+  return parts.join(" · ");
+}
+
+/**
+ * Whether a confidence level is worth a chip of its own.
+ *
+ * `medium` is the value nearly every record carries, so showing it is showing
+ * the baseline — visual weight spent on a constant. High and low are the ones
+ * that mean something, and they are the ones shown. A panel states the
+ * baseline once so the absence of a chip is never ambiguous.
+ */
+export function isNotableConfidence(level: Confidence): boolean {
+  return level !== "medium";
+}
+
+/** The baseline sentence that makes an absent confidence chip unambiguous. */
+export const CONFIDENCE_BASELINE = "Medium source confidence unless a record says otherwise.";
+
+/**
+ * Whether a provenance badge says anything the reader does not already know.
+ *
+ * Everything prop holds is a fresh retrieval, so a `live` badge is a constant
+ * printed beside every record — visual weight spent restating the product's
+ * baseline. It is dropped for that case and ONLY that case.
+ *
+ * This is not a deletion of the provenance field, which CLAUDE.md § Live
+ * sources rule 4 forbids: `summarizeProvenance` still counts the records, the
+ * badge still renders the moment a `demo` or `mixed` one appears, and the
+ * standing disclaimer states the origin in words regardless. What changes is
+ * that the badge now marks an exception rather than decorating the norm — which
+ * is what makes it legible when there finally is one.
+ */
+export function isNotableProvenance(provenance: SourceProvenance): boolean {
+  return provenance.mode !== "live";
+}
+
+/**
+ * A status the register published but prop could not map.
+ *
+ * `unknown` is the internal bucket name and it was reaching the screen — a
+ * reader seeing "Normalized status: unknown" learns nothing except that some
+ * software gave up. Everywhere else in the product this state is called
+ * undetermined, and it means something specific: the right may well be alive,
+ * prop simply cannot say.
+ */
+export function statusLabel(status: AssetStatus): string {
+  return status === "unknown" ? "undetermined" : status;
+}

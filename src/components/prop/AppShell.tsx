@@ -113,7 +113,12 @@ function AccountMenu({ onDark = false }: { onDark?: boolean }) {
           {onDark ? <span>Account</span> : null}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
+      {/*
+        `sideOffset` and an explicit width: with neither, the panel opened
+        upward across the masthead and covered the wordmark, and stretched to
+        whatever width the viewport allowed rather than its own content.
+      */}
+      <DropdownMenuContent align="end" side="bottom" sideOffset={8} className="w-56">
         {nav.map((item) => (
           <DropdownMenuItem key={item.to} asChild>
             <Link to={item.to}>{item.label}</Link>
@@ -217,7 +222,10 @@ export function AppShell({
             </div>
           </aside>
 
-          <header className="print-hidden sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-border bg-background/85 px-4 backdrop-blur sm:px-6 lg:hidden">
+          <header // Opaque, not translucent: `backdrop-blur` over a scrolling page smeared
+            // the content behind it into a grey band that read as a rendering fault.
+            className="print-hidden sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-6 lg:hidden"
+          >
             <Link to="/" className="flex items-center gap-2 rounded-sm">
               <Wordmark className="text-lg" />
             </Link>
@@ -233,11 +241,32 @@ export function AppShell({
             </main>
 
             <footer className="border-t border-border">
-              <div className="mx-auto w-full max-w-5xl px-4 py-5 text-xs leading-relaxed text-muted-foreground sm:px-6">
-                <Wordmark className="text-xs" /> ·{" "}
-                {patentsLive
-                  ? "Every record comes from a live register — US trademarks through a third-party index of the USPTO register, US patents and their recorded assignments from the USPTO Open Data Portal. Non-US registers are not searched, so their absence is a coverage gap rather than a finding. Register data may lag the register itself, and nothing here is legal advice."
-                  : "Every record comes from a live register. US trademarks are searched; US patents are not, because no USPTO patent key is configured — so a patent count of zero means not checked. Non-US registers are not searched either. Nothing here is legal advice."}
+              <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6">
+                {/*
+                  One line, with the specifics one tap away. The full paragraph
+                  ran to six lines on a phone and repeated on every interior
+                  screen, so it was scrolled past rather than read — which is
+                  the opposite of what a standing disclosure is for.
+                */}
+                <details className="group text-xs leading-relaxed text-muted-foreground">
+                  <summary className="cursor-pointer list-none transition-colors hover:text-foreground">
+                    <Wordmark className="text-xs" />{" "}
+                    {patentsLive
+                      ? "· US trademarks and patents, live from USPTO. Nothing here is legal advice."
+                      : "· US trademarks live from USPTO; patents not configured. Nothing here is legal advice."}{" "}
+                    <span className="underline decoration-border underline-offset-4 group-open:hidden">
+                      What is covered
+                    </span>
+                    <span className="hidden underline decoration-border underline-offset-4 group-open:inline">
+                      Show less
+                    </span>
+                  </summary>
+                  <p className="mt-2 max-w-3xl">
+                    {patentsLive
+                      ? "Every record comes from a live register — US trademarks through a third-party index of the USPTO register, US patents and their recorded assignments from the USPTO Open Data Portal. Non-US registers are not searched, so their absence is a coverage gap rather than a finding. Register data may lag the register itself."
+                      : "Every record comes from a live register. US trademarks are searched; US patents are not, because no USPTO patent key is configured — so a patent count of zero means not checked. Non-US registers are not searched either."}
+                  </p>
+                </details>
               </div>
             </footer>
           </div>

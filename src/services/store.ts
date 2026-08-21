@@ -101,11 +101,34 @@ export function pushRecent(entry: RecentSearch) {
 export const listShares = () => read<ShareLink[]>(KEYS.shares, []);
 export const getShare = (token: string) => listShares().find((s) => s.token === token);
 
+/**
+ * An opaque token.
+ *
+ * The old form embedded the entity id — `/share/usp:instagram-0hy3s0` — which
+ * put the researched company, and prop's internal id namespace, in a URL whose
+ * whole purpose is to be pasted somewhere. A share link is passed to someone
+ * who is meant to open it, not read it, and the recipient learns the entity
+ * from the page.
+ *
+ * `crypto.randomUUID` where it exists, which is everywhere prop runs; the
+ * fallback keeps this working under a test runner or an old browser rather than
+ * throwing at the moment a user presses Share.
+ */
+function shareToken(): string {
+  const uuid =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+  return uuid.replace(/-/g, "");
+}
+
 export function createShare(entityId: string, scope: ShareLink["scope"] = "overview"): ShareLink {
+  // Reused rather than reissued: pressing Share twice on one profile should
+  // hand out the same link, not accumulate tokens that all resolve identically.
   const existing = listShares().find((s) => s.entityId === entityId && s.scope === scope);
   if (existing) return existing;
   const link: ShareLink = {
-    token: `${entityId}-${Math.random().toString(36).slice(2, 8)}`,
+    token: shareToken(),
     entityId,
     scope,
     createdAt: new Date().toISOString(),

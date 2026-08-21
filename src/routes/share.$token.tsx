@@ -22,6 +22,11 @@ import {
   StatusPill,
   Wordmark,
 } from "@/components/prop/primitives";
+import {
+  CONFIDENCE_BASELINE,
+  assetSubtitle,
+  isNotableConfidence,
+} from "@/components/prop/asset-view";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
@@ -139,23 +144,31 @@ function SharePage() {
         <Panel>
           <SectionHeading
             title={`Records (${profile.assets.length})`}
-            hint="Read-only list of every canonical record behind these totals."
+            hint={`Read-only list of every canonical record behind these totals. ${CONFIDENCE_BASELINE}`}
           />
+          {/*
+            Stacked, not a two-column row. `flex-1` + `min-w-0` on the text let
+            it shrink to nothing while the chips refused to, so a mark name
+            broke one word per line and the status chip rendered on top of it.
+            Giving the text its own full-width row removes the competition
+            entirely rather than tuning the ratio.
+          */}
           <ul className="divide-y divide-border">
             {profile.assets.map((asset) => (
-              <li
-                key={asset.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">{asset.title}</p>
-                  <p className="num text-xs text-muted-foreground">
-                    {asset.type} · {asset.jurisdiction} · filed {asset.filingDate ?? "—"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
+              <li key={asset.id} className="py-2.5">
+                <p className="text-sm font-medium text-foreground">{asset.title}</p>
+                <p className="num mt-0.5 text-xs text-muted-foreground">{assetSubtitle(asset)}</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <StatusPill status={asset.status} />
-                  <ConfidencePill level={asset.confidence} />
+                  {/*
+                    Only when it departs from the norm. Every record in a
+                    typical portfolio carries the same medium confidence, and 53
+                    identical chips are what crushed the names in the first
+                    place. The baseline is stated once, on the panel.
+                  */}
+                  {isNotableConfidence(asset.confidence) ? (
+                    <ConfidencePill level={asset.confidence} />
+                  ) : null}
                 </div>
               </li>
             ))}

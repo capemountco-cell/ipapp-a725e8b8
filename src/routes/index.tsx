@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search as SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { AppShell } from "@/components/prop/AppShell";
+import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { CoverageNote, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,10 +58,56 @@ function endSentence(text: string) {
   return text.endsWith(".") ? text : `${text}.`;
 }
 
+function CandidateCard({
+  candidate,
+  onPick,
+}: {
+  candidate: Candidate;
+  onPick: (candidate: Candidate) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(candidate)}
+      className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-colors hover:border-primary/40 hover:bg-accent/40"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-foreground">{candidate.title}</p>
+          {/*
+            One meta line instead of five stacked ones. What the entity is,
+            where, and how much it holds — the three things that decide which
+            candidate to pick.
+          */}
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {candidate.entityTypeLabel} · {candidate.recordHint}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] text-muted-foreground">
+          {strengthLabel[candidate.matchStrength]}
+        </span>
+      </div>
+
+      {/*
+        Kept, quietly: why this candidate matched is the claim prop is making,
+        and the spelling variance it collapsed is the product's whole premise.
+        Both belong on the card that asks the user to choose.
+      */}
+      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+        {candidate.matchReason}
+        {candidate.aliases.length > 1
+          ? ` ${endSentence(`Also recorded as ${candidate.aliases.slice(1).join(", ")}`)}`
+          : ""}
+      </p>
+    </button>
+  );
+}
+
 function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
+  const [showAllCandidates, setShowAllCandidates] = useState(false);
 
   const { data: candidates, isFetching } = useCandidates(submitted);
   const { data: sourceStatus } = useSourceStatus();
@@ -75,6 +122,9 @@ function Home() {
     if (!trimmed) return;
     setQuery(value);
     setSubmitted(trimmed);
+    // A new query gets a fresh fold. Leaving it open carries one search's
+    // "show everything" decision onto the next one's result set.
+    setShowAllCandidates(false);
   }
 
   function startResearch(candidate: Candidate) {
@@ -94,6 +144,7 @@ function Home() {
 
   const searching = submitted.length > 0;
   const showResults = searching && !isFetching && candidates !== undefined;
+  const { lead, rest } = partitionCandidates(candidates ?? []);
 
   return (
     // No header bar and no footer here. The landing states its own coverage
@@ -109,11 +160,19 @@ function Home() {
           scope tags, a paragraph of positioning, an expanded coverage panel —
           was explaining the product to someone who has already opened it.
         */}
+        {/*
+          `min-h` is what centres the hero, so it is also what decides how much
+          empty ground sits under it. At 58vh on a tall phone the wordmark
+          floated in the middle of a screen with nothing else on it and the
+          examples fell near the fold. Shorter on small screens, where the
+          viewport is tall and narrow; the original proportion returns from `sm`
+          up, where a landing that fills the window is the point.
+        */}
         <div
           className={
             searching
               ? "flex flex-col gap-4 border-b border-border pb-5"
-              : "flex min-h-[58vh] flex-col items-center justify-center gap-6 text-center"
+              : "flex min-h-[44vh] flex-col items-center justify-center gap-5 text-center sm:min-h-[56vh] sm:gap-6"
           }
         >
           {searching ? null : (
@@ -138,11 +197,19 @@ function Home() {
                 <span className="sr-only">
                   Search a company, person, trademark, patent or product
                 </span>
+                {/*
+                  Short enough to survive 320px. The four-noun version was cut
+                  mid-word on every phone — "Search a company, brand, tradem" —
+                  which reads as a rendering fault rather than a hint, and the
+                  two nouns it lost were the ones a first-time reader would not
+                  have guessed. `truncate` catches whatever still overflows at
+                  larger text sizes so any residual cut ends in an ellipsis.
+                */}
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search a company, brand, trademark or patent"
-                  className="h-12 rounded-full pl-5 pr-14 text-base shadow-panel"
+                  placeholder="Search a company or brand"
+                  className="h-12 truncate rounded-full pl-5 pr-14 text-base shadow-panel"
                   autoComplete="off"
                   autoFocus={!searching}
                   type="search"
@@ -210,47 +277,49 @@ function Home() {
                 </div>
               </Panel>
             ) : (
-              <ul className="space-y-2">
-                {candidates.map((candidate) => (
-                  <li key={candidate.entityId}>
+              /*
+                Ranked, not flat. The registers match owner names as substrings,
+                so a one-word brand returns every company that happens to use
+                that word — nineteen of them, ordered by how much IP each holds,
+                with the exact match sometimes several cards down. The weak
+                matches are still here and still selectable; they are counted on
+                the control that reveals them rather than presented as equals.
+              */
+              <>
+                <ul className="space-y-2">
+                  {lead.map((candidate) => (
+                    <li key={candidate.entityId}>
+                      <CandidateCard candidate={candidate} onPick={startResearch} />
+                    </li>
+                  ))}
+                </ul>
+
+                {rest.length > 0 ? (
+                  <div className="mt-3">
                     <button
                       type="button"
-                      onClick={() => startResearch(candidate)}
-                      className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-colors hover:border-primary/40 hover:bg-accent/40"
+                      onClick={() => setShowAllCandidates((v) => !v)}
+                      aria-expanded={showAllCandidates}
+                      aria-controls="other-candidates"
+                      className="rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-foreground">{candidate.title}</p>
-                          {/*
-                            One meta line instead of five stacked ones. What the
-                            entity is, where, and how much it holds — the three
-                            things that decide which candidate to pick.
-                          */}
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {candidate.entityTypeLabel} · {candidate.recordHint}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] text-muted-foreground">
-                          {strengthLabel[candidate.matchStrength]}
-                        </span>
-                      </div>
-
-                      {/*
-                        Kept, quietly: why this candidate matched is the claim
-                        prop is making, and the spelling variance it collapsed is
-                        the product's whole premise. Both belong on the card that
-                        asks the user to choose.
-                      */}
-                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                        {candidate.matchReason}
-                        {candidate.aliases.length > 1
-                          ? ` ${endSentence(`Also recorded as ${candidate.aliases.slice(1).join(", ")}`)}`
-                          : ""}
-                      </p>
+                      {showAllCandidates
+                        ? "Hide other owners"
+                        : `${restLabel(rest.length, submitted)} →`}
                     </button>
-                  </li>
-                ))}
-              </ul>
+                    <ul
+                      id="other-candidates"
+                      className={showAllCandidates ? "mt-2 space-y-2" : "hidden"}
+                    >
+                      {rest.map((candidate) => (
+                        <li key={candidate.entityId}>
+                          <CandidateCard candidate={candidate} onPick={startResearch} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </>
             )}
           </section>
         ) : null}

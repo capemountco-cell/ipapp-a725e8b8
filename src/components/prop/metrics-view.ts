@@ -34,16 +34,32 @@ export interface MetricDef {
  */
 export const PRIMARY_KEYS = ["assets", "trademarks", "patents", "active"] as const;
 
+/**
+ * The single asset type that accounts for the whole portfolio, if there is one.
+ *
+ * Common, and not a defect: an entity with only trademarks, or one researched
+ * without a patent key, has every canonical asset in one type. Naming it here
+ * is what lets the duplicate card fold without losing the composition.
+ */
+function soleType(profile: IpProfile): "trademarks" | "patents" | undefined {
+  const m = profile.metrics;
+  if (m.identifiableAssets === 0) return undefined;
+  if (m.trademarks === m.identifiableAssets) return "trademarks";
+  if (m.patents === m.identifiableAssets) return "patents";
+  return undefined;
+}
+
 /** Every headline number, with the rule that produced it. */
 export function metricDefs(profile: IpProfile): MetricDef[] {
   const m = profile.metrics;
   const unchecked = new Set(profile.uncheckedAssetTypes ?? []);
+  const sole = soleType(profile);
   return [
     {
       key: "assets",
       label: "Identifiable assets",
       value: m.identifiableAssets,
-      hint: `Canonical rights after collapsing ${m.deduplicatedRecords} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}`,
+      hint: `Canonical rights after collapsing ${m.deduplicatedRecords} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}${sole ? ` · all ${sole}` : ""}`,
       filter: {},
     },
     {
@@ -141,6 +157,13 @@ export function metricDefs(profile: IpProfile): MetricDef[] {
  *    number it qualifies. Showing "Active 12" above the fold while "Status
  *    undetermined 41" sits behind a click invites exactly the reading the
  *    status rules exist to prevent — that the other 41 are dead rights.
+ *
+ * 3. **A component equal to its own total is demoted.** "Identifiable assets
+ *    53" beside "Trademarks 53" is one number drawn twice, and it cost a lead
+ *    slot on the row a reader looks at first. The composition is not lost: the
+ *    total's own hint says "all trademarks", and the card is still in the
+ *    expanded tier. A card reading "Not checked" is never demoted this way —
+ *    an unsearched source is the opposite of redundant.
  */
 export function partitionMetrics(defs: MetricDef[]): {
   primary: MetricDef[];
@@ -148,6 +171,13 @@ export function partitionMetrics(defs: MetricDef[]): {
 } {
   const keys = new Set<string>(PRIMARY_KEYS);
   if (defs.some((d) => d.key === "undetermined")) keys.add("undetermined");
+
+  const total = defs.find((d) => d.key === "assets")?.value ?? 0;
+  for (const key of ["trademarks", "patents"] as const) {
+    const def = defs.find((d) => d.key === key);
+    if (def && !def.notChecked && total > 0 && def.value === total) keys.delete(key);
+  }
+
   return {
     primary: defs.filter((d) => keys.has(d.key)),
     secondary: defs.filter((d) => !keys.has(d.key)),

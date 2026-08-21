@@ -174,7 +174,11 @@ function RootComponent() {
         URL to the clipboard and then relies on the toast to tell the user the
         link exists, so the whole action looked like a no-op.
       */}
-      <Toaster />
+      {/*
+        Bottom-anchored: the default centre placement dropped the toast across
+        the metric cards, hiding the numbers the action had just changed.
+      */}
+      <Toaster position="bottom-center" />
     </QueryClientProvider>
   );
 }
