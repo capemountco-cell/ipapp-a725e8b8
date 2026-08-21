@@ -13,7 +13,7 @@ import {
 import { useAccount } from "@/hooks/use-account";
 import { useSourceStatus } from "@/hooks/use-ip-data";
 import { cn } from "@/lib/utils";
-import { Wordmark } from "./primitives";
+import { ResearchDisclaimer, Wordmark } from "./primitives";
 
 /**
  * Grouped rather than flat: prop does two different jobs, and a three-item row
@@ -266,6 +266,24 @@ export function AppShell({
                       ? "Every record comes from a live register — US trademarks through a third-party index of the USPTO register, US patents and their recorded assignments from the USPTO Open Data Portal. Non-US registers are not searched, so their absence is a coverage gap rather than a finding. Register data may lag the register itself."
                       : "Every record comes from a live register. US trademarks are searched; US patents are not, because no USPTO patent key is configured — so a patent count of zero means not checked. Non-US registers are not searched either."}
                   </p>
+
+                  {/*
+                    The standing legal disclosure, in full.
+
+                    The summary line above compresses it to "Nothing here is
+                    legal advice", which is the part that has to be readable
+                    without opening anything. The full sentence names the three
+                    specific things prop is not — a legal opinion, a
+                    determination of ownership, a determination of validity —
+                    and those distinctions are the ones that matter to a reader
+                    acting on a profile. They belong on every screen, including
+                    the ones that show no records of their own and so cannot
+                    carry the per-page disclaimer.
+                    No `provenance` prop: the footer has no records in front of
+                    it to derive one from, and asserting an origin it did not
+                    count is the thing this component exists to prevent.
+                  */}
+                  <ResearchDisclaimer className="mt-2 max-w-3xl" />
                 </details>
               </div>
             </footer>
