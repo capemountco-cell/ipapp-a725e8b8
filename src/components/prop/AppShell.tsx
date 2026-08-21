@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSourceStatus } from "@/hooks/use-ip-data";
+import { cn } from "@/lib/utils";
 import { Wordmark } from "./primitives";
 
 /**
@@ -49,20 +50,30 @@ const nav = navGroups.flatMap((group) => group.items);
  * `/register` is linked from nowhere else in the app, so dropping it here would
  * leave prop's second flow unreachable from the page most people arrive on.
  */
-function AccountMenu() {
+function AccountMenu({ onDark = false }: { onDark?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label="Account and navigation"
-          className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn(
+            "flex w-full items-center gap-2.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+            onDark
+              ? "px-2 py-1.5 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-muted focus-visible:ring-offset-sidebar"
+              : "w-auto hover:opacity-80 focus-visible:ring-ring focus-visible:ring-offset-background",
+          )}
         >
-          <Avatar className="size-9 border border-border">
-            <AvatarFallback className="bg-card text-muted-foreground">
+          <Avatar className={cn("size-9 shrink-0", onDark ? "" : "border border-border")}>
+            <AvatarFallback
+              className={
+                onDark ? "bg-sidebar-accent text-sidebar-muted" : "bg-card text-muted-foreground"
+              }
+            >
               <User className="size-4" aria-hidden />
             </AvatarFallback>
           </Avatar>
+          {onDark ? <span>Account</span> : null}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -147,25 +158,27 @@ export function AppShell({
             scroll away on every long profile.
           */}
           <aside
-            className="print-hidden sticky top-0 hidden h-svh w-56 shrink-0 flex-col self-start overflow-y-auto border-r border-border px-3 py-4 lg:flex"
+            className="print-hidden sticky top-0 hidden h-svh w-60 shrink-0 flex-col self-start overflow-y-auto bg-sidebar px-3 py-4 text-sidebar-foreground lg:flex"
             aria-label="Main"
           >
-            <Link to="/" className="mb-6 flex items-center gap-2 rounded-sm px-2">
-              <Wordmark className="text-lg" />
+            <Link to="/" className="mb-7 flex items-center gap-2 rounded-sm px-2">
+              <Wordmark className="text-xl text-sidebar-foreground" />
             </Link>
 
-            <nav className="flex flex-1 flex-col gap-5">
+            <nav className="flex flex-1 flex-col gap-6">
               {navGroups.map((group) => (
                 <div key={group.label}>
-                  <p className="label-eyebrow px-2 pb-1.5">{group.label}</p>
+                  <p className="label-eyebrow px-2 pb-1.5 text-sidebar-muted">{group.label}</p>
                   <ul className="space-y-0.5">
                     {group.items.map((item) => (
                       <li key={item.to}>
                         <Link
                           to={item.to}
                           activeOptions={{ exact: item.to === "/" }}
-                          className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                          activeProps={{ className: "bg-secondary text-foreground font-medium" }}
+                          className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                          activeProps={{
+                            className: "bg-sidebar-accent text-sidebar-foreground font-medium",
+                          }}
                         >
                           <item.icon className="size-4 shrink-0" aria-hidden />
                           {item.label}
@@ -177,8 +190,8 @@ export function AppShell({
               ))}
             </nav>
 
-            <div className="mt-4 border-t border-border pt-3">
-              <AccountMenu />
+            <div className="mt-4 border-t border-sidebar-border pt-3">
+              <AccountMenu onDark />
             </div>
           </aside>
 

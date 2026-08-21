@@ -202,7 +202,7 @@ function ProfilePage() {
           */}
           <div className="min-w-0 flex-1 basis-full sm:basis-72">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              <h1 className="display text-2xl text-foreground sm:text-3xl">
                 {profile.entity.displayName}
               </h1>
               <SourceBadge provenance={profile.provenance} />

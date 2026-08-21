@@ -34,7 +34,12 @@ function MetricCard({
     <Wrapper
       {...(clickable ? { type: "button" as const, onClick: () => onDrill?.(metric.filter!) } : {})}
       className={cn(
-        "print-keep group rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
+        // `flex flex-col` is not styling — a <button> centres its content
+        // vertically, so cards whose hint wraps to one line instead of two sat
+        // 8px lower than their neighbours and the headline numbers did not line
+        // up across the row. Flex column anchors content to the top in both the
+        // button and div cases.
+        "print-keep group flex flex-col rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
         clickable && "hover:border-primary/40 hover:bg-accent/40",
         metric.notChecked && "border-dashed bg-surface/60",
         size === "lead" && "sm:p-4",

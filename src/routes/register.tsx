@@ -101,9 +101,7 @@ function RegisterPage() {
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Register a trademark
-          </h1>
+          <h1 className="display text-2xl text-foreground sm:text-3xl">Register a trademark</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             An assisted preparation flow. prop collects the application details, flags what is
             missing, suggests classes and drafts an identification. You or your attorney then log in

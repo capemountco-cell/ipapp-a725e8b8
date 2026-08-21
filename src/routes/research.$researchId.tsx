@@ -100,7 +100,7 @@ function ResearchPage() {
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="label-eyebrow">Research job</p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="display mt-1 text-2xl text-foreground sm:text-3xl">
             {profile?.entity.displayName ?? job.query}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
