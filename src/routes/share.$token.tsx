@@ -55,7 +55,7 @@ function SharePage() {
       <AppShell>
         <EmptyState
           title="Share link not available on this device"
-          body="In this demo build a share token is stored in the browser that created it, so the link only resolves there. Open a profile and press Share to create one."
+          body="A share token is stored in the browser that created it — prop has no server-side share store yet — so a link only resolves on the device that generated it. Open a profile and press Share to create one here."
           action={
             <Button asChild size="sm">
               <Link to="/">Go to search</Link>
@@ -96,8 +96,8 @@ function SharePage() {
         <span className="font-medium text-foreground">Read-only shared view</span> · created{" "}
         {new Date(share.createdAt).toLocaleString()} · no editing, saving or refreshing.
         <br />
-        Demo limitation: the token is stored in the browser that generated it, so this link resolves
-        on that device only. Production sharing needs a server-side share record.
+        The token is stored in the browser that generated it, so this link resolves on that device
+        only. Sharing across devices needs a server-side share record, which is not built yet.
       </div>
 
       <header className="mt-5 flex flex-wrap items-start justify-between gap-3">

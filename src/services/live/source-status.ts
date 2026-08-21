@@ -102,7 +102,9 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
  * Live applicant candidates from the USPTO register.
  *
  * Returns an empty list rather than throwing when USPTO is unconfigured or
- * unreachable, so search degrades to the seeded dataset instead of breaking.
+ * unreachable. There is nothing to fall back to, so the caller renders the
+ * "nothing matched" panel, which states that only US registers were searched
+ * rather than implying the entity holds no IP.
  */
 export const searchLiveCandidates = createServerFn({ method: "GET" })
   .inputValidator((query: string) => query)

@@ -89,6 +89,43 @@ export function ResearchDisclaimer({
 }
 
 /**
+ * The same disclosure, compressed to one line with the detail one tap away.
+ *
+ * The landing page has to stay quiet — but "quiet" cannot mean dropping what
+ * prop does and does not search, because on an empty screen that is the only
+ * thing standing between a coverage gap and a reader's assumption. So the
+ * headline sentence is always visible and the specifics expand.
+ */
+export function CoverageNote({
+  status,
+  className,
+}: {
+  status: { usptoPatents: boolean; notes: string[] };
+  className?: string;
+}) {
+  return (
+    <details className={cn("group text-xs text-muted-foreground", className)}>
+      <summary className="cursor-pointer list-none text-center transition-colors hover:text-foreground">
+        {status.usptoPatents
+          ? "US trademarks and patents, live from USPTO."
+          : "US trademarks, live from USPTO. Patents not configured."}{" "}
+        <span className="underline decoration-border underline-offset-4 group-open:hidden">
+          What is covered
+        </span>
+        <span className="hidden underline decoration-border underline-offset-4 group-open:inline">
+          Show less
+        </span>
+      </summary>
+      <ul className="mx-auto mt-3 max-w-xl list-disc space-y-1.5 pl-4 text-left leading-relaxed">
+        {status.notes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/**
  * Up-front disclosure for screens that show no records of their own and so
  * cannot derive provenance from what is in front of the user.
  */

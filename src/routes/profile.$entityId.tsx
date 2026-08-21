@@ -20,6 +20,13 @@ import {
   ResearchDisclaimer,
 } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { AssetFilters, AssetSortKey } from "@/domain/types";
 import { emptyFilters } from "@/domain/types";
 import { useProfile, useRefreshProfile } from "@/hooks/use-ip-data";
@@ -125,8 +132,8 @@ function ProfilePage() {
     return (
       <AppShell>
         <EmptyState
-          title="Entity not found"
-          body="This entity is not part of the seeded demo dataset. Run a search and pick a resolved candidate."
+          title="No records retrieved for this entity"
+          body="A profile is rebuilt from the registers on every visit — nothing is stored — so a link from an earlier session resolves only while the registers still answer for that owner. Run a search and pick a candidate."
           action={
             <Button asChild size="sm">
               <Link to="/">Back to search</Link>
@@ -162,9 +169,8 @@ function ProfilePage() {
       entityId,
       at: new Date().toISOString(),
     });
-    toast.success("Re-ran the demo research pipeline", {
-      description:
-        "The seeded adapter returned the same record set with a new “last checked” time.",
+    toast.success("Re-queried the registers", {
+      description: `${profile!.entity.displayName} re-checked against USPTO. Every total below reflects what the registers returned just now.`,
     });
   }
 
@@ -175,7 +181,7 @@ function ProfilePage() {
       void navigator.clipboard.writeText(url);
     }
     toast.success("Read-only share link ready", {
-      description: `${url} — demo links resolve on this device only.`,
+      description: `${url} — the token is stored in this browser, so the link resolves on this device only.`,
     });
   }
 
@@ -211,6 +217,12 @@ function ProfilePage() {
             </p>
           </div>
 
+          {/*
+            Three controls, not six. Save / Refresh / Share are the things a
+            reader does to the profile; CSV, JSON and Print are three ways of
+            taking the same thing away, so they belong behind one verb rather
+            than competing with each other for the header.
+          */}
           <div className="print-hidden flex flex-wrap gap-2">
             <Button size="sm" variant={saved ? "secondary" : "default"} onClick={handleSave}>
               {saved ? "Saved" : "Save profile"}
@@ -221,27 +233,41 @@ function ProfilePage() {
             <Button size="sm" variant="outline" onClick={handleShare}>
               Share
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => typeof window !== "undefined" && window.print()}
-            >
-              Print report
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => exportProfile(profile, visible, "csv")}
-            >
-              Export CSV
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => exportProfile(profile, visible, "json")}
-            >
-              JSON
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="outline">
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuItem onSelect={() => exportProfile(profile, visible, "csv")}>
+                  <span>
+                    CSV
+                    <span className="block text-xs text-muted-foreground">
+                      {visible.length} row{visible.length === 1 ? "" : "s"} — exactly what the
+                      filters show
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => exportProfile(profile, visible, "json")}>
+                  <span>
+                    JSON
+                    <span className="block text-xs text-muted-foreground">
+                      Same rows, with owners and provenance
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => typeof window !== "undefined" && window.print()}>
+                  <span>
+                    Print report
+                    <span className="block text-xs text-muted-foreground">
+                      Full profile, every measure expanded
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 

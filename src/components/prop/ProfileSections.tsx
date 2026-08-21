@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -11,119 +12,74 @@ import {
 } from "recharts";
 import type { AssetFilters, DistributionSlice, IpProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import type { MetricDef } from "./metrics-view";
+import { metricDefs, partitionMetrics } from "./metrics-view";
 import { Panel, SectionHeading } from "./primitives";
 
-interface MetricDef {
-  key: string;
-  label: string;
-  value: number;
-  suffix?: string;
-  /** How the number is calculated — shown on the card, not hidden in a tooltip. */
-  hint: string;
-  filter?: Partial<AssetFilters>;
-  /** No source was searched for this. The card shows a state, not a number. */
-  notChecked?: boolean;
+function MetricCard({
+  metric,
+  onDrill,
+  size,
+}: {
+  metric: MetricDef;
+  onDrill?: ((filter: Partial<AssetFilters>) => void) | undefined;
+  size: "lead" | "compact";
+}) {
+  // An unchecked source has no records to drill into, and a zero there is not a
+  // number the user should be invited to reconcile.
+  const clickable = !!metric.filter && !!onDrill && !metric.notChecked;
+  const Wrapper = clickable ? "button" : "div";
+
+  return (
+    <Wrapper
+      {...(clickable ? { type: "button" as const, onClick: () => onDrill?.(metric.filter!) } : {})}
+      className={cn(
+        "print-keep group rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
+        clickable && "hover:border-primary/40 hover:bg-accent/40",
+        metric.notChecked && "border-dashed bg-surface/60",
+        size === "lead" && "sm:p-4",
+      )}
+    >
+      <p className="label-eyebrow leading-4">{metric.label}</p>
+      {metric.notChecked ? (
+        // Never "0". A source that was not searched has no count.
+        <p
+          className={cn(
+            "mt-1.5 font-semibold text-muted-foreground",
+            size === "lead" ? "text-base leading-9 sm:leading-10" : "text-base leading-8",
+          )}
+        >
+          Not checked
+        </p>
+      ) : (
+        <p
+          className={cn(
+            "num mt-1.5 font-semibold text-foreground",
+            size === "lead" ? "text-3xl sm:text-4xl" : "text-2xl",
+          )}
+        >
+          {metric.value}
+          {metric.suffix ?? ""}
+        </p>
+      )}
+      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{metric.hint}</p>
+      {clickable ? (
+        // Always visible, never hover-revealed: Tailwind gates `hover:` behind
+        // `@media (hover: hover)`, so a hover-only affordance is invisible for
+        // the whole of touch.
+        <p className="print-hidden mt-1 text-[11px] font-medium text-primary">View records →</p>
+      ) : null}
+    </Wrapper>
+  );
 }
 
 /**
- * Every headline number, with the rule that produced it. All of them read off
- * `profile.metrics`, which is computed from the same canonical asset list the
- * asset explorer filters — so a drill-down always reconciles.
+ * Headline numbers in two tiers.
+ *
+ * The secondary tier is rendered but hidden rather than unmounted, so a printed
+ * report always carries all eleven measures regardless of what was expanded on
+ * screen when Print was pressed.
  */
-function metricDefs(profile: IpProfile): MetricDef[] {
-  const m = profile.metrics;
-  const unchecked = new Set(profile.uncheckedAssetTypes ?? []);
-  return [
-    {
-      key: "assets",
-      label: "Identifiable assets",
-      value: m.identifiableAssets,
-      hint: `Canonical rights after collapsing ${m.deduplicatedRecords} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}`,
-      filter: {},
-    },
-    {
-      key: "trademarks",
-      label: "Trademarks",
-      value: m.trademarks,
-      hint: unchecked.has("trademark")
-        ? "No trademark register was searched — this is not a count of zero"
-        : "Canonical trademark rights",
-      filter: { type: "trademark" },
-      notChecked: unchecked.has("trademark") && m.trademarks === 0,
-    },
-    {
-      key: "patents",
-      label: "Patents",
-      value: m.patents,
-      hint: unchecked.has("patent")
-        ? "No patent register was searched — this is not a count of zero"
-        : "Granted patents and published applications",
-      filter: { type: "patent" },
-      notChecked: unchecked.has("patent") && m.patents === 0,
-    },
-    {
-      key: "active",
-      label: "Active",
-      value: m.active,
-      hint: "Normalized status registered or granted",
-      filter: { status: "active" },
-    },
-    {
-      key: "pending",
-      label: "Pending",
-      value: m.pending,
-      hint: "Under examination or allowed",
-      filter: { status: "pending" },
-    },
-    {
-      key: "inactive",
-      label: "Inactive",
-      value: m.inactive,
-      hint: "Abandoned, cancelled or expired",
-      filter: { status: "inactive" },
-    },
-    // Shown only when it happens. A permanent "0 undetermined" card would be
-    // clutter; a non-zero one is a fact the reader needs.
-    ...(m.undetermined > 0
-      ? [
-          {
-            key: "undetermined",
-            label: "Status undetermined",
-            value: m.undetermined,
-            hint: "Register status could not be resolved — not counted as inactive",
-            filter: { status: "undetermined" as const },
-          },
-        ]
-      : []),
-    {
-      key: "jurisdictions",
-      label: "Jurisdictions",
-      value: m.jurisdictions,
-      hint: "Distinct normalized jurisdictions",
-    },
-    {
-      key: "owners",
-      label: "Recorded owners",
-      value: m.recordedOwnerEntities,
-      hint: "Distinct normalized current recorded owners",
-    },
-    {
-      key: "assignments",
-      label: "Assignment events",
-      value: m.assignmentEvents,
-      hint: "Distinct recorded conveyances",
-      filter: { assignmentHistory: "with" },
-    },
-    {
-      key: "clarity",
-      label: "Ownership clarity",
-      value: m.ownershipClarityPct,
-      suffix: "%",
-      hint: "Assets with one resolved recorded owner and no unresolved conflict",
-    },
-  ];
-}
-
 export function MetricGrid({
   profile,
   onDrill,
@@ -131,46 +87,45 @@ export function MetricGrid({
   profile: IpProfile;
   onDrill?: ((filter: Partial<AssetFilters>) => void) | undefined;
 }) {
+  const [showAll, setShowAll] = useState(false);
+  const { primary, secondary } = partitionMetrics(metricDefs(profile));
+
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-      {metricDefs(profile).map((metric) => {
-        // An unchecked source has no records to drill into, and a zero there is
-        // not a number the user should be invited to reconcile.
-        const clickable = !!metric.filter && !!onDrill && !metric.notChecked;
-        const Wrapper = clickable ? "button" : "div";
-        return (
-          <Wrapper
-            key={metric.key}
-            {...(clickable
-              ? { type: "button" as const, onClick: () => onDrill?.(metric.filter!) }
-              : {})}
-            className={cn(
-              "print-keep rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-colors",
-              clickable && "hover:border-primary/40 hover:bg-accent/40",
-              metric.notChecked && "border-dashed bg-surface/60",
-            )}
-          >
-            <p className="label-eyebrow leading-4">{metric.label}</p>
-            {metric.notChecked ? (
-              // Never "0". A source that was not searched has no count.
-              <p className="mt-1.5 text-base font-semibold leading-8 text-muted-foreground">
-                Not checked
-              </p>
-            ) : (
-              <p className="num mt-1.5 text-2xl font-semibold text-foreground">
-                {metric.value}
-                {metric.suffix ?? ""}
-              </p>
-            )}
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{metric.hint}</p>
-            {clickable ? (
-              <p className="print-hidden mt-1 text-[11px] font-medium text-primary">
-                View records →
-              </p>
-            ) : null}
-          </Wrapper>
-        );
-      })}
+    <div className="space-y-2">
+      <div
+        className={cn(
+          "grid gap-2",
+          primary.length > 4
+            ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+            : "grid-cols-2 sm:grid-cols-4",
+        )}
+      >
+        {primary.map((metric) => (
+          <MetricCard key={metric.key} metric={metric} onDrill={onDrill} size="lead" />
+        ))}
+      </div>
+
+      <div
+        id="all-measures"
+        className={cn(
+          "gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+          showAll ? "grid" : "hidden print:grid",
+        )}
+      >
+        {secondary.map((metric) => (
+          <MetricCard key={metric.key} metric={metric} onDrill={onDrill} size="compact" />
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setShowAll((v) => !v)}
+        aria-expanded={showAll}
+        aria-controls="all-measures"
+        className="print-hidden rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+      >
+        {showAll ? "Show fewer measures" : `All ${primary.length + secondary.length} measures →`}
+      </button>
     </div>
   );
 }
@@ -310,6 +265,7 @@ export function OwnershipPanel({
  */
 export function TrendPanel({ profile }: { profile: IpProfile }) {
   const data = profile.filingTrend;
+  const undated = profile.metrics.undatedAssets;
   return (
     <Panel className="print-keep">
       <SectionHeading
@@ -322,8 +278,11 @@ export function TrendPanel({ profile }: { profile: IpProfile }) {
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
+              // No negative left margin. Pulling the plot area left to reclaim
+              // whitespace clipped every Y tick against the SVG edge, so a
+              // two-digit count rendered as its last digit — "12" read as "2".
               data={data}
-              margin={{ top: 4, right: 4, bottom: 0, left: -24 }}
+              margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
               barCategoryGap="22%"
             >
               <CartesianGrid strokeDasharray="2 3" stroke="var(--color-border)" vertical={false} />
@@ -339,7 +298,7 @@ export function TrendPanel({ profile }: { profile: IpProfile }) {
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
-                width={36}
+                width={32}
                 tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
               />
               <Tooltip
@@ -372,6 +331,21 @@ export function TrendPanel({ profile }: { profile: IpProfile }) {
           </ResponsiveContainer>
         </div>
       )}
+      {/*
+        A series that is structurally empty reads as a finding. The trademark
+        index publishes no filing date, so every mark lands in `undatedAssets`
+        and the Trademarks bars are flat at zero for every year — which on a
+        chart titled "Filing activity" says the company filed no trademarks.
+        The coverage panel explains it, but far below; it has to be said here,
+        against the chart that would otherwise be read wrong.
+      */}
+      {undated > 0 ? (
+        <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+          <span className="num">{undated}</span> record{undated === 1 ? "" : "s"} published no
+          filing date and {undated === 1 ? "is" : "are"} absent from this timeline — a gap in what
+          the register exposes, not a year with no filings.
+        </p>
+      ) : null}
     </Panel>
   );
 }
