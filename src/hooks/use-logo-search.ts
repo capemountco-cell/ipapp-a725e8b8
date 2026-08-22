@@ -12,12 +12,16 @@
  * spend a credential. The index search runs HERE, in the browser, because
  * `prop_design_index` holds public register rows readable by anyone — sending
  * it through a server function would add a hop for no gain.
+ *
+ * NO ACCOUNT IS REQUIRED. The allowance that keeps the metered calls bounded is
+ * a global daily ceiling enforced in Postgres, so it needs no identity — see
+ * `logo-quota.ts`. Nothing else in prop asks for a login and neither does this.
  */
 import { useCallback, useRef, useState } from "react";
 
 import type { IndexCoverage, IndexedMark } from "@/services/account/design-index";
 import { findByDesignCodes } from "@/services/account/design-index";
-import { readQuota, recordSearch, type QuotaState } from "@/services/account/logo-quota";
+import { claimSearch, recordComparisons, type AllowanceState } from "@/services/account/logo-quota";
 import { markDrawingUrl, parseDesignCodes, sharedDesign } from "@/services/live/design-codes";
 import type { LogoReadingResult, VisualVerdictResult } from "@/services/live/logo-vision";
 import { compareLogo, readLogo } from "@/services/live/source-status";
@@ -45,7 +49,7 @@ export interface LogoSearchState {
   reading: LogoReadingResult | undefined;
   candidates: LogoCandidate[];
   coverage: IndexCoverage | undefined;
-  quota: QuotaState | undefined;
+  allowance: AllowanceState | undefined;
   /** Set when the search stopped for a reason the reader needs stated. */
   message: string | undefined;
 }
@@ -55,7 +59,7 @@ const IDLE: LogoSearchState = {
   reading: undefined,
   candidates: [],
   coverage: undefined,
-  quota: undefined,
+  allowance: undefined,
   message: undefined,
 };
 
@@ -92,170 +96,193 @@ function score(
   };
 }
 
-export function useLogoSearch(userId: string | undefined) {
+export function useLogoSearch() {
   const [state, setState] = useState<LogoSearchState>(IDLE);
   const running = useRef(false);
 
   const reset = useCallback(() => setState(IDLE), []);
 
-  const run = useCallback(
-    async (image: { data: string; mediaType: string }, classes: string[]) => {
-      if (running.current) return;
-      running.current = true;
+  const run = useCallback(async (image: { data: string; mediaType: string }, classes: string[]) => {
+    if (running.current) return;
+    running.current = true;
 
-      try {
-        // The gate, checked before anything is spent. An unreadable quota
-        // refuses rather than assuming an allowance — see `readQuota`.
-        if (!userId) {
-          setState({
-            ...IDLE,
-            step: "error",
-            message: "Reading a logo needs an account, because it spends a metered request.",
-          });
-          return;
-        }
+    /*
+     * Busy FIRST, before anything that can be slow.
+     *
+     * The allowance check is a network call, and setting the step after it
+     * meant a click produced no visible change until it came back. On a screen
+     * that spends money, a button that appears to do nothing is the one state
+     * never worth shipping.
+     */
+    setState({ ...IDLE, step: "reading" });
 
-        const quota = await readQuota(userId);
-        if (quota.unknown || quota.remaining <= 0) {
-          setState({
-            ...IDLE,
-            step: "error",
-            quota,
-            message: quota.unknown
-              ? "Your remaining allowance could not be checked, so the search was not run."
-              : `You have used all ${quota.limit} logo searches in this period.`,
-          });
-          return;
-        }
-
-        setState({ ...IDLE, step: "reading", quota });
-
-        const reading = await readLogo({ data: image });
-        if (!reading) {
-          setState({
-            ...IDLE,
-            step: "error",
-            quota,
-            message:
-              "prop could not read the image. That is a limit of the retrieval, not a finding about the mark.",
-          });
-          return;
-        }
-
-        if (!reading.reading.isFigurative || reading.codes.length === 0) {
-          setState({
-            step: "done",
-            reading,
-            candidates: [],
-            coverage: undefined,
-            quota,
-            message: reading.reading.isFigurative
-              ? "USPTO's manual has no code for anything prop could identify here. That is a gap in the reading, not a finding about the register."
-              : "prop read this as text with no pictorial element, so there is no design classification to compare. Search the wording instead.",
-          });
-          return;
-        }
-
-        setState((prev) => ({ ...prev, step: "searching", reading }));
-
-        const found = await findByDesignCodes(reading.codes, { classes });
-        if (found.unavailable) {
-          setState({
-            step: "error",
-            reading,
-            candidates: [],
-            coverage: found.coverage,
-            quota,
-            message:
-              "prop's design index could not be reached, so no comparison was made. This is not a finding that nothing similar exists.",
-          });
-          return;
-        }
-
-        const { codeRarity, designSimilarity, REGISTER_FREQUENCY } =
-          await import("@/services/live/design-codes");
-        const subject = parseDesignCodes(reading.codes);
-        const rarity = codeRarity(
-          found.marks.map((m) => parseDesignCodes(m.codes)),
-          REGISTER_FREQUENCY,
-        );
-
-        const candidates = found.marks
-          .map((mark) => score(subject, mark, rarity, designSimilarity))
-          .filter((c): c is LogoCandidate => !!c)
-          .sort((a, b) => b.codeScore - a.codeScore);
-
-        if (candidates.length === 0) {
-          setState({
-            step: "done",
-            reading,
-            candidates: [],
-            coverage: found.coverage,
-            quota,
-            message: undefined,
-          });
-          await recordSearch(userId, 0);
-          return;
-        }
-
+    try {
+      /*
+       * The allowance, claimed BEFORE anything is spent.
+       *
+       * No account: the ceiling that matters is global, so it needs no
+       * identity to enforce. An unreadable counter refuses rather than
+       * assuming room — reading a failed check as "plenty left" turns an
+       * outage into an unbounded bill.
+       */
+      const allowance = await claimSearch();
+      if (!allowance.allowed) {
         setState({
-          step: "comparing",
-          reading,
-          candidates,
-          coverage: found.coverage,
-          quota,
-          message: undefined,
+          ...IDLE,
+          step: "error",
+          allowance,
+          message:
+            allowance.reason === "client"
+              ? `That is ${allowance.clientLimit} logo checks from this browser today. The limit resets on a rolling 24 hours.`
+              : allowance.reason === "global"
+                ? "prop has reached its shared daily limit for logo checks. Reading an image costs a metered request, so the ceiling is what keeps this open to everyone without an account. Try again tomorrow."
+                : "The allowance could not be checked, so nothing was run. This is a precaution, not a finding about your image.",
         });
+        return;
+      }
 
-        const top = candidates.slice(0, COMPARE_TOP);
-        const verdicts = await compareLogo({
-          data: {
-            image,
-            candidates: top.map((c) => ({
-              serialNumber: c.serialNumber,
-              drawingUrl: c.drawingUrl,
-            })),
-          },
+      setState({ ...IDLE, step: "reading", allowance });
+
+      const reading = await readLogo({ data: image });
+      if (!reading) {
+        setState({
+          ...IDLE,
+          step: "error",
+          allowance,
+          message:
+            "prop could not read the image. That is a limit of the retrieval, not a finding about the mark.",
         });
+        return;
+      }
 
-        const byId = new Map(verdicts.map((v) => [v.serialNumber, v]));
-        const judged = candidates.map((c) => ({ ...c, visual: byId.get(c.serialNumber) }));
-
-        /*
-         * Re-ranked by what the pictures show, code score breaking ties.
-         *
-         * Codes decide what prop LOOKS at; the drawings decide what it shows
-         * first. A candidate the comparison could not reach keeps its
-         * code-score position rather than sinking — an unrun comparison is
-         * missing evidence, not evidence of dissimilarity.
-         */
-        judged.sort((a, b) => {
-          const av = a.visual?.resemblance;
-          const bv = b.visual?.resemblance;
-          if (av !== undefined && bv !== undefined) return bv - av || b.codeScore - a.codeScore;
-          if (av !== undefined) return -1;
-          if (bv !== undefined) return 1;
-          return b.codeScore - a.codeScore;
-        });
-
+      if (!reading.reading.isFigurative || reading.codes.length === 0) {
         setState({
           step: "done",
           reading,
-          candidates: judged,
+          candidates: [],
+          coverage: undefined,
+          allowance,
+          message: reading.reading.isFigurative
+            ? "USPTO's manual has no code for anything prop could identify here. That is a gap in the reading, not a finding about the register."
+            : "prop read this as text with no pictorial element, so there is no design classification to compare. Search the wording instead.",
+        });
+        return;
+      }
+
+      setState((prev) => ({ ...prev, step: "searching", reading }));
+
+      const found = await findByDesignCodes(reading.codes, { classes });
+      if (found.unavailable) {
+        setState({
+          step: "error",
+          reading,
+          candidates: [],
           coverage: found.coverage,
-          quota,
+          allowance,
+          message:
+            "prop's design index could not be reached, so no comparison was made. This is not a finding that nothing similar exists.",
+        });
+        return;
+      }
+
+      const { codeRarity, designSimilarity, REGISTER_FREQUENCY } =
+        await import("@/services/live/design-codes");
+      const subject = parseDesignCodes(reading.codes);
+      const rarity = codeRarity(
+        found.marks.map((m) => parseDesignCodes(m.codes)),
+        REGISTER_FREQUENCY,
+      );
+
+      const candidates = found.marks
+        .map((mark) => score(subject, mark, rarity, designSimilarity))
+        .filter((c): c is LogoCandidate => !!c)
+        .sort((a, b) => b.codeScore - a.codeScore);
+
+      if (candidates.length === 0) {
+        setState({
+          step: "done",
+          reading,
+          candidates: [],
+          coverage: found.coverage,
+          allowance,
           message: undefined,
         });
-
-        // Recorded only once the work actually happened. A search that never
-        // reached the model cost nothing and must not cost an allowance.
-        await recordSearch(userId, verdicts.length);
-      } finally {
-        running.current = false;
+        await recordComparisons(0);
+        return;
       }
-    },
-    [userId],
-  );
+
+      setState({
+        step: "comparing",
+        reading,
+        candidates,
+        coverage: found.coverage,
+        allowance,
+        message: undefined,
+      });
+
+      const top = candidates.slice(0, COMPARE_TOP);
+      const verdicts = await compareLogo({
+        data: {
+          image,
+          candidates: top.map((c) => ({
+            serialNumber: c.serialNumber,
+            drawingUrl: c.drawingUrl,
+          })),
+        },
+      });
+
+      const byId = new Map(verdicts.map((v) => [v.serialNumber, v]));
+      const judged = candidates.map((c) => ({ ...c, visual: byId.get(c.serialNumber) }));
+
+      /*
+       * Re-ranked by what the pictures show, code score breaking ties.
+       *
+       * Codes decide what prop LOOKS at; the drawings decide what it shows
+       * first. A candidate the comparison could not reach keeps its
+       * code-score position rather than sinking — an unrun comparison is
+       * missing evidence, not evidence of dissimilarity.
+       */
+      judged.sort((a, b) => {
+        const av = a.visual?.resemblance;
+        const bv = b.visual?.resemblance;
+        if (av !== undefined && bv !== undefined) return bv - av || b.codeScore - a.codeScore;
+        if (av !== undefined) return -1;
+        if (bv !== undefined) return 1;
+        return b.codeScore - a.codeScore;
+      });
+
+      setState({
+        step: "done",
+        reading,
+        candidates: judged,
+        coverage: found.coverage,
+        allowance,
+        message: undefined,
+      });
+
+      // Recorded only once the work actually happened. A search that never
+      // reached the model cost nothing and must not cost an allowance.
+      await recordComparisons(verdicts.length);
+    } catch (error) {
+      /*
+       * Nothing here may leave the screen silent.
+       *
+       * Every branch above sets a message, but an exception would skip them
+       * all and return the panel to a bare button — which reads as "nothing
+       * happened" rather than as a failure, and invites a second click that
+       * spends again.
+       */
+      console.error("logo search failed", error);
+      setState({
+        ...IDLE,
+        step: "error",
+        message:
+          "The search stopped before it finished. This is a fault in the retrieval, not a finding about your image.",
+      });
+    } finally {
+      running.current = false;
+    }
+  }, []);
 
   return { ...state, run, reset };
 }

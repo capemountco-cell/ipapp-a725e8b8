@@ -1,106 +1,159 @@
 /**
- * The logo-search allowance.
+ * The logo-search allowance. No account required.
  *
- * WHY THIS EXISTS AT ALL. Every other search in prop reads a public register
- * and costs nothing, so nothing else here is rationed. A logo search spends a
- * metered vision call to read the image and another for every candidate it
- * compares against, which makes one upload cost real money and a loop of them
- * cost a great deal. A ceiling is what makes the feature safe to offer.
+ * WHY AN ALLOWANCE AT ALL, GIVEN NOTHING ELSE IN prop HAS ONE. Every other
+ * search reads a public register and costs nothing. A logo search spends a
+ * metered vision call to read the image and one more per candidate compared, so
+ * an uncapped loop of them is an unbounded bill.
  *
- * WHY IT IS TIED TO AN ACCOUNT. There is no honest way to ration an anonymous
- * visitor — a browser can be cleared, and anything stored there can be edited
- * by the person it is meant to limit. Signing in is the cheapest mechanism that
- * actually counts, which is why this is the one part of prop that requires one.
+ * WHY NOT A LOGIN. prop is in beta and nothing else requires one, so putting
+ * the most compelling screen behind a door most visitors will not open costs
+ * more than it protects. An account also bounds the wrong thing: it limits each
+ * PERSON, when what needs bounding is the TOTAL. A global daily ceiling does
+ * that for everyone at once, and needs no identity.
  *
- * The count is authoritative in the database, never here. This module reads and
- * records; the server function checks before it spends.
+ * WHERE THE ENFORCEMENT LIVES. In Postgres, not here. `prop_claim_logo_search`
+ * checks both ceilings and records the claim in one atomic statement under
+ * `security definer`, so a visitor holding the publishable key can spend an
+ * allowance but cannot write a row. Anything checked only in this file would be
+ * a suggestion.
  */
 import { getClient } from "./client";
 
 /**
- * Searches allowed per rolling window.
+ * The ceilings, for display only.
  *
- * A rolling window rather than a calendar month, so an allowance cannot be
- * exhausted on the 31st and refill hours later — and so nobody has to know when
- * prop's month happens to start.
+ * THE DATABASE HOLDS THE REAL ONES AND WILL NOT ACCEPT THESE. An earlier
+ * version passed them as arguments to the claim function, which made the whole
+ * allowance decorative: every caller is anonymous and holds the publishable
+ * key, so every caller could ask for a limit of 999999 and get it. A
+ * security-definer function callable by anon must treat every argument as
+ * hostile, so the limits now live in the function body where no caller can
+ * reach them, and these constants exist purely so the UI has something to show
+ * before the first claim comes back.
  */
-export const LOGO_QUOTA = {
-  searches: 20,
-  windowDays: 30,
+export const LOGO_ALLOWANCE = {
+  /**
+   * The real bound: total searches across everyone, rolling 24 hours. This is
+   * what makes the feature safe to leave open to anonymous visitors.
+   */
+  globalDaily: 200,
+  /**
+   * Courtesy, not security. Its key lives in the visitor's own browser and
+   * clearing it resets the count. It exists so one enthusiastic user does not
+   * drain the global pool in a minute — not to stop a determined one, which it
+   * cannot, and the UI never claims otherwise.
+   */
+  clientDaily: 5,
 } as const;
 
-export interface QuotaState {
-  /** Searches used inside the window. */
-  used: number;
-  /** How many remain. Zero means the next search is refused. */
-  remaining: number;
-  limit: number;
-  /** When the oldest counted search falls out of the window. */
-  resetsAt: string | undefined;
-  /** True when quota could not be read — never treated as permission. */
-  unknown: boolean;
-}
-
-const windowStart = (): string =>
-  new Date(Date.now() - LOGO_QUOTA.windowDays * 86_400_000).toISOString();
+const CLIENT_KEY_STORAGE = "prop.logo.client";
 
 /**
- * What this account has left.
+ * A random per-browser id, minted on first use.
  *
- * A failure returns `unknown: true` with ZERO remaining, not a full allowance.
- * Reading an unavailable counter as "plenty left" is how an outage becomes an
- * unbounded bill; refusing until the counter can be read is the safe direction
- * to fail in, and the screen says why.
+ * NOT a user and not an identifier of a person: it is a random value with no
+ * meaning outside this counter, it is never joined to anything, and a visitor
+ * who blocks storage simply falls under the global ceiling alone rather than
+ * being refused.
  */
-export async function readQuota(userId: string): Promise<QuotaState> {
+export function clientKey(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const existing = window.localStorage.getItem(CLIENT_KEY_STORAGE);
+    if (existing) return existing;
+    const minted = crypto.randomUUID();
+    window.localStorage.setItem(CLIENT_KEY_STORAGE, minted);
+    return minted;
+  } catch {
+    // Storage blocked or full. Not an error worth surfacing — the global
+    // ceiling still applies, which is the one that matters.
+    return undefined;
+  }
+}
+
+export interface AllowanceState {
+  allowed: boolean;
+  /** Which ceiling refused, when one did. */
+  reason: "global" | "client" | "unavailable" | undefined;
+  globalUsed: number;
+  globalLimit: number;
+  clientUsed: number;
+  clientLimit: number;
+}
+
+const REFUSED: AllowanceState = {
+  allowed: false,
+  reason: "unavailable",
+  globalUsed: 0,
+  globalLimit: LOGO_ALLOWANCE.globalDaily,
+  clientUsed: 0,
+  clientLimit: LOGO_ALLOWANCE.clientDaily,
+};
+
+/**
+ * Claims one search, or refuses.
+ *
+ * CLAIMED BEFORE THE WORK. Spend begins the moment the vision call is made, so
+ * the reservation has to precede it — recording afterwards would let a burst of
+ * parallel uploads all pass an empty counter. A search that then fails
+ * downstream still consumes its claim, which is the right way round: an
+ * allowance is cheap to waste and a bill is not.
+ *
+ * AN UNREADABLE COUNTER REFUSES, AND SO DOES AN UNREACHABLE ONE. Reading a
+ * failed check as "plenty left" turns an outage into an unbounded bill. The
+ * timeout matters as much as the error branch: a hanging request is not an
+ * error, so without it a reader clicks and waits forever while the screen says
+ * nothing — the worst outcome on a screen that spends money.
+ */
+const CLAIM_TIMEOUT_MS = 8_000;
+
+export async function claimSearch(): Promise<AllowanceState> {
   const client = getClient();
-  const unknown: QuotaState = {
-    used: 0,
-    remaining: 0,
-    limit: LOGO_QUOTA.searches,
-    resetsAt: undefined,
-    unknown: true,
-  };
-  if (!client || !userId) return unknown;
+  if (!client) return REFUSED;
 
-  const { data, error } = await client
-    .from("prop_logo_searches")
-    .select("searched_at")
-    .eq("user_id", userId)
-    .gte("searched_at", windowStart())
-    .order("searched_at", { ascending: true });
+  // Only the browser key is sent. The ceilings are the function's — see
+  // LOGO_ALLOWANCE for why passing them was a hole rather than a convenience.
+  const claim = client.rpc("prop_claim_logo_search", { p_client_key: clientKey() ?? null });
+  const timeout = new Promise<{ data: null; error: { message: string } }>((resolve) =>
+    setTimeout(() => resolve({ data: null, error: { message: "timed out" } }), CLAIM_TIMEOUT_MS),
+  );
 
-  if (error || !data) return unknown;
+  const { data, error } = await Promise.race([claim, timeout]);
 
-  const used = data.length;
-  const oldest = (data[0] as { searched_at: string } | undefined)?.searched_at;
+  if (error || !data) {
+    console.error("logo allowance check failed", error?.message);
+    return REFUSED;
+  }
+
+  const value = data as Record<string, unknown>;
+  const num = (key: string, fallback: number) =>
+    typeof value[key] === "number" ? (value[key] as number) : fallback;
+  const reason = value["reason"];
 
   return {
-    used,
-    remaining: Math.max(0, LOGO_QUOTA.searches - used),
-    limit: LOGO_QUOTA.searches,
-    resetsAt: oldest
-      ? new Date(new Date(oldest).getTime() + LOGO_QUOTA.windowDays * 86_400_000).toISOString()
-      : undefined,
-    unknown: false,
+    allowed: value["allowed"] === true,
+    reason: reason === "global" || reason === "client" ? reason : undefined,
+    globalUsed: num("globalUsed", 0),
+    globalLimit: num("globalLimit", LOGO_ALLOWANCE.globalDaily),
+    clientUsed: num("clientUsed", 0),
+    clientLimit: num("clientLimit", LOGO_ALLOWANCE.clientDaily),
   };
 }
 
 /**
- * Records a search that actually ran.
+ * Notes what a claimed search actually cost.
  *
- * Called AFTER the work completes, not before. A search that failed to reach
- * the model cost nothing and must not cost the user an allowance — and the
- * alternative failure, a user spending work without it being counted, is
- * bounded by the comparison cap inside the search itself.
+ * Observability only — the claim already happened, and this never creates a
+ * row. A failure here is not worth surfacing to a reader who has their answer.
  */
-export async function recordSearch(userId: string, comparisons: number): Promise<void> {
+export async function recordComparisons(comparisons: number): Promise<void> {
   const client = getClient();
-  if (!client || !userId) return;
+  if (!client) return;
 
-  const { error } = await client
-    .from("prop_logo_searches")
-    .insert({ user_id: userId, comparisons: Math.max(0, comparisons) });
-
-  if (error) console.error("logo search not recorded", error.message);
+  const { error } = await client.rpc("prop_record_logo_comparisons", {
+    p_client_key: clientKey() ?? null,
+    p_comparisons: Math.max(0, comparisons),
+  });
+  if (error) console.error("logo comparison count not recorded", error.message);
 }

@@ -404,17 +404,44 @@ contained no beaver at all.
 - **Coverage reports the OLDEST refresh across the classes searched**, not the
   newest. Coverage is only as current as its stalest part.
 
+### Supabase
+
+prop shares the **Atom** project (`kbimweolbsmarywdtzqy`) with another
+application by explicit choice. Everything prop owns is prefixed `prop_` so it
+can never collide, and RLS scopes every row. Identify the project by looking for
+`prop_saved_profiles`, not by its name.
+
 ### The logo-search allowance
 
-`prop_logo_searches`, checked before anything is spent. Every other search in
+`prop_logo_searches`, claimed before anything is spent. Every other search in
 prop reads a public register and costs nothing; this one spends a metered call
 to read the image and another per comparison, so a ceiling is what makes it safe
-to offer. It is the one feature that requires an account — there is no honest
-way to ration an anonymous visitor.
+to offer.
 
-**An unreadable quota refuses, never assumes an allowance.** Reading a failed
-counter as "plenty left" turns an outage into an unbounded bill. The table
-stores no image and no result, only that a search happened.
+**No login, for the duration of the beta.** Nothing else in prop requires one,
+and an account bounds the wrong thing anyway: it limits each PERSON, when what
+needs bounding is the TOTAL. So the ceiling is GLOBAL — a rolling 24-hour cap
+across everyone — which needs no identity to enforce. A soft per-browser cap
+sits under it as courtesy; its key lives in the visitor's own storage and
+clearing it resets the count, so the UI never presents it as enforcement.
+The account plumbing stays in place, dormant, for when the beta ends.
+
+**Ceilings are constants inside the SQL function, never arguments.** They were
+parameters once, which made the whole allowance decorative: every caller is
+anonymous and holds the publishable key, so any of them could pass a limit of
+999999 and claim without bound — refusing only the people who did not think to
+ask for more. A `security definer` function callable by `anon` must treat every
+argument as hostile.
+
+**The claim is atomic and the table has no RLS policies at all.** Both functions
+run as owner and are the only door; granting `anon` direct INSERT would let any
+visitor forge the counter, and SELECT would expose one browser's usage to
+another.
+
+**An unreadable counter refuses, never assumes an allowance.** Reading a failed
+check as "plenty left" turns an outage into an unbounded bill; refusing costs a
+visitor one retry. The table stores no image and no result, only that a search
+happened.
 
 ### Two live behaviours the adapter absorbs
 

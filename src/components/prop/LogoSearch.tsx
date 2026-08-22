@@ -23,7 +23,6 @@ import { ImageUp, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, SectionHeading } from "@/components/prop/primitives";
 import { cn } from "@/lib/utils";
-import { useAccount } from "@/hooks/use-account";
 import { useLogoSearch, type LogoCandidate } from "@/hooks/use-logo-search";
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/services/live/logo-vision";
 import { describeCode } from "@/services/live/design-codes";
@@ -160,8 +159,7 @@ const STEP_LABEL = {
 } as const;
 
 export function LogoSearch() {
-  const { account } = useAccount();
-  const search = useLogoSearch(account?.id);
+  const search = useLogoSearch();
   const [preview, setPreview] = useState<string>("");
   const [file, setFile] = useState<{ data: string; mediaType: string } | undefined>();
   const [problem, setProblem] = useState<string>("");
@@ -329,10 +327,20 @@ export function LogoSearch() {
             {busy ? "Working…" : "Check this logo"}
           </Button>
 
-          {search.quota && !search.quota.unknown ? (
+          {/*
+            The per-browser count, described as what it is. Its key lives in
+            this browser and clearing it resets the count, so presenting it as
+            a hard limit would be a claim prop cannot back. The ceiling that
+            actually bounds the spend is global and enforced in the database.
+          */}
+          {search.allowance?.allowed ? (
             <p className="text-xs text-muted-foreground">
-              <span className="num">{search.quota.remaining}</span> of{" "}
-              <span className="num">{search.quota.limit}</span> logo checks left this period.
+              <span className="num">
+                {Math.max(0, search.allowance.clientLimit - search.allowance.clientUsed)}
+              </span>{" "}
+              of <span className="num">{search.allowance.clientLimit}</span> logo checks left from
+              this browser today. No account needed — reading an image costs a metered request, so
+              prop caps the shared daily total rather than asking you to sign in.
             </p>
           ) : null}
         </div>
