@@ -24,6 +24,7 @@ import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { describeCode } from "@/services/live/design-codes";
+import { describeHolding } from "@/services/live/mark-holders";
 import type { BatchMatch, BatchRow, RowState } from "@/hooks/use-logo-batch";
 import type { IndexCoverage } from "@/services/account/design-index";
 
@@ -143,6 +144,65 @@ const STEP_LABEL: Partial<Record<RowState, string>> = {
 };
 
 /** What prop read from the picture, and the codes USPTO’s manual gives it. */
+/**
+ * Who the register records as holding the names read out of a screenshot.
+ *
+ * The answer to the question such a picture actually raises. It states what the
+ * register RECORDS and stops there — never that a company does or does not own
+ * a name, which is a legal conclusion on evidence prop does not hold.
+ */
+function Holdings({ row }: { row: BatchRow }) {
+  if (row.holdings.length === 0) return null;
+
+  return (
+    <div className="mt-3 rounded-md bg-muted/40 p-3">
+      <p className="label-eyebrow">What prop read, and who the register says holds it</p>
+
+      <ul className="mt-2 space-y-3">
+        {row.holdings.map((holding) => (
+          <li key={holding.brand} className="min-w-0">
+            <p className="text-xs leading-relaxed">
+              <span className="font-medium">{holding.brand}</span>
+              {holding.claimedOwner ? (
+                <span className="text-muted-foreground"> · read beside {holding.claimedOwner}</span>
+              ) : null}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {describeHolding(holding)}
+            </p>
+
+            {/*
+              The marks themselves, so the sentence above can be checked. Capped
+              — a common word returns plenty and the point is the owners, not an
+              exhaustive list.
+            */}
+            {holding.assets.length > 0 ? (
+              <ul className="mt-1.5 space-y-0.5">
+                {holding.assets.slice(0, 5).map((asset) => (
+                  <li key={asset.id} className="num text-xs text-muted-foreground">
+                    {asset.title} · {asset.applicationNumber ?? asset.authoritativeIdentifier} ·{" "}
+                    {asset.status}
+                  </li>
+                ))}
+                {holding.assets.length > 5 ? (
+                  <li className="text-xs text-muted-foreground">
+                    and <span className="num">{holding.assets.length - 5}</span> more
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        Searched by mark text in the US register only. A mark held through a subsidiary under
+        another name, licensed, or relied on unregistered will not appear here.
+      </p>
+    </div>
+  );
+}
+
 function Reading({ row }: { row: BatchRow }) {
   if (!row.reading) return null;
   return (
@@ -244,6 +304,7 @@ function RowBlock({ row, showLabel }: { row: BatchRow; showLabel: boolean }) {
       </div>
 
       <Reading row={row} />
+      <Holdings row={row} />
 
       {row.matches.length > 0 ? (
         <ul className="mt-3">

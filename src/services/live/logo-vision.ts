@@ -18,8 +18,36 @@
  */
 import type { ResolvedElement, SeenElement } from "./design-manual";
 
+/**
+ * What kind of picture this is.
+ *
+ * THE IMAGE IS NOT ALWAYS A LOGO, and assuming it was made prop useless on the
+ * commonest thing people actually paste: a screenshot. Dropped a TechCrunch
+ * article headed "Meta brings Pocket, an app that lets you vibe-code and share
+ * games", prop hunted for design codes in a page of body text, found none, and
+ * said USPTO's manual had no code for what it saw — a true sentence answering a
+ * question nobody asked.
+ *
+ * The IP question in that picture is written in it: does Meta hold a mark for
+ * POCKET? That is a question prop can answer from the register, and it needs no
+ * design code at all.
+ */
+export type ImageKind = "mark" | "screenshot" | "photo" | "other";
+
 /** What prop asks the model for, and all it is allowed to return. */
 export interface LogoReading {
+  /**
+   * What the picture IS, which decides what prop does with it. A mark drawing
+   * goes to the design index; anything else goes to the register by NAME.
+   */
+  kind: ImageKind;
+  /**
+   * Brand or product names LEGIBLE in the image. Transcribed, never inferred —
+   * see the prompt.
+   */
+  brands: string[];
+  /** Organizations legible in the image. Same rule. */
+  organizations: string[];
   /**
    * Visual elements, in plain words. No codes — see the module note.
    * Ordered most prominent first, because a mark's subject matters more than
@@ -54,8 +82,26 @@ export interface LogoReading {
 export const READING_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["elements", "words", "summary", "isFigurative"],
+  required: ["kind", "brands", "organizations", "elements", "words", "summary", "isFigurative"],
   properties: {
+    kind: {
+      type: "string",
+      enum: ["mark", "screenshot", "photo", "other"],
+      description:
+        "What this image IS. 'mark' only for a logo or mark drawing on its own. 'screenshot' for a captured screen, article, web page or app. 'photo' for a photograph of a real scene. 'other' for anything else.",
+    },
+    brands: {
+      type: "array",
+      description:
+        "Brand or product names you can READ in the image, exactly as written. Empty if none are legible. Never a name you inferred rather than read.",
+      items: { type: "string" },
+    },
+    organizations: {
+      type: "array",
+      description:
+        "Company or organization names you can READ in the image, exactly as written. Empty if none are legible.",
+      items: { type: "string" },
+    },
     elements: {
       type: "array",
       description: "Visual elements in the mark, most prominent first. Plain everyday nouns only.",
@@ -102,16 +148,35 @@ export const READING_SCHEMA = {
 /**
  * What the model is told.
  *
- * The instruction not to name brands is load-bearing and is not about modesty.
- * A model that recognises a logo will happily answer "the Buc-ee's beaver",
- * which would have prop searching the register for a conclusion it had already
- * assumed — and would silently fail for exactly the marks that matter here,
- * the unknown ones. Describing what is drawn, without knowing whose it is, is
- * the only reading that works the same for a famous mark and a new one.
+ * TWO RULES ABOUT NAMES, AND THE LINE BETWEEN THEM IS THE WHOLE THING.
+ *
+ * READ, ALWAYS. A name written in the picture is data: "Meta" and "Pocket" in a
+ * screenshot are text on a screen, and transcribing them is OCR. That is what
+ * turns a pasted article into a question prop can answer — does Meta hold a
+ * mark reading POCKET? — and refusing to read them left prop hunting for design
+ * codes in a page of body text.
+ *
+ * INFER, NEVER. A model that RECOGNISES a logo answers "the Buc-ee's beaver",
+ * which has prop searching the register for a conclusion it already assumed,
+ * and fails for exactly the unknown marks this exists to find. The elements it
+ * describes must therefore stay nameless even when it knows whose they are.
+ *
+ * So: transcribe what is written, never supply what is not. The same model does
+ * both, and the difference is whether the characters are visibly there.
  */
-export const READING_PROMPT = `You are describing a trademark logo so it can be looked up in USPTO's Design Search Code Manual.
+export const READING_PROMPT = `You are reading an uploaded image so prop can look up what it shows in the US trademark register.
 
-Describe ONLY what you can see drawn. Follow these rules exactly:
+FIRST, say what the image IS, in "kind":
+- "mark" — a logo or mark drawing on its own, with nothing else around it.
+- "screenshot" — a captured screen, article, web page, app or listing.
+- "photo" — a photograph of a real scene, sign or product.
+- "other" — anything else.
+
+THEN transcribe every brand, product and company name you can READ in the image, into "brands" and "organizations", exactly as written. This is transcription, not recognition: put a name there only because the characters are visibly present. Never add one because you recognise the subject. Leave the arrays empty if nothing is legible.
+
+If "kind" is anything other than "mark", that is all that matters — leave "elements" empty and set isFigurative false. prop searches the register by NAME for those images; design codes do not apply to a screenshot.
+
+The rest applies only when "kind" is "mark". Describe ONLY what you can see drawn:
 
 - Use the plainest everyday noun for each element: "beaver", not "rodent mascot"; "baseball cap", not "headwear".
 - Name the SUBJECT first — the animal, person, object or plant depicted — then secondary elements, then decorative ones like borders, frames, circles and banners.
@@ -123,6 +188,15 @@ Describe ONLY what you can see drawn. Follow these rules exactly:
 - If the mark is only text set in a plain typeface with no picture, set isFigurative to false and leave elements empty.
 
 Be honest about uncertainty: mark an element "possible" rather than leaving it out, and "certain" only when it is unmistakable.`;
+
+/**
+ * How many names one image may contribute.
+ *
+ * A screenshot of a busy page names a lot of companies, and each one costs a
+ * metered search. The cap is on what prop will ACT on, and the screen says what
+ * it used.
+ */
+export const NAME_LIMIT = 4;
 
 /** Clamps a model reading into the shape the rest of the pipeline expects. */
 export function normalizeReading(raw: unknown): LogoReading | undefined {
@@ -152,11 +226,26 @@ export function normalizeReading(raw: unknown): LogoReading | undefined {
     });
   }
 
+  const names = (key: string): string[] => {
+    const seen = (Array.isArray(value[key]) ? value[key] : [])
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter((item) => item.length > 1);
+    return [...new Set(seen)].slice(0, NAME_LIMIT);
+  };
+
   const words = (Array.isArray(value["words"]) ? value["words"] : [])
     .map((word) => (typeof word === "string" ? word.trim() : ""))
     .filter(Boolean);
 
+  const kind = value["kind"];
+
   return {
+    // Absent means "mark", because that is the path that costs nothing extra
+    // and is what every earlier reading meant. An unrecognised value is not
+    // treated as a screenshot: a wrong branch searches the wrong register axis.
+    kind: kind === "screenshot" || kind === "photo" || kind === "other" ? kind : "mark",
+    brands: names("brands"),
+    organizations: names("organizations"),
     elements,
     words: [...new Set(words)],
     summary: typeof value["summary"] === "string" ? value["summary"].trim() : "",

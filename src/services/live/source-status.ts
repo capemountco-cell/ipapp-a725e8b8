@@ -14,6 +14,7 @@ import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
 import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
+import type { MarkHolding, MarkQuestion } from "./mark-holders";
 import { PROVIDER_LABEL } from "./vision";
 
 /**
@@ -364,6 +365,31 @@ export const searchSimilarMarks = createServerFn({ method: "GET" })
       return canonicalize({ sourceRecords: records, owners: [], assignments: [] }).assets;
     } catch (error) {
       console.error("similar mark search failed", error);
+      return [];
+    }
+  });
+
+/* ---------- who holds a mark ---------- */
+
+/**
+ * Who the register records as holding each named brand.
+ *
+ * The other half of the image funnel. A logo goes to the design index; a
+ * SCREENSHOT goes here, because the IP question in a screenshot is written in
+ * it as text — "does Meta hold a mark reading POCKET?" — and answering it needs
+ * the register by name rather than a design code.
+ *
+ * Returns an empty list rather than throwing: a failed lookup is reported per
+ * brand so one bad search does not read as "no marks exist".
+ */
+export const findMarkHolders = createServerFn({ method: "POST" })
+  .inputValidator((questions: MarkQuestion[]) => questions)
+  .handler(async ({ data: questions }): Promise<MarkHolding[]> => {
+    try {
+      const { findMarkHolders: find } = await import("./mark-holders.server");
+      return await find(questions);
+    } catch (error) {
+      console.error("mark holder lookup failed", error);
       return [];
     }
   });

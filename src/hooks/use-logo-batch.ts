@@ -38,7 +38,8 @@ import { findByDesignCodes, type IndexCoverage } from "@/services/account/design
 import { markDrawingUrl, parseDesignCodes, sharedDesign } from "@/services/live/design-codes";
 import type { LogoReadingResult, VisualVerdictResult } from "@/services/live/logo-vision";
 import { describeUnreadable, isReadingResult } from "@/services/live/logo-vision";
-import { compareLogo, readLogo } from "@/services/live/source-status";
+import { compareLogo, findMarkHolders, readLogo } from "@/services/live/source-status";
+import { questionsFrom, type MarkHolding } from "@/services/live/mark-holders";
 
 /**
  * Where one image has got to.
@@ -76,6 +77,15 @@ export interface BatchRow {
   reading: LogoReadingResult | undefined;
   matches: BatchMatch[];
   coverage: IndexCoverage | undefined;
+  /**
+   * Who the register records as holding the names READ out of the image.
+   *
+   * The other branch of the funnel. A logo is compared by design code; a
+   * screenshot names a brand and a company in plain text, and the question it
+   * raises — does that company hold that mark? — is answered from the register
+   * by name instead.
+   */
+  holdings: MarkHolding[];
   /** Why this row has no matches, when that needs saying. */
   message: string | undefined;
 }
@@ -92,6 +102,7 @@ export const compareDepth = (imageCount: number): number => (imageCount === 1 ? 
 const queued = (image: DroppedImage): BatchRow => ({
   image,
   state: "queued",
+  holdings: [],
   reading: undefined,
   matches: [],
   coverage: undefined,
@@ -195,6 +206,48 @@ export function useLogoBatch() {
               continue;
             }
             const reading = outcome;
+
+            /*
+             * THE FORK. A mark drawing goes to the design index; anything else
+             * — a screenshot, a photograph, an article — goes to the register
+             * BY NAME, because the IP question in such a picture is written in
+             * it as text rather than drawn.
+             *
+             * Taken before the figurative check, and that order matters: a
+             * screenshot is full of pictures and would pass a figurative test,
+             * then spend a design search on the layout of a web page.
+             */
+            if (reading.reading.kind !== "mark") {
+              const questions = questionsFrom(reading.reading);
+
+              if (questions.length === 0) {
+                patch(index, {
+                  state: "done",
+                  reading,
+                  message:
+                    "prop read this as a screenshot or photograph rather than a mark, and could not read a brand name in it. Nothing was searched — that is a limit of the reading, not a finding about the register.",
+                });
+                await recordComparisons(0);
+                continue;
+              }
+
+              patch(index, { state: "searching", reading });
+              const holdings = await findMarkHolders({ data: questions });
+
+              patch(index, {
+                state: "done",
+                reading,
+                holdings,
+                ...(holdings.length === 0
+                  ? {
+                      message:
+                        "prop read names in this image but could not search the register for them, so nothing here is a finding about who holds them.",
+                    }
+                  : {}),
+              });
+              await recordComparisons(0);
+              continue;
+            }
 
             if (!reading.reading.isFigurative || reading.codes.length === 0) {
               patch(index, {
