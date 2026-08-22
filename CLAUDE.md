@@ -477,6 +477,45 @@ contained no beaver at all.
   close to something?" is the most damaging thing this product could say.
 - **Coverage reports the OLDEST refresh across the classes searched**, not the
   newest. Coverage is only as current as its stalest part.
+- **A class that was not genuinely searched gets NO coverage row.** It is absent
+  from the denominator rather than recorded as empty. `page()` returns a
+  discriminated result for exactly this: it used to answer `[]` for both "no
+  more records" and "the request failed", so a quota wall mid-run looked like
+  the end of a result set and wrote `marks: 0, refreshed_at: now` — turning a
+  request that never ran into "Searched 0 design-classified marks in class 012,
+  last refreshed today" on the reader's screen.
+- **`classified` is counted FROM THE TABLE, not from the sweep.** The index is
+  the union of every run that ever touched it, so a sweep's own tally would
+  have a shallow re-run report a class holding twenty marks when it holds two
+  hundred. `marks` has no table to count and takes the high-water mark instead;
+  nothing deletes rows, so a later shallow pass has not un-searched what an
+  earlier deep one covered.
+- **Ingestion is budgeted, because it shares the app's allowance.** It reads
+  `x-quota-remaining` from every response, holds `QUOTA_RESERVE` back for the
+  live product — backfilling an index is never worth taking trademark search
+  down for — and spreads what is left EVENLY across classes. Spending it class
+  by class would exhaust it on the low-numbered ones and never reach the rest,
+  and the run would look complete. Every run names the classes it did not cover.
+- **Breadth beats depth here.** A logo search with no class filter queries every
+  indexed class, so each class added widens the pool every search draws on,
+  while another page of one class only deepens that one.
+
+Measured against the live index rather than assumed; each figure shaped the
+script:
+
+- `limit` is clamped to **10** however large a value is sent — the response
+  echoes `limit: 10`. Paging stops at **page 100**, so one class is reachable
+  to 1,000 marks and no further.
+- **30 requests a minute, 1,000 a month**, on `x-ratelimit-*` / `x-quota-*`.
+  Requests are paced under the per-minute limit rather than discovering it by 429.
+- Roughly **one mark in five** carries any design classification, and there is
+  **no server-side filter for design marks**: `mark_drawing_code`,
+  `drawing_code`, `has_design` and `design_only` are each accepted and SILENTLY
+  IGNORED, returning the identical unfiltered page. Silently ignored is worse
+  than rejected — it looks like it worked.
+
+Which together put a keyed plan ahead of any change to the script: 100 rows a
+page is ten times the coverage per request.
 
 ### Supabase
 
