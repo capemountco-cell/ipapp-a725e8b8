@@ -31,7 +31,24 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * typecheck now.
  */
 const url = import.meta.env.VITE_SUPABASE_URL ?? "";
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
+
+/**
+ * The key, under either name Supabase has used for it.
+ *
+ * Supabase renamed the anon key to the publishable key, and hosts still inject
+ * one name or the other — Lovable's own integration has used
+ * `VITE_SUPABASE_ANON_KEY`. They are the same public value, so reading only one
+ * spelling means a correctly-configured project reports itself unconfigured and
+ * nobody can tell why: the app does not fail, it quietly switches its
+ * Supabase-backed features off. That is the same rule the vision vendors follow
+ * in `credentials.server.ts` — a key set under a name prop does not read looks
+ * exactly like no key at all.
+ *
+ * Both are listed statically, because Vite substitutes each reference by text
+ * and cannot see a name assembled at runtime.
+ */
+const publishableKey =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 
 /**
  * Accounts are optional. With no project configured prop still runs — search,

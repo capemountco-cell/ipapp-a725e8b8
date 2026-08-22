@@ -31,6 +31,12 @@ interface ImportMetaEnv {
    * service-role key is a different object and must never appear here.
    */
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  /**
+   * The same key under its older name. Supabase renamed the anon key to the
+   * publishable key and hosts still inject either; both are read so a project
+   * configured under one spelling is not reported as unconfigured.
+   */
+  readonly VITE_SUPABASE_ANON_KEY?: string;
   /** Public site origin, for absolute og:image URLs. */
   readonly VITE_SITE_URL?: string;
 }
