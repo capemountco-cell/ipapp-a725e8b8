@@ -120,12 +120,33 @@ function ResultRow({ row, from }: { row: AdvancedSearchRow; from: string }) {
   );
 }
 
-function Outcome({ outcome }: { outcome: AdvancedSearchOutcome }) {
+/**
+ * The result of a multi-entry search, with everything it could NOT do stated
+ * first. Exported because the home page's universal input routes a serial
+ * number here too — one renderer, so the two cannot disagree about what a
+ * partial result looks like.
+ */
+export function SearchOutcome({
+  outcome,
+  title,
+  hint,
+  empty,
+}: {
+  outcome: AdvancedSearchOutcome;
+  title?: string;
+  hint?: string;
+  empty?: string;
+}) {
   const searched = outcome.rows.length;
-  if (searched === 0 && outcome.dropped === 0 && outcome.notChecked.length === 0) {
+  if (
+    searched === 0 &&
+    outcome.dropped === 0 &&
+    outcome.notChecked.length === 0 &&
+    outcome.notFound.length === 0
+  ) {
     return (
       <p className="mt-4 text-sm text-muted-foreground">
-        Nothing to search. Enter one or more marks, separated by commas.
+        {empty ?? "Nothing to search. Enter one or more marks, separated by commas."}
       </p>
     );
   }
@@ -133,8 +154,11 @@ function Outcome({ outcome }: { outcome: AdvancedSearchOutcome }) {
   return (
     <div className="mt-4">
       <SectionHeading
-        title={`Results for ${searched} ${searched === 1 ? "entry" : "entries"}`}
-        hint="Each entry keeps its own result, so a row can always be traced to the value that asked for it."
+        title={title ?? `Results for ${searched} ${searched === 1 ? "entry" : "entries"}`}
+        hint={
+          hint ??
+          "Each entry keeps its own result, so a row can always be traced to the value that asked for it."
+        }
       />
 
       {/*
@@ -438,7 +462,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
             ) : null}
           </Panel>
 
-          {search.data ? <Outcome outcome={search.data} /> : null}
+          {search.data ? <SearchOutcome outcome={search.data} /> : null}
         </div>
       </div>
     </div>

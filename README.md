@@ -61,6 +61,25 @@ Try **Instagram** (a brand, resolving to the company that owns the mark),
 **Halcyon Tech** (one company in both registers), or **Halcyon** (several
 unrelated companies sharing a name). All three hit the live registers.
 
+### The input reads what you give it
+
+One box, and prop works out what you meant before it searches:
+
+| You enter                       | prop does                                                       |
+| ------------------------------- | --------------------------------------------------------------- |
+| `Halcyon Technologies`          | Resolves the entity from both US registers                      |
+| `https://buc-ees.com/locations` | Searches the company the domain names — `buc ees`               |
+| `98029846`                      | Opens that US trademark record directly                         |
+| `Nike, Patagonia, Halcyon Tech` | Three separate searches, each keeping its own result            |
+| a logo image                    | Finds registered marks under the same USPTO design elements     |
+| several images, or a ZIP        | One search per image, each result tied to the file it came from |
+
+It says how it read the input _before_ it runs, and always offers to search the
+text exactly as typed instead. Where it cannot answer honestly it says so rather
+than guessing: a social-media link names the platform, not the business behind
+the page, and a registration number is a different series from the serial number
+the index can look up.
+
 ## How the numbers are produced
 
 A **source record** is a raw row from one register. An **IP asset** is the

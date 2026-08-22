@@ -1,0 +1,329 @@
+/**
+ * Runs logos through the design search — one result per image.
+ *
+ * ONE RUNNER, NOT TWO. A single dropped logo is a batch of one. There was a
+ * separate single-image hook for a while and the two drifted immediately: the
+ * comparison depth, the allowance handling and the empty-result wording all had
+ * to be right in both places, and only one of them was tested. A batch of one
+ * is the same operation, so it is the same code.
+ *
+ * WHY A BATCH IS ITS OWN THING. Dropping an archive of twenty logos is a
+ * request for twenty answers, each tied to the file it came from — not one
+ * merged list where a reader cannot tell which mark matched which upload. Every
+ * row keeps its own image, its own step, and its own failure.
+ *
+ * SEQUENTIAL, DELIBERATELY. Each image costs a metered read plus one call per
+ * comparison, so twenty in parallel is twenty times the burst against a rate
+ * limit — and a rate-limited failure halfway through looks identical to "no
+ * matches" unless every row carries its own error. One at a time also lets the
+ * screen show real progress instead of a spinner over the whole set.
+ *
+ * IT STOPS WHEN THE ALLOWANCE DOES. A batch that ran past a refused claim would
+ * spend nothing and fill the screen with empty results that look like findings.
+ * The first refusal ends the run, and every row it did not reach says so.
+ *
+ * WHERE EACH STEP RUNS. The two vision calls are server functions, because they
+ * spend a credential. The index search runs here, in the browser, because
+ * `prop_design_index` holds public register rows readable by anyone — a server
+ * function would add a hop for no gain.
+ *
+ * NO ACCOUNT IS REQUIRED. The ceiling that bounds the metered calls is a global
+ * daily one enforced in Postgres, so it needs no identity — see `logo-quota.ts`.
+ */
+import { useCallback, useRef, useState } from "react";
+
+import type { DroppedImage } from "@/services/file-intent";
+import { claimSearch, recordComparisons, type AllowanceState } from "@/services/account/logo-quota";
+import { findByDesignCodes, type IndexCoverage } from "@/services/account/design-index";
+import { markDrawingUrl, parseDesignCodes, sharedDesign } from "@/services/live/design-codes";
+import type { LogoReadingResult, VisualVerdictResult } from "@/services/live/logo-vision";
+import { compareLogo, readLogo } from "@/services/live/source-status";
+
+/**
+ * Where one image has got to.
+ *
+ * The steps are separate because each costs something different and fails
+ * differently: reading the image spends a metered call, searching the index is
+ * free, and comparing spends one call per candidate. A single spinner over all
+ * of it would hide which part failed — and hide that the expensive part had not
+ * started.
+ */
+export type RowState =
+  "queued" | "reading" | "searching" | "comparing" | "done" | "failed" | "skipped";
+
+export interface BatchMatch {
+  serialNumber: string;
+  wordMark: string | undefined;
+  ownerName: string | undefined;
+  status: string | undefined;
+  niceClasses: string[];
+  codes: string[];
+  drawingUrl: string;
+  shared: ReturnType<typeof sharedDesign>;
+  /** Design-code agreement. How prop FOUND this mark. */
+  codeScore: number;
+  /**
+   * What the two pictures share, by eye. Absent when the comparison did not
+   * run — never defaulted to zero, which would read as "no resemblance".
+   */
+  visual?: VisualVerdictResult | undefined;
+}
+
+export interface BatchRow {
+  image: DroppedImage;
+  state: RowState;
+  reading: LogoReadingResult | undefined;
+  matches: BatchMatch[];
+  coverage: IndexCoverage | undefined;
+  /** Why this row has no matches, when that needs saying. */
+  message: string | undefined;
+}
+
+/**
+ * How many indexed marks per image get the expensive side-by-side look.
+ *
+ * Fewer per image in a batch, because the cost is per comparison and a batch
+ * multiplies it by the number of images. Twenty logos at six each is a hundred
+ * and twenty metered calls for one drop.
+ */
+export const compareDepth = (imageCount: number): number => (imageCount === 1 ? 6 : 3);
+
+const queued = (image: DroppedImage): BatchRow => ({
+  image,
+  state: "queued",
+  reading: undefined,
+  matches: [],
+  coverage: undefined,
+  message: undefined,
+});
+
+const refusalMessage = (reason: AllowanceState["reason"]): string =>
+  reason === "client"
+    ? "Not run — this browser has used its logo checks for today. The count resets on a rolling 24 hours."
+    : reason === "global"
+      ? "Not run — prop reached its shared daily limit for logo checks. Reading an image costs a metered request, and that ceiling is what keeps this open to everyone without an account."
+      : "Not run — the allowance could not be checked, so nothing was spent. A precaution, not a finding about the image.";
+
+export function useLogoBatch() {
+  const [rows, setRows] = useState<BatchRow[]>([]);
+  const [allowance, setAllowance] = useState<AllowanceState | undefined>();
+  const [running, setRunning] = useState(false);
+  const busy = useRef(false);
+
+  const reset = useCallback(() => {
+    setRows([]);
+    setAllowance(undefined);
+  }, []);
+
+  const patch = useCallback((index: number, next: Partial<BatchRow>) => {
+    setRows((current) => current.map((row, i) => (i === index ? { ...row, ...next } : row)));
+  }, []);
+
+  const run = useCallback(
+    async (images: DroppedImage[], classes: string[]) => {
+      if (busy.current || images.length === 0) return;
+      busy.current = true;
+
+      /*
+       * Busy FIRST, before anything that can be slow.
+       *
+       * The allowance check is a network call, and setting state after it meant
+       * a click produced no visible change until it came back. On a screen that
+       * spends money, a button that appears to do nothing is the one state
+       * never worth shipping.
+       */
+      setRunning(true);
+      setRows(images.map(queued));
+      setAllowance(undefined);
+
+      const depth = compareDepth(images.length);
+
+      try {
+        const { codeRarity, designSimilarity, REGISTER_FREQUENCY } =
+          await import("@/services/live/design-codes");
+
+        for (let index = 0; index < images.length; index += 1) {
+          const image = images[index];
+          if (!image) continue;
+
+          /*
+           * Claimed per IMAGE, because each one spends. A batch is not one
+           * search that happens to contain many pictures.
+           */
+          const claim = await claimSearch();
+          setAllowance(claim);
+
+          if (!claim.allowed) {
+            /*
+             * Everything from here on is marked skipped rather than left
+             * queued. A row stuck on "queued" reads as still working, and a
+             * batch that quietly stops is one a reader takes as complete.
+             */
+            const message = refusalMessage(claim.reason);
+            setRows((current) =>
+              current.map((row, i) => (i >= index ? { ...row, state: "skipped", message } : row)),
+            );
+            break;
+          }
+
+          patch(index, { state: "reading" });
+
+          try {
+            const reading = await readLogo({
+              data: { data: image.data, mediaType: image.mediaType },
+            });
+
+            if (!reading) {
+              patch(index, {
+                state: "failed",
+                message:
+                  "prop could not read this image. That is a limit of the retrieval, not a finding about the mark.",
+              });
+              continue;
+            }
+
+            if (!reading.reading.isFigurative || reading.codes.length === 0) {
+              patch(index, {
+                state: "done",
+                reading,
+                message: reading.reading.isFigurative
+                  ? "USPTO's manual has no code for anything prop could identify here. That is a gap in the reading, not a finding about the register."
+                  : "prop read this as text with no pictorial element, so there is no design classification to compare. Search the wording instead.",
+              });
+              await recordComparisons(0);
+              continue;
+            }
+
+            patch(index, { state: "searching", reading });
+
+            const found = await findByDesignCodes(reading.codes, { classes });
+            if (found.unavailable) {
+              patch(index, {
+                state: "failed",
+                reading,
+                message:
+                  "prop's design index could not be reached, so no comparison was made. This is not a finding that nothing similar exists.",
+              });
+              continue;
+            }
+
+            const subject = parseDesignCodes(reading.codes);
+            const rarity = codeRarity(
+              found.marks.map((m) => parseDesignCodes(m.codes)),
+              REGISTER_FREQUENCY,
+            );
+
+            const candidates = found.marks
+              .map((mark): BatchMatch | undefined => {
+                const codes = parseDesignCodes(mark.codes);
+                if (codes.length === 0) return undefined;
+
+                const codeScore = designSimilarity(subject, codes, rarity);
+                if (codeScore <= 0) return undefined;
+
+                return {
+                  serialNumber: mark.serialNumber,
+                  wordMark: mark.wordMark,
+                  ownerName: mark.ownerName,
+                  status: mark.status,
+                  niceClasses: mark.niceClasses,
+                  codes: codes.map((c) => c.formatted),
+                  drawingUrl: markDrawingUrl(mark.serialNumber),
+                  shared: sharedDesign(subject, codes),
+                  codeScore,
+                };
+              })
+              .filter((c): c is BatchMatch => !!c)
+              .sort((a, b) => b.codeScore - a.codeScore);
+
+            if (candidates.length === 0) {
+              patch(index, { state: "done", reading, coverage: found.coverage, matches: [] });
+              await recordComparisons(0);
+              continue;
+            }
+
+            patch(index, {
+              state: "comparing",
+              reading,
+              coverage: found.coverage,
+              matches: candidates,
+            });
+
+            const top = candidates.slice(0, depth);
+            const verdicts = await compareLogo({
+              data: {
+                image: { data: image.data, mediaType: image.mediaType },
+                candidates: top.map((c) => ({
+                  serialNumber: c.serialNumber,
+                  drawingUrl: c.drawingUrl,
+                })),
+              },
+            });
+
+            const byId = new Map(verdicts.map((v) => [v.serialNumber, v]));
+            const judged = candidates
+              .map((c) => ({ ...c, visual: byId.get(c.serialNumber) }))
+              /*
+               * Re-ranked by what the pictures show, code score breaking ties.
+               *
+               * Codes decide what prop LOOKS at; the drawings decide what it
+               * shows first. A candidate the comparison could not reach keeps
+               * its code-score position rather than sinking — an unrun
+               * comparison is missing evidence, not evidence of dissimilarity.
+               */
+              .sort((a, b) => {
+                const av = a.visual?.resemblance;
+                const bv = b.visual?.resemblance;
+                if (av !== undefined && bv !== undefined)
+                  return bv - av || b.codeScore - a.codeScore;
+                if (av !== undefined) return -1;
+                if (bv !== undefined) return 1;
+                return b.codeScore - a.codeScore;
+              });
+
+            patch(index, { state: "done", matches: judged });
+
+            // Recorded only once the work actually happened. A search that
+            // never reached the model cost nothing and must not cost an
+            // allowance.
+            await recordComparisons(verdicts.length);
+          } catch (error) {
+            /*
+             * Per row, so one bad image cannot end the batch or leave the
+             * remaining rows looking like they were never asked for. Nothing
+             * here may leave a row silent: an empty row reads as "nothing
+             * matched", which is a finding prop did not make.
+             */
+            console.error("logo search failed", error);
+            patch(index, {
+              state: "failed",
+              message:
+                "This one stopped before it finished. A fault in the retrieval, not a finding about the image.",
+            });
+          }
+        }
+      } catch (error) {
+        // The ranking module failed to load, or something else outside any one
+        // row. Every row that has not finished has to say so.
+        console.error("logo batch failed", error);
+        setRows((current) =>
+          current.map((row) =>
+            row.state === "done" || row.state === "failed" || row.state === "skipped"
+              ? row
+              : {
+                  ...row,
+                  state: "failed",
+                  message: "The search stopped before it finished. A fault in the retrieval.",
+                },
+          ),
+        );
+      } finally {
+        busy.current = false;
+        setRunning(false);
+      }
+    },
+    [patch],
+  );
+
+  return { rows, allowance, running, run, reset };
+}

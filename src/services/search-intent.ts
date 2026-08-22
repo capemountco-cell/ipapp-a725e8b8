@@ -1,0 +1,281 @@
+/**
+ * What did someone just hand prop?
+ *
+ * One input takes a company name, a brand, a URL, a serial number, a list, or a
+ * file, and the right search runs. This module decides which — for text. Files
+ * are classified by `file-intent.ts`, because a byte inspection is a different
+ * problem from reading a string.
+ *
+ * DELIBERATELY DETERMINISTIC, NOT A MODEL. A serial number is eight digits; a
+ * URL is a URL. Handing that to a language model would add latency, cost a
+ * metered call, and make the same input classify differently on different days —
+ * three costs for a decision that regular expressions settle exactly. prop
+ * spends a model where only a model can help, which is reading a picture.
+ *
+ * IT IS ALSO INSPECTABLE, and that is the point that matters to a reader. The
+ * screen can say "read as a USPTO serial number" and be right every time,
+ * rather than "the model thought this looked like a serial number". Every
+ * classification below is a rule someone can check.
+ *
+ * Pure — no I/O.
+ */
+
+export type IntentKind =
+  /** 7–8 digits: a USPTO application serial number. Looked up directly. */
+  | "serial"
+  /** A registration number. Fewer digits, and only when explicitly marked. */
+  | "registration"
+  /** A web address. The domain names a company; prop searches for that. */
+  | "url"
+  /** Several terms separated by commas. Each becomes its own search. */
+  | "list"
+  /**
+   * prop read the input but will not search it, and says why.
+   *
+   * Its own kind rather than an empty `entity`, which is what this was first.
+   * Collapsing "I cannot name a company from this" into the ordinary case made
+   * every downstream check — should suggestions open, should a search run —
+   * treat a refusal as a normal name search, and a platform URL came back with
+   * a dropdown of unrelated marks over the explanation.
+   */
+  | "unsupported"
+  /** A company, brand, person or product name. The ordinary case. */
+  | "entity";
+
+export interface SearchIntent {
+  kind: IntentKind;
+  /** What prop will actually search with, after cleaning. */
+  query: string;
+  /** For a list, every term in it. Single-element for everything else. */
+  terms: string[];
+  /**
+   * How prop read the input, in a reader's words. Shown on screen, because a
+   * search that silently reinterprets what someone typed is a search they
+   * cannot correct.
+   */
+  reading: string;
+  /** The original text, unmodified, so a screen can offer to search it as-is. */
+  raw: string;
+}
+
+/**
+ * Multi-part public suffixes prop recognises.
+ *
+ * NOT the full Public Suffix List, which is thousands of entries and a
+ * dependency prop does not need for this. These are the common commercial
+ * second-level suffixes; anything else falls back to "the label before the last
+ * one", which is right for every single-part suffix and wrong only for an
+ * unlisted multi-part one. The failure is visible rather than silent — prop
+ * shows what it read, so "co" appearing as a company name is obvious and
+ * correctable by typing the name instead.
+ */
+const MULTI_PART_SUFFIXES = new Set([
+  "co.uk",
+  "org.uk",
+  "ac.uk",
+  "gov.uk",
+  "co.jp",
+  "co.kr",
+  "co.nz",
+  "co.za",
+  "co.in",
+  "com.au",
+  "com.br",
+  "com.cn",
+  "com.mx",
+  "com.sg",
+  "com.tr",
+  "com.tw",
+  "net.au",
+  "org.au",
+]);
+
+/**
+ * Hosts that name a platform rather than a company, with the name to print.
+ *
+ * The display name is stored rather than derived: `companyFromDomain` lowercases
+ * a domain's own spelling, so the sentence read "That is a instagram page" —
+ * wrong article, wrong capital.
+ */
+const PLATFORMS = new Map([
+  ["instagram.com", "Instagram"],
+  ["facebook.com", "Facebook"],
+  ["twitter.com", "Twitter"],
+  ["x.com", "X"],
+  ["linkedin.com", "LinkedIn"],
+  ["youtube.com", "YouTube"],
+  ["tiktok.com", "TikTok"],
+  ["amazon.com", "Amazon"],
+  ["etsy.com", "Etsy"],
+  ["shopify.com", "Shopify"],
+  ["myshopify.com", "Shopify"],
+  ["github.com", "GitHub"],
+  ["medium.com", "Medium"],
+  ["substack.com", "Substack"],
+  ["wordpress.com", "WordPress"],
+  ["wixsite.com", "Wix"],
+  ["squarespace.com", "Squarespace"],
+]);
+
+const looksLikeUrl = (text: string): boolean =>
+  /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/|$|\?|#)/i.test(text) && !text.includes(" ");
+
+/** `https://shop.buc-ees.com/x` → `buc-ees.com`. */
+export function registrableDomain(text: string): string | undefined {
+  const trimmed = text.trim().replace(/^[a-z]+:\/\//i, "");
+  const host = (trimmed.split(/[/?#]/)[0] ?? "").toLowerCase().replace(/^www\./, "");
+  if (!host.includes(".")) return undefined;
+
+  const labels = host.split(".").filter(Boolean);
+  if (labels.length < 2) return undefined;
+
+  const lastTwo = labels.slice(-2).join(".");
+  const take = MULTI_PART_SUFFIXES.has(lastTwo) ? 3 : 2;
+  return labels.slice(-take).join(".");
+}
+
+/**
+ * The company a domain names, as a search term.
+ *
+ * `buc-ees.com` → `buc ees`. Hyphens and dots become spaces because a domain
+ * cannot contain a space and a company name usually does — "buc-ees" is one
+ * token to a search engine and two words to a person.
+ */
+export function companyFromDomain(domain: string): string | undefined {
+  const labels = domain.split(".");
+  const lastTwo = labels.slice(-2).join(".");
+  const suffixLabels = MULTI_PART_SUFFIXES.has(lastTwo) ? 2 : 1;
+  const name = labels.slice(0, Math.max(0, labels.length - suffixLabels)).join(" ");
+
+  const cleaned = name.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  return cleaned.length >= 2 ? cleaned : undefined;
+}
+
+const SERIAL = /^\d{7,8}$/;
+const REGISTRATION = /^(?:reg(?:istration)?\.?\s*(?:no\.?|#)?\s*)(\d{6,8})$/i;
+
+/**
+ * How many comma-separated terms prop will resolve at once.
+ *
+ * Each term is a full entity resolution — several register requests — so a
+ * fifty-name paste is fifty times that. The cap is stated in the reading rather
+ * than applied silently: a list that quietly loses its tail is a partial answer
+ * presented as a complete one.
+ */
+export const MAX_LIST_TERMS = 8;
+
+/**
+ * Reads a typed input.
+ *
+ * Order matters and is from most specific to least: an eight-digit string is a
+ * serial number and nothing else, while almost anything can be a company name,
+ * so `entity` is the fallback rather than a match.
+ */
+export function readIntent(input: string): SearchIntent {
+  const raw = input;
+  const text = input.trim();
+
+  if (!text) {
+    return { kind: "entity", query: "", terms: [], reading: "", raw };
+  }
+
+  const registration = REGISTRATION.exec(text);
+  if (registration?.[1]) {
+    return {
+      kind: "registration",
+      query: registration[1],
+      terms: [registration[1]],
+      reading: `Read as US registration number ${registration[1]}.`,
+      raw,
+    };
+  }
+
+  if (SERIAL.test(text)) {
+    return {
+      kind: "serial",
+      query: text,
+      terms: [text],
+      reading: `Read as a USPTO serial number. Opening that record directly.`,
+      raw,
+    };
+  }
+
+  if (looksLikeUrl(text)) {
+    const domain = registrableDomain(text);
+    const company = domain ? companyFromDomain(domain) : undefined;
+
+    if (company) {
+      /*
+       * A platform host names the platform, not the company whose page it is.
+       * Searching "instagram" for someone who pasted an Instagram profile would
+       * return Instagram's own portfolio, which is a confident wrong answer —
+       * so prop says what it cannot do instead of answering the wrong question.
+       */
+      const platform = domain ? PLATFORMS.get(domain) : undefined;
+      if (platform) {
+        return {
+          kind: "unsupported",
+          query: "",
+          terms: [],
+          reading: `That address names ${platform}, not the company whose page it is — prop cannot tell those apart from a URL. Search the brand or company name instead.`,
+          raw,
+        };
+      }
+
+      return {
+        kind: "url",
+        query: company,
+        terms: [company],
+        reading: `Read as a web address. Searching the register for “${company}”, the company the domain names.`,
+        raw,
+      };
+    }
+  }
+
+  // A list, but only when the separators produce more than one real term. A
+  // trailing comma is a typo, not a request for a batch.
+  if (text.includes(",")) {
+    const terms = text
+      .split(",")
+      .map((term) => term.trim())
+      .filter(Boolean);
+    if (terms.length > 1) {
+      const taken = terms.slice(0, MAX_LIST_TERMS);
+      return {
+        kind: "list",
+        query: taken[0] ?? "",
+        terms: taken,
+        reading:
+          terms.length > MAX_LIST_TERMS
+            ? `Read as separate searches — the first ${MAX_LIST_TERMS} of ${terms.length}. Each one resolves against both registers, so the rest are left out rather than run.`
+            : `Read as ${terms.length} separate searches.`,
+        raw,
+      };
+    }
+  }
+
+  return {
+    kind: "entity",
+    query: text,
+    terms: [text],
+    reading: "",
+    raw,
+  };
+}
+
+/**
+ * Whether mark-text suggestions make sense for what is in the box.
+ *
+ * Only a plain name. A dropdown of marks over a half-typed web address is noise
+ * at best — and it was worse than that: a URL matched marks whose own text
+ * contains "https", so pasting an Instagram link produced a list of unrelated
+ * abandoned applications sitting on top of the sentence explaining that prop
+ * could not read the link. The scheme test catches an address MID-TYPING, which
+ * `readIntent` cannot classify as a URL yet because it has no domain.
+ */
+export function suggestable(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.length < 2) return false;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return false;
+  return readIntent(trimmed).kind === "entity";
+}
