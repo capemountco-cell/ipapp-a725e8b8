@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./client", () => ({
+  // Async, matching the real one: it may have to ask the server for
+  // configuration when the build carried none.
+  ensureClient: () => Promise.resolve(mockClient),
   getClient: () => mockClient,
   isAccountsConfigured: () => true,
 }));

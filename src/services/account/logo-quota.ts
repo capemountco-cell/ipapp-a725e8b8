@@ -18,7 +18,7 @@
  * allowance but cannot write a row. Anything checked only in this file would be
  * a suggestion.
  */
-import { getClient } from "./client";
+import { ensureClient } from "./client";
 
 /**
  * The ceilings, for display only.
@@ -119,7 +119,7 @@ const refusal = (reason: "unavailable" | "unconfigured"): AllowanceState => ({
 const CLAIM_TIMEOUT_MS = 8_000;
 
 export async function claimSearch(): Promise<AllowanceState> {
-  const client = getClient();
+  const client = await ensureClient();
   // No project configured in this build — not a failed check. See the note on
   // `reason` for why the two must not read the same.
   if (!client) return refusal("unconfigured");
@@ -160,7 +160,7 @@ export async function claimSearch(): Promise<AllowanceState> {
  * row. A failure here is not worth surfacing to a reader who has their answer.
  */
 export async function recordComparisons(comparisons: number): Promise<void> {
-  const client = getClient();
+  const client = await ensureClient();
   if (!client) return;
 
   const { error } = await client.rpc("prop_record_logo_comparisons", {

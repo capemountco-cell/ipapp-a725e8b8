@@ -139,6 +139,29 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
 );
 
 /**
+ * The public Supabase pair, for a deployment whose env is runtime-only.
+ *
+ * The browser prefers the build-time values Vite inlines and falls back to this
+ * — see `client.ts`. Returns null rather than throwing when nothing is
+ * configured, because a deployment without a database is a supported state:
+ * search, research and profiles are unaffected.
+ *
+ * Both values are public by design. See `supabasePublicConfig` for why this one
+ * exception to "never send a credential to the browser" is not one.
+ */
+export const getSupabasePublicConfig = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{ url: string; publishableKey: string } | null> => {
+    try {
+      const { supabasePublicConfig } = await import("./credentials.server");
+      return supabasePublicConfig() ?? null;
+    } catch (error) {
+      console.error("supabase config lookup failed", error);
+      return null;
+    }
+  },
+);
+
+/**
  * Live candidates from the US registers.
  *
  * NOT gated on the patent key. Entity resolution spans both registers and the
