@@ -357,8 +357,22 @@ function RowBlock({ row, showLabel }: { row: BatchRow; showLabel: boolean }) {
 
       {row.matches.length > SHOWN_PER_ROW ? (
         <p className="mt-1 text-xs text-muted-foreground">
-          Showing the closest <span className="num">{SHOWN_PER_ROW}</span> of{" "}
-          <span className="num">{row.matches.length}</span> marks that share a design element.
+          {/*
+            The TRUE match count, not the number retrieved. The cap is 200 and
+            an upload can match thousands; printing the cap read as a fact about
+            the register when it was an artifact of the query.
+          */}
+          Showing the closest <span className="num">{SHOWN_PER_ROW}</span> of the{" "}
+          <span className="num">{row.matches.length}</span> prop ranked
+          {row.totalMatched > row.matches.length ? (
+            <>
+              , from <span className="num">{row.totalMatched.toLocaleString()}</span> indexed marks
+              that share a design element
+            </>
+          ) : (
+            " marks that share a design element"
+          )}
+          .
         </p>
       ) : null}
 
