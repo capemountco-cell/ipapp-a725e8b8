@@ -25,6 +25,19 @@ import { readIntent, suggestable, type SearchIntent } from "@/services/search-in
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
 
 export const Route = createFileRoute("/")({
+  /*
+   * `?q=` makes a search a LINK, which is what lets one result hand off to
+   * another: a recorded owner in a logo result becomes "resolve this company",
+   * and prop's own entity resolution answers which of the several companies
+   * sharing that name is meant. It also makes any search shareable, which it
+   * was not before.
+   *
+   * Read defensively — a hand-edited URL is user input, not a contract.
+   */
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+    const q = typeof search["q"] === "string" ? search["q"].trim() : "";
+    return q ? { q } : {};
+  },
   head: () => ({
     meta: [
       { title: "prop — research and quantify intellectual property" },
@@ -122,8 +135,13 @@ function CandidateCard({
 
 function Home() {
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const [submitted, setSubmitted] = useState<SearchIntent | undefined>();
+  const { q } = Route.useSearch();
+  const [query, setQuery] = useState(q ?? "");
+  const [submitted, setSubmitted] = useState<SearchIntent | undefined>(
+    // A link that carries a query runs it. Landing on a box someone has to
+    // press again would make the link a suggestion rather than a search.
+    q ? readIntent(q) : undefined,
+  );
   const [dropped, setDropped] = useState<FileIntent | undefined>();
   const [dragging, setDragging] = useState(false);
   const [showAllCandidates, setShowAllCandidates] = useState(false);

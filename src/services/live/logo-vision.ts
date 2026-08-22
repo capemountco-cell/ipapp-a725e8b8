@@ -49,6 +49,23 @@ export interface LogoReading {
   /** Organizations legible in the image. Same rule. */
   organizations: string[];
   /**
+   * The main heading or title legible in the image.
+   *
+   * Free — the model is already looking. It is what lets a reader confirm prop
+   * read the right thing, and it is a near-unique string if the source ever
+   * needs finding.
+   */
+  headline?: string | undefined;
+  /**
+   * A web address legible in the image — browser chrome, a watermark, a footer.
+   *
+   * READ, never fetched. Its registrable domain names a company through the
+   * same deterministic rule the search box already uses for a typed URL, which
+   * is one more candidate owner at no cost and no new vendor. prop does not
+   * retrieve the page: that would be scraping, and § Out of scope governs it.
+   */
+  sourceUrl?: string | undefined;
+  /**
    * Visual elements, in plain words. No codes — see the module note.
    * Ordered most prominent first, because a mark's subject matters more than
    * its border and the ordering is the only place that survives resolution.
@@ -89,6 +106,16 @@ export const READING_SCHEMA = {
       enum: ["mark", "screenshot", "photo", "other"],
       description:
         "What this image IS. 'mark' only for a logo or mark drawing on its own. 'screenshot' for a captured screen, article, web page or app. 'photo' for a photograph of a real scene. 'other' for anything else.",
+    },
+    headline: {
+      type: "string",
+      description:
+        "The main heading or title text legible in the image, exactly as written. Empty if there is none.",
+    },
+    sourceUrl: {
+      type: "string",
+      description:
+        "A web address legible in the image — in a browser address bar, a watermark or a footer. Exactly as written. Empty if none is visible. Never a URL you inferred from recognising the site.",
     },
     brands: {
       type: "array",
@@ -172,7 +199,12 @@ FIRST, say what the image IS, in "kind":
 - "photo" — a photograph of a real scene, sign or product.
 - "other" — anything else.
 
-THEN transcribe every brand, product and company name you can READ in the image, into "brands" and "organizations", exactly as written. This is transcription, not recognition: put a name there only because the characters are visibly present. Never add one because you recognise the subject. Leave the arrays empty if nothing is legible.
+THEN transcribe, exactly as written and only when the characters are visibly present:
+- every brand and product name, into "brands"
+- every company or organization name, into "organizations"
+- the main heading or title, into "headline"
+- any web address shown in a browser bar, watermark or footer, into "sourceUrl"
+ This is transcription, not recognition: put a name there only because the characters are visibly present. Never add one because you recognise the subject. Leave the arrays empty if nothing is legible.
 
 If "kind" is anything other than "mark", that is all that matters — leave "elements" empty and set isFigurative false. prop searches the register by NAME for those images; design codes do not apply to a screenshot.
 
@@ -246,6 +278,12 @@ export function normalizeReading(raw: unknown): LogoReading | undefined {
     kind: kind === "screenshot" || kind === "photo" || kind === "other" ? kind : "mark",
     brands: names("brands"),
     organizations: names("organizations"),
+    ...(typeof value["headline"] === "string" && value["headline"].trim()
+      ? { headline: value["headline"].trim() }
+      : {}),
+    ...(typeof value["sourceUrl"] === "string" && value["sourceUrl"].trim()
+      ? { sourceUrl: value["sourceUrl"].trim() }
+      : {}),
     elements,
     words: [...new Set(words)],
     summary: typeof value["summary"] === "string" ? value["summary"].trim() : "",
