@@ -13,7 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
-import type { PortfolioDigest, StrengthOutcome } from "./brand-strength";
+import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
 import { PROVIDER_LABEL } from "./vision";
 
 /**
@@ -368,28 +368,28 @@ export const searchSimilarMarks = createServerFn({ method: "GET" })
     }
   });
 
-/* ---------- portfolio assessment ---------- */
+/* ---------- portfolio reading ---------- */
 
 /**
- * A model's reading of a portfolio, scored 0–100.
+ * A model's reading of a portfolio, in words rather than a score.
  *
- * ON DEMAND ONLY, never with the profile. It spends a metered call, and unlike
- * every other figure on a profile page it is a JUDGEMENT rather than a count —
- * so a reader asks for it rather than finding it already there among numbers
- * they can check by hand.
+ * ON DEMAND ONLY, never with the profile. It spends a metered call, and it is
+ * the one thing on a profile page a reader cannot recompute from the records —
+ * so they ask for it rather than finding it already sitting among numbers they
+ * can check by hand.
  *
  * The digest is built client-side from the profile already on screen and
- * carries no entity name. See `brand-strength.ts`: a model handed the name
- * scores the brand it remembers instead of the records it was given.
+ * carries no entity name. See `portfolio-reading.ts`: a model handed the name
+ * describes the brand it remembers instead of the records it was given.
  */
-export const assessBrandStrength = createServerFn({ method: "POST" })
+export const readPortfolio = createServerFn({ method: "POST" })
   .inputValidator((digest: PortfolioDigest) => digest)
-  .handler(async ({ data: digest }): Promise<StrengthOutcome> => {
+  .handler(async ({ data: digest }): Promise<ReadingOutcome> => {
     try {
-      const { assessPortfolio } = await import("./brand-strength.server");
-      return await assessPortfolio(digest);
+      const { readPortfolioRecords } = await import("./portfolio-reading.server");
+      return await readPortfolioRecords(digest);
     } catch (error) {
-      console.error("brand strength assessment failed", error);
+      console.error("portfolio reading failed", error);
       return { attempts: [] };
     }
   });
