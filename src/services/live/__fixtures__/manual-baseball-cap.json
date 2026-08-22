@@ -1,0 +1,39 @@
+{
+  "highlight": {
+    "09.05.01": ["Caps, including visors, military caps and <em>baseball caps</em>"],
+    "09.05.09": ["Babies' caps, other than bonnets"],
+    "09.03.12": ["Baseball and boxing gloves are coded in 21.03.06 ."],
+    "09.05.25": ["Caps, nurses", "Caps, swimming", "Dunce caps"],
+    "21.03.03": ["Baseball bats", "Bats, including baseball bats and cricket bats"],
+    "21.03.06": [
+      "Baseball, hockey and boxing gloves",
+      "Gloves, baseball",
+      "Mitts (baseball)",
+      "Baseball mitts"
+    ],
+    "21.03.19": ["Baseballs and softballs", "Baseballs"],
+    "21.03.01": [
+      "soccer balls and volleyballs in 21.03.15 ; golf balls (and golf tees) in 21.03.16 ; bowling balls in 21.03.17 ; footballs, rugby balls and other elliptical shaped balls in 21.03.18 ; baseballs and softballs in 21.03.19 ; and basketballs in 21.03.20 ."
+    ],
+    "19.11.01": [
+      "Bottle stoppers and corks, bottle caps, jar and bottle lids, and other parts or accessories for bottles, jars and flasks",
+      "Bottle caps",
+      "Caps, bottle"
+    ],
+    "10.07.25": ["Surgical caps", "Caps, surgical"],
+    "06.09.08": [
+      "Diamonds, baseball",
+      "Baseball fields",
+      "Playing fields and courts of all types Including: Tennis courts, basketball courts, baseball diamonds and fields, football fields and running tracks."
+    ],
+    "07.09.05": [
+      "For trademarks depicting football fields, baseball diamonds, etc., see 06.09.08 (Playing fields and courts of all types).",
+      "Baseball stadiums"
+    ],
+    "02.01.08": [
+      "Frontiersmen, pioneers, mountaineers, trappers and other men wearing buckskins and/or coonskin caps",
+      "Men, frontiersmen, pioneers, mountaineers, trappers and other men wearing buckskins and/or coonskin caps"
+    ]
+  },
+  "dsc": { "09.05.01": ["Caps, including visors, military caps and <em>baseball caps</em>"] }
+}
