@@ -483,6 +483,7 @@ export const readLogo = createServerFn({ method: "POST" })
       const { readLogo: read } = await import("./logo-vision.server");
       const { resolveElements } = await import("./design-manual.server");
       const { codesFrom } = await import("./design-manual");
+      const { expandShapeFamily } = await import("./design-codes");
 
       const { reading, attempts } = await read({
         data: input.data,
@@ -497,7 +498,14 @@ export const readLogo = createServerFn({ method: "POST" })
       }
 
       const elements = reading.isFigurative ? await resolveElements(reading.elements) : [];
-      return { reading, elements, codes: codesFrom(elements) };
+
+      /*
+       * The shape family is expanded HERE, so retrieval and comparison agree on
+       * one set of codes. Widening only the query would retrieve 7-Eleven's
+       * trapezoid and then score it as a bare category match, which is the same
+       * mark ranked as if prop had never looked for it.
+       */
+      return { reading, elements, codes: expandShapeFamily(codesFrom(elements)) };
     } catch (error) {
       console.error("logo reading failed", error);
       return { unreadable: "error", attempts: [] };

@@ -404,9 +404,22 @@ in `markbase.server.ts` builds the pool. Four things are load-bearing.
   whichever 200 rows it reached first. At 961 indexed marks the cap rarely
   bound; at 686,197 it binds hard — one upload matched **8,865** marks and prop
   ranked an arbitrary 2% of them, so the best candidates were usually never
-  retrieved. `prop_match_design_codes` orders by how many of the wanted codes
-  each mark actually carries. It also returns the TRUE total, because the screen
-  reported "200 marks that share a design element" when 200 was the cap.
+  retrieved. It also returns the TRUE total, because the screen reported "200
+  marks that share a design element" when 200 was the cap.
+- **The ordering is IDF-weighted Jaccard, not a count of shared codes.**
+  Counting them rewards a mark for carrying a LOT of codes. USPTO put exactly
+  three on 7-Eleven's striped trapezoid — `260728`, `261701`, `261706` — and a
+  correct reading of a logo copying it matches all three: a perfect
+  proportional match. It lost to marks carrying sixteen codes that intersected
+  five of the wanted set by accident and did not make the top 200 of 127,176.
+  Weighted by rarity and divided by the union it ranks **15th**. It deliberately
+  mirrors `designSimilarity`, which already divides by the combined size —
+  retrieval and ranking disagreeing on what "similar" means meant retrieval
+  handed the ranker a pool the ranker would then reject, and nothing downstream
+  can rank a mark that was never retrieved.
+- **`create temp table` inside a `stable` function raises `0A000` and fails
+  every call.** The first version of `prop_match_design_codes` did exactly that.
+  Use CTEs.
 - **Rarity is measured from the INDEX, not from a captured sample.** The shipped
   prior was taken over 1,947 classified marks and records `270102` — stylised
   lettering — as appearing ONCE, so the ranking treated it as near-unique
@@ -437,6 +450,36 @@ in `markbase.server.ts` builds the pool. Four things are load-bearing.
 - **Drawings are served from USPTO, not copied.** `tsdr.uspto.gov/img/{serial}/large`
   returns a mark's drawing with NO credential, where the documented
   `tsdrapi.uspto.gov/ts/cd/rawImage/{serial}` 401s without a TSDR key.
+
+- **USPTO's four-sided divisions are one figure under four names.** 26.07
+  diamonds, 26.09 squares, 26.11 rectangles and 26.13 quadrilaterals form a
+  GRID — the same section numbers meaning the same things in each, so only the
+  division says which shape an examiner picked. USPTO classified 7-Eleven's
+  tapered striped panel `26.07.28`, "Diamond shapes (miscellaneous overall
+  shape)"; any honest reading of that panel says quadrilateral and lands in
+  26.13. Two adjacent cells describing one figure, and an exact-section search
+  can never cross between them: measured, a correct quadrilateral reading
+  retrieved NONE of 7-Eleven's marks out of 88,167. `expandShapeFamily` widens
+  across the family and REPLACES the shape's other sections rather than adding
+  to them — a plain shape word is evidence the mark has that outline and
+  nothing more, and carrying all thirteen quadrilateral sections diluted the
+  query enough to lose the target again. `design-codes.test.ts` verifies the
+  grid against USPTO's captured names, so a taxonomy revision fails loudly.
+
+**WHERE THIS CHANNEL ENDS, measured rather than assumed.** After all of the
+above, a logo copying 7-Eleven's trapezoid still does not retrieve it from an
+unfiltered search, and the reason is not a bug. Its three codes are `260728`
+plus straight bands (**72,947** marks) and diagonal bands (**19,521**). What
+the register records about that mark is "a four-sided panel with stripes", and
+168,680 indexed marks answer to the same description — about 850 of them match
+the query better on the codes alone. Narrowed to its Nice class the same search
+ranks it **14th of 856**, which is the shape of the honest answer: design codes
+carry a NARROWED search and cannot carry an unfiltered one over 686k marks.
+They do not encode proportion, colour or silhouette, and those are what make
+the copy recognisable. Closing that gap needs a visual index — embeddings over
+the drawings — not a better code query. Do not tune the code ranking further
+for this case; it has been tried, and each tuning that fixed it broke the
+general behaviour.
 
 Verified against six live marks: a woman photo → a woman in a boat (`02.03.07`
 exactly), an eagle → a rooster then three other animals, a tree → a tree
@@ -521,6 +564,35 @@ narrower set of Nice classes.
    logo answers "the Buc-ee's beaver", which has prop searching for a conclusion
    it already assumed and fails for exactly the unknown marks this exists to
    find.
+
+   **THE MANUAL'S ORDER IS NOT RELEVANCE, and prop used to keep the first three
+   hits.** It is a full-text search: `?query=bands` answers `26.17.08,
+20.01.25, 17.01.25, 02.01.24, 26.17.09, 26.17.06, 26.17.05, 26.17.01, …` —
+   a rubber band, a WATCH band and a marching band UNIFORM ahead of the
+   horizontal, diagonal and straight band codes. Keeping three kept the rubber
+   band and discarded `26.17.01` and `26.17.06`, which are two of the three
+   codes USPTO put on 7-Eleven's striped trapezoid. `rankHits` scores every hit
+   before any is dropped, and it takes ALL the terms at once on purpose:
+   nothing inside the word "bands" can tell a rubber band from the band across
+   a striped sign — only whether the rest of the picture agrees.
+
+   **A COMPOUND SECTION DESCRIBES TWO THINGS AND NEEDS BOTH.** `26.01.08` is
+   "Letters, numerals or punctuation forming or bordering the perimeter of a
+   CIRCLE"; `27.01.02` is "Letters or numerals forming representations of
+   ANIMALS". Every entry in category 27 contains the word "numerals", so all
+   twenty match `?query=numeral` and the animal ones come back first — which is
+   how a convenience-store logo was classified under small mammals, and those
+   were literally its first two codes. `ELEMENT_FAMILIES` keeps a compound only
+   when the reading reported both halves. The honest consequence is that a term
+   can resolve to NOTHING: a plain numeral against a picture with no circle and
+   no animal reaches no code at all, which is correct — none of 7-Eleven's own
+   62 indexed marks carries a numeral code for the 7 in its name either.
+
+   **The prompt asks for the panel and the bands by name.** A striped four-sided
+   panel with a character on it IS catalogued by its panel and its stripes, and
+   a reading that treats those as decoration cannot match one. It also states
+   the two words USPTO's manual will not answer: "trapezoid" returns nothing at
+   all, and "stripes" returns nothing in `dsc`.
 
 3. **prop's design index returns candidates** — see § The design index.
 4. **The model looks at both drawings.** Shared codes FIND candidates; a code

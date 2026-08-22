@@ -1,0 +1,103 @@
+{
+  "highlight": {
+    "26.01.12": [
+      "Circles with bars, <em>bands</em> and lines",
+      "Lining for color is not considered a bar, <em>band</em> or line unless the color comprises a bar, <em>band</em> or line."
+    ],
+    "26.03.12": [
+      "Ovals with bars, <em>bands</em> or lines",
+      "Ovals with bars, <em>bands</em> and lines"
+    ],
+    "26.05.12": ["Triangles with bars, <em>bands</em> and lines"],
+    "26.07.12": ["Diamonds with bars, <em>bands</em> and lines"],
+    "26.09.12": ["Squares with bars, <em>bands</em> and lines"],
+    "26.11.12": [
+      "Rectangles with bars, <em>bands</em> and lines",
+      "Rectangles with bars, <em>bands</em> and lines do not include rectangles divided once (26.11.10) or rectangles divided twice (26.11.11) ."
+    ],
+    "26.13.12": ["Quadrilaterals with bars, <em>bands</em> and lines"],
+    "26.15.12": ["Polygons with bars, <em>bands</em> and lines"],
+    "26.17.01": ["Straight line(s), <em>band</em>(s) or bar(s)", "<em>Bands</em>, straight"],
+    "26.17.02": ["<em>Bands</em>, wavy", "Wavy line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.04": ["Vertical line(s), <em>band</em>(s) or bar(s)", "<em>Bands</em>, vertical"],
+    "26.17.05": ["<em>Bands</em>, horizontal", "Horizontal line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.06": ["<em>Bands</em>, diagonal", "Diagonal line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.08": [
+      "One line, <em>band</em>, bar or angle",
+      "<em>Band</em>, one (geometric)",
+      "A single line, <em>band</em>, bar or diagonal"
+    ],
+    "26.17.09": [
+      "Curved line(s), <em>band</em>(s) or bar(s)",
+      "Curved lines, <em>bands</em>, or bars have one curve.",
+      "<em>Bands</em>, curved"
+    ],
+    "26.17.25": ["Other lines, <em>bands</em> or bars"],
+    "26.17": [
+      "Lines, <em>bands</em>, bars, chevrons and angles",
+      "Lines which are components of other figurative elements, and bars and <em>bands</em> contained in geometric figures"
+    ],
+    "26": ["Garlands, <em>bands</em>, borders or frames made of plants"],
+    "26.09.21": ["This may encompass squares with bars, <em>bands</em> and lines (26.09.12) ."],
+    "26.11.21": ["This may encompass rectangles with bars, <em>bands</em> and lines (26.11.12) ."],
+    "20.01.25": ["Rubber <em>bands</em>", "<em>Bands</em>, rubber"],
+    "10.01.01": ["Cigars, cigar <em>bands</em>, cigar holders"],
+    "10.05.07": ["Hair <em>bands</em>"],
+    "17.03.03": ["Rings, including wedding <em>bands</em>"],
+    "17.01.25": ["Watch <em>bands</em>"],
+    "01.07.08": [
+      "Globes with bars, <em>bands</em> or wavy lines, excluding meridian or parallel lines",
+      "Globes with bars, <em>bands</em>, or wavy lines, excluding meridian or parallel lines"
+    ],
+    "02.01.24": [
+      "Men, soldiers, cavalrymen, men in military uniform, including men dressed in <em>band</em> uniforms with a military appearance",
+      "Soldiers, cavalrymen, men in military uniform, including men dressed in <em>band</em> uniforms with a military appearance",
+      "<em>Band</em> uniforms (men wearing)"
+    ],
+    "05.15.02": ["Garlands, wreaths, <em>bands</em>, borders or frames made of plants"],
+    "intro.10": [
+      "Coded as 26.05.13 (two triangles) and in 26.05.12 (triangles with bars, <em>bands</em> and lines)"
+    ]
+  },
+  "dsc": {
+    "26.17.08": [
+      "A single line, <em>band</em>, bar or diagonal",
+      "<em>Band</em>, one (geometric)",
+      "One line, <em>band</em>, bar or angle"
+    ],
+    "20.01.25": ["<em>Bands</em>, rubber", "Rubber <em>bands</em>"],
+    "17.01.25": ["Watch <em>bands</em>"],
+    "02.01.24": [
+      "<em>Band</em> uniforms (men wearing)",
+      "Men, soldiers, cavalrymen, men in military uniform, including men dressed in <em>band</em> uniforms with a military appearance",
+      "Soldiers, cavalrymen, men in military uniform, including men dressed in <em>band</em> uniforms with a military appearance"
+    ],
+    "26.17.09": ["<em>Bands</em>, curved", "Curved line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.06": ["<em>Bands</em>, diagonal", "Diagonal line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.05": ["<em>Bands</em>, horizontal", "Horizontal line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.01": ["<em>Bands</em>, straight", "Straight line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.04": ["<em>Bands</em>, vertical", "Vertical line(s), <em>band</em>(s) or bar(s)"],
+    "26.17.02": ["<em>Bands</em>, wavy", "Wavy line(s), <em>band</em>(s) or bar(s)"],
+    "10.01.01": ["Cigars, cigar <em>bands</em>, cigar holders"],
+    "26.01.12": ["Circles with bars, <em>bands</em> and lines"],
+    "10.05.07": ["Hair <em>bands</em>"],
+    "26.07.12": ["Diamonds with bars, <em>bands</em> and lines"],
+    "05.15.02": ["Garlands, wreaths, <em>bands</em>, borders or frames made of plants"],
+    "01.07.08": [
+      "Globes with bars, <em>bands</em> or wavy lines, excluding meridian or parallel lines",
+      "Globes with bars, <em>bands</em>, or wavy lines, excluding meridian or parallel lines"
+    ],
+    "26.17": ["Lines, <em>bands</em>, bars, chevrons and angles"],
+    "26.17.25": ["Other lines, <em>bands</em> or bars"],
+    "26.03.12": [
+      "Ovals with bars, <em>bands</em> and lines",
+      "Ovals with bars, <em>bands</em> or lines"
+    ],
+    "26.15.12": ["Polygons with bars, <em>bands</em> and lines"],
+    "26.13.12": ["Quadrilaterals with bars, <em>bands</em> and lines"],
+    "26.11.12": ["Rectangles with bars, <em>bands</em> and lines"],
+    "17.03.03": ["Rings, including wedding <em>bands</em>"],
+    "26.09.12": ["Squares with bars, <em>bands</em> and lines"],
+    "26.05.12": ["Triangles with bars, <em>bands</em> and lines"]
+  }
+}

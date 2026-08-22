@@ -1,0 +1,97 @@
+{
+  "highlight": {
+    "26.13.01": [
+      "Carriers and borders do not include plain single line <em>quadrilaterals</em> (26.13.02) .",
+      "If a <em>quadrilateral</em> is coded as a carrier or as a single or multiple line border, the drawing should not have any other code in 26.13 . If there are multiple <em>quadrilaterals</em>, one of which is a carrier or a border, the significant <em>quadrilateral</em> will be coded. The carrier or border will not be coded.",
+      "<em>Quadrilaterals</em> as carriers or as single or multiple line borders"
+    ],
+    "26.13.02": [
+      "Plain single or multiple line <em>quadrilaterals</em>",
+      "Plain single or multiple line <em>quadrilaterals</em> Including: <em>Quadrilaterals</em> with slightly rounded corners and a solid white <em>quadrilateral</em> in another design element. For example, a solid white <em>quadrilateral</em> in a circle.",
+      "<em>Quadrilaterals</em> (single line or multiple line)"
+    ],
+    "26.13.03": [
+      "Incomplete <em>quadrilaterals</em> and <em>quadrilaterals</em> made of broken or dotted lines",
+      "<em>Quadrilaterals</em>  made with broken lines",
+      "<em>Quadrilaterals</em> (incomplete)",
+      "<em>Quadrilaterals</em> whose borders are broken by words, letters or design elements are not incomplete."
+    ],
+    "26.13.07": [
+      "<em>Quadrilaterals</em> with a decorative border, including scalloped, ruffled and zig-zag edges"
+    ],
+    "26.13.08": [
+      "Letters, numerals or punctuation forming the perimeter of a <em>quadrilateral</em>, bordering the perimeter of a <em>quadrilateral</em> or forming a <em>quadrilateral</em>",
+      "<em>Quadrilaterals</em> comprised of letters, numerals or punctuation and letters, numerals or punctuation forming the perimeter of a <em>quadrilateral</em>"
+    ],
+    "26.13.09": [
+      "<em>Quadrilaterals</em> made of geometric figures, objects, humans, plants or animals",
+      "This section is cross-coded with the specific section(s) for the objects, humans, plants or animals which either form or border the perimeter or comprise the <em>quadrilateral</em>."
+    ],
+    "26.13.12": ["<em>Quadrilaterals</em> with bars, bands and lines"],
+    "26.13.13": [
+      "Two <em>quadrilaterals</em>",
+      "<em>Quadrilateral</em> (two <em>quadrilaterals</em>)"
+    ],
+    "26.13.14": [
+      "Three or more <em>quadrilaterals</em>",
+      "<em>Quadrilateral</em> (three or more <em>quadrilaterals</em>)"
+    ],
+    "26.13.16": ["<em>Quadrilaterals</em> touching or intersecting"],
+    "26.13.21": ["<em>Quadrilaterals</em> that are completely or partially shaded"],
+    "26.13.25": [
+      "<em>Quadrilaterals</em> with one or more curved sides",
+      "<em>Quadrilaterals</em> with curved corners (26.13.02) are not considered to be <em>quadrilaterals</em> with curved sides."
+    ],
+    "26.13.28": [
+      "<em>Quadrilateral</em> shapes (miscellaneous overall shape)",
+      "Miscellaneous designs with overall <em>quadrilateral</em> shape"
+    ],
+    "26.13": [
+      "<em>Quadrilaterals</em>",
+      "For purposes of the code, a <em>quadrilateral</em> is defined as a four (4) sided geometric figure without four (4) right angles."
+    ],
+    "24.09.07": [
+      "Many banner designs are cross-referenced with Division 26.13 (<em>Quadrilaterals</em>)."
+    ]
+  },
+  "dsc": {
+    "26.13.03": [
+      "Incomplete <em>quadrilaterals</em> and <em>quadrilaterals</em> made of broken or dotted lines",
+      "<em>Quadrilaterals</em>  made with broken lines",
+      "<em>Quadrilaterals</em> (incomplete)"
+    ],
+    "26.13.08": [
+      "Letters, numerals or punctuation forming the perimeter of a <em>quadrilateral</em>, bordering the perimeter of a <em>quadrilateral</em> or forming a <em>quadrilateral</em>",
+      "<em>Quadrilaterals</em> comprised of letters, numerals or punctuation and letters, numerals or punctuation forming the perimeter of a <em>quadrilateral</em>"
+    ],
+    "26.13.28": [
+      "Miscellaneous designs with overall <em>quadrilateral</em> shape",
+      "<em>Quadrilateral</em> shapes (miscellaneous overall shape)"
+    ],
+    "26.13.02": [
+      "Plain single or multiple line <em>quadrilaterals</em>",
+      "Plain single or multiple line <em>quadrilaterals</em> Including: <em>Quadrilaterals</em> with slightly rounded corners and a solid white <em>quadrilateral</em> in another design element. For example, a solid white <em>quadrilateral</em> in a circle.",
+      "<em>Quadrilaterals</em> (single line or multiple line)"
+    ],
+    "26.13.14": [
+      "<em>Quadrilateral</em> (three or more <em>quadrilaterals</em>)",
+      "Three or more <em>quadrilaterals</em>"
+    ],
+    "26.13.13": [
+      "<em>Quadrilateral</em> (two <em>quadrilaterals</em>)",
+      "Two <em>quadrilaterals</em>"
+    ],
+    "26.13": ["<em>Quadrilaterals</em>"],
+    "26.13.01": ["<em>Quadrilaterals</em> as carriers or as single or multiple line borders"],
+    "26.13.09": [
+      "<em>Quadrilaterals</em> made of geometric figures, objects, humans, plants or animals"
+    ],
+    "26.13.21": ["<em>Quadrilaterals</em> that are completely or partially shaded"],
+    "26.13.16": ["<em>Quadrilaterals</em> touching or intersecting"],
+    "26.13.07": [
+      "<em>Quadrilaterals</em> with a decorative border, including scalloped, ruffled and zig-zag edges"
+    ],
+    "26.13.12": ["<em>Quadrilaterals</em> with bars, bands and lines"],
+    "26.13.25": ["<em>Quadrilaterals</em> with one or more curved sides"]
+  }
+}

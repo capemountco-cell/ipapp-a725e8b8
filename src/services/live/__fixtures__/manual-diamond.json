@@ -1,0 +1,69 @@
+{
+  "highlight": {
+    "26.07.01": [
+      "<em>Diamonds</em> with plain multiple line border",
+      "Plain <em>diamonds</em> with single or multiple line borders Including: <em>Diamonds</em> with slightly rounded corners and a solid white <em>diamond</em> in another design element. For example, a solid white <em>diamond</em> in a square.",
+      "<em>Diamonds</em> with plain single line border"
+    ],
+    "26.07.02": ["<em>Diamonds</em> with decorative borders"],
+    "26.07.03": [
+      "<em>Diamonds</em>, incomplete or divided in the middle",
+      "<em>Diamonds</em> whose borders are broken by words, letters or design elements are not incomplete.",
+      "Incomplete <em>diamonds</em> or divided in the middle"
+    ],
+    "26.07.12": ["<em>Diamonds</em> with bars, bands and lines"],
+    "26.07.13": ["<em>Diamonds</em>, exactly two <em>diamonds</em>", "Two <em>diamonds</em>"],
+    "26.07.14": ["Three <em>diamonds</em>", "<em>Diamonds</em>,  exactly three <em>diamonds</em>"],
+    "26.07.15": [
+      "<em>Diamonds</em>, four or more <em>diamonds</em>",
+      "Four or more <em>diamonds</em>"
+    ],
+    "26.07.21": ["<em>Diamonds</em> that are completely or partially shaded"],
+    "26.07.28": [
+      "Miscellaneous designs with overall <em>diamond</em> shape, including letters forming or comprising a <em>diamond</em>",
+      "<em>Diamond</em> shapes (miscellaneous overall shape)"
+    ],
+    "26.07": ["<em>Diamonds</em>"],
+    "17.03.01": ["<em>Diamonds</em>, jewelry"],
+    "06.09.08": [
+      "<em>Diamonds</em>, baseball",
+      "Playing fields and courts of all types Including: Tennis courts, basketball courts, baseball <em>diamonds</em> and fields, football fields and running tracks."
+    ],
+    "07.09.05": [
+      "For trademarks depicting football fields, baseball <em>diamonds</em>, etc., see 06.09.08 (Playing fields and courts of all types)."
+    ],
+    "21.01.01": [
+      "Hearts are coded in 02.11.01 ; clubs are coded in 05.03.06 ; <em>diamonds</em> are coded in 26.07 ; spades are coded in 21.01.02 ."
+    ]
+  },
+  "dsc": {
+    "06.09.08": [
+      "<em>Diamonds</em>, baseball",
+      "Playing fields and courts of all types Including: Tennis courts, basketball courts, baseball <em>diamonds</em> and fields, football fields and running tracks."
+    ],
+    "26.07.28": [
+      "<em>Diamond</em> shapes (miscellaneous overall shape)",
+      "Miscellaneous designs with overall <em>diamond</em> shape, including letters forming or comprising a <em>diamond</em>"
+    ],
+    "26.07": ["<em>Diamonds</em>"],
+    "26.07.21": ["<em>Diamonds</em> that are completely or partially shaded"],
+    "26.07.12": ["<em>Diamonds</em> with bars, bands and lines"],
+    "26.07.02": ["<em>Diamonds</em> with decorative borders"],
+    "26.07.01": [
+      "<em>Diamonds</em> with plain multiple line border",
+      "<em>Diamonds</em> with plain single line border",
+      "Plain <em>diamonds</em> with single or multiple line borders Including: <em>Diamonds</em> with slightly rounded corners and a solid white <em>diamond</em> in another design element. For example, a solid white <em>diamond</em> in a square."
+    ],
+    "26.07.14": ["<em>Diamonds</em>,  exactly three <em>diamonds</em>", "Three <em>diamonds</em>"],
+    "26.07.13": ["<em>Diamonds</em>, exactly two <em>diamonds</em>", "Two <em>diamonds</em>"],
+    "26.07.15": [
+      "<em>Diamonds</em>, four or more <em>diamonds</em>",
+      "Four or more <em>diamonds</em>"
+    ],
+    "26.07.03": [
+      "<em>Diamonds</em>, incomplete or divided in the middle",
+      "Incomplete <em>diamonds</em> or divided in the middle"
+    ],
+    "17.03.01": ["<em>Diamonds</em>, jewelry"]
+  }
+}

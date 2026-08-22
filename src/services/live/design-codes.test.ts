@@ -3,10 +3,15 @@ import { describe, expect, it } from "vitest";
 import { FREQUENCY_SAMPLE } from "./design-code-frequency";
 import {
   CODE_WEIGHTS,
+  FOUR_SIDED_DIVISIONS,
   MIN_RARITY,
   REGISTER_FREQUENCY,
+  SHAPE_DIVISIONS,
+  SHAPE_OUTLINE_SECTIONS,
   codeRarity,
+  describeCode,
   designSimilarity,
+  expandShapeFamily,
   hasFigurativeDrawing,
   markDrawingUrl,
   parseDesignCode,
@@ -424,5 +429,92 @@ describe("rarity measured from the index rather than a small sample", () => {
     expect(designSimilarity(subject, lettering, rarity)).toBeGreaterThan(
       designSimilarity(subject, animal, rarity),
     );
+  });
+});
+
+/**
+ * USPTO's geometric grid, and the case it exists for.
+ *
+ * A tapered striped panel is a quadrilateral to any honest reader. USPTO
+ * classified 7-Eleven's as `26.07.28` — a DIAMOND. Both cells describe the same
+ * figure, and an exact-section search cannot cross between them, so a logo
+ * copying that panel could not retrieve the mark it was copying.
+ */
+describe("the shape family", () => {
+  it("is a real grid, checked against USPTO's own names", () => {
+    /*
+     * The claim this rule rests on: every shape division carries the same
+     * section numbers meaning the same things. Asserted from the captured
+     * manual rather than from a comment, so a taxonomy revision fails here
+     * instead of silently changing what a search retrieves.
+     */
+    for (const division of SHAPE_DIVISIONS) {
+      expect(describeCode(division), `division ${division} has no name`).toBeTruthy();
+      for (const section of SHAPE_OUTLINE_SECTIONS) {
+        expect(describeCode(`${division}${section}`), `${division}.${section}`).toBeTruthy();
+      }
+    }
+  });
+
+  it("names all four four-sided divisions as four-sided figures", () => {
+    const names = FOUR_SIDED_DIVISIONS.map((d) => describeCode(d));
+    expect(names).toEqual(["Diamonds", "Squares", "Rectangles", "Quadrilaterals"]);
+  });
+
+  it("widens a quadrilateral across every division USPTO might have used", () => {
+    // The assertion the whole rule exists for: 26.07.28 must be reachable from
+    // a reading that said "quadrilateral", because that is the cell USPTO put
+    // 7-Eleven's panel in.
+    const widened = expandShapeFamily(["261312"]);
+    expect(widened).toContain("260728");
+    expect(widened).toContain("261328");
+    expect(widened).toContain("260928");
+    expect(widened).toContain("261128");
+  });
+
+  it("keeps a shape to its OWN family when it is not four-sided", () => {
+    // A circle is not confusable with a rectangle, and widening it there would
+    // buy nothing and cost precision.
+    const widened = expandShapeFamily(["260102"]);
+    expect(widened).toEqual(["260101", "260128"]);
+  });
+
+  it("replaces a shape's other sections rather than adding to them", () => {
+    /*
+     * A plain shape word is evidence that the mark has that outline, and
+     * nothing more — not that there are two of them, or that one is shaded.
+     * Measured on the live index, carrying all thirteen quadrilateral sections
+     * diluted the query enough to push the target out of the top 200 that the
+     * outline-only query ranked 141st.
+     */
+    const widened = expandShapeFamily(["261313", "261321"]);
+    expect(widened).not.toContain("261313");
+    expect(widened).not.toContain("261321");
+  });
+
+  it("leaves everything that is not a shape alone", () => {
+    // A beaver stays a beaver; a band stays a band. 26.17 is lines and bands,
+    // whose sections are directions and not part of the grid.
+    expect(expandShapeFamily(["030902", "261701", "261706"])).toEqual([
+      "030902",
+      "261701",
+      "261706",
+    ]);
+  });
+
+  it("deduplicates without losing the order agreement produced", () => {
+    // `codesFrom` orders by how many observations agreed. Two shape words in
+    // the same family must not reorder what came before them.
+    expect(expandShapeFamily(["030902", "261312", "260728"])).toEqual([
+      "030902",
+      "260701",
+      "260728",
+      "260901",
+      "260928",
+      "261101",
+      "261128",
+      "261301",
+      "261328",
+    ]);
   });
 });
