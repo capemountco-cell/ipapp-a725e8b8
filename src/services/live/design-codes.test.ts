@@ -361,3 +361,68 @@ describe("parseNiceClasses", () => {
     expect(parseNiceClasses("35, 035, 35")).toEqual(["035"]);
   });
 });
+
+describe("rarity measured from the index rather than a small sample", () => {
+  /*
+   * WHAT WENT WRONG ON SCREEN. The shipped prior was captured from 1,947
+   * classified marks and records `270102` — a stylised-lettering code — as
+   * appearing ONCE. Rarity therefore treated it as near-unique evidence, and a
+   * red numeral in a square came back ranked against fish logos, paw prints and
+   * a letter A: everything sharing "this mark contains styled characters" and
+   * nothing else.
+   *
+   * Measured across prop's own index of 686,197 marks, that code is on 1,518 of
+   * them and its CATEGORY is on 77,720. These are the real figures.
+   */
+  const INDEX_SAMPLE = {
+    marks: 686_197,
+    bySection: new Map([
+      ["270102", 1_518], // stylised lettering — the decorative one
+      ["030902", 1_009], // small mammals — the distinctive one
+    ]),
+    byCategory: new Map([
+      ["27", 77_720], // forms of writing: 11% of the index
+      ["03", 40_000],
+    ]),
+  };
+
+  it("ranks a shared ANIMAL above a shared lettering code", () => {
+    const subject = parseDesignCodes(["27.01.02", "03.09.02"]);
+    const lettering = parseDesignCodes(["27.01.02"]);
+    const animal = parseDesignCodes(["03.09.02"]);
+
+    const rarity = codeRarity([lettering, animal], INDEX_SAMPLE);
+
+    expect(designSimilarity(subject, animal, rarity)).toBeGreaterThan(
+      designSimilarity(subject, lettering, rarity),
+    );
+  });
+
+  it("would have got that BACKWARDS on the tiny sample", () => {
+    /*
+     * The regression, stated as a fact rather than a worry. On the shipped
+     * sample the lettering code looks 350x rarer than it is, so it outranks the
+     * animal — which is exactly the list that reached the screen.
+     */
+    const stale = {
+      marks: 1_947,
+      bySection: new Map([
+        ["270102", 1],
+        ["030902", 30],
+      ]),
+      byCategory: new Map([
+        ["27", 200],
+        ["03", 300],
+      ]),
+    };
+
+    const subject = parseDesignCodes(["27.01.02", "03.09.02"]);
+    const lettering = parseDesignCodes(["27.01.02"]);
+    const animal = parseDesignCodes(["03.09.02"]);
+    const rarity = codeRarity([lettering, animal], stale);
+
+    expect(designSimilarity(subject, lettering, rarity)).toBeGreaterThan(
+      designSimilarity(subject, animal, rarity),
+    );
+  });
+});

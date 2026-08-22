@@ -78,6 +78,14 @@ export interface BatchRow {
   matches: BatchMatch[];
   coverage: IndexCoverage | undefined;
   /**
+   * How many indexed marks MATCHED, not how many were compared.
+   *
+   * The two diverge now the index is large: one upload matched 8,865 and the
+   * cap returned 200. Reporting the cap as the total presents a truncation as a
+   * fact about the register.
+   */
+  totalMatched: number;
+  /**
    * Who the register records as holding the names READ out of the image.
    *
    * The other branch of the funnel. A logo is compared by design code; a
@@ -103,6 +111,7 @@ const queued = (image: DroppedImage): BatchRow => ({
   image,
   state: "queued",
   holdings: [],
+  totalMatched: 0,
   reading: undefined,
   matches: [],
   coverage: undefined,
@@ -286,9 +295,21 @@ export function useLogoBatch() {
             }
 
             const subject = parseDesignCodes(reading.codes);
+            /*
+             * Rarity measured across the INDEX, with the shipped sample as a
+             * fallback for a deployment whose index has not been counted yet.
+             *
+             * The shipped one was captured from 1,947 classified marks and
+             * records a stylised-lettering code as appearing ONCE — so the
+             * ranking treated it as near-unique evidence and put every
+             * styled-characters mark at the top. A red numeral in a square came
+             * back beside fish logos and paw prints, sharing nothing but "this
+             * mark contains characters". The index is the population being
+             * searched and is 350 times larger.
+             */
             const rarity = codeRarity(
               found.marks.map((m) => parseDesignCodes(m.codes)),
-              REGISTER_FREQUENCY,
+              found.frequency.marks > 0 ? found.frequency : REGISTER_FREQUENCY,
             );
 
             const candidates = found.marks
@@ -315,7 +336,13 @@ export function useLogoBatch() {
               .sort((a, b) => b.codeScore - a.codeScore);
 
             if (candidates.length === 0) {
-              patch(index, { state: "done", reading, coverage: found.coverage, matches: [] });
+              patch(index, {
+                state: "done",
+                reading,
+                coverage: found.coverage,
+                totalMatched: found.totalMatched,
+                matches: [],
+              });
               await recordComparisons(0);
               continue;
             }
@@ -324,6 +351,7 @@ export function useLogoBatch() {
               state: "comparing",
               reading,
               coverage: found.coverage,
+              totalMatched: found.totalMatched,
               matches: candidates,
             });
 

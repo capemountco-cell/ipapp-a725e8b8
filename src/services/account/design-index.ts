@@ -19,6 +19,7 @@
  * whether prop is worth an account.
  */
 import { ensureClient, isAccountsConfigured } from "./client";
+import type { FrequencySample } from "@/services/live/design-codes";
 
 /** One indexed mark. Register facts only. */
 export interface IndexedMark {
@@ -45,6 +46,25 @@ export interface IndexCoverage {
 export interface IndexSearchResult {
   marks: IndexedMark[];
   coverage: IndexCoverage;
+  /**
+   * How many marks MATCHED, not how many came back.
+   *
+   * The two diverged the moment the index got big: one upload matched 8,865
+   * marks and the cap returned 200, which the screen then reported as "200
+   * marks that share a design element" — a truncation artifact presented as a
+   * fact about the register.
+   */
+  totalMatched: number;
+  /**
+   * Code frequencies measured across the INDEX, for the codes in play.
+   *
+   * The shipped prior was captured from 1,947 classified marks and recorded a
+   * stylised-lettering code as appearing ONCE, so the ranking treated it as
+   * near-unique evidence and put every styled-characters mark at the top. The
+   * index is the population actually being searched and is 350 times larger;
+   * it is the better sample by every measure.
+   */
+  frequency: FrequencySample;
   /** True when the index is unreachable — distinct from "found nothing". */
   unavailable: boolean;
 }
@@ -52,6 +72,8 @@ export interface IndexSearchResult {
 const EMPTY: IndexSearchResult = {
   marks: [],
   coverage: { marks: 0, classified: 0, refreshedAt: undefined, classes: [] },
+  totalMatched: 0,
+  frequency: { marks: 0, bySection: new Map(), byCategory: new Map() },
   unavailable: true,
 };
 
@@ -77,6 +99,24 @@ const toMark = (row: IndexRow): IndexedMark => ({
 /** Six digits, undotted — the one spelling the database stores. */
 const undot = (code: string): string => code.replace(/\D/g, "");
 
+/**
+ * Splits the flat frequency map into the shape the rarity model reads.
+ *
+ * Six-digit keys are sections, two-digit keys are categories. Both are needed:
+ * section rarity alone still ranks a border as informative, because any ONE
+ * border code is uncommon while its category is not.
+ */
+function toSample(frequency: Record<string, number>, sample: number): FrequencySample {
+  const bySection = new Map<string, number>();
+  const byCategory = new Map<string, number>();
+
+  for (const [code, count] of Object.entries(frequency)) {
+    if (code.length === 6) bySection.set(code, count);
+    else if (code.length === 2) byCategory.set(code, count);
+  }
+  return { marks: sample, bySection, byCategory };
+}
+
 export const isDesignIndexConfigured = isAccountsConfigured;
 
 /**
@@ -99,25 +139,40 @@ export async function findByDesignCodes(
   const wanted = [...new Set(codes.map(undot).filter((code) => code.length === 6))];
   if (!client || wanted.length === 0) return EMPTY;
 
-  let query = client
-    .from("prop_design_index")
-    .select("serial_number, word_mark, owner_name, status, nice_classes, codes")
-    .overlaps("codes", wanted)
-    .limit(Math.min(options.limit ?? 200, 500));
-
   const classes = (options.classes ?? []).filter(Boolean);
-  if (classes.length > 0) query = query.overlaps("nice_classes", classes);
 
-  const { data, error } = await query;
-  if (error) {
-    console.error("design index search failed", error.message);
+  /*
+   * Through an RPC rather than a table select, because the ORDER is the whole
+   * point. `codes && wanted limit 200` returns whichever rows Postgres reaches
+   * first: at 961 indexed marks the cap rarely bound, at 686,197 it binds hard
+   * and an arbitrary 2% of the matches is what gets ranked. The function orders
+   * by how many of the wanted codes each mark actually carries, so the cap
+   * keeps the best candidates instead of the nearest ones on disk.
+   */
+  const { data, error } = await client.rpc("prop_match_design_codes", {
+    p_codes: wanted,
+    p_classes: classes.length > 0 ? classes : null,
+    p_limit: Math.min(options.limit ?? 200, 500),
+  });
+
+  if (error || !data) {
+    console.error("design index search failed", error?.message);
     return EMPTY;
   }
 
+  const payload = data as {
+    total?: number;
+    marks?: IndexRow[];
+    frequency?: Record<string, number>;
+    sample?: number;
+  };
+
   const coverage = await readCoverage(classes);
   return {
-    marks: (data ?? []).map((row) => toMark(row as IndexRow)),
+    marks: (payload.marks ?? []).map((row) => toMark(row)),
     coverage,
+    totalMatched: payload.total ?? 0,
+    frequency: toSample(payload.frequency ?? {}, payload.sample ?? 0),
     unavailable: false,
   };
 }
