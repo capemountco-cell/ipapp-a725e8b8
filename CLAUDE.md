@@ -26,6 +26,9 @@ a human reviews and files; it never files anything.
 | `bun run lint`      | ESLint                                                 |
 | `bun run format`    | Prettier                                               |
 
+`bun run scripts/check-deployment.ts` asks the DEPLOYED app which sources its
+server can reach — see § Checking a deployment. Needs a `bun run build` first.
+
 Before finishing any change: `bun run format && bun run lint && bun run typecheck && bun run test && bun run build`.
 
 ## Architecture
@@ -592,6 +595,46 @@ allowance it could not check. `ensureClient()` asks the server once per session;
 build-time values still win when present. Both values are public by design, so
 serving them is the same two values reaching the same place by another route —
 the service-role key is a different object and is never returned.
+
+### Checking a deployment
+
+`bun run scripts/check-deployment.ts [host]` asks a DEPLOYED prop what its
+server can actually reach, and prints one line per source.
+
+**A missing server secret is invisible from outside.** The build succeeds, every
+page serves, and the feature that needed the secret reports itself unavailable —
+which reads as a bug in the feature rather than a gap in the deployment. Four
+separate rounds of "why won't this work?" ended in a one-line answer that took a
+long investigation to reach each time. Four facts made those investigations
+long, and all four are now encoded in the script:
+
+- **Server functions are invoked at `/_serverFn/<id>`**, and the id is a hash
+  the build produces. The script READS them from
+  `.output/server/__*-server-fn-resolver-*.mjs`, so `bun run build` has to have
+  run. Pinning an id here would go stale silently and report a healthy
+  deployment as broken.
+- **A request carrying no `Sec-Fetch-Site`, `Origin` or `Referer` is refused
+  `403 Forbidden`** by TanStack Start's CSRF middleware, and that 403 is exactly
+  what a route that does not exist returns. A plain `curl` gets it. Sending
+  `Origin` is what makes the call answerable.
+- **The wire format is seroval's CROSS-reference JSON, not its plain one.**
+  `fromJSON` throws on it; `fromCrossJSON` reads it. The distinction that
+  matters is `null` versus `undefined` — they are different constants on the
+  wire, and `getSupabasePublicConfig` returning `null` IS the diagnosis.
+- **`getSourceStatus` and `getSupabasePublicConfig` are the only handlers it may
+  call.** Both take no argument, change nothing and cost nothing. `readLogo` and
+  `compareLogo` spend a metered vision call and claim a slice of the shared
+  daily allowance — a diagnostic that bills the product it is diagnosing is not
+  a diagnostic.
+
+It prints booleans, vendor labels and the Supabase project HOST. Never a key,
+even though the publishable one is public: a diagnostic that echoes credentials
+into a terminal, a screenshot or a CI log teaches the wrong habit.
+
+On Lovable, remember the two-stage rule when reading a result: **a secret added
+after the last publish reaches the preview immediately and the published app
+only on the next publish.** So "the secret is set" and "the live server has it"
+are different claims, and this is what tells them apart.
 
 ### The logo-search allowance
 
