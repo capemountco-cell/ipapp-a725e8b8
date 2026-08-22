@@ -37,6 +37,8 @@ src/domain/
 
 src/services/
   ports.ts          Typed integration interfaces. Every external source enters here.
+  search-intent.ts  What a TYPED input is: name, URL, serial, list. Pure, no model.
+  file-intent.ts    What a DROPPED file is, from its bytes. Expands a ZIP.
   normalize.ts      Status / owner-name / jurisdiction / identifier normalization.
   canonicalize.ts   Source records -> canonical assets. Dedup + derived conflicts.
   quantify.ts       Pure selectors. The ONLY place headline numbers are produced.
@@ -65,7 +67,10 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   __fixtures__/             Responses captured off the live APIs, used by tests.
 
 src/hooks/use-ip-data.ts   React Query bindings. Components use these, not the adapter.
+src/hooks/use-logo-batch.ts The ONE logo runner. A single image is a batch of one.
 src/components/prop/       App-specific UI (AppShell, primitives, profile, explorer).
+  LogoRun.tsx              Staged images -> controls, consent, run. Shared.
+  LogoResults.tsx          One result block per image. Shared.
 src/components/ui/         shadcn/Radix primitives — treat as vendored.
 ```
 
@@ -88,6 +93,70 @@ File-based (TanStack Router). `src/routeTree.gen.ts` is generated — never edit
 | `saved.tsx`                | `/saved`                |
 | `share.$token.tsx`         | `/share/$token`         |
 | `register.tsx`             | `/register`             |
+
+## The universal input
+
+One box on `/` takes a name, a brand, a web address, a serial number, a
+comma-separated list, an image, several images, or a ZIP of them — and runs the
+right search. `search-intent.ts` reads text; `file-intent.ts` reads files.
+
+**It is deterministic, not a model, and that is the design.** A serial number is
+a regex and a URL is a URL. Handing that to a language model would add latency,
+spend a metered call, and make the same input classify differently on different
+days — three costs for a decision regular expressions settle exactly. The model
+stays where only a model helps: reading a picture. It also makes the reading
+INSPECTABLE: the box can say "read as a USPTO serial number" and be right every
+time, rather than "the model thought this looked like one".
+
+**Every reinterpretation is shown before it runs and stays correctable after.**
+`SearchIntent.reading` is printed under the box as the text is typed, and
+`SearchIntent.raw` is kept so the screen can always offer "search what I typed
+instead". A search that silently changes what someone entered is one they cannot
+argue with.
+
+What each kind does, and the rules behind the awkward ones:
+
+- **`entity`** — the ordinary case. Register-derived entity resolution.
+- **`url`** — the registrable domain names a company; prop searches for that.
+  `buc-ees.com` → `buc ees` → Buc-ee's, Ltd. Hyphens become spaces because a
+  domain cannot hold one and a company name usually does.
+- **`serial`** (7–8 digits) — looked up as a record, not resolved as an entity.
+- **`registration`** — prop says it CANNOT open one and why. Verified against the
+  index: `/trademark/{n}` resolves an APPLICATION serial only, and no `/search`
+  filter takes a registration number (`registration_number`, `reg_number`,
+  `registration` all answer "provide q or at least one filter"; the number as
+  free text returns zero hits). Treating a 7-digit registration number as a
+  serial would silently return an UNRELATED mark, which is worse than an empty
+  answer. The screen points at TSDR, which does take one.
+- **`list`** — one resolution per term, each keeping its own result, capped at
+  `MAX_LIST_TERMS` with the cap stated. Never merged: combining unrelated
+  entities is the thing prop does not do.
+- **`unsupported`** — prop read it and will not search it, and says why. Its own
+  kind rather than an empty `entity`, which is what it was first: collapsing "I
+  cannot name a company from this" into the ordinary case made every downstream
+  check treat a refusal as a normal name search, and a pasted Instagram link
+  came back with a dropdown of unrelated marks — matched on their own text
+  containing "https" — sitting on top of the sentence explaining the problem.
+  `suggestable()` is the guard, and it tests the SCHEME too, because an address
+  mid-typing has no domain for `readIntent` to see yet.
+
+**A dropped ZIP is a request for many searches, not one search of a ZIP.** That
+is the whole reason someone packs twenty logos into an archive. Expansion is
+bounded by `ARCHIVE_LIMITS` and the bound is stated — a truncated batch that
+looks complete is the failure to avoid. The cap is on the TOTAL across one drop,
+not per file, or four archives of twenty would quietly become eighty metered
+searches.
+
+**Files are classified by their BYTES.** An extension is a claim by whoever named
+the file; PNG, JPEG, GIF, WebP and ZIP all carry unambiguous magic numbers, so a
+`.png` that is really a PDF is caught before it reaches a metered API that would
+reject it anyway.
+
+**One logo runner, not two.** `useLogoBatch` runs a single image as a batch of
+one. There were two hooks for a while and they drifted immediately — comparison
+depth, allowance handling and empty-result wording all had to be right in both,
+and only one was tested. `LogoRun` and `LogoResults` are shared by `/` and
+`/register` for the same reason.
 
 ## Domain invariants
 
@@ -268,6 +337,11 @@ established by probing the live API.
   `401 {"error":"invalid API key"}`; the same value on `Authorization`,
   `api-key` or `X-Markbase-Key` is ignored and the request silently falls back
   to the open tier. A key on the wrong header therefore looks like it worked.
+- **There is no lookup by REGISTRATION number.** `/trademark/{n}` resolves an
+  application serial only; `registration_number`, `reg_number` and `registration`
+  are all rejected as `/search` filters, and the number as free text returns zero
+  hits. A record CARRIES its registration number — it just cannot be found by
+  one. See § The universal input for why prop refuses rather than guessing.
 - **`POST /trademark/batch` is gated behind the Scale plan** and answers
   `{"error":"batch lookups require the Scale plan"}` below it. It takes serial
   NUMBERS, never mark text — searching by mark has no batch form at any plan, so

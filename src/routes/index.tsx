@@ -1,16 +1,27 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search as SearchIcon } from "lucide-react";
-import { useState } from "react";
-import { AdvancedSearch } from "@/components/prop/AdvancedSearch";
+import { ImageUp, Search as SearchIcon } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { AdvancedSearch, SearchOutcome } from "@/components/prop/AdvancedSearch";
 import { AppShell } from "@/components/prop/AppShell";
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
+import { Drawing } from "@/components/prop/LogoResults";
+import { LogoRun } from "@/components/prop/LogoRun";
 import { CoverageNote, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate } from "@/domain/types";
-import { useCandidates, useMarkSuggestions, useSourceStatus } from "@/hooks/use-ip-data";
+import { cn } from "@/lib/utils";
+import {
+  useAdvancedSearch,
+  useCandidateSets,
+  useCandidates,
+  useMarkSuggestions,
+  useSourceStatus,
+} from "@/hooks/use-ip-data";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
+import { DROP_ACCEPT, readDroppedFiles, type FileIntent } from "@/services/file-intent";
 import { createResearchJob } from "@/services/research";
+import { readIntent, suggestable, type SearchIntent } from "@/services/search-intent";
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
 
 export const Route = createFileRoute("/")({
@@ -20,7 +31,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Search a company, person, brand, product, trademark or patent. prop resolves the entity, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
+          "Search a company, person, brand, product, trademark or patent — or paste a web address, a serial number, or drop a logo. prop reads what you gave it, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
       },
       { property: "og:title", content: "prop — research and quantify intellectual property" },
       {
@@ -35,14 +46,19 @@ export const Route = createFileRoute("/")({
 
 /**
  * Real searches that demonstrate distinct behaviours: a brand resolving to the
- * company behind it, a company in both registers, and a name several unrelated
+ * company behind it, a web address resolving to the company its domain names,
+ * a live serial number opening the record itself, and a name several unrelated
  * companies share. Nothing seeded — each hits the live registers.
  */
 const EXAMPLES = [
   { query: "Instagram", note: "Brand — resolves to the company that owns the mark" },
-  { query: "Halcyon Tech", note: "Company recorded in both the patent and trademark registers" },
+  { query: "buc-ees.com", note: "Web address — prop searches the company the domain names" },
+  { query: "98029846", note: "A USPTO serial number — opens that record" },
   { query: "Halcyon", note: "Ambiguous — several unrelated companies share the name" },
 ] as const;
+
+/** Stable identity, so an unused multi-term query never re-subscribes. */
+const NO_TERMS: string[] = [];
 
 const strengthLabel: Record<Candidate["matchStrength"], string> = {
   high: "Strong match",
@@ -107,14 +123,41 @@ function CandidateCard({
 function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [submitted, setSubmitted] = useState("");
+  const [submitted, setSubmitted] = useState<SearchIntent | undefined>();
+  const [dropped, setDropped] = useState<FileIntent | undefined>();
+  const [dragging, setDragging] = useState(false);
   const [showAllCandidates, setShowAllCandidates] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const { data: candidates, isFetching } = useCandidates(submitted);
-  // Only while the box is being typed in AND before a search has been run —
-  // a dropdown floating over a result list is noise, not help.
-  const { data: suggestions = [] } = useMarkSuggestions(query, suggestOpen);
+  /*
+   * What prop makes of the text as it is typed.
+   *
+   * Deterministic and instant — a serial number is a regex and a URL is a URL —
+   * so the box can say what it is about to do BEFORE it does it. That is the
+   * point of showing it: a search that silently reinterprets what someone typed
+   * is a search they cannot argue with.
+   */
+  const typing = readIntent(query);
+
+  // Entity resolution runs for a plain name and for a URL's derived company.
+  const entityQuery =
+    submitted && (submitted.kind === "entity" || submitted.kind === "url") ? submitted.query : "";
+  const { data: candidates, isFetching } = useCandidates(entityQuery);
+
+  // A comma list is several searches, each keeping its own result. Merging them
+  // would combine unrelated entities, which prop never does on its own.
+  const listTerms = submitted?.kind === "list" ? submitted.terms : NO_TERMS;
+  const listResults = useCandidateSets(listTerms);
+
+  // A serial number is a record, not an entity — so it is looked up directly.
+  const serialSearch = useAdvancedSearch();
+
+  // Suggestions only while a NAME is being typed. A dropdown of marks over a
+  // half-typed URL or serial number is noise, not help — and worse than noise
+  // over a URL, where it covered the sentence saying prop could not read it.
+  const suggestEnabled = suggestOpen && suggestable(query);
+  const { data: suggestions = [] } = useMarkSuggestions(query, suggestEnabled);
   const { data: sourceStatus } = useSourceStatus();
 
   const recent = useStoreSnapshot(listRecent, []);
@@ -122,25 +165,52 @@ function Home() {
   const jobs = useStoreSnapshot(listJobs, []);
   const openJob = jobs.find((j) => j.state !== "done");
 
-  function runSearch(value: string) {
-    const trimmed = value.trim();
-    if (!trimmed) return;
-    setQuery(value);
-    setSubmitted(trimmed);
+  function start(intent: SearchIntent) {
+    setSubmitted(intent);
+    setDropped(undefined);
     // A new query gets a fresh fold. Leaving it open carries one search's
     // "show everything" decision onto the next one's result set.
     setShowAllCandidates(false);
     setSuggestOpen(false);
+
+    if (intent.kind === "serial") {
+      serialSearch.mutate({
+        query: intent.query,
+        mode: "serials",
+        filters: {},
+        perMark: 10,
+      });
+    }
   }
 
-  function startResearch(candidate: Candidate) {
+  function runSearch(value: string) {
+    if (!value.trim()) return;
+    setQuery(value);
+    start(readIntent(value));
+  }
+
+  /** Search the text exactly as typed, overriding what prop read it as. */
+  function runAsTyped(intent: SearchIntent) {
+    const text = intent.raw.trim();
+    start({ kind: "entity", query: text, terms: [text], reading: "", raw: intent.raw });
+  }
+
+  const acceptFiles = useCallback(async (files: FileList | null) => {
+    const list = files ? Array.from(files) : [];
+    if (list.length === 0) return;
+    setSubmitted(undefined);
+    setSuggestOpen(false);
+    setDropped(await readDroppedFiles(list));
+  }, []);
+
+  function startResearch(candidate: Candidate, queryText: string) {
     const job = createResearchJob(
-      submitted,
+      queryText,
       candidate.entityId,
       candidate.kind === "ecosystem" ? "ecosystem" : "legal-entity",
     );
     pushRecent({
-      query: submitted,
+      query: queryText,
       entityId: candidate.entityId,
       at: new Date().toISOString(),
       researchId: job.id,
@@ -148,10 +218,11 @@ function Home() {
     void navigate({ to: "/research/$researchId", params: { researchId: job.id } });
   }
 
-  const searching = submitted.length > 0;
-  const showResults = searching && !isFetching && candidates !== undefined;
+  const searching = submitted !== undefined || dropped !== undefined;
+  const showResults = entityQuery !== "" && !isFetching && candidates !== undefined;
   const { lead, rest } = partitionCandidates(candidates ?? []);
-  const showSuggestions = suggestOpen && query.trim().length >= 2 && suggestions.length > 0;
+  const showSuggestions = suggestEnabled && query.trim().length >= 2 && suggestions.length > 0;
+  const droppedImages = dropped?.images ?? [];
 
   return (
     // No header bar and no footer here. The landing states its own coverage
@@ -159,7 +230,30 @@ function Home() {
     // than lost — see the trailing note below, which keeps it on screen once
     // results push the hero copy away.
     <AppShell chrome="minimal">
-      <div className="mx-auto w-full max-w-2xl">
+      {/*
+        The whole column is the drop target, not just a zone inside it. Someone
+        dragging a logo onto a page whose only visible control is a text box
+        aims at the box — and a drop that lands anywhere else would otherwise
+        navigate the browser away to the raw file.
+      */}
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          void acceptFiles(event.dataTransfer.files);
+        }}
+        className={cn(
+          "spring-snappy mx-auto w-full max-w-2xl rounded-xl transition-colors",
+          dragging && "bg-accent/40 outline-dashed outline-2 outline-offset-4 outline-primary",
+        )}
+      >
         {/*
           Two states, the way a search product actually works: a quiet centred
           landing with nothing but the input, and a compact bar once there is a
@@ -202,7 +296,7 @@ function Home() {
             <div className="relative">
               <label>
                 <span className="sr-only">
-                  Search a company, person, trademark, patent or product
+                  Search a company, person, trademark, patent, product, web address or serial number
                 </span>
                 {/*
                   Short enough to survive 320px. The four-noun version was cut
@@ -224,8 +318,22 @@ function Home() {
                   // fires first, so a short deferral is enough and does not
                   // need a click-outside listener.
                   onBlur={() => window.setTimeout(() => setSuggestOpen(false), 120)}
-                  placeholder="Search a company or brand"
-                  className="h-12 truncate rounded-full pl-5 pr-14 text-base shadow-panel"
+                  // Pasting a screenshot is the same request as dropping one.
+                  onPaste={(e) => {
+                    if (e.clipboardData.files.length > 0) {
+                      e.preventDefault();
+                      void acceptFiles(e.clipboardData.files);
+                    }
+                  }}
+                  placeholder="Search a name, paste a link, or drop a logo"
+                  /*
+                    The native search-clear control is hidden, not styled.
+                    Chromium draws it inside the text area rather than in the
+                    padding, so at 320px it sat on top of the last character of
+                    a pasted URL — and it duplicates the two controls to its
+                    right, which are the ones this page actually needs.
+                  */
+                  className="h-12 truncate rounded-full pl-5 pr-24 text-base shadow-panel [&::-webkit-search-cancel-button]:appearance-none"
                   autoComplete="off"
                   autoFocus={!searching}
                   type="search"
@@ -234,15 +342,39 @@ function Home() {
                   aria-controls="mark-suggestions"
                 />
               </label>
-              <Button
-                type="submit"
-                size="icon"
-                aria-label="Research"
-                className="absolute right-1.5 top-1.5 size-9 rounded-full"
-                disabled={!query.trim()}
-              >
-                <SearchIcon />
-              </Button>
+
+              <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Check a logo image"
+                  title="Check a logo — an image, several, or a ZIP of them"
+                  className="size-9 rounded-full text-muted-foreground"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <ImageUp />
+                </Button>
+                <Button
+                  type="submit"
+                  size="icon"
+                  aria-label="Research"
+                  className="size-9 rounded-full"
+                  disabled={!query.trim()}
+                >
+                  <SearchIcon />
+                </Button>
+              </div>
+
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                accept={DROP_ACCEPT}
+                className="sr-only"
+                aria-label="Logo images to check"
+                onChange={(event) => void acceptFiles(event.target.files)}
+              />
 
               {/*
                 Marks matching what is being typed, from the register itself.
@@ -284,6 +416,19 @@ function Home() {
                 </ul>
               ) : null}
             </div>
+
+            {/*
+              What prop is about to do with this input, before it does it.
+              Silent on an ordinary name search, because there is nothing to
+              explain when prop takes the text as given.
+            */}
+            {typing.reading && !showSuggestions ? (
+              <p
+                className={cn("mt-2 text-xs text-muted-foreground", searching ? "" : "text-center")}
+              >
+                {typing.reading}
+              </p>
+            ) : null}
           </form>
 
           {/*
@@ -292,7 +437,7 @@ function Home() {
             marks", and putting nine controls on a page whose point is one input
             would trade the second question for the first.
           */}
-          <AdvancedSearch initialQuery={searching ? submitted : ""} />
+          <AdvancedSearch initialQuery={submitted?.query ?? ""} />
 
           {searching ? null : (
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -315,9 +460,215 @@ function Home() {
           )}
         </div>
 
-        {isFetching && submitted ? (
+        {/* ---------- a dropped image, or several ---------- */}
+
+        {dropped ? (
+          <section className="mt-8">
+            <SectionHeading
+              title={
+                droppedImages.length === 1
+                  ? "Check this logo against the register"
+                  : `Check ${droppedImages.length} logos against the register`
+              }
+              hint={
+                dropped.reading ||
+                "prop finds registered marks classified under the same design elements."
+              }
+            />
+            <Panel>
+              {droppedImages.length === 0 ? (
+                <p className="text-sm text-muted-foreground" role="alert">
+                  {dropped.reading}
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {droppedImages.slice(0, 12).map((image, index) => (
+                      <Drawing
+                        key={`${image.label}-${index}`}
+                        src={image.preview}
+                        alt={image.label}
+                        className="size-14"
+                      />
+                    ))}
+                    {droppedImages.length > 12 ? (
+                      <span className="num text-xs text-muted-foreground">
+                        +{droppedImages.length - 12} more
+                      </span>
+                    ) : null}
+                  </div>
+                  <LogoRun dropped={dropped} />
+                </>
+              )}
+            </Panel>
+          </section>
+        ) : null}
+
+        {/* ---------- a serial number ---------- */}
+
+        {submitted?.kind === "serial" ? (
+          serialSearch.isPending ? (
+            <p className="mt-8 text-sm text-muted-foreground" role="status">
+              Looking up serial {submitted.query}…
+            </p>
+          ) : serialSearch.data ? (
+            <div className="mt-8">
+              <SearchOutcome
+                outcome={serialSearch.data}
+                title={`US trademark serial ${submitted.query}`}
+                hint="Retrieved by number from the trademark index. Open the record for its full detail and provenance."
+                empty={`No US trademark record carries serial number ${submitted.query}. Patent application numbers use a different series and are not looked up here.`}
+              />
+              <button
+                type="button"
+                onClick={() => runAsTyped(submitted)}
+                className="mt-2 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+              >
+                Search “{submitted.raw.trim()}” as an owner name instead →
+              </button>
+            </div>
+          ) : serialSearch.isError ? (
+            <p className="mt-8 text-sm text-destructive">
+              That lookup did not complete. Nothing was retrieved — a gap, not a result.
+            </p>
+          ) : null
+        ) : null}
+
+        {/* ---------- something prop read but will not search ---------- */}
+
+        {submitted?.kind === "unsupported" ? (
+          <section className="mt-8">
+            <Panel>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>{submitted.reading}</p>
+                {/*
+                  Still offered, because prop being unable to name the company
+                  is not the same as refusing the text. Someone who really does
+                  want the platform's own portfolio can ask for it.
+                */}
+                <button
+                  type="button"
+                  onClick={() => runAsTyped(submitted)}
+                  className="rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                >
+                  Search “{submitted.raw.trim()}” as text anyway →
+                </button>
+              </div>
+            </Panel>
+          </section>
+        ) : null}
+
+        {/* ---------- a registration number ---------- */}
+
+        {/*
+          prop cannot open one directly, and says so rather than returning
+          nothing. Verified against the index: `/trademark/{n}` resolves an
+          APPLICATION serial only, and no `/search` filter takes a registration
+          number. Guessing that a 7-digit registration number might also be a
+          serial would silently return an unrelated mark, which is the one thing
+          worse than an empty answer.
+        */}
+        {submitted?.kind === "registration" ? (
+          <section className="mt-8">
+            <SectionHeading title={`Registration number ${submitted.query}`} />
+            <Panel>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>
+                  prop looks marks up by their <strong className="text-foreground">serial</strong>{" "}
+                  (application) number, which is a different series. The index it searches offers no
+                  lookup by registration number, and treating this one as a serial would return an
+                  unrelated record.
+                </p>
+                <p className="text-xs leading-relaxed">
+                  USPTO&rsquo;s own TSDR does take a registration number.{" "}
+                  <a
+                    href="https://tsdr.uspto.gov/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    Open TSDR
+                  </a>{" "}
+                  and search <span className="num">{submitted.query}</span> there, then bring its
+                  serial number back here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => runAsTyped(submitted)}
+                  className="rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                >
+                  Search “{submitted.raw.trim()}” as text instead →
+                </button>
+              </div>
+            </Panel>
+          </section>
+        ) : null}
+
+        {/* ---------- a comma-separated list ---------- */}
+
+        {submitted?.kind === "list" ? (
+          <section className="mt-8 space-y-6">
+            <SectionHeading
+              title={`${listTerms.length} separate searches`}
+              hint="Each term keeps its own result. prop never combines unrelated entities, so pick per term."
+            />
+            {listTerms.map((term, index) => {
+              const result = listResults[index];
+              const found = result?.data ?? [];
+              const top = partitionCandidates(found).lead.slice(0, 2);
+              return (
+                <div key={term}>
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-foreground">{term}</p>
+                    <span className="num text-xs text-muted-foreground">
+                      {result?.isPending
+                        ? "resolving…"
+                        : result?.isError
+                          ? "could not be searched"
+                          : `${found.length} candidate${found.length === 1 ? "" : "s"}`}
+                    </span>
+                  </div>
+                  {result?.isError ? (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      This one term failed while the others returned. Nothing was retrieved for it —
+                      that is a gap, not a finding about the register.
+                    </p>
+                  ) : !result?.isPending && found.length === 0 ? (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      No owner matching “{term}” is recorded on a US patent or trademark.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {top.map((candidate) => (
+                        <li key={candidate.entityId}>
+                          <CandidateCard
+                            candidate={candidate}
+                            onPick={(picked) => startResearch(picked, term)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {found.length > top.length ? (
+                    <button
+                      type="button"
+                      onClick={() => runSearch(term)}
+                      className="mt-2 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                    >
+                      {restLabel(found.length - top.length, term)} →
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
+          </section>
+        ) : null}
+
+        {/* ---------- a name, or a web address ---------- */}
+
+        {isFetching && entityQuery ? (
           <p className="mt-8 text-sm text-muted-foreground" role="status">
-            Resolving “{submitted}”…
+            Resolving “{entityQuery}”…
           </p>
         ) : null}
 
@@ -327,14 +678,30 @@ function Home() {
               title="Which entity should prop research?"
               hint={
                 candidates.length === 0
-                  ? `Nothing matched “${submitted}” in the sources prop can currently search.`
-                  : `“${submitted}” matches ${candidates.length} candidate${candidates.length > 1 ? "s" : ""}. Pick one — prop never combines unrelated entities on its own.`
+                  ? `Nothing matched “${entityQuery}” in the sources prop can currently search.`
+                  : `“${entityQuery}” matches ${candidates.length} candidate${candidates.length > 1 ? "s" : ""}. Pick one — prop never combines unrelated entities on its own.`
               }
             />
+
+            {/*
+              A URL was reinterpreted before this list was built, so the escape
+              stays visible beside the result. A search that silently changed
+              what someone typed is one they cannot correct.
+            */}
+            {submitted?.kind === "url" ? (
+              <button
+                type="button"
+                onClick={() => runAsTyped(submitted)}
+                className="mb-3 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+              >
+                Search “{submitted.raw.trim()}” exactly as typed instead →
+              </button>
+            ) : null}
+
             {candidates.length === 0 ? (
               <Panel>
                 <div className="space-y-2 text-sm text-muted-foreground">
-                  <p>No owner matching “{submitted}” is recorded on a US patent or trademark.</p>
+                  <p>No owner matching “{entityQuery}” is recorded on a US patent or trademark.</p>
                   <p className="text-xs leading-relaxed">
                     That is not evidence the company holds no IP. Only US registers are searched, so
                     rights held outside the United States cannot appear here, and trademark coverage
@@ -356,7 +723,10 @@ function Home() {
                 <ul className="space-y-2">
                   {lead.map((candidate) => (
                     <li key={candidate.entityId}>
-                      <CandidateCard candidate={candidate} onPick={startResearch} />
+                      <CandidateCard
+                        candidate={candidate}
+                        onPick={(picked) => startResearch(picked, entityQuery)}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -372,7 +742,7 @@ function Home() {
                     >
                       {showAllCandidates
                         ? "Hide other owners"
-                        : `${restLabel(rest.length, submitted)} →`}
+                        : `${restLabel(rest.length, entityQuery)} →`}
                     </button>
                     <ul
                       id="other-candidates"
@@ -380,7 +750,10 @@ function Home() {
                     >
                       {rest.map((candidate) => (
                         <li key={candidate.entityId}>
-                          <CandidateCard candidate={candidate} onPick={startResearch} />
+                          <CandidateCard
+                            candidate={candidate}
+                            onPick={(picked) => startResearch(picked, entityQuery)}
+                          />
                         </li>
                       ))}
                     </ul>

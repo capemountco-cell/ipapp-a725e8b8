@@ -1,0 +1,183 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  MAX_LIST_TERMS,
+  companyFromDomain,
+  readIntent,
+  registrableDomain,
+  suggestable,
+} from "./search-intent";
+
+describe("readIntent", () => {
+  it("reads eight digits as a serial number", () => {
+    const intent = readIntent("99129182");
+    expect(intent.kind).toBe("serial");
+    expect(intent.query).toBe("99129182");
+  });
+
+  it("reads seven digits as a serial number too", () => {
+    expect(readIntent("7412345").kind).toBe("serial");
+  });
+
+  it("does not read a six-digit number as a serial", () => {
+    // Serial numbers are seven or eight digits. Six is more likely a year
+    // range, a street number, or a company someone named in figures.
+    expect(readIntent("123456").kind).toBe("entity");
+  });
+
+  it("reads an explicitly marked registration number", () => {
+    for (const text of ["reg 1234567", "Registration No. 1234567", "reg. #1234567"]) {
+      const intent = readIntent(text);
+      expect(intent.kind, text).toBe("registration");
+      expect(intent.query, text).toBe("1234567");
+    }
+  });
+
+  it("reads a URL as the company its domain names", () => {
+    const intent = readIntent("https://www.buc-ees.com/locations");
+    expect(intent.kind).toBe("url");
+    // Hyphens become spaces: a domain cannot hold a space and a company name
+    // usually does.
+    expect(intent.query).toBe("buc ees");
+  });
+
+  it("reads a bare domain", () => {
+    expect(readIntent("buc-ees.com").kind).toBe("url");
+  });
+
+  it("refuses to name a company from a platform page", () => {
+    /*
+     * A platform host names the platform. Searching "instagram" for someone who
+     * pasted a profile would return Instagram's own portfolio — a confident
+     * wrong answer, which is worse than saying prop cannot tell.
+     */
+    const intent = readIntent("https://instagram.com/someburgerplace");
+    expect(intent.kind).toBe("unsupported");
+    expect(intent.query).toBe("");
+    expect(intent.reading).toMatch(/cannot tell those apart/i);
+    // The platform's own spelling, not the domain's — `companyFromDomain`
+    // lowercases, which produced "a instagram page".
+    expect(intent.reading).toContain("Instagram");
+  });
+
+  it("reads a comma-separated line as several searches", () => {
+    const intent = readIntent("Nike, Adidas, Puma");
+    expect(intent.kind).toBe("list");
+    expect(intent.terms).toEqual(["Nike", "Adidas", "Puma"]);
+  });
+
+  it("caps a long list and SAYS it capped", () => {
+    /*
+     * Each term is a full entity resolution against both registers. A list that
+     * quietly lost its tail would be a partial answer presented as a complete
+     * one — the failure this product is arranged to prevent.
+     */
+    const many = Array.from({ length: MAX_LIST_TERMS + 4 }, (_, i) => `Company ${i}`);
+    const intent = readIntent(many.join(", "));
+    expect(intent.terms).toHaveLength(MAX_LIST_TERMS);
+    expect(intent.reading).toContain(String(many.length));
+    expect(intent.reading).toMatch(/left out/i);
+  });
+
+  it("does not treat a trailing comma as a batch", () => {
+    // A typo, not a request for two searches.
+    expect(readIntent("Halcyon Tech,").kind).toBe("entity");
+  });
+
+  it("falls back to an entity search, which is the ordinary case", () => {
+    const intent = readIntent("Halcyon Technologies");
+    expect(intent.kind).toBe("entity");
+    expect(intent.query).toBe("Halcyon Technologies");
+  });
+
+  it("keeps the raw text so a screen can offer to search it as typed", () => {
+    // Every reinterpretation has to be correctable — a search that silently
+    // changes what someone typed is one they cannot argue with.
+    expect(readIntent("  buc-ees.com  ").raw).toBe("  buc-ees.com  ");
+  });
+
+  it("explains itself whenever it reinterprets the input", () => {
+    for (const text of ["99129182", "buc-ees.com", "a, b", "reg 1234567"]) {
+      expect(readIntent(text).reading, text).not.toBe("");
+    }
+    // …and stays quiet when it did not.
+    expect(readIntent("Halcyon Tech").reading).toBe("");
+  });
+
+  it("handles an empty input without inventing a search", () => {
+    const intent = readIntent("   ");
+    expect(intent.query).toBe("");
+    expect(intent.terms).toEqual([]);
+  });
+
+  it("does not read a sentence containing a dot as a URL", () => {
+    expect(readIntent("Acme Inc. of Ohio").kind).toBe("entity");
+  });
+});
+
+describe("suggestable", () => {
+  it("offers mark suggestions for a plain name", () => {
+    expect(suggestable("Halcyon Tech")).toBe(true);
+  });
+
+  it("does NOT offer them for a web address", () => {
+    /*
+     * This shipped broken once. A pasted Instagram link matched marks whose own
+     * text contains "https" — a dropdown of unrelated abandoned applications
+     * sitting on top of the sentence explaining that prop could not read the
+     * link.
+     */
+    expect(suggestable("https://instagram.com/someburgerplace")).toBe(false);
+    expect(suggestable("buc-ees.com")).toBe(false);
+  });
+
+  it("does not offer them for an address still being typed", () => {
+    // No domain yet, so `readIntent` cannot see a URL — the scheme is what
+    // gives it away.
+    expect(suggestable("https://insta")).toBe(false);
+    expect(suggestable("http://")).toBe(false);
+  });
+
+  it("does not offer them for a number or a list", () => {
+    expect(suggestable("98029846")).toBe(false);
+    expect(suggestable("reg 1234567")).toBe(false);
+    expect(suggestable("Nike, Adidas")).toBe(false);
+  });
+
+  it("stays quiet on one character", () => {
+    expect(suggestable("n")).toBe(false);
+    expect(suggestable("  ")).toBe(false);
+  });
+});
+
+describe("registrableDomain", () => {
+  it("drops the protocol, host prefix and path", () => {
+    expect(registrableDomain("https://shop.example.com/a/b?c=1")).toBe("example.com");
+    expect(registrableDomain("www.example.com")).toBe("example.com");
+  });
+
+  it("keeps three labels for a known multi-part suffix", () => {
+    // Taking two would leave "co.uk", which names nothing.
+    expect(registrableDomain("https://shop.acme.co.uk/x")).toBe("acme.co.uk");
+    expect(registrableDomain("brand.com.au")).toBe("brand.com.au");
+  });
+
+  it("returns undefined for something that is not a host", () => {
+    expect(registrableDomain("nodots")).toBeUndefined();
+  });
+});
+
+describe("companyFromDomain", () => {
+  it("strips the suffix and separates the words", () => {
+    expect(companyFromDomain("buc-ees.com")).toBe("buc ees");
+    expect(companyFromDomain("acme-widgets.co.uk")).toBe("acme widgets");
+  });
+
+  it("keeps a subdomain that is part of the name", () => {
+    expect(companyFromDomain("shop.acme.com")).toBe("shop acme");
+  });
+
+  it("rejects a name too short to search with", () => {
+    expect(companyFromDomain("a.com")).toBeUndefined();
+  });
+});

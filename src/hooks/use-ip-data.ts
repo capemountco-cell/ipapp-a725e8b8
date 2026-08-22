@@ -8,7 +8,7 @@
  * register, and a source that could not be reached is reported as unreachable
  * rather than filled in.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { DesignSearchResult, MarkSuggestion } from "@/services/live/markbase";
 import type {
@@ -107,6 +107,24 @@ export function useCandidates(query: string) {
     queryFn: () => searchLiveCandidates({ data: query }),
     enabled: query.trim().length > 0,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * One resolution per term, for a comma-separated list.
+ *
+ * The queries share `useCandidates`' cache key, so a term already resolved on
+ * its own is not fetched again — and each keeps its OWN result. Merging several
+ * names into one candidate list would combine unrelated entities, which is the
+ * thing prop never does on its own.
+ */
+export function useCandidateSets(terms: string[]) {
+  return useQueries({
+    queries: terms.map((term) => ({
+      queryKey: ["candidates", term],
+      queryFn: () => searchLiveCandidates({ data: term }),
+      staleTime: 60_000,
+    })),
   });
 }
 
