@@ -549,6 +549,17 @@ contained no beaver at all.
   "not in the indexed set", never "not registered" — the not-checked rule, and
   it matters most here, because a confident empty answer to "is my logo too
   close to something?" is the most damaging thing this product could say.
+- **An empty class filter must mean NO filter, never a filter on nothing.**
+  `parseNiceClasses` is the one parser and it drops empty parts BEFORE padding,
+  because `"".split(/[,\s]+/)` yields one empty string and padding it to `"000"`
+  invents a Nice class that has never existed. Every search with the box left
+  empty then filtered the index to class 000, matched nothing, and reported "no
+  mark in the indexed set carries any of these design codes" — directly under a
+  hint reading "leave empty to search every class prop has indexed". It is this
+  codebase's recurring failure arriving from a new direction: a request that
+  never really ran, presented as a finding. Here it was the worst version of it,
+  because the finding was "nothing resembles your logo". The 1–45 range is
+  checked for the same reason, not for tidiness.
 - **Coverage reports the OLDEST refresh across the classes searched**, not the
   newest. Coverage is only as current as its stalest part.
 - **A class that was not genuinely searched gets NO coverage row.** It is absent
@@ -669,17 +680,32 @@ to offer.
 **No login, for the duration of the beta.** Nothing else in prop requires one,
 and an account bounds the wrong thing anyway: it limits each PERSON, when what
 needs bounding is the TOTAL. So the ceiling is GLOBAL — a rolling 24-hour cap
-across everyone — which needs no identity to enforce. A soft per-browser cap
-sits under it as courtesy; its key lives in the visitor's own storage and
-clearing it resets the count, so the UI never presents it as enforcement.
-The account plumbing stays in place, dormant, for when the beta ends.
+across everyone — which needs no identity to enforce. The account plumbing stays
+in place, dormant, for when the beta ends.
+
+**NOTHING LIMITS A VISITOR, and nothing on screen mentions a limit.** A soft
+per-browser cap of five sat under the global one as courtesy; it was reached in
+a single sitting of testing the feature, which is the wrong thing to happen on
+the screen prop is being shown for. It is removed, not raised. `client_key` is
+still RECORDED so usage can be read back — it simply refuses nobody.
+
+**The one remaining ceiling is a runaway-bill backstop, not a ration**, and that
+distinction decides how it is presented. Every other search reads a public
+register and costs nothing; this one spends a metered call per image and another
+per comparison, on a public page with no login, one loop away from spending
+without limit. So it sits far above anything a person reaches by using the
+product and is deliberately SILENT: a limit nobody meets is not a fact a reader
+needs, and the refusal explains itself if it is ever hit. Never add a "checks
+left" line back — if the number ever gets low enough to be worth showing, the
+number is wrong.
 
 **Ceilings are constants inside the SQL function, never arguments.** They were
 parameters once, which made the whole allowance decorative: every caller is
 anonymous and holds the publishable key, so any of them could pass a limit of
 999999 and claim without bound — refusing only the people who did not think to
 ask for more. A `security definer` function callable by `anon` must treat every
-argument as hostile.
+argument as hostile. Raising the number does not change that, so the number
+stays in the function body.
 
 **The claim is atomic and the table has no RLS policies at all.** Both functions
 run as owner and are the only door; granting `anon` direct INSERT would let any

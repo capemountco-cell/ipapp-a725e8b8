@@ -23,9 +23,7 @@ const claim = (over: Record<string, unknown> = {}) => ({
   allowed: true,
   reason: null,
   globalUsed: 5,
-  globalLimit: 200,
-  clientUsed: 1,
-  clientLimit: 5,
+  globalLimit: 2000,
   ...over,
 });
 
@@ -41,14 +39,14 @@ async function claimSearch() {
 }
 
 describe("claimSearch", () => {
-  it("allows a search when both ceilings have room", async () => {
+  it("allows a search when the ceiling has room", async () => {
     mockClient = rpcReturning({ data: claim() });
     const state = await claimSearch();
 
     expect(state.allowed).toBe(true);
     expect(state.reason).toBeUndefined();
     expect(state.globalUsed).toBe(5);
-    expect(state.clientLimit).toBe(5);
+    expect(state.globalLimit).toBe(2000);
   });
 
   it("claims through the database rather than deciding here", async () => {
@@ -64,7 +62,7 @@ describe("claimSearch", () => {
 
   it("refuses when the global ceiling is reached", async () => {
     mockClient = rpcReturning({
-      data: claim({ allowed: false, reason: "global", globalUsed: 200 }),
+      data: claim({ allowed: false, reason: "global", globalUsed: 2000 }),
     });
     const state = await claimSearch();
 
@@ -72,14 +70,18 @@ describe("claimSearch", () => {
     expect(state.reason).toBe("global");
   });
 
-  it("refuses when this browser has used its share", async () => {
-    mockClient = rpcReturning({
-      data: claim({ allowed: false, reason: "client", clientUsed: 5 }),
-    });
+  it("does NOT limit a visitor, however many searches this browser has run", async () => {
+    /*
+     * The per-browser cap is gone for the beta. It was reached in one sitting
+     * of testing the feature, and a demo that runs out is worse than no demo.
+     * An older function body could still answer "client"; this build treats
+     * that as a plain refusal rather than reporting a limit prop no longer has.
+     */
+    mockClient = rpcReturning({ data: claim({ globalUsed: 400 }) });
     const state = await claimSearch();
 
-    expect(state.allowed).toBe(false);
-    expect(state.reason).toBe("client");
+    expect(state.allowed).toBe(true);
+    expect(state.reason).toBeUndefined();
   });
 
   it("REFUSES when the counter cannot be read, rather than assuming room", async () => {
@@ -142,12 +144,19 @@ describe("claimSearch", () => {
   });
 });
 
-describe("the ceilings", () => {
+describe("the ceiling", () => {
   it("bounds the shared total, which is what a bill is measured in", async () => {
     const { LOGO_ALLOWANCE } = await import("./logo-quota");
     expect(LOGO_ALLOWANCE.globalDaily).toBeGreaterThan(0);
-    // The per-browser figure is courtesy and must sit well under the global
-    // one, or a single visitor could exhaust the shared pool alone.
-    expect(LOGO_ALLOWANCE.clientDaily).toBeLessThan(LOGO_ALLOWANCE.globalDaily);
+  });
+
+  it("sits far above what a person reaches by using the product", async () => {
+    /*
+     * A backstop, not a ration. If this figure ever drops to something a
+     * researcher could meet in a sitting, the screen would need to say so —
+     * and nothing on screen mentions a limit any more.
+     */
+    const { LOGO_ALLOWANCE } = await import("./logo-quota");
+    expect(LOGO_ALLOWANCE.globalDaily).toBeGreaterThanOrEqual(1_000);
   });
 });

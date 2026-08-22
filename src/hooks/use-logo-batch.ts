@@ -100,10 +100,13 @@ const queued = (image: DroppedImage): BatchRow => ({
 
 const refusalMessage = (reason: AllowanceState["reason"]): string => {
   switch (reason) {
-    case "client":
-      return "Not run — this browser has used its logo checks for today. The count resets on a rolling 24 hours.";
+    /*
+     * The only ceiling left, and the only one a reader can meet. It sits far
+     * above ordinary use, so reaching it means something is looping rather than
+     * someone is researching — which is exactly what it is there to stop.
+     */
     case "global":
-      return "Not run — prop reached its shared daily limit for logo checks. Reading an image costs a metered request, and that ceiling is what keeps this open to everyone without an account.";
+      return "Not run — prop reached its daily ceiling for logo checks across everyone. Reading an image costs a metered request, and that ceiling is what keeps this open with no account and no per-visitor limit.";
     /*
      * Named separately from a failed check, because they send a reader to
      * different places. This one is a build with no Supabase configuration —

@@ -24,14 +24,7 @@ import { compareDepth, useLogoBatch } from "@/hooks/use-logo-batch";
 import { useSourceStatus } from "@/hooks/use-ip-data";
 import type { FileIntent } from "@/services/file-intent";
 import { describeRecipients } from "@/services/live/vision";
-
-/** `035, 43` from the box to the `["035","043"]` the index stores. */
-function parseClassInput(value: string): string[] {
-  return value
-    .split(/[,\s]+/)
-    .map((part) => part.trim().padStart(3, "0"))
-    .filter((part) => /^\d{3}$/.test(part));
-}
+import { parseNiceClasses } from "@/services/live/design-codes";
 
 export function LogoRun({ dropped }: { dropped: FileIntent }) {
   const batch = useLogoBatch();
@@ -145,7 +138,7 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
         <Button
           type="button"
           disabled={batch.running}
-          onClick={() => void batch.run(images, parseClassInput(classes))}
+          onClick={() => void batch.run(images, parseNiceClasses(classes))}
         >
           {batch.running ? <Loader2 aria-hidden className="mr-2 size-4 animate-spin" /> : null}
           {batch.running
@@ -169,21 +162,14 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
         ) : null}
 
         {/*
-          The per-browser count, described as what it is. Its key lives in this
-          browser and clearing it resets the count, so presenting it as a hard
-          limit would be a claim prop cannot back. The ceiling that actually
-          bounds the spend is global and enforced in the database.
+          NO ALLOWANCE LINE. There is no per-browser cap during the beta, so
+          there is no count to report — and a sentence about limits on a screen
+          that does not limit anything is just noise in front of the thing the
+          reader came to do. The database keeps a global backstop against a
+          runaway bill, which is deliberately invisible: a ceiling nobody
+          reaches is not a fact a reader needs, and it announces itself if it
+          is ever actually hit.
         */}
-        {batch.allowance?.allowed ? (
-          <p className="text-xs text-muted-foreground">
-            <span className="num">
-              {Math.max(0, batch.allowance.clientLimit - batch.allowance.clientUsed)}
-            </span>{" "}
-            of <span className="num">{batch.allowance.clientLimit}</span> logo checks left from this
-            browser today. No account needed — reading an image costs a metered request, so prop
-            caps the shared daily total rather than asking you to sign in.
-          </p>
-        ) : null}
       </div>
 
       <LogoResults rows={batch.rows} />
