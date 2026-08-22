@@ -398,3 +398,44 @@ export const REGISTER_FREQUENCY: FrequencySample = {
   bySection: new Map(SECTION_FREQUENCY),
   byCategory: new Map(CATEGORY_FREQUENCY),
 };
+
+/* ---------- Nice classes ---------- */
+
+/** Nice has 45 classes. `046` is not a narrower search, it is an empty one. */
+export const NICE_CLASS_COUNT = 45;
+
+/**
+ * Nice classes from a typed list: `035, 43` → `["035", "043"]`.
+ *
+ * AN EMPTY BOX MUST PARSE TO NO CLASSES, and getting that wrong is what made
+ * every unfiltered logo search return nothing at all. `"".split(/[,\s]+/)`
+ * yields one EMPTY string, and `padStart(3, "0")` turned that into `"000"` — a
+ * class that has never existed. The search then filtered the index to it,
+ * matched nothing, and the screen reported "no mark in the indexed set carries
+ * any of these design codes" directly beneath a hint reading "leave empty to
+ * search every class prop has indexed".
+ *
+ * That is the failure this codebase keeps meeting from a new direction: a
+ * request that never really ran, reported as a finding. Here it was the worst
+ * version of it, because the finding was "nothing resembles your logo".
+ *
+ * The RANGE is checked for the same reason and not for tidiness. A class
+ * outside 1–45 cannot match a row, so accepting one would narrow a search to
+ * nothing while looking like a filter.
+ */
+export function parseNiceClasses(value: string): string[] {
+  const out = new Set<string>();
+
+  for (const part of value.split(/[,\s]+/)) {
+    const trimmed = part.trim();
+    // Dropped BEFORE padding. This is the whole bug: padding an empty string
+    // invents a class rather than skipping one.
+    if (!trimmed || !/^\d{1,3}$/.test(trimmed)) continue;
+
+    const number = Number(trimmed);
+    if (number < 1 || number > NICE_CLASS_COUNT) continue;
+    out.add(String(number).padStart(3, "0"));
+  }
+
+  return [...out];
+}

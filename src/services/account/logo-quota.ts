@@ -12,6 +12,10 @@
  * PERSON, when what needs bounding is the TOTAL. A global daily ceiling does
  * that for everyone at once, and needs no identity.
  *
+ * NOTHING LIMITS A VISITOR DURING THE BETA. The per-browser cap is gone and no
+ * count appears on screen. What remains is one global ceiling set far above
+ * ordinary use — the stop on a runaway bill, not a ration.
+ *
  * WHERE THE ENFORCEMENT LIVES. In Postgres, not here. `prop_claim_logo_search`
  * checks both ceilings and records the claim in one atomic statement under
  * `security definer`, so a visitor holding the publishable key can spend an
@@ -34,17 +38,18 @@ import { ensureClient } from "./client";
  */
 export const LOGO_ALLOWANCE = {
   /**
-   * The real bound: total searches across everyone, rolling 24 hours. This is
-   * what makes the feature safe to leave open to anonymous visitors.
+   * The only bound: total searches across everyone, rolling 24 hours.
+   *
+   * A RUNAWAY-BILL BACKSTOP, NOT A RATIONING DEVICE, and the difference decides
+   * how it is presented. It sits far above anything a person reaches by using
+   * the product, so nothing on screen mentions it — a limit nobody meets is not
+   * a fact a reader needs, and the refusal explains itself if it is ever hit.
+   *
+   * There is no per-browser cap during the beta. One existed, it was reached in
+   * a single sitting of testing the feature, and a demo that runs out is worse
+   * than no demo.
    */
-  globalDaily: 200,
-  /**
-   * Courtesy, not security. Its key lives in the visitor's own browser and
-   * clearing it resets the count. It exists so one enthusiastic user does not
-   * drain the global pool in a minute — not to stop a determined one, which it
-   * cannot, and the UI never claims otherwise.
-   */
-  clientDaily: 5,
+  globalDaily: 2_000,
 } as const;
 
 const CLIENT_KEY_STORAGE = "prop.logo.client";
@@ -85,11 +90,9 @@ export interface AllowanceState {
    * configuration at all". A refusal that cannot say which of those it is sends
    * the reader looking at the wrong system.
    */
-  reason: "global" | "client" | "unavailable" | "unconfigured" | undefined;
+  reason: "global" | "unavailable" | "unconfigured" | undefined;
   globalUsed: number;
   globalLimit: number;
-  clientUsed: number;
-  clientLimit: number;
 }
 
 const refusal = (reason: "unavailable" | "unconfigured"): AllowanceState => ({
@@ -97,8 +100,6 @@ const refusal = (reason: "unavailable" | "unconfigured"): AllowanceState => ({
   reason,
   globalUsed: 0,
   globalLimit: LOGO_ALLOWANCE.globalDaily,
-  clientUsed: 0,
-  clientLimit: LOGO_ALLOWANCE.clientDaily,
 });
 
 /**
@@ -145,11 +146,13 @@ export async function claimSearch(): Promise<AllowanceState> {
 
   return {
     allowed: value["allowed"] === true,
-    reason: reason === "global" || reason === "client" ? reason : undefined,
+    // Only the global ceiling refuses now. An older function body could still
+    // answer "client"; that is not a state this build can act on, so it reads
+    // as a plain refusal rather than being reported as a limit prop no longer
+    // has.
+    reason: reason === "global" ? "global" : undefined,
     globalUsed: num("globalUsed", 0),
     globalLimit: num("globalLimit", LOGO_ALLOWANCE.globalDaily),
-    clientUsed: num("clientUsed", 0),
-    clientLimit: num("clientLimit", LOGO_ALLOWANCE.clientDaily),
   };
 }
 

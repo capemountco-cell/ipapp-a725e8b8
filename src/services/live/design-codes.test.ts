@@ -10,6 +10,8 @@ import {
   hasFigurativeDrawing,
   markDrawingUrl,
   parseDesignCode,
+  parseNiceClasses,
+  NICE_CLASS_COUNT,
   parseDesignCodes,
   sharedDesign,
 } from "./design-codes";
@@ -312,5 +314,50 @@ describe("drawings", () => {
   it("points at USPTO's own host so the drawing is served from the register", () => {
     expect(markDrawingUrl("99129182")).toBe("https://tsdr.uspto.gov/img/99129182/large");
     expect(markDrawingUrl(" 99129182 ")).toBe("https://tsdr.uspto.gov/img/99129182/large");
+  });
+});
+
+describe("parseNiceClasses", () => {
+  it("returns NOTHING for an empty box", () => {
+    /*
+     * THE REGRESSION THIS EXISTS FOR, and it made the logo search useless.
+     *
+     * `"".split(/[,\s]+/)` yields one EMPTY string, and the old parser padded
+     * that to "000" — a Nice class that has never existed. Every search with
+     * the box left empty then filtered the index to class 000, matched nothing,
+     * and reported "no mark in the indexed set carries any of these design
+     * codes" directly beneath a hint reading "leave empty to search every class
+     * prop has indexed".
+     *
+     * An empty filter must mean NO filter. Never a filter on nothing.
+     */
+    expect(parseNiceClasses("")).toEqual([]);
+    expect(parseNiceClasses("   ")).toEqual([]);
+    expect(parseNiceClasses(",")).toEqual([]);
+    expect(parseNiceClasses(" , , ")).toEqual([]);
+  });
+
+  it("pads and splits a typed list", () => {
+    expect(parseNiceClasses("035, 43")).toEqual(["035", "043"]);
+    expect(parseNiceClasses("9")).toEqual(["009"]);
+    expect(parseNiceClasses("35 43 9")).toEqual(["035", "043", "009"]);
+  });
+
+  it("drops a class outside the 45 that exist", () => {
+    // Not tidiness: a class outside the range cannot match a row, so accepting
+    // one narrows a search to nothing while looking like a filter.
+    expect(parseNiceClasses("000")).toEqual([]);
+    expect(parseNiceClasses("046")).toEqual([]);
+    expect(parseNiceClasses("999")).toEqual([]);
+    expect(parseNiceClasses(String(NICE_CLASS_COUNT))).toEqual(["045"]);
+  });
+
+  it("ignores anything that is not a number", () => {
+    expect(parseNiceClasses("beaver")).toEqual([]);
+    expect(parseNiceClasses("35, beaver, 43")).toEqual(["035", "043"]);
+  });
+
+  it("deduplicates, so one class is not sent twice", () => {
+    expect(parseNiceClasses("35, 035, 35")).toEqual(["035"]);
   });
 });
