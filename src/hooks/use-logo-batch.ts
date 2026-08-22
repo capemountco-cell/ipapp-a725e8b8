@@ -218,7 +218,18 @@ export function useLogoBatch() {
              * then spend a design search on the layout of a web page.
              */
             if (reading.reading.kind !== "mark") {
-              const questions = questionsFrom(reading.reading);
+              /*
+               * The URL fallback uses the search box's own rule, so a domain
+               * read off a screenshot resolves to a company exactly as a typed
+               * one does. Imported here rather than passed in, so the pure
+               * module stays free of the intent parser.
+               */
+              const { companyFromDomain, registrableDomain } =
+                await import("@/services/search-intent");
+              const questions = questionsFrom(reading.reading, (url) => {
+                const domain = registrableDomain(url);
+                return domain ? companyFromDomain(domain) : undefined;
+              });
 
               if (questions.length === 0) {
                 patch(index, {

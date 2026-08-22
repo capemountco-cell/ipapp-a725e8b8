@@ -20,6 +20,7 @@
  *    result, always.
  */
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -158,6 +159,24 @@ function Holdings({ row }: { row: BatchRow }) {
     <div className="mt-3 rounded-md bg-muted/40 p-3">
       <p className="label-eyebrow">What prop read, and who the register says holds it</p>
 
+      {/*
+        The heading and address prop transcribed, so a reader can confirm it
+        read the right picture before weighing what follows. The URL is shown,
+        never followed: prop does not retrieve the page.
+      */}
+      {row.reading?.reading.headline || row.reading?.reading.sourceUrl ? (
+        <div className="mt-2">
+          {row.reading.reading.headline ? (
+            <p className="text-xs leading-relaxed">“{row.reading.reading.headline}”</p>
+          ) : null}
+          {row.reading.reading.sourceUrl ? (
+            <p className="num mt-0.5 text-xs text-muted-foreground">
+              {row.reading.reading.sourceUrl}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <ul className="mt-2 space-y-3">
         {row.holdings.map((holding) => (
           <li key={holding.brand} className="min-w-0">
@@ -170,6 +189,28 @@ function Holdings({ row }: { row: BatchRow }) {
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               {describeHolding(holding)}
             </p>
+
+            {/*
+              WHICH company? A recorded owner is a NAME, and several unrelated
+              businesses share one — which is exactly why the match above is
+              three-state rather than a yes. Each name links into prop's own
+              entity resolution, where the register's candidates are ranked and
+              a reader picks. Resolving it from a string was never possible;
+              handing over the resolution is.
+            */}
+            {holding.owners.length > 0 ? (
+              <p className="mt-1 text-xs leading-relaxed">
+                <span className="text-muted-foreground">Resolve: </span>
+                {holding.owners.slice(0, 4).map((owner, index) => (
+                  <span key={owner}>
+                    {index > 0 ? <span className="text-muted-foreground">, </span> : null}
+                    <Link to="/" search={{ q: owner }} className="text-primary hover:underline">
+                      {owner}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            ) : null}
 
             {/*
               The marks themselves, so the sentence above can be checked. Capped

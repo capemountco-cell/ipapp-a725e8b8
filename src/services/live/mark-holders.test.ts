@@ -190,3 +190,49 @@ describe("describeHolding", () => {
     ).toMatch(/2 US marks reading .* are recorded/);
   });
 });
+
+describe("the URL fallback", () => {
+  const fromUrl = (url: string) => {
+    const domain = /https?:\/\/(?:www\.)?([^/]+)/.exec(url)?.[1] ?? "";
+    return domain ? (domain.split(".")[0] ?? "") : undefined;
+  };
+
+  it("names a company from a legible address when the image named none", () => {
+    expect(
+      questionsFrom(
+        { brands: ["Pocket"], organizations: [], sourceUrl: "https://techcrunch.com/2026/08/20" },
+        fromUrl,
+      ),
+    ).toEqual([{ brand: "Pocket", claimedOwner: "techcrunch" }]);
+  });
+
+  it("PREFERS a name written in the page over the domain", () => {
+    /*
+     * The ordering is the whole point. A domain names the PUBLISHER and the
+     * article is about somebody else — pairing "Pocket" with TechCrunch instead
+     * of Meta asks the register a question nobody had.
+     */
+    expect(
+      questionsFrom(
+        {
+          brands: ["Pocket"],
+          organizations: ["Meta"],
+          sourceUrl: "https://techcrunch.com/2026/08/20",
+        },
+        fromUrl,
+      ),
+    ).toEqual([{ brand: "Pocket", claimedOwner: "Meta" }]);
+  });
+
+  it("asks without an owner when there is no name and no address", () => {
+    expect(questionsFrom({ brands: ["Pocket"], organizations: [] }, fromUrl)).toEqual([
+      { brand: "Pocket" },
+    ]);
+  });
+
+  it("works with no resolver supplied at all", () => {
+    expect(
+      questionsFrom({ brands: ["Pocket"], organizations: [], sourceUrl: "https://x.com" }),
+    ).toEqual([{ brand: "Pocket" }]);
+  });
+});

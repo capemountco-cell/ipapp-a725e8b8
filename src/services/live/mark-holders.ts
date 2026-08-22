@@ -153,15 +153,32 @@ function listOwners(owners: readonly string[]): string {
 /**
  * The questions worth asking from one image reading.
  *
- * Every brand is paired with the FIRST organization the image named. A page
- * naming several companies cannot be untangled from pixels — prop pairs on the
- * most prominent and says so on screen rather than guessing at a mapping.
+ * Every brand is paired with ONE organization. A page naming several companies
+ * cannot be untangled from pixels, so prop pairs on the most prominent and says
+ * so on screen rather than guessing at a mapping.
+ *
+ * A legible web address is a SECOND source for that name, through the same
+ * deterministic rule the search box uses for a typed URL: the registrable
+ * domain names a company, `techcrunch.com` → `techcrunch`.
+ *
+ * It is only a FALLBACK, and the ordering is the whole point. A name written in
+ * the page beats a domain in the address bar, because the domain names the
+ * PUBLISHER and the article is about somebody else — pairing "Pocket" with
+ * TechCrunch instead of Meta would ask the register a question nobody had.
+ *
+ * The URL is READ, never fetched. Retrieving the page would be scraping.
  */
-export function questionsFrom(reading: {
-  brands: readonly string[];
-  organizations: readonly string[];
-}): MarkQuestion[] {
-  const owner = reading.organizations[0];
+export function questionsFrom(
+  reading: {
+    brands: readonly string[];
+    organizations: readonly string[];
+    sourceUrl?: string | undefined;
+  },
+  companyFromUrl?: (url: string) => string | undefined,
+): MarkQuestion[] {
+  const owner =
+    reading.organizations[0] ??
+    (reading.sourceUrl && companyFromUrl ? companyFromUrl(reading.sourceUrl) : undefined);
 
   return (
     reading.brands

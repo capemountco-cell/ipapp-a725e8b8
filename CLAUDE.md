@@ -448,6 +448,17 @@ always: a name written in the picture is data, and transcribing "Meta" and
 answers "the Buc-ee's beaver", which has prop searching for a conclusion it
 already assumed. Transcribe what is written; never supply what is not.
 
+**The heading and any visible URL are transcribed too, and the URL is READ,
+NEVER FETCHED.** Both come free in the same call. A legible address names a
+company through the same deterministic rule the search box uses for a typed one
+(`techcrunch.com` → `techcrunch`), which is one more candidate owner at no cost.
+It is a FALLBACK only, and the ordering is the point: a name written in the page
+beats a domain in the address bar, because the domain names the PUBLISHER and
+the article is about somebody else. Retrieving the page would be scraping, which
+§ Out of scope forbids. Reverse image search was considered and rejected: a
+screenshot is a novel composite that no index holds, so it would usually miss,
+and the only real developer API is paid.
+
 **The owner answer is THREE-STATE, never a boolean.** A screenshot says "Meta";
 the register holds "Meta Platforms, Inc." and also "Meta Materials Inc.". Both
 begin with the word, one is the company the article meant, and nothing in the
@@ -456,6 +467,12 @@ this could print: a confident "yes, they hold it" naming an unrelated business.
 So `matchOwner` returns `exact` / `possible` / `none`, a `possible` names the
 owners in question, and the reader resolves it — the same rule entity resolution
 already follows. Verified live: ten marks read POCKET and none is Meta's.
+
+**And the resolution is HANDED OVER rather than guessed.** Every recorded owner
+links to `/?q=<name>`, which runs prop's own register-derived entity resolution
+and ranks the real candidates. Deciding which company a string means was never
+possible from the string; offering the register's answer is. That is what `?q=`
+on the home route is for, and it makes any search shareable as a side effect.
 
 **The drop runs the search.** There is no confirm step: someone who drops a logo
 on a panel headed "check this logo against the register" has said what they
