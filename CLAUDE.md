@@ -426,17 +426,36 @@ semantic depth. Both are shown with their codes so a reader can weigh them.
 Drag a logo in, get registered marks classified under the same design elements.
 Four steps, and each is shown to the reader.
 
+**The drop runs the search.** There is no confirm step: someone who drops a logo
+on a panel headed "check this logo against the register" has said what they
+want. The disclosure naming the vendors moves to the TOP of the panel rather
+than disappearing — it is the first thing rendered, because the act that
+transmits is now the drop itself. The remaining button re-runs against a
+narrower set of Nice classes.
+
 1. **A vision model describes the picture in plain English.** `logo-vision.ts`
    holds the schema and the prompt; the model's entire output is words —
    "a beaver", "a baseball cap".
 2. **USPTO's manual turns those words into codes.** `design-manual.server.ts`
-   asks the register's own index. **THE MODEL NEVER EMITS A CODE.** One asked
+   asks the register's own index. **THE MODEL NEVER EMITS A CODE.**
+
+   **The manual is a CONTROLLED VOCABULARY, and a plain word can miss it.** The
+   response carries both `dsc` (the curated code matches) and `highlight`
+   (full-text hits, including scope notes). `?query=numeral` answers `dsc` with
+   twenty entries led by `27.01.02`; `?query=number seven` answers `dsc` with
+   **zero** and puts the relevant code sixth in `highlight`, behind five
+   seven-pointed STARS. So a model that says "number seven" gets nothing, and
+   the screen reports "no code in USPTO's manual" for the most distinctive thing
+   in the mark — which is how a 7-Eleven knock-off came back ranked only on its
+   border. `highlight` is not a safe fallback for an empty `dsc`: it is what
+   ranks the stars. The prompt asks for the manual's own words instead. One asked
    for `03.09.02` directly would be inventing register vocabulary, and a
    confidently wrong code is indistinguishable from a right one until someone
    checks. The prompt also forbids naming the brand: a model that recognises a
    logo answers "the Buc-ee's beaver", which has prop searching for a conclusion
    it already assumed and fails for exactly the unknown marks this exists to
    find.
+
 3. **prop's design index returns candidates** — see § The design index.
 4. **The model looks at both drawings.** Shared codes FIND candidates; a code
    only says two marks were each catalogued under "small mammals", which is not

@@ -2,18 +2,26 @@
  * Everything between "prop has your images" and "here is what it found".
  *
  * Shared by the register page's logo panel and the home page's universal input,
- * because both reach the same place: a set of staged images, a class filter, a
- * consent step, a run button and one result per image. Two copies of this
- * drifted the moment there were two — the comparison depth, the allowance
- * wording and the consent text all have to be right in both.
+ * because both reach the same place: a set of staged images, a class filter and
+ * one result per image. Two copies of this drifted the moment there were two —
+ * the comparison depth, the allowance wording and the disclosure all have to be
+ * right in both.
  *
- * TWO THINGS IT OWES THE READER BEFORE THE BUTTON:
+ * THE DROP RUNS THE SEARCH. There is no button to press first: someone who
+ * drops a logo on a panel headed "check this logo against the register" has
+ * already said what they want, and a confirmation step was one more thing
+ * between them and it. The button that remains re-runs against a narrower set
+ * of classes, which is what the box above it is for.
+ *
+ * TWO THINGS IT STILL OWES THE READER:
  *
  * 1. **Where the image goes.** An uploaded logo may be an unreleased brand, and
  *    this is the only place in prop that transmits something a user supplied
- *    rather than retrieving a public record. Consent is a step, not a footnote.
+ *    rather than retrieving a public record. The sentence naming the recipients
+ *    is therefore the FIRST thing in the panel, not something under a button
+ *    nobody presses any more.
  * 2. **What the run will cost.** Each image spends a metered read plus one call
- *    per comparison, so a twenty-image drop states its size in advance.
+ *    per comparison, so a twenty-image drop states its size.
  */
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -50,8 +58,35 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
    * beside a different set of thumbnails would present one image's finding as
    * another's — the single worst confusion this panel could produce.
    */
-  const { reset } = batch;
+  const { reset, run } = batch;
   useEffect(() => reset(), [dropped, reset]);
+
+  /*
+   * THE DROP IS THE INSTRUCTION. Nobody drops a logo onto a page called "check
+   * this logo against the register" and then wants to be asked again; the
+   * second click was a step between someone and the thing they came for.
+   *
+   * The consent it used to carry does not disappear, it MOVES: the sentence
+   * naming who receives the image now sits above the drop rather than between
+   * the drop and the run, so the act that transmits is the one the reader takes
+   * knowingly. That is the same guarantee in a better place — an unreleased
+   * brand still never leaves without its owner reading where it goes.
+   *
+   * Gated on the source check, and that gate is load-bearing: firing while
+   * `isPlaceholderData` is true would run against `UNCONFIGURED_STATUS`, which
+   * reports every source as off. It waits for a real answer, then goes.
+   *
+   * The class box stays, and stays optional — narrowing after a first look is
+   * the normal way to use it, and re-running is one click.
+   */
+  const autoRunKey = isPlaceholderData || visionOff ? undefined : dropped;
+  useEffect(() => {
+    if (!autoRunKey || autoRunKey.images.length === 0) return;
+    void run(autoRunKey.images, []);
+    // `run` is stable and `classes` is deliberately absent: this fires once for
+    // a drop, not again on every keystroke in the class box.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRunKey, run]);
 
   if (images.length === 0) return null;
 
@@ -97,6 +132,24 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
       ) : null}
 
       <div className="mt-4 space-y-3">
+        {/*
+          FIRST, because the search now starts on the drop. The disclosure has
+          to be the thing a reader meets, not something they find under a
+          button they no longer press.
+
+          The recipients are NAMED, from the live configuration rather than from
+          a constant in this file. This sentence was hard-coded to one vendor
+          and became untrue the moment the chain changed — a notice naming the
+          wrong company is worse than a vague one, because it is a specific
+          false assurance about where someone's unreleased brand went.
+        */}
+        <p className="rounded-md bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+          {images.length === 1 ? "Your image goes" : `All ${images.length} images go`} to{" "}
+          {recipients} to be described and compared. {images.length === 1 ? "It is" : "They are"}{" "}
+          not stored by prop. Registered drawings are fetched from USPTO. Do not upload artwork you
+          cannot share with a third party.
+        </p>
+
         <div>
           <label htmlFor="logo-classes" className="label-eyebrow block">
             Nice classes to search (optional)
@@ -115,37 +168,18 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
         </div>
 
         {/*
-          The consent step. This is the one place in prop that transmits
-          something the user supplied rather than retrieving a public record,
-          and an unreleased brand leaving their control is a decision they get
-          to make explicitly rather than discover afterwards.
+          Not the way a search STARTS any more — the drop does that. This is for
+          running it again against a narrower set of classes, which is how
+          someone uses the box above after seeing a first answer.
         */}
-        {/*
-          The recipients are NAMED, from the live configuration rather than
-          from a constant in this file. This sentence was hard-coded to one
-          vendor and became untrue the moment the chain changed — a consent
-          notice naming the wrong company is worse than a vague one, because it
-          is a specific false assurance about where someone's unreleased brand
-          went.
-        */}
-        <p className="rounded-md bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-          Running this sends {images.length === 1 ? "your image" : `all ${images.length} images`} to{" "}
-          {recipients} to be described and compared. {images.length === 1 ? "It is" : "They are"}{" "}
-          not stored by prop. Registered drawings are fetched from USPTO. Do not upload artwork you
-          cannot share with a third party.
-        </p>
-
         <Button
           type="button"
+          variant="outline"
           disabled={batch.running}
           onClick={() => void batch.run(images, parseNiceClasses(classes))}
         >
           {batch.running ? <Loader2 aria-hidden className="mr-2 size-4 animate-spin" /> : null}
-          {batch.running
-            ? "Working…"
-            : images.length === 1
-              ? "Check this logo"
-              : `Check ${images.length} logos`}
+          {batch.running ? "Working…" : classes.trim() ? "Search these classes" : "Search again"}
         </Button>
 
         {/*
