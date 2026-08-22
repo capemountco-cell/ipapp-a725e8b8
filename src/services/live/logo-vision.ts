@@ -16,7 +16,7 @@
  * Pure: the schema, the prompt and the parsing. `logo-vision.server.ts` makes
  * the request.
  */
-import type { SeenElement } from "./design-manual";
+import type { ResolvedElement, SeenElement } from "./design-manual";
 
 /** What prop asks the model for, and all it is allowed to return. */
 export interface LogoReading {
@@ -163,6 +163,39 @@ export function normalizeReading(raw: unknown): LogoReading | undefined {
     // say so would send prop looking for design matches that cannot exist.
     isFigurative: value["isFigurative"] === true,
   };
+}
+
+/**
+ * What a reading returns to the browser.
+ *
+ * Lives in the pure module so a component can name it: `server-only.test.ts`
+ * rejects even an `import type` reaching into a `.server` file, and the
+ * boundary is worth more than the convenience of one import.
+ */
+export interface LogoReadingResult {
+  reading: LogoReading;
+  /** Each term with the codes USPTO's manual gave it. The audit trail. */
+  elements: ResolvedElement[];
+  /** Those codes, most corroborated first. Dotted. */
+  codes: string[];
+}
+
+/** One registered mark judged against the upload, by eye. */
+export interface VisualVerdictResult {
+  serialNumber: string;
+  /** What the two marks genuinely share, in a reader's words. */
+  sharedTraits: string[];
+  /** What plainly differs, so the reader is not sold the resemblance. */
+  differences: string[];
+  /**
+   * How alike they look, 0–1.
+   *
+   * A DESCRIPTION OF APPEARANCE AND NOTHING ELSE. It says nothing about whether
+   * a mark may be registered, whether anyone would be confused, or whether one
+   * infringes another — those turn on goods, trade channels and mark strength
+   * under a multi-factor legal test, on evidence prop does not hold.
+   */
+  resemblance: number;
 }
 
 /** Image types prop accepts, and what the API will take. */

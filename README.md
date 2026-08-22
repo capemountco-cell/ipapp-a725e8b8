@@ -170,6 +170,9 @@ into the client bundle.
 | `USPTO_ODP_API_KEY`                        | USPTO Open Data Portal | Free. `X-API-KEY` header to `api.uspto.gov`. Covers patent search and patent assignments. |
 | `USPTO_TSDR_API_KEY`                       | USPTO TSDR             | Free. `USPTO-API-KEY` header to `tsdrapi.uspto.gov`. Trademark status **by number only**. |
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | DataForSEO             | Paid. Entity resolution only — see below.                                                 |
+| `ANTHROPIC_API_KEY`                        | Anthropic              | Paid. Reads an uploaded logo and compares drawings. The only key the logo search needs.   |
+| `MARKBASE_API_KEY`                         | Markbase               | Optional. Raises the trademark index's limits from the open tier's 10 rows a page to 100. |
+| `SUPABASE_SERVICE_ROLE_KEY`                | Supabase               | Ingestion only. NEVER in the app — it bypasses row level security.                        |
 
 Free USPTO keys come from [account.uspto.gov/api-manager](https://account.uspto.gov/api-manager/),
 which needs a USPTO.gov account with MFA. The legacy Developer Hub was
@@ -203,9 +206,13 @@ prop invented. Three limits are stated on the screen itself:
 - **It ranks within a pool, not within the register.** No public index accepts a
   design code as a search parameter, so prop retrieves marks from the subject's
   own Nice class and ranks among those. The panel prints the denominator.
-- **It cannot start from an uploaded image.** Turning a picture into a design
-  code is the examiner's classification job, and there is no corpus to train on:
-  USPTO's bulk catalogue labels all eight trademark products "(No Images)".
+- **It can now start from an uploaded image**, and this was previously recorded
+  here as impossible. USPTO's Design Search Code Manual is queryable with no
+  credential, so a vision model describes the picture in plain words —
+  "a beaver", "a baseball cap" — and USPTO's own manual turns those words into
+  codes. The model never emits a code. There is still no image model and no
+  corpus for one: USPTO's bulk catalogue labels all eight trademark products
+  "(No Images)".
 - **Common codes are discounted, using a measured sample.** Category 26 — the
   geometric borders drawn around artwork — sits on 65% of design-classified
   marks, so counting it equally ranks any two framed logos as similar. The

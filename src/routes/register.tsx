@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
 import { BackLink, Panel, SectionHeading } from "@/components/prop/primitives";
+import { LogoSearch } from "@/components/prop/LogoSearch";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -538,6 +539,14 @@ function RegisterPage() {
               prop does not assess legal risk, registrability or likelihood of confusion. Have an
               attorney review potential conflicts before filing.
             </p>
+
+            {/*
+              The design side of the same question. The text search above finds
+              marks with similar WORDING; this finds marks drawn with the same
+              elements, which is the half a filer with a logo cannot check any
+              other way — no register can be searched by design code.
+            */}
+            <LogoSearch />
           </div>
         ) : null}
 

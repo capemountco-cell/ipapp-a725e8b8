@@ -19,6 +19,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 import type { LogoReading } from "./logo-vision";
+import type { VisualVerdictResult } from "./logo-vision";
 import { READING_PROMPT, READING_SCHEMA, normalizeReading } from "./logo-vision";
 import type { AcceptedImageType } from "./logo-vision";
 
@@ -110,24 +111,8 @@ export async function readLogo(
   }
 }
 
-/** One registered mark judged against the uploaded logo, by eye. */
-export interface VisualVerdict {
-  serialNumber: string;
-  /** What the two marks genuinely have in common, in a reader's words. */
-  sharedTraits: string[];
-  /** What is plainly different, so the reader is not sold the resemblance. */
-  differences: string[];
-  /**
-   * How alike they look, 0–1, from the model's own reading of both pictures.
-   *
-   * A DESCRIPTION OF APPEARANCE, NOT A VERDICT ON ANYTHING. It says nothing
-   * about whether a mark may be registered, whether anyone would be confused,
-   * or whether one infringes another — those turn on goods, channels of trade
-   * and mark strength, and are a lawyer's call on a multi-factor test. prop
-   * shows this beside both drawings and the codes so a reader can weigh it.
-   */
-  resemblance: number;
-}
+/** Re-exported so the server module's callers need only one import. */
+export type { VisualVerdictResult as VisualVerdict } from "./logo-vision";
 
 const VERDICT_TOOL: Anthropic.Tool = {
   name: "record_comparison",
@@ -185,7 +170,7 @@ export async function compareToMark(
   serialNumber: string,
   drawingUrl: string,
   signal?: AbortSignal | undefined,
-): Promise<VisualVerdict | undefined> {
+): Promise<VisualVerdictResult | undefined> {
   const anthropic = await client();
   if (!anthropic) return undefined;
 
