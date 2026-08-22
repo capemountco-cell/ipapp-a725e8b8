@@ -84,7 +84,11 @@ const DESCRIPTION =
  * absolute URLs. Without it these fall back to root-relative paths, which most
  * — but not all — crawlers resolve. See README § Brand assets.
  */
-const SITE_URL = (import.meta.env["VITE_SITE_URL"] ?? "").replace(/\/$/, "");
+// Dot access, not brackets: Vite only substitutes the dotted form, so the
+// bracketed one shipped the literal name instead of the origin and every
+// absolute og:image URL fell back to a root-relative path. See
+// `src/vite-env.d.ts`.
+const SITE_URL = (import.meta.env.VITE_SITE_URL ?? "").replace(/\/$/, "");
 const absolute = (path: string) => `${SITE_URL}${path}`;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({

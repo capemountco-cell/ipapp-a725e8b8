@@ -15,8 +15,23 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = import.meta.env["VITE_SUPABASE_URL"] ?? "";
-const publishableKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "";
+/*
+ * DOT ACCESS, NOT BRACKETS, and the difference is the whole feature working.
+ *
+ * Vite inlines `import.meta.env.VITE_FOO` by static text substitution at build
+ * time and rewrites dot access ONLY. Written as `import.meta.env["VITE_FOO"]`
+ * these were left untouched, so the built bundle looked them up on the real
+ * `import.meta.env` — which in production holds only MODE / BASE_URL / DEV /
+ * PROD / SSR. Both came back undefined, `isAccountsConfigured` went false, and
+ * every Supabase-backed feature switched itself off while reporting something
+ * else: the logo search said "the allowance could not be checked".
+ *
+ * It worked in `vite dev` throughout, because there the object is real. See
+ * `src/vite-env.d.ts` for why the brackets were there and what makes the dots
+ * typecheck now.
+ */
+const url = import.meta.env.VITE_SUPABASE_URL ?? "";
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 /**
  * Accounts are optional. With no project configured prop still runs — search,
