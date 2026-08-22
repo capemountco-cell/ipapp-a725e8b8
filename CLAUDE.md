@@ -29,6 +29,9 @@ a human reviews and files; it never files anything.
 `bun run scripts/check-deployment.ts` asks the DEPLOYED app which sources its
 server can reach — see § Checking a deployment. Needs a `bun run build` first.
 
+`bun run scripts/ingest-uspto-bulk.ts` fills the design index from USPTO's bulk
+data — see § Where the rows come from.
+
 Before finishing any change: `bun run format && bun run lint && bun run typecheck && bun run test && bun run build`.
 
 ## Architecture
@@ -550,7 +553,8 @@ order and the schema dialects; `vision.server.ts` makes the requests.
 
 `prop_design_index` in Supabase: one row per mark, codes in a `text[]` with a
 GIN index, so `codes && array['030902']` is a millisecond lookup. Populated by
-`scripts/ingest-design-index.ts` with the service-role key.
+`scripts/ingest-uspto-bulk.ts` from USPTO's own bulk data, with the service-role
+key — see § Where the rows come from.
 
 It exists because **no public source can be QUERIED by design code** — the one
 question a logo search most needs to ask. Without it prop retrieved a pool by
@@ -594,32 +598,46 @@ contained no beaver at all.
   hundred. `marks` has no table to count and takes the high-water mark instead;
   nothing deletes rows, so a later shallow pass has not un-searched what an
   earlier deep one covered.
-- **Ingestion is budgeted, because it shares the app's allowance.** It reads
-  `x-quota-remaining` from every response, holds `QUOTA_RESERVE` back for the
-  live product — backfilling an index is never worth taking trademark search
-  down for — and spreads what is left EVENLY across classes. Spending it class
-  by class would exhaust it on the low-numbered ones and never reach the rest,
-  and the run would look complete. Every run names the classes it did not cover.
 - **Breadth beats depth here.** A logo search with no class filter queries every
   indexed class, so each class added widens the pool every search draws on,
   while another page of one class only deepens that one.
 
-Measured against the live index rather than assumed; each figure shaped the
-script:
+#### Where the rows come from
 
-- `limit` is clamped to **10** however large a value is sent — the response
-  echoes `limit: 10`. Paging stops at **page 100**, so one class is reachable
-  to 1,000 marks and no further.
-- **30 requests a minute, 1,000 a month**, on `x-ratelimit-*` / `x-quota-*`.
-  Requests are paced under the per-minute limit rather than discovering it by 429.
-- Roughly **one mark in five** carries any design classification, and there is
-  **no server-side filter for design marks**: `mark_drawing_code`,
-  `drawing_code`, `has_design` and `design_only` are each accepted and SILENTLY
-  IGNORED, returning the identical unfiltered page. Silently ignored is worse
-  than rejected — it looks like it worked.
+**`scripts/ingest-uspto-bulk.ts`, from USPTO's own bulk data.** This replaced
+the trademark-index ingest, which was hopeless arithmetic: ten rows a page and a
+thousand requests a month means a year of quota buys 120,000 marks against a
+register of 14.2 million. It reached 961, and a logo search over 961 marks
+cannot find anything — a model only ranks what retrieval hands it.
 
-Which together put a keyed plan ahead of any change to the script: 100 rows a
-page is ten times the coverage per request.
+`TRTYRAP` — "Trademark Full Text XML Data (No Images) – Annual Applications" —
+is APR 1884 to DEC 2025 in 91 zip files, and states its own contents: word mark,
+serial number, status code, classification numbers and DESIGN SEARCH CODES. No
+new vendor, no new credential: the same `USPTO_ODP_API_KEY` the patent adapter
+already uses opens it.
+
+Four things about that data, each established by running it:
+
+- **The XML is ~110× its zip and must never be written to disk.** One 5.9 MB
+  archive expands to 659 MB, so the set is over a terabyte unpacked. The script
+  streams `unzip -p` into a split on the record delimiter and releases each
+  record as it goes.
+- **The partitions are ordered by serial number and the low ones are not modern
+  marks.** Partition 03 holds 155,000 case files in the 60-series with ZERO
+  design classifications. A run that sampled from the front would conclude the
+  dataset has no design codes in it at all.
+- **A download answers `302` to a storage host.** Unfollowed, you get a
+  632-byte document and `unzip` calls it a corrupt archive rather than a bad
+  request.
+- **About one mark in five carries design codes** — 20.8% measured across
+  155,000 records in partition 45. That is a property of the register, so the
+  run reports both numbers rather than treating the other four fifths as a
+  parse failure.
+
+`prop_refresh_design_coverage()` recomputes the coverage table FROM THE INDEX
+afterwards, never from a run's own tally — the index is the union of every run,
+so a three-partition pass would otherwise report a class holding two hundred
+marks when it holds forty thousand.
 
 ### Supabase
 
