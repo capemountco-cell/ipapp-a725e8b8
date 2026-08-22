@@ -449,9 +449,57 @@ legal test on evidence prop does not hold. § Out of scope still governs.
 **The credential is capability, not permission.** This is the only place in prop
 that transmits something a user supplied rather than retrieving a public record,
 and an uploaded logo may be an unreleased brand. Consent is a step in the UI.
-`ANTHROPIC_API_KEY` is the only key this needs; `maxRetries: 0`, because the
-retry rule forbids repeating a metered POST and the SDK default bills three
-times per upload.
+
+**The consent step NAMES the vendors, from live configuration.** It reads
+`SourceStatus.visionProviders`, never a constant in the component. That sentence
+was hard-coded to one vendor once and silently became untrue the moment the
+chain changed — a consent notice naming the wrong company is worse than a vague
+one, because it is a specific false assurance about where someone's unreleased
+brand went. `describeRecipients` also says the second vendor is a FALLBACK:
+"OpenAI, or Google if OpenAI cannot answer" is a different claim from "OpenAI
+and Google", and only the first is true.
+
+### Which model reads the logo
+
+Reading an image is the only metered call in prop, so its price decides whether
+the logo search can be offered at all. `vision.ts` (pure) holds the vendor
+order and the schema dialects; `vision.server.ts` makes the requests.
+
+- **Cheapest first, and the order is the point.** Default `openai` then
+  `google` — gpt-5-nano at $0.05/1M input against Gemini 2.5 Flash-Lite at
+  $0.10/1M, both verified against the live endpoints. Anthropic is implemented
+  and deliberately NOT in the default order: the capability stays available
+  without being paid for. `PROP_VISION_ORDER` overrides, and an unrecognised
+  value falls back to the default rather than to an empty chain — an empty one
+  would switch the search off and present as "the model could not read this
+  image".
+- **The fallback is not a retry.** Asking the next vendor is a different request
+  to a different company, made only when the first produced no usable answer.
+  Each vendor is asked once, ever, for a given call. The metered-POST rule still
+  forbids repeating a call to the SAME vendor, which is why the Anthropic SDK is
+  constructed with `maxRetries: 0` — its default bills three times per upload.
+- **Every vendor is asked the SAME question.** Only the dialect differs, and the
+  differences are pure transforms with tests:
+  - Gemini's `responseSchema` rejects `additionalProperties`, has no union
+    types (`["string","null"]` is `nullable: true`), and spells types in upper
+    case. `toGeminiSchema` handles all three at every depth — a nested
+    `additionalProperties` fails the request exactly as a top-level one does.
+  - OpenAI's `strict: true` requires EVERY property in `required`, which prop's
+    schema breaks by marking `note` optional. `toOpenAiStrictSchema` promotes
+    them and makes the promoted ones nullable, so the meaning is unchanged.
+- **The registered drawing is fetched and inlined, not passed as a URL.** OpenAI
+  will retrieve a remote image and Gemini will not, so a link would mean the two
+  models were asked measurably different questions — and a fallback that changes
+  the question is not a fallback.
+- **Keys stay in `credentials.server.ts`,** like every other secret.
+  `vision.server.ts` asks for assembled headers and never reads a key. Each
+  vendor's key is accepted under the spellings people actually use
+  (`GEMINI_API_KEY` / `GOOGLE_API_KEY` / `GOOGLE_GENERATIVE_AI_API_KEY`),
+  because a key set under a name prop does not read looks exactly like no key at
+  all.
+- **Nothing logs a request body.** An error from any of these APIs can carry
+  request context, and that context includes a user's image; only the message
+  is ever printed.
 
 ### The design index
 

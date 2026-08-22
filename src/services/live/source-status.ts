@@ -13,6 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 import type { LogoReadingResult, VisualVerdictResult } from "./logo-vision";
+import { PROVIDER_LABEL } from "./vision";
 
 /**
  * What each source can and cannot reach, stated wherever a screen would
@@ -50,6 +51,17 @@ export interface SourceStatus {
    */
   logoVision: boolean;
   /**
+   * Who an uploaded image would actually be sent to, in the order they are
+   * asked. Vendor labels only — never a key, never a model id.
+   *
+   * THE CONSENT STEP NAMES THESE. It is the one screen in prop that asks
+   * permission to transmit something a user supplied, and a consent notice
+   * naming the wrong company is worse than a vague one: it is a specific false
+   * assurance. The vendor was hard-coded in that copy once, and the sentence
+   * silently became untrue the moment the chain changed.
+   */
+  visionProviders: string[];
+  /**
    * What each source can and cannot reach. Surfaced so the
    * limitation is visible in the product, not buried in a README.
    */
@@ -67,6 +79,7 @@ export const UNCONFIGURED_STATUS: SourceStatus = {
   trademarkIndex: false,
   trademarkIndexKeyed: false,
   logoVision: false,
+  visionProviders: [],
   notes: ["Source availability could not be checked."],
 };
 
@@ -117,6 +130,9 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
       trademarkIndex: caps.trademarkIndex,
       trademarkIndexKeyed: caps.trademarkIndexKeyed,
       logoVision: caps.logoVision,
+      visionProviders: (await import("./credentials.server"))
+        .visionProviders()
+        .map((provider) => PROVIDER_LABEL[provider]),
       notes: sourceNotes(caps),
     };
   },
