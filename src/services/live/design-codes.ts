@@ -23,6 +23,7 @@
  */
 
 import { CATEGORY_FREQUENCY, FREQUENCY_SAMPLE, SECTION_FREQUENCY } from "./design-code-frequency";
+import { DESIGN_CODE_NAMES } from "./design-code-names";
 
 /** A parsed code. USPTO writes them dotted; the index sends them bare. */
 export interface DesignCode {
@@ -45,11 +46,9 @@ export interface DesignCode {
  * rather than padded or truncated into a code that would then match the wrong
  * things — a malformed code is better absent than silently reinterpreted.
  *
- * Deliberately NOT labelled with category names. USPTO publishes those only
- * through a JavaScript application with no reachable data endpoint, and naming
- * twenty-nine categories from memory would be inventing register vocabulary —
- * the one thing this codebase does not do. The dotted form is USPTO's own
- * notation and is what an examiner would recognise.
+ * The dotted form is USPTO's own notation and is what an examiner would
+ * recognise. Names come from `describeCode`, which reads USPTO's captured
+ * manual — never from a label written here.
  */
 export function parseDesignCode(raw: string | null | undefined): DesignCode | undefined {
   const digits = (raw ?? "").replace(/\D/g, "");
@@ -198,9 +197,11 @@ export function codeRarity(
    *
    * Its CATEGORY is not uncommon at all, and that is the signal. Discounting a
    * code by how ordinary its whole category is demotes decorative
-   * classification without a hardcoded list of which categories are decorative
-   * — which prop could not honestly ship anyway, since USPTO publishes the
-   * category names only through an application with no reachable data endpoint.
+   * classification without a hardcoded list of which categories are decorative.
+   * That the measurement is right is now checkable: USPTO's own manual names
+   * category 26 "Geometric figures and solids" and 27 "Forms of writing", the
+   * two the counts single out. The ranking still derives from the counts, not
+   * from those names — a taxonomy revision must not silently change scoring.
    */
   return (code) => {
     const combined = idf(bySection.get(code.raw) ?? 0) * idf(byCategory.get(code.category) ?? 0);
@@ -254,6 +255,48 @@ export function designSimilarity(
 
   return (forward + backward) / (a.length + b.length);
 }
+
+/* ---------- names ---------- */
+
+// Typed explicitly: a `readonly [string, string]` tuple array widens the Map's
+// value to `unknown` under this project's strictness settings.
+const NAMES: ReadonlyMap<string, string> = new Map<string, string>(DESIGN_CODE_NAMES);
+
+/**
+ * What USPTO calls a code, at whatever depth it is given.
+ *
+ * `03.09.02` → "Small mammals other than rabbits, mice…", `26` → "Geometric
+ * figures and solids". Accepts a code at any tier, so a category or division
+ * match can be named as readily as an exact one.
+ *
+ * THIS WAS BELIEVED IMPOSSIBLE and the belief was wrong, which is worth a note
+ * because it shaped the earlier design. This module used to argue that naming a
+ * category meant inventing register vocabulary, since USPTO published the names
+ * only through an application with no reachable data endpoint. The endpoint
+ * exists: `tmdesigncodes.uspto.gov` proxies a browse route that returns a whole
+ * category per request, with no credential. Every name here is USPTO's own —
+ * `design-code-names.ts` is captured, not authored.
+ *
+ * Returns `undefined` rather than a placeholder for anything unrecognised. A
+ * code prop cannot name is shown as the bare number, which is honest; inventing
+ * a plausible name for it is the one outcome to avoid.
+ */
+export function describeCode(code: string): string | undefined {
+  const digits = (code ?? "").replace(/\D/g, "");
+  if (digits.length === 0 || digits.length > 6 || digits.length % 2 !== 0) return undefined;
+
+  const dotted = (digits.match(/\d{2}/g) ?? []).join(".");
+  return NAMES.get(dotted);
+}
+
+/** A code with USPTO's name attached, for display. */
+export interface NamedCode {
+  code: string;
+  name: string | undefined;
+}
+
+export const nameCodes = (codes: readonly string[]): NamedCode[] =>
+  codes.map((code) => ({ code, name: describeCode(code) }));
 
 export interface SharedDesign {
   /** Codes both marks carry exactly. The strongest evidence. */

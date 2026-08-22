@@ -50,6 +50,14 @@ export interface SourceCapabilities {
    * coverage gaps are stated rather than absorbed.
    */
   trademarkIndexKeyed: boolean;
+  /**
+   * Reading an uploaded logo with a vision model.
+   *
+   * The one capability here that sends USER CONTENT to a third party rather
+   * than fetching public records, which is why the upload flow asks before it
+   * runs rather than treating this boolean as permission.
+   */
+  logoVision: boolean;
 }
 
 export function capabilities(): SourceCapabilities {
@@ -59,6 +67,7 @@ export function capabilities(): SourceCapabilities {
     entityResolution: !!env("DATAFORSEO_LOGIN") && !!env("DATAFORSEO_PASSWORD"),
     trademarkIndex: true,
     trademarkIndexKeyed: !!env("MARKBASE_API_KEY"),
+    logoVision: !!env("ANTHROPIC_API_KEY"),
   };
 }
 
@@ -132,6 +141,40 @@ export function markbaseHeaders(): Record<string, string> | undefined {
 }
 
 export const markbaseBaseUrl = (): string => env("MARKBASE_BASE_URL") ?? "https://api.markbase.co";
+
+/* ---------- vision ---------- */
+
+/**
+ * Anthropic, for reading an uploaded logo.
+ *
+ * UNLIKE EVERY OTHER CREDENTIAL HERE, this one is spent on something the user
+ * supplied rather than on retrieving a public record. An uploaded logo may be
+ * an unreleased brand, so the flow that uses this asks for consent first and
+ * says where the image goes. A configured key is capability, never permission.
+ *
+ * `x-api-key` is the header Anthropic validates, and `anthropic-version` is
+ * required on every request — omitting it fails the call rather than defaulting.
+ */
+export function anthropicHeaders(): Record<string, string> | undefined {
+  const key = env("ANTHROPIC_API_KEY");
+  return key
+    ? {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      }
+    : undefined;
+}
+
+export const anthropicBaseUrl = (): string =>
+  env("ANTHROPIC_BASE_URL") ?? "https://api.anthropic.com";
+
+/**
+ * The model that reads logos. Overridable so a deployment can move without a
+ * code change, but pinned by default: a silent model swap changes what prop
+ * sees in a picture, and that is a product change, not a config one.
+ */
+export const visionModel = (): string => env("PROP_VISION_MODEL") ?? "claude-opus-5";
 
 /** DataForSEO origin. The sandbox returns fixed data and costs nothing. */
 export const dataForSeoBaseUrl = (): string =>

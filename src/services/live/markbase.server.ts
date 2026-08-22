@@ -552,6 +552,69 @@ export async function lookupSerials(
  * so, because a ranked list with a hidden denominator is exactly the kind of
  * confident, partial answer this product exists not to give.
  */
+/**
+ * Raw index rows for a text search.
+ *
+ * Returns records rather than `SourceRecord`s because the caller ranks on
+ * `design_search_codes`, which canonicalization does not carry — an asset is a
+ * right, and a design classification is a property of the drawing on one
+ * application rather than of the right itself.
+ */
+export async function searchMarkRecords(
+  query: string,
+  limit: number,
+  signal?: AbortSignal | undefined,
+): Promise<MarkbaseRecord[]> {
+  const term = query.trim();
+  if (term.length < 2) return [];
+
+  const response = await markbasePage<MarkbaseSearchResponse>(
+    "/search",
+    { q: term, limit: String(TRADEMARK_LIMITS.pageSize) },
+    signal,
+  ).catch(() => undefined);
+
+  return (response?.hits ?? []).slice(0, Math.max(0, limit));
+}
+
+/**
+ * Raw index rows for one Nice class, paged.
+ *
+ * Shares the page-size discovery and empty-page confirmation every loop here
+ * needs: the tier clamps a page to 10 rows however large a limit is sent, and
+ * the index intermittently answers 200 with nothing at all.
+ */
+export async function searchClassRecords(
+  classCode: string,
+  limit: number,
+  maxPages: number,
+  signal?: AbortSignal | undefined,
+): Promise<MarkbaseRecord[]> {
+  const code = classCode.trim();
+  if (!code || limit <= 0) return [];
+
+  const out: MarkbaseRecord[] = [];
+  let pageSize = 0;
+
+  for (let page = 1; page <= maxPages && out.length < limit; page += 1) {
+    const response = await markbasePage<MarkbaseSearchResponse>(
+      "/search",
+      { international_code: code, page: String(page), limit: String(TRADEMARK_LIMITS.pageSize) },
+      signal,
+    ).catch(() => undefined);
+
+    const hits = response?.hits ?? [];
+    // From the first page that ARRIVES: a blip's zero recorded as the page size
+    // would make every later full page read as unexpectedly long.
+    if (pageSize === 0) pageSize = hits.length;
+    out.push(...hits);
+
+    if (hits.length === 0 || hits.length < pageSize) break;
+  }
+
+  return out.slice(0, limit);
+}
+
 export async function findSimilarByDesign(
   serial: string,
   options: { pages?: number; limit?: number; targetCandidates?: number } = {},

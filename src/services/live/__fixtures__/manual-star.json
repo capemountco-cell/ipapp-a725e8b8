@@ -1,0 +1,158 @@
+{
+  "highlight": {
+    "01.01.01": [
+      "<em>Stars</em> - one or more <em>stars</em> with three points",
+      "<em>Stars</em> with three points"
+    ],
+    "01.01.02": [
+      "<em>Star</em> - a single <em>star</em> with four points",
+      "A single <em>star</em> with four points",
+      "Code more than one <em>star</em> with four points in 01.01.12 ."
+    ],
+    "01.01.03": [
+      "<em>Star</em> - a single <em>star</em> with five points",
+      "Code more than one <em>star</em> with five points in 01.01.13 .",
+      "A single <em>star</em> with five points"
+    ],
+    "01.01.04": [
+      "A single <em>star</em> with six points",
+      "<em>Star</em> - a single <em>star</em> with six points",
+      "Code more than one <em>star</em> with six points in 01.01.14 ."
+    ],
+    "01.01.05": [
+      "<em>Stars</em> - one or more <em>stars</em> with seven or more points",
+      "<em>Stars</em> with seven or more points"
+    ],
+    "01.01.06": [
+      "Rays or radiating lines are not points of the <em>stars</em>.",
+      "<em>Stars</em> with rays or radiating lines"
+    ],
+    "01.01.07": ["<em>Stars</em> with tails or comets"],
+    "01.01.08": [
+      "A <em>star</em> representing a human face or the head of an animal is not cross-coded with humans in category 02, with animals in category 03 or in any other section in 01.01 .",
+      "<em>Stars</em> representing a human face or head of an animal"
+    ],
+    "01.01.09": ["Two <em>stars</em>", "<em>Stars</em>, two"],
+    "01.01.10": ["Three or more <em>stars</em>", "<em>Stars</em>, three or more"],
+    "01.01.11": [
+      "An incomplete <em>star</em> should be coded with the appropriate <em>stars</em> in sections 01.01.01 through 01.01.05 . When coding in the appropriate section, complete the <em>star</em> if you can determine the number of points. Otherwise do not double code.",
+      "Incomplete <em>stars</em>",
+      "<em>Stars</em>, incomplete"
+    ],
+    "01.01.12": [
+      "More than one <em>star</em> with four points",
+      "A single <em>star</em> with four points is coded in 01.01.02 .",
+      "<em>Stars</em> - multiple <em>stars</em> with four points"
+    ],
+    "01.01.13": [
+      "A single <em>star</em> with five points is coded in 01.01.03 .",
+      "More than one <em>star</em> with five points",
+      "<em>Stars</em> - multiple <em>stars</em> with five points"
+    ],
+    "01.01.14": [
+      "A single <em>star</em> with six points is coded in 01.01.04 .",
+      "<em>Stars</em> - multiple <em>stars</em> with six points",
+      "More than one <em>star</em> with six points"
+    ],
+    "01.03.03": [
+      "This design is coded in both 01.03.02 because the <em>stars</em> form a circle and in 01.01.03 because there is a separate five pointed <em>star</em>.",
+      "Some marks consist of <em>stars</em> that form a geometric shape and also have an individual <em>star</em> that creates a separate commercial impression. These marks are coded in both 01.03.02 and the appropriate code for the individual <em>star</em>.",
+      "<em>Stars</em> grouped in geometric figures are in 01.03.03 and in the appropriate section of Category 26 (Geometric figures and solids).",
+      "<em>Stars</em> grouped in circles, ovals, or geometric figures",
+      "<em>Stars</em> grouped in geometric figures in 01.03.03 are not coded in 01.01 .",
+      "<em>Stars</em> grouped in circles, semi-circles, ovals or geometric figures"
+    ],
+    "01.01": [
+      "When a design features a <em>star</em> concentric inside another <em>star</em>, such as created by internal shapes, this total design should generally be coded as a single <em>star</em>.",
+      "The first design is coded in both 01.01.05 (<em>stars</em> with seven or more points) and in 26.01.09 (circles having geometric figures as a border). The second design is coded in both 01.01.05 (<em>stars</em> with seven or more points) and in 26.01.02 (plain, single line circles).",
+      "<em>Stars</em> and designs resembling <em>stars</em>, including shooting <em>stars</em> and asterisks",
+      "Directional compasses often feature 4- or 8-point designs like <em>stars</em>, but should be coded in 17.07.05, though cross-coding or searching may be necessary.",
+      "If a <em>star</em> design is incomplete, it should first be coded as such in 01.01.11.  It should also be coded according to the number of points shown, though it is best to cross-code and cross-search based on the number of points the <em>star</em> would have if complete.",
+      "Group 01.01 includes <em>stars</em> and most <em>star</em>-shaped objects, including asterisks and comets, but does not include representations of the sun (01.05) or multiple <em>stars</em> organized into galaxies, constellations, shapes, or the night sky (01.03).",
+      "Groups of <em>stars</em> such as whole skies or those arranged as constellations or in geometric shapes should be coded as appropriate in 01.03.",
+      "This design is coded in 01.03.03 (<em>stars</em> grouped in ovals) and in 26.03.09 (objects forming ovals). The individual <em>stars</em> are not coded in 01.01.03 (<em>stars</em> with five points)."
+    ],
+    "01": [
+      "This category includes objects that appear in the sky, including clouds, <em>stars</em>, moons, sun, planets and constellation. Additionally, designs associated with weather conditions such as rainbows, lightning, and snowflakes are found here. Maps of countries and continents are also in 01."
+    ],
+    "01.03.04": [
+      "Multiple <em>stars</em> in the sky or an expanse of space above the earth are in 01.03.04 . Multiple <em>stars</em> which are not depicted in the sky are in Division 01.01 ."
+    ],
+    "intro.07": [
+      "The <em>star</em> above is coded as 01.01.03 (single <em>star</em> with five points), 01.01.08 (<em>stars</em> representing a human face), and 02.11.16 (smiley faces)."
+    ],
+    "intro.14": [
+      "The <em>star</em> design is coded as an inconspicuous design element in 29.01.07 because it merely forms part of the exclamation point."
+    ],
+    "intro": [
+      "<p>\n  This manual contains three sections concerning the maintenance and use of the automated design mark database. The sections include: (1) the General Guidelines, (2) the design search code section and (3) an alphabetical index.\n</p>\n<ol>\n  <li>\n    The General Guidelines provide broad instructions and procedures for coding and interpreting the design search codes.</li>\n\n  <li>\n    A design search code is a numerical classification index that codifies design figurative elements into categories, divisions and sections. The design search codes act as the equivalent of a filing system for paper records. Each design element in a specific category is assigned a six-digit number. The first two numbers indicate the category; the second group of two-digit numbers indicates the division; and the third group of two-digit numbers indicates the section.\n    <div class=\"pl-4 my-4\">\n      For example, a five-pointed <em>star</em> would be coded in category 01 (celestial bodies, natural phenomena and geographical maps), division 01 (<em>stars</em>, comets) and section 03 (<em>stars</em> with five points). The complete design code is 01.01.03.\n    </div>\n    The design code manual also contains explanatory notes and specific guidelines that provide instructions for specific code sections, cross-reference notes which direct users to other code categories, sections and divisions, and notes describing elements that are included or excluded from a code section.\n  </li>\n  <li>\n\n    The alphabetical index is a list of design elements with their corresponding numeric code. If the specific item you are looking for is not listed, there may be a synonym or related item that will direct you to the appropriate code. For example, if the term <strong>flip-flops</strong> is not in the index, you should look for the terms <strong>sandals</strong> or <strong>shoes</strong>.\n  </li>\n</ol>"
+    ],
+    "intro.06": [
+      "The designs below are coded as 18.05.05 (tow trucks), 01.17.11 (maps of states of the U.S.), 01.01.13 (more than one <em>star</em> with five points), and 01.01.10 (three or more <em>stars</em>). There may be some doubt as to whether the <em>stars</em> are significant enough to be coded. Resolve any doubts in favor of coding the <em>stars</em>."
+    ],
+    "help.1": [
+      "<p>\n    The design search code is a\n    numerical classification index which codifies design figurative elements\n    into\n    categories, the most general classification, divisions, subsets of\n    categories,\n    and sections, subsets of divisions. The design search code is the equivalent\n    of\n    a filing system for paper records, such as, the system in use in the\n    Trademark\n    Search Room. Each design element in a specific section is assigned a\n    six-digit\n    number. The first two numbers, which may range from 01 to 29, indicate the\n    <b>category</b>;\n    the second group of two-digit numbers, which may be any odd number between\n    01 to 25,\n    indicates the <b>division</b>; and the third group of two-digit numbers,\n    which may\n    range from 01 to 33, indicates the <b>section</b>. For example, category 01\n    represents\n    celestial bodies, natural phenomena and geographical maps. Division 01 in\n    category 01 (01.01)\n    represents <em>stars</em>. Section 03 in division 01 in category 01 (01.01.03)\n    represents\n    five pointed <em>stars</em>.\n</p>\n\n<p>\n    The design code also\n    contains explanatory notes, such as, specific guidelines which provide\n    instructions for specific code sections, cross-reference notes which direct\n    users to other code categories, sections and divisions and notes describing\n    elements which are included or excluded from a code section.\n</p>\n\n<p>\n    Generally, users of this manual are interested in finding the 6-digit design\n    code corresponding to a design element so search for marks with that design\n    element on TESS, the Trademark Electronic Search System. On TESS, design\n    codes are strictly coded as 6-digit numeric fields. Periods are not included\n    in the TESS design codes. In this manual, design codes may be searched\n    either with the embedded periods (e.g., <b>15.05.01</b>) or using the simple\n    numeric string (e.g., <b>150501</b>) as used on TESS.\n</p>\n\n<p><b><i>Example:</i></b> Enter either <b>150501</b> or <b>15.05.01</b> to\n    retrieve records with text descriptions for design code <b>15.05.01</b>, a\n    design code for trademarks incorporating typewriters in the design.</p>"
+    ],
+    "help.3": [
+      "<h3>Design Code</h3>\n                   <p>\n    The design search code is a numerical classification index which codifies design figurative elements into categories, the most general classification, divisions, subsets of categories, and sections, subsets of divisions. The design search code is the equivalent of a filing system for paper records, such as, the system in use in the Trademark Search Room. Each design element in a specific section is assigned a six-digit number. The first two numbers, which may range from 01 to 29, indicate the category; the second group of two-digit numbers, which may be any odd number between 01 to 25, indicates the division; and the third group of two-digit numbers,\n     which may range from 01 to 33, indicates the section. For example, category 01 represents celestial bodies, natural phenomena and geographical maps.\n     Division 01 in category 01 (01.01) represents <em>stars</em>. Section 03 in division 01 in category 01 (01.01.03) represents five pointed <em>stars</em>.\n</p>"
+    ],
+    "24.09.05": [
+      "This section includes the <em>stars</em> and stripes design of the American flag in any form. Designs in this section are not limited to flags."
+    ],
+    "24.03.25": [
+      "For Sheriff's badges, see also the appropriate section of Division 01.01 (<em>Stars</em>, comets)."
+    ],
+    "03": ["<em>Stars</em> representing a human face or head of an animal"],
+    "03.19.11": ["Sea <em>stars</em>"],
+    "26": ["<em>Stars</em> grouped in circles, semi-circles, ovals or geometric figures"],
+    "02": ["<em>Stars</em> representing a human face or head of animal"]
+  },
+  "dsc": {
+    "01.01.03": [
+      "A single <em>star</em> with five points",
+      "<em>Star</em> - a single <em>star</em> with five points"
+    ],
+    "01.01.02": [
+      "A single <em>star</em> with four points",
+      "<em>Star</em> - a single <em>star</em> with four points"
+    ],
+    "01.01.04": [
+      "A single <em>star</em> with six points",
+      "<em>Star</em> - a single <em>star</em> with six points"
+    ],
+    "01.01.07": ["<em>Stars</em> with tails or comets"],
+    "01.01.11": ["Incomplete <em>stars</em>", "<em>Stars</em>, incomplete"],
+    "01.01.13": [
+      "More than one <em>star</em> with five points",
+      "<em>Stars</em> - multiple <em>stars</em> with five points"
+    ],
+    "01.01.12": [
+      "More than one <em>star</em> with four points",
+      "<em>Stars</em> - multiple <em>stars</em> with four points"
+    ],
+    "01.01.14": [
+      "More than one <em>star</em> with six points",
+      "<em>Stars</em> - multiple <em>stars</em> with six points"
+    ],
+    "03.19.11": ["Sea <em>stars</em>"],
+    "01.01.05": [
+      "<em>Stars</em> - one or more <em>stars</em> with seven or more points",
+      "<em>Stars</em> with seven or more points"
+    ],
+    "01.01.01": [
+      "<em>Stars</em> - one or more <em>stars</em> with three points",
+      "<em>Stars</em> with three points"
+    ],
+    "01.01": [
+      "<em>Stars</em> and designs resembling <em>stars</em>, including shooting <em>stars</em> and asterisks"
+    ],
+    "01.03.03": [
+      "<em>Stars</em> grouped in circles, ovals, or geometric figures",
+      "<em>Stars</em> grouped in circles, semi-circles, ovals or geometric figures"
+    ],
+    "01.01.08": ["<em>Stars</em> representing a human face or head of an animal"],
+    "01.01.06": ["<em>Stars</em> with rays or radiating lines"],
+    "01.01.10": ["<em>Stars</em>, three or more", "Three or more <em>stars</em>"],
+    "01.01.09": ["<em>Stars</em>, two", "Two <em>stars</em>"]
+  }
+}

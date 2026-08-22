@@ -1,0 +1,3569 @@
+{
+  "total": { "value": 1, "relation": "eq" },
+  "max_score": 2.0,
+  "hits": [
+    {
+      "_index": "design_search_codes_manual",
+      "_id": "03",
+      "_seq_no": 620,
+      "_primary_term": 2,
+      "_score": 2.0,
+      "_source": {
+        "id": "03",
+        "name": "Animals",
+        "guideline": [
+          {
+            "reference": [],
+            "note": null,
+            "image": [],
+            "excluding": [
+              "Mythological or legendary animals ( 04.05 ) are not coded in category 03."
+            ],
+            "description": null
+          }
+        ],
+        "description": "This category includes most animals, except mythological animals. Animals found here include mammals, birds, fish, reptiles, and insects. Prehistoric animals, stylized animals, and animals with human attributes are also coded in category 03.",
+        "search_guide": [
+          {
+            "code": "01.01.08",
+            "excluding": [],
+            "description": "Stars representing a human face or head of an animal"
+          },
+          {
+            "code": "01.05.03",
+            "excluding": [],
+            "description": "Sun representing a human face or an animal"
+          },
+          { "code": "03", "excluding": [], "description": "Animals" },
+          {
+            "code": "04.03",
+            "excluding": [],
+            "description": "Beings partly human and partly animal"
+          },
+          { "code": "04.05", "excluding": [], "description": "Mythological or legendary animals" },
+          {
+            "code": "04.07.05",
+            "excluding": [],
+            "description": "Plants or combinations of plants representing an animal"
+          },
+          {
+            "code": "04.07.06",
+            "excluding": [],
+            "description": "Objects or combinations of objects representing an animal"
+          },
+          {
+            "code": "04.07.07",
+            "excluding": [],
+            "description": "Geometric figures or combinations of geometric figures representing an animal"
+          },
+          {
+            "code": "26.01.09",
+            "excluding": [],
+            "description": "Geometric figures, objects, humans, plants or animals forming or bordering the perimeter of a geometric shapel"
+          },
+          {
+            "code": "26.01.11",
+            "excluding": [],
+            "description": "Letters, numerals, punctuation, geometric figures, objects, humans, plants or animals comprising a geometric shape."
+          },
+          {
+            "code": "27.01.02",
+            "excluding": [],
+            "description": "Letters or numerals, including punctuation, forming representations of animals"
+          },
+          {
+            "code": "27.03.03",
+            "excluding": [],
+            "description": "Representations of animals forming letters or numerals, including punctuation"
+          }
+        ],
+        "division": [
+          {
+            "guideline": [],
+            "name": "Cats, dogs, wolves, foxes, bears, lions, tigers",
+            "id": "01",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030101_v2.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": "Lions with mythical elements should be primarily coded elsewhere, but cross-coding may be appropriate ( 03.01.02 for heraldic lion-based creatures, 04.05.01 for griffons, and other mythical creatures may be in 04.05 ). Naturalistic lion heads should be cross-coded as 03.01.18 (heads of felines).",
+                    "excluding": []
+                  }
+                ],
+                "name": "Lions",
+                "id": "01",
+                "equivalence": ["Lions"]
+              },
+              {
+                "equivalence": [
+                  "Lion insignia (heraldic lion)",
+                  "Lions shown with shields, seals, or with other heraldic styles or symbols"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030102.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": "Lions are cross-coded in 03.01.01 if naturalistic and 03.01.24 if notably stylized. Lions with mythical elements are cross-coded elsewhere (e.g., sphinxes in 04.03.02 , griffons in 04.05.01 ).",
+                    "excluding": []
+                  }
+                ],
+                "name": "Lions shown with shields, seals, or other heraldic styles or symbols",
+                "id": "02"
+              },
+              {
+                "equivalence": [
+                  "Cats, large or wild, excluding lions and domestic cats",
+                  "Cheetahs",
+                  "Cougars",
+                  "Jaguars",
+                  "Leopard",
+                  "Lynx",
+                  "Ocelots",
+                  "Panther",
+                  "Puma",
+                  "Tigers"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030103.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Cats, large or wild, such as tigers, leopards, and jaguars, excluding lions and domestic cats",
+                "id": "03"
+              },
+              {
+                "equivalence": ["Cats in the nature of housecats", "Domestic cats", "Kittens"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.04",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030104.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Domestic cats",
+                "id": "04"
+              },
+              {
+                "equivalence": [
+                  "Silhouettes of dogs",
+                  "Dogs rendered only as outlines, shadows, or silhouettes"
+                ],
+                "guideline": [
+                  {
+                    "reference": ["13.A: Cross-code with basic dog code 03.01.08 ."],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030107.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Dogs rendered only as outlines, shadows, or silhouettes",
+                "id": "07"
+              },
+              {
+                "equivalence": ["Dogs", "Puppies"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "Dogs shown in mere outlines or silhouettes are coded in 03.01.07 ."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.08",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030108.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Dogs",
+                "id": "08"
+              },
+              {
+                "equivalence": ["Coyotes", "Hyenas", "Jackals", "Wolf", "Wolves", "Dingoes"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030109.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Wolf-like wild animals, such as coyotes, jackals, and hyenas",
+                "id": "09"
+              },
+              {
+                "equivalence": ["Foxes"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.11",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030111.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Foxes",
+                "id": "11"
+              },
+              {
+                "equivalence": [
+                  "Panda bears, including heads and other parts uniquely identifiable with pandas, also including stylized, costumed, and those with human attributes, but not including red pandas"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.13",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030113_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Panda bears, including heads and other parts uniquely identifiable with pandas, and also including stylized, costumed, and those with human attributes, but not including red pandas",
+                "id": "13"
+              },
+              {
+                "equivalence": [
+                  "Bears other than pandas or teddy bears",
+                  "Koalas",
+                  "Koala bears",
+                  "Black bears",
+                  "Grizzly bears",
+                  "Polar bears",
+                  "Polar bears"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.14",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030114.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": "Panda bears are in 03.01.13 and teddy bears are in 21.01.11 .",
+                    "excluding": []
+                  }
+                ],
+                "name": "Bears other than pandas or teddy bears",
+                "id": "14"
+              },
+              {
+                "equivalence": ["Heads of felines, including cats of any size"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.18",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030118.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of felines",
+                "id": "18"
+              },
+              {
+                "equivalence": ["Heads of dogs, wolves, and foxes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.19",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030119_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of dogs, wolves, and foxes",
+                "id": "19"
+              },
+              {
+                "equivalence": ["Heads of bears, excluding panda or teddy bears"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate. However, identifiable panda bear heads are coded only in 03.01.13 ."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.20",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030120_v3.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of bears",
+                "id": "20"
+              },
+              {
+                "equivalence": ["Stylized felines, including cats of any size"],
+                "guideline": [
+                  {
+                    "reference": ["13.A: Cross-code with proper code(s) for associated cats."],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.21",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030121_v4.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized felines",
+                "id": "21"
+              },
+              {
+                "equivalence": ["Stylized dogs, wolves, and foxes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with proper code(s) for associated dogs, wolves, or foxes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.22",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030122_v4.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized dogs, wolves, and foxes",
+                "id": "22"
+              },
+              {
+                "equivalence": ["Stylized bears, excluding panda bears"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13: Cross-code with proper code(s) for associated bears, except that for designs of panda bears all aspects are coded in 03.01.13 ."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.23",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030123.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized bears, excluding panda bears",
+                "id": "23"
+              },
+              {
+                "equivalence": [
+                  "Costumed felines and those with human attributes, including cats of all sizes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with proper code(s) for associated cats, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030124_v3.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed felines and those with human attributes, including cats of all sizes",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Costumed dogs, wolves, and foxes, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13: Cross-code with proper code(s) for associated dogs, wolves, or foxes, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.25",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030125.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed dogs, wolves, and foxes, and those with human attributes",
+                "id": "25"
+              },
+              {
+                "equivalence": ["Costumed bears and those with human attributes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with proper code(s) for associated bears, as well as the stylized code if appropriate, except that for designs of panda bears all aspects are coded in 03.01.13 ."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.01.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030126_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed bears and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Elephants, hippos, rhinos, giraffes, alpacas, camels, llamas",
+            "id": "03",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030301.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Elephants, mammoths",
+                "id": "01",
+                "equivalence": ["Elephants", "Elephants, mammoths", "Mammoths", "Mastodons"]
+              },
+              {
+                "equivalence": [
+                  "Hippopotamus",
+                  "Hippopotami",
+                  "Rhino",
+                  "Rhinoceri",
+                  "Rhinoceros",
+                  "Hippo"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030303.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Hippos, rhinos",
+                "id": "03"
+              },
+              {
+                "equivalence": [
+                  "Giraffes, including heads and other parts uniquely identifiable with giraffes, also including stylized, costumed, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030305.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Giraffes, including heads and other parts uniquely identifiable with giraffes, and also including stylized, costumed, and those with human attributes",
+                "id": "05"
+              },
+              {
+                "equivalence": ["Alpacas", "Llamas", "Vicuna"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030307_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Alpacas, llamas",
+                "id": "07"
+              },
+              {
+                "equivalence": [
+                  "Camels, both bactrian and dromedary, including heads and other parts uniquely identifiable with camels, and also including stylized, costumed, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030309_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Camels, both bactrian and dromedary, including heads and other parts uniquely identifiable with camels, also including stylized, costumed, and those with human attributes",
+                "id": "09"
+              },
+              {
+                "equivalence": ["Heads of elephants, hippos, rhinos, alpacas, llamas"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.16",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030316_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of elephants, hippos, rhinos, alpacas, llamas",
+                "id": "16"
+              },
+              {
+                "equivalence": ["Stylized elephants, hippos, rhinos, alpacas, llamas"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030324_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized elephants, hippos, rhinos, alpacas, llamas",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Costumed elephants, hippos, rhinos, alpacas, and llamas, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.03.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030326_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed elephants, hippos, rhinos, alpacas, and llamas, and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Horses, donkeys, zebras",
+            "id": "05",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.05.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030501.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Winged horses, including Pegasus, are coded in 04.05.03 , and unicorns are coded in 04.05.04 ."
+                    ]
+                  }
+                ],
+                "name": "Horses",
+                "id": "01",
+                "equivalence": ["Horses"]
+              },
+              {
+                "equivalence": [
+                  "Asses being beasts of burden",
+                  "Burros",
+                  "Donkeys",
+                  "Jackass",
+                  "Mules"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.05.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030502.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Donkeys, mules",
+                "id": "02"
+              },
+              {
+                "equivalence": [
+                  "Zebras, including heads and other parts uniquely identifiable with zebra, also including stylized, costumed, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.05.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030503.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Zebras, including heads and other parts uniquely identifiable with zebra, also including stylized, costumed, and those with human attributes",
+                "id": "03"
+              },
+              {
+                "equivalence": ["Heads of horses and donkeys"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.05.16",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030516_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of horses and donkeys",
+                "id": "16"
+              },
+              {
+                "equivalence": ["Stylized horses and donkeys"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.05.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030524_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized horses and donkeys",
+                "id": "24"
+              },
+              {
+                "equivalence": ["Costumed horses and donkeys and those with human attributes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.05.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030526_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed horses and donkeys and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Bovines, deer, antelopes, goats, sheep, pigs, cows, bulls, buffalo, moose",
+            "id": "07",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030701.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Cows, bulls, oxen, and other cattle",
+                "id": "01",
+                "equivalence": [
+                  "Bulls",
+                  "Calf",
+                  "Calves",
+                  "Cattle",
+                  "Cows",
+                  "Cows, bulls, oxen, and other cattle",
+                  "Oxen",
+                  "Steers"
+                ]
+              },
+              {
+                "equivalence": ["Heads of cows, bulls, oxen, and other cattle"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030703_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of cows, bulls, oxen, and other cattle",
+                "id": "03"
+              },
+              {
+                "equivalence": [
+                  "Bovines other than basic cows, bulls, and other cattle",
+                  "Bison",
+                  "Water buffalo",
+                  "Buffalo",
+                  "Yaks"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030705_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Buffalos, yaks, and other bovines other than basic cows, bulls and other cattle",
+                "id": "05"
+              },
+              {
+                "equivalence": [
+                  "Deer and other wild animals often featuring antlers",
+                  "Caribou",
+                  "Elk",
+                  "Reindeer",
+                  "Fawns",
+                  "Gazelles",
+                  "Impala",
+                  "Moose",
+                  "Antelope"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030707.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Deer and other wild animals often featuring antlers, including reindeer, antelopes, moose, gazelles",
+                "id": "07"
+              },
+              {
+                "equivalence": [
+                  "Heads of deer, elk, reindeer, fawns, antelopes, moose, gazelles",
+                  "Heads of deer, elk, reindeer, fawns, antelopes, moose, gazelles"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.08",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030708.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of deer, elk, reindeer, fawns, antelopes, moose, gazelles",
+                "id": "08"
+              },
+              {
+                "equivalence": ["Pigs", "Hogs", "Boars", "Sows in the nature of pigs", "Swine"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030709_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Pigs, boars",
+                "id": "09"
+              },
+              {
+                "equivalence": ["Goats", "Ewes", "Lambs", "Rams", "Sheep"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.10",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030710.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Goats, sheep, rams",
+                "id": "10"
+              },
+              {
+                "equivalence": ["Heads of pigs and boars"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.11",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030711_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of pigs and boars",
+                "id": "11"
+              },
+              {
+                "equivalence": ["Heads of goats, sheep, and rams"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.12",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030712.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of goats, sheep, and rams",
+                "id": "12"
+              },
+              {
+                "equivalence": ["Stylized cows, buffalo, and other bovines"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.21",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030721_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized cows, buffalo, and other bovines",
+                "id": "21"
+              },
+              {
+                "equivalence": ["Stylized deer, moose, and other similar animals with antlers"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.22",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030722_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized deer, moose, and other similar animals with antlers",
+                "id": "22"
+              },
+              {
+                "equivalence": ["Stylized pigs and boars"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.23",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030723_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized pigs and boars",
+                "id": "23"
+              },
+              {
+                "equivalence": ["Stylized goats and sheep"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030724_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized goats and sheep",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Costumed cows, buffalo, and other bovines, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030726_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed cows, buffalo, and other bovines, and those with human attributes",
+                "id": "26"
+              },
+              {
+                "equivalence": [
+                  "Costumed deer, moose, and other similar animals with antlers, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.27",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030727.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed deer, moose, and other similar animals with antlers, and those with human attributes",
+                "id": "27"
+              },
+              {
+                "equivalence": ["Costumed pigs and boars and those with human attributes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.28",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030728.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed pigs and boars and those with human attributes",
+                "id": "28"
+              },
+              {
+                "equivalence": ["Costumed goats and sheep and those with human attributes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.07.29",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030729.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed goats and sheep and those with human attributes",
+                "id": "29"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Rodents, kangaroos, and other small mammals, not including cats and dogs",
+            "id": "09",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030901.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Rabbits, hares",
+                "id": "01",
+                "equivalence": ["Bunnies", "Hares", "Rabbits", "Rabbits, hares"]
+              },
+              {
+                "equivalence": [
+                  "Small mammals and rodents other than cats, dogs, rabbits, mice, and those with spines or armor",
+                  "Aardvarks",
+                  "Anteaters",
+                  "Badgers",
+                  "Beavers",
+                  "Chipmunks",
+                  "Ferrets",
+                  "Gophers",
+                  "Groundhogs",
+                  "Meerkats",
+                  "Minks",
+                  "Mongoose",
+                  "Opossums",
+                  "Otters",
+                  "Platypus",
+                  "Possums",
+                  "Prairie dogs",
+                  "Raccoons",
+                  "Squirrels",
+                  "Skunks",
+                  "Red pandas",
+                  "Weasels",
+                  "Wolverines",
+                  "Sables",
+                  "Woodchucks",
+                  "Sloths"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030902_v2.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Small mammals other than rabbits, mice, and those with spines or armor. Includes squirrels, beavers, gophers, opossums, weasels, and so on.",
+                "id": "02"
+              },
+              {
+                "equivalence": [
+                  "Mice and related small rodents",
+                  "Chinchillas",
+                  "Gerbils",
+                  "Guinea pigs",
+                  "Hamsters",
+                  "Mouse",
+                  "Moles",
+                  "Rats"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.06",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030906_v2.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Rats, mice, moles, gerbils, guinea pigs and the like",
+                "id": "06"
+              },
+              {
+                "equivalence": [
+                  "Armadillos",
+                  "Hedgehogs",
+                  "Pangolins",
+                  "Mammals with exterior armor, spines, or quills",
+                  "Porcupines"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030907.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Mammals with exteriors of armor, spines, or quills, such as armadillos and porcupines",
+                "id": "07"
+              },
+              {
+                "equivalence": ["Kangaroos", "Joeys", "Wallabies"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030909.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Kangaroos and wallabies",
+                "id": "09"
+              },
+              {
+                "equivalence": [
+                  "Stylized rodents and other small mammals other than cats and dogs"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030924_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized rodents and other small mammals other than cats and dogs",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Costumed rodents and other small mammals, other than cats and dogs, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.09.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/030926.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed rodents and other small mammals, other than cats and dogs, and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Primates other than humans, such as monkeys and gorillas",
+            "id": "11",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031101_v1.jpg",
+                        "alt": "Sample drawings for design code 03.11.01",
+                        "description": null
+                      }
+                    ],
+                    "excluding": [],
+                    "description": null
+                  }
+                ],
+                "name": "Primates other than humans (apes, monkeys, gorillas, etc.)",
+                "id": "01",
+                "equivalence": [
+                  "Apes",
+                  "Baboons",
+                  "Chimpanzees",
+                  "Gorillas",
+                  "Lemurs",
+                  "Monkeys",
+                  "Orangutans",
+                  "Primates other than humans",
+                  "Primates other than humans (apes, monkeys, gorillas, etc.)"
+                ]
+              },
+              {
+                "equivalence": ["Heads of primates"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.11.16",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031116.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of primates",
+                "id": "16"
+              },
+              {
+                "equivalence": ["Stylized primates"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.11.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031124.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized primates",
+                "id": "24"
+              },
+              {
+                "equivalence": ["Costumed primates and those with human attributes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.11.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031126.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed primates and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [
+              {
+                "reference": [
+                  "13.A: Cross-code with basic code(s) for associated animals of the particular type, as well as the stylized code if appropriate."
+                ],
+                "note": null,
+                "image": [],
+                "excluding": [],
+                "description": null
+              }
+            ],
+            "name": "Parts of the body (excluding heads) of mammals and primates other than humans; Animal skeletons; Animal skulls; Horns of animals; Claws, paws, and nail marks of animals other than birds",
+            "id": "13",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.13.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031301_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Human footprints are coded in 02.11.08 . Bird feet, footprints, and talons are coded in 03.17.03 ."
+                    ]
+                  }
+                ],
+                "name": "Paws, feet, and paw prints of mammals and primates other than humans",
+                "id": "01",
+                "equivalence": [
+                  "Claws of animals other than birds",
+                  "Feet of animals other than birds",
+                  "Foot and paw prints of animals not including those from humans or birds",
+                  "Paw prints",
+                  "Paws",
+                  "Paws, feet, and paw prints of mammals and primates other than humans",
+                  "Scratch marks from claws and nails"
+                ]
+              },
+              {
+                "equivalence": [
+                  "Dog bones",
+                  "Bones of mammals other than humans",
+                  "Skeletons of mammals other than humans",
+                  "Fossils of mammals other than humans",
+                  "Skulls of mammals other than humans"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.13.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031302_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Bones, skulls, and skeletons of humans, including skull and crossbones, should be coded in 02.11.10 . Bones, skeletons, skulls, and fossils of non-mammals should be coded in 03.13.05 ."
+                    ]
+                  }
+                ],
+                "name": "Skeletons, skulls, and bones of mammals",
+                "id": "02"
+              },
+              {
+                "equivalence": [
+                  "Horns shown alone or as part of something other than associated animal",
+                  "Antlers shown alone or as part of something other than associated animal"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.13.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031303.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Horns and antlers shown alone or otherwise not as part of associated animal heads",
+                "id": "03"
+              },
+              {
+                "equivalence": [
+                  "Fur",
+                  "Hides",
+                  "Pelts",
+                  "Skins of animals",
+                  "Scales of fish and reptiles",
+                  "Snakeskin"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.13.04",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031304_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Hides, fur, pelts, scales, and skins of animals",
+                "id": "04"
+              },
+              {
+                "equivalence": [
+                  "Bones of animals other than mammals",
+                  "Bones of birds, fish, reptiles, insects, and dinosaurs",
+                  "Wishbones in the nature of bird bones",
+                  "Skeletons of birds, fish, reptiles, insects, and dinosaurs",
+                  "Skulls of birds, fish, reptiles, insects, and dinosaurs",
+                  "Fossils of animals other than mammals",
+                  "Dinosaur bones, skeletons, skulls, and fossils"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.13.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031305_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Bones, skulls, and skeletons of humans, including skull and crossbones, should be coded in 02.11.10 . Bones, skeletons, skulls, and fossils of other mammals are coded in 03.13.02 ."
+                    ]
+                  }
+                ],
+                "name": "Skeletons, skulls, and bones of fish, birds, reptiles, insects, dinosaurs",
+                "id": "05"
+              },
+              {
+                "equivalence": [
+                  "Ears of mammals other than humans",
+                  "Eyes of mammals other than humans",
+                  "Other parts of mammals other than humans, other than paws, horns, skins, and bones",
+                  "Snouts of mammals",
+                  "Tails of mammals",
+                  "Teeth of mammals other than humans",
+                  "Tusks of four-footed mammals or primates"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If particular species are identifiable, cross-code as appropriate (e.g., stylized tiger tail also coded as 03.01.03 (tigers) and 03.01.21 (stylized felines))."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.13.25",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031325_v2.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Note that bite marks, whether made by animal or human teeth, are in 02.11.05 ."
+                    ]
+                  }
+                ],
+                "name": "Parts of mammals other than humans, other than paws, horns, skins, and bones",
+                "id": "25"
+              }
+            ]
+          },
+          {
+            "guideline": [
+              {
+                "reference": [],
+                "note": null,
+                "image": [],
+                "excluding": ["Note that birds prepared for cooking are coded in 08.11.05 ."],
+                "description": null
+              }
+            ],
+            "name": "Birds, bats",
+            "id": "15",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031501.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Eagles",
+                "id": "01",
+                "equivalence": ["Eagles"]
+              },
+              {
+                "equivalence": [
+                  "Birds of prey and scavengers other than eagles",
+                  "Buzzards",
+                  "Condors",
+                  "Falcons",
+                  "Hawks",
+                  "Vultures",
+                  "Raptors"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031502.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Birds of prey other than eagles, including condors, falcons, hawks, and vultures",
+                "id": "02"
+              },
+              {
+                "equivalence": ["Chickens", "Chicks", "Hens", "Roosters"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031503.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Chickens, hens, roosters",
+                "id": "03"
+              },
+              {
+                "equivalence": ["Turkeys"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031505.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Turkeys",
+                "id": "05"
+              },
+              {
+                "equivalence": ["Ducks", "Goose", "Geese", "Swans"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.06",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031506.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Ducks, geese, swans",
+                "id": "06"
+              },
+              {
+                "equivalence": ["Owls"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031507_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Owls",
+                "id": "07"
+              },
+              {
+                "equivalence": [
+                  "Cranes",
+                  "Flamingos",
+                  "Herons",
+                  "Ibises",
+                  "Storks",
+                  "Wading birds"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.08",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031508.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Other sea birds such as gulls and pelicans are coded in 03.15.09 ."
+                    ]
+                  }
+                ],
+                "name": "Storks, cranes, flamingos, heron and other long-legged wading birds",
+                "id": "08"
+              },
+              {
+                "equivalence": ["Gulls", "Pelicans", "Seagulls", "Other sea birds"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031509.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Long-legged wading birds such as cranes and flamingos are in 03.15.08 ."
+                    ]
+                  }
+                ],
+                "name": "Gulls, pelicans, and other sea birds",
+                "id": "09"
+              },
+              {
+                "equivalence": ["Doves", "Pigeons"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.10",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031510_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Doves and pigeons",
+                "id": "10"
+              },
+              {
+                "equivalence": ["Peacocks", "Pheasants", "Quail"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.12",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031512.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Pheasants, peacocks, quail",
+                "id": "12"
+              },
+              {
+                "equivalence": ["Emus", "Kiwi birds", "Kiwis", "Ostriches"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.13",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031513.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Emus, kiwis, ostriches",
+                "id": "13"
+              },
+              {
+                "equivalence": ["Macaws", "Parrots", "Parakeets", "Toucans"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.14",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031514.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Macaws, parakeets, parrots, toucans",
+                "id": "14"
+              },
+              {
+                "equivalence": ["Penguins", "Puffins"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.15",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031515.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Penguins; Puffins",
+                "id": "15"
+              },
+              {
+                "equivalence": [
+                  "Bats, including those in flight, stylized, costumed, and identifiable parts of bats"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.C: As an identifiable single species, code includes heads and other parts uniquely identifiable with the species, also including stylized, costumed, and those with human attributes."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.16",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031516.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Bats, including those in flight, stylized, costumed, and identifiable parts of bats",
+                "id": "16"
+              },
+              {
+                "equivalence": ["Birds in flight or with outspread wings"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of the particular type, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.19",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031519.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Birds in flight or with outspread wings",
+                "id": "19"
+              },
+              {
+                "equivalence": ["Stylized birds"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "Cross-code with basic codes of appropriate species. However, this code does not include particularly identifiable species that have individual codes, such as owls ( 03.15.07 )."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031524.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized birds",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Blackbirds",
+                  "Cardinals",
+                  "Crows",
+                  "Jays",
+                  "Other birds not categorized elsewhere",
+                  "Ravens",
+                  "Robins",
+                  "Woodpeckers"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.25",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031525.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Other birds Includes common birds not categorized elsewhere, such as robins, crows, cardinals, etc.",
+                "id": "25"
+              },
+              {
+                "equivalence": ["Costumed birds and those with human attributes"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "Cross-code with basic codes of appropriate species. However, this code does not include particularly identifiable species that have individual codes, such as owls ( 03.15.07 )."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.15.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031526.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed birds and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Parts of birds; Nests and birdhouses; Eggs in nests",
+            "id": "17",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [
+                      "Cross-code with basic codes of appropriate species. However, this code does not include particularly identifiable species that have individual codes, such as owls ( 03.15.07 )."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031701.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Wings of birds shown alone or as part of something other than associated animal Cross-code with 24.03.25 if part of insignia.",
+                "id": "01",
+                "equivalence": [
+                  "Bird wings shown alone or as part of something other than associated animal",
+                  "Wings of birds shown alone or as part of something other than associated animal Cross-code with 24.03.25 if part of insignia.",
+                  "Wings of birds, shown alone or as part of something other than associated animal"
+                ]
+              },
+              {
+                "equivalence": [
+                  "Feathers, shown alone or as part of something other than associated animal"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031702.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Feather pens and quills are in 20.01.09 , but may be cross-coded here in 03.17.02 if the feathers are distinctive."
+                    ]
+                  }
+                ],
+                "name": "Feathers, shown alone or as part of something other than associated animal",
+                "id": "02"
+              },
+              {
+                "equivalence": [
+                  "Claws and talons of birds",
+                  "Feet of birds",
+                  "Talons of birds",
+                  "Tracks of bird feet",
+                  "Tracks, bird"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031703_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Bird talons, claws, feet, and foot tracks",
+                "id": "03"
+              },
+              {
+                "equivalence": [
+                  "Bird nests",
+                  "Nests for birds",
+                  "Eggs in nests or in natural settings not shown as food"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031705_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Do not code in this section when eggs shown as food ( 08.13.02 or 08.13.03 )."
+                    ]
+                  }
+                ],
+                "name": "Bird nests, whether or not eggs present",
+                "id": "05"
+              },
+              {
+                "equivalence": [
+                  "Bird houses, cages, and feeders",
+                  "Cages for birds",
+                  "Feeders for birds",
+                  "Houses for birds",
+                  "Feeders (bird)"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.06",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031706.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Do not code other animal cages or kennels ( 07.01.10 ) in this section."
+                    ]
+                  }
+                ],
+                "name": "Bird cages, houses, and feeders",
+                "id": "06"
+              },
+              {
+                "equivalence": ["Heads of birds"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "Cross-code with basic codes of appropriate species if possible to determine. However, this code does not include particularly identifiable species, such as owls ( 03.15.07 )."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.16",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031716.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Heads of birds",
+                "id": "16"
+              },
+              {
+                "equivalence": ["Beaks of birds", "Parts of birds other than feathers or feet"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "Cross-code with basic codes of appropriate species if possible to determine. However, this code does not include particularly identifiable species, such as owls ( 03.15.07 )."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.17.25",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031725_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Beaks and other parts of birds other than feathers or feet",
+                "id": "25"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Fish, whales, seals, and the like, and other underwater animals",
+            "id": "19",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031901.jpg",
+                        "alt": "Sample drawings for design code 03.19.01",
+                        "description": null
+                      }
+                    ],
+                    "excluding": [],
+                    "description": null
+                  }
+                ],
+                "name": "Sharks",
+                "id": "01",
+                "equivalence": ["Sharks"]
+              },
+              {
+                "equivalence": ["Killer whales", "Narwhal", "Whales", "Orcas"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031902.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Whales and orcas",
+                "id": "02"
+              },
+              {
+                "equivalence": ["Dolphins", "Porpoises"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.03",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031903.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Dolphins and porpoises",
+                "id": "03"
+              },
+              {
+                "equivalence": ["Marlin", "Sail fish", "Sawfish", "Swordfish"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.04",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031904.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Marlin; Sail fish; Sawfish; Swordfish",
+                "id": "04"
+              },
+              {
+                "equivalence": [
+                  "Anemone",
+                  "Jellyfish",
+                  "Manta rays",
+                  "Octopi",
+                  "Octopus",
+                  "Rays",
+                  "Squid",
+                  "Stingrays",
+                  "Tentacled sea animals other than starfish"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031905_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": ["Starfish are coded in 03.19.11 ."]
+                  }
+                ],
+                "name": "Octopi, jellyfish, rays, squid, and sea animals with tentacles other than starfish",
+                "id": "05"
+              },
+              {
+                "equivalence": ["Sea horse", "Seahorses"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031907.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Seahorses",
+                "id": "07"
+              },
+              {
+                "equivalence": ["Crabs"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.08",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031908.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Shellfish like shrimp and lobsters are coded in 03.19.09 . Shells and other shelled sea creatures like clams are in 03.19.18 ."
+                    ]
+                  }
+                ],
+                "name": "Crabs",
+                "id": "08"
+              },
+              {
+                "equivalence": [
+                  "Lobsters",
+                  "Shrimp",
+                  "Crawdads",
+                  "Crawfish",
+                  "Crayfish",
+                  "Crustaceans other than crabs",
+                  "Prawns"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031909.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Crabs are coded in 03.19.08 . Shells and other shelled sea creatures like clams are in 03.19.18 ."
+                    ]
+                  }
+                ],
+                "name": "Crustaceans other than crabs, such as shrimp, lobsters, crayfish",
+                "id": "09"
+              },
+              {
+                "equivalence": ["Starfish", "Sea stars"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.11",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031911.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Starfish",
+                "id": "11"
+              },
+              {
+                "equivalence": [
+                  "Coral formations excluding scenery such as entire reefs and islands"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.13",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031913.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": ["Islands are in 06.03.02 . Coral reefs are in 06.03.09 ."]
+                  }
+                ],
+                "name": "Coral formations excluding scenery such as entire reefs and islands",
+                "id": "13"
+              },
+              {
+                "equivalence": [
+                  "Seals being marine animals",
+                  "Manatees",
+                  "Sea cows",
+                  "Sea lions",
+                  "Walruses"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.14",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031914.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Seals, sea lions, manatees, and walruses",
+                "id": "14"
+              },
+              {
+                "equivalence": [
+                  "Schools of fish and marine animals (3 or more)",
+                  "Groups of fish and marine animals (3 or more)"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "Cross-code with appropriate basic code(s), such as 03.19.01 (sharks) or 03.19.25 (other fish)."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.15",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031915.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Schools of fish and marine animals (three or more)",
+                "id": "15"
+              },
+              {
+                "equivalence": ["Fish symbol used for religious significance", "Ichthys"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.17",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031917_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Ichthys fish symbol often used for religious significance",
+                "id": "17"
+              },
+              {
+                "equivalence": [
+                  "Sea shells",
+                  "Shellfish other than crabs, shrimp, and lobsters",
+                  "Clams",
+                  "Conch shells",
+                  "Mussels",
+                  "Bivalve mollusks",
+                  "Nautilus",
+                  "Oysters",
+                  "Seashells",
+                  "Scallops",
+                  "Shells of clams, mussels, oysters, and scallops",
+                  "Sand dollars",
+                  "Mollusk shellfish"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.18",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031918.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": [
+                      "Crabs are coded in 03.19.08 . Shrimp and lobsters are coded in 03.19.09 ."
+                    ]
+                  }
+                ],
+                "name": "Shells and shellfish other than crabs, shrimp, and lobsters, and including clams, nautilus, oysters, sand dollars, scallops, and the like",
+                "id": "18"
+              },
+              {
+                "equivalence": ["Snails"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.19",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031919.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Snails",
+                "id": "19"
+              },
+              {
+                "equivalence": ["Stylized sharks, whales, dolphins, and the like"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.21",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031921.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized sharks, whales, dolphins, swordfish, and the like",
+                "id": "21"
+              },
+              {
+                "equivalence": ["Stylized seals, sea lions, walruses, and similar marine mammals"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.22",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031922_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized seals, sea lions, walruses, and similar marine mammals",
+                "id": "22"
+              },
+              {
+                "equivalence": [
+                  "Stylized octopus, squids, jellyfish, crabs, lobsters, clams, snails, starfish, and other similar shellfish, shells, crustaceans, and mollusks"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.23",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031923.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized octopus, squids, jellyfish, crabs, lobsters, clams, snails, starfish, and other similar shellfish, shells, crustaceans, and mollusks",
+                "id": "23"
+              },
+              {
+                "equivalence": ["Stylized small fish, such as common fish and seahorses"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031924_v1.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized small fish, such as common fish and seahorses",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Fish (common fish or not categorized elsewhere)",
+                  "Angelfish",
+                  "Bass fish",
+                  "Catfish",
+                  "Clown fish",
+                  "Goldfish",
+                  "Tuna",
+                  "Salmon",
+                  "Eels",
+                  "Piranhas"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.25",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031925.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Fish being common fish or not categorized elsewhere, including bass, catfish, eels, piranhas, angelfish, clown fish, and the like",
+                "id": "25"
+              },
+              {
+                "equivalence": [
+                  "Costumed fish and other marine animals and those with human attributes",
+                  "Costumed sea mammals",
+                  "Costumed seals"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.19.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/031926.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed fish and other marine animals and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Amphibians and reptiles, including frogs, snakes, lizards, and turtles",
+            "id": "21",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032101.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Staff and serpent(s) symbols like Rod of Asclepius medical symbol and caduceus",
+                "id": "01",
+                "equivalence": [
+                  "Caduceus",
+                  "Rod of Asclepius",
+                  "Serpent and staff",
+                  "Staff and serpent(s) symbols like Rod of Asclepius medical symbol and caduceus",
+                  "Staff of Hermes"
+                ]
+              },
+              {
+                "equivalence": [
+                  "Snakes",
+                  "Rattlesnakes",
+                  "Serpents",
+                  "Anacondas",
+                  "Viper",
+                  "Cobras",
+                  "Boa constrictors"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032102.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Snakes",
+                "id": "02"
+              },
+              {
+                "equivalence": ["Alligators", "Caimans", "Gharials", "Crocodiles"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032105.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Alligators, crocodiles, and the like",
+                "id": "05"
+              },
+              {
+                "equivalence": [
+                  "Lizards",
+                  "Chameleons",
+                  "Geckos",
+                  "Gila monsters",
+                  "Iguanas",
+                  "Komodo dragons",
+                  "Reptiles not categorized elsewhere",
+                  "Salamanders",
+                  "Newts"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.06",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032106.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Lizards, salamanders, chameleons, iguanas, and other reptiles not categorized elsewhere",
+                "id": "06"
+              },
+              {
+                "equivalence": ["Turtles", "Terrapins", "Tortoises"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032107.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Turtles, tortoises",
+                "id": "07"
+              },
+              {
+                "equivalence": ["Frogs", "Bullfrogs", "Toads"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.08",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032108.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Frogs, toads",
+                "id": "08"
+              },
+              {
+                "equivalence": [
+                  "Stylized amphibians and reptiles, including frogs, snakes, lizards, and turtles"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032124.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized amphibians and reptiles, including frogs, snakes, lizards, and turtles",
+                "id": "24"
+              },
+              {
+                "equivalence": [
+                  "Costumed amphibians and reptiles, including frogs, snakes, lizards, and turtles, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: Cross-code with basic code(s) for associated animals of these types."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.21.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032126.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed amphibians and reptiles, including frogs, snakes, lizards, and turtles, and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Insects, spiders, micro-organisms",
+            "id": "23",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032301.jpg",
+                        "alt": "Sample drawings for design code 03.23.01",
+                        "description": null
+                      }
+                    ],
+                    "excluding": [],
+                    "description": null
+                  }
+                ],
+                "name": "Butterflies; Moths",
+                "id": "01",
+                "equivalence": ["Butterflies", "Butterflies; Moths", "Moths"]
+              },
+              {
+                "equivalence": [
+                  "Worms",
+                  "Grubs",
+                  "Caterpillars",
+                  "Centipedes",
+                  "Millipedes",
+                  "Cocoons",
+                  "Larvae",
+                  "Polliwogs",
+                  "Tadpoles",
+                  "Slugs"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032302.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Worms, slugs, caterpillars, larvae, centipedes and cocoons",
+                "id": "02"
+              },
+              {
+                "equivalence": ["Scorpions"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.05",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032305.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Scorpions",
+                "id": "05"
+              },
+              {
+                "equivalence": ["Bees", "Bumblebees", "Hornets", "Wasps", "Yellowjackets"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.06",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032306.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Bees, wasps, hornets",
+                "id": "06"
+              },
+              {
+                "equivalence": ["Beehives", "Honeycombs"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.07",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032307.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Beehives, honeycombs",
+                "id": "07"
+              },
+              {
+                "equivalence": ["Dragonflies"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.08",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032308.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Dragonflies",
+                "id": "08"
+              },
+              {
+                "equivalence": [
+                  "Flies",
+                  "Fly",
+                  "Fleas",
+                  "Gnats",
+                  "Housefly",
+                  "Louse",
+                  "Lice",
+                  "Mites",
+                  "Ticks",
+                  "Bedbugs",
+                  "Bed bugs",
+                  "Mosquitoes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.09",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032309.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Flies, mosquitos, ticks, fleas and mites",
+                "id": "09"
+              },
+              {
+                "equivalence": ["Cicadas", "Crickets", "Grasshoppers", "Locusts", "Praying mantis"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.10",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032310.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Grasshoppers, praying mantis, crickets, locusts, cicadas",
+                "id": "10"
+              },
+              {
+                "equivalence": ["Ants"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.11",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032311.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Ants",
+                "id": "11"
+              },
+              {
+                "equivalence": ["Spider webs", "Spiders", "Tarantulas"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.12",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032312.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Spiders and spiderwebs",
+                "id": "12"
+              },
+              {
+                "equivalence": [
+                  "Beetles",
+                  "Fire flies",
+                  "Fireflies",
+                  "Ladybugs",
+                  "Lightning bugs",
+                  "Roaches",
+                  "Cockroaches",
+                  "Stink bugs",
+                  "Termites",
+                  "Water bugs"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.14",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032314_v2.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Beetles, ladybugs, waterbugs, roaches, termites, fireflies (lightning bugs)",
+                "id": "14"
+              },
+              {
+                "equivalence": [
+                  "Amoebas",
+                  "Bacteria",
+                  "Coronavirus",
+                  "Cells of microscopic size, including sperm cells, skin cells, blood cells, platelets",
+                  "Viruses",
+                  "Sperm cells",
+                  "Micro-organisms",
+                  "Germs"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.15",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032315_v2.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Microorganisms and cells of microscopic size (e.g., amoebas, bacteria, sperm, viruses, etc.)",
+                "id": "15"
+              },
+              {
+                "equivalence": [
+                  "Parts of insects, including antennae, wings, legs, etc., including affixed to words or other designs, not representing the entire insect",
+                  "Stingers",
+                  "Antennae",
+                  "Insect antennae, wings, legs, pincers, mandibles, stingers, and other parts standing alone or affixed to words or other designs"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.21",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032321.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Parts of insects not representing the entire insect, including affixed to words or other designs",
+                "id": "21"
+              },
+              {
+                "equivalence": ["Stylized insects, spiders, and micro-organisms"],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.A: If possible, cross-code with basic code(s) for associated animals of the particular type."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.24",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032324.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Stylized insects, spiders and micro-organisms",
+                "id": "24"
+              },
+              {
+                "equivalence": ["Other insects"],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.25",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032325.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Other insects",
+                "id": "25"
+              },
+              {
+                "equivalence": [
+                  "Costumed insects, spiders, and micro-organisms, and those with human attributes"
+                ],
+                "guideline": [
+                  {
+                    "reference": [
+                      "13.B: If possible, cross-code with basic code(s) for associated animals of the particular type, as well as the stylized code if appropriate."
+                    ],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.23.26",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032326.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Costumed insects, spiders, and micro-organisms, and those with human attributes",
+                "id": "26"
+              }
+            ]
+          },
+          {
+            "guideline": [],
+            "name": "Prehistoric animals",
+            "id": "25",
+            "subdivision": [
+              {
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.25.01",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032501.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Dinosaurs and prehistoric animals without wings",
+                "id": "01",
+                "equivalence": [
+                  "Brontosaurus",
+                  "Dinosaurs and prehistoric animals without wings",
+                  "Dinosaurs without wings",
+                  "Prehistoric animals (excluding flying animals)",
+                  "Stegosaurus",
+                  "Triceratops",
+                  "Tyrannosaurus",
+                  "Velociraptor"
+                ]
+              },
+              {
+                "equivalence": [
+                  "Dinosaurs with wings",
+                  "Archaeopteryx",
+                  "Flying dinosaurs",
+                  "Pterosaurs",
+                  "Pterodactyls",
+                  "Pteranodon"
+                ],
+                "guideline": [
+                  {
+                    "reference": [],
+                    "note": null,
+                    "image": [
+                      {
+                        "alt": "Sample drawings for design code 03.25.02",
+                        "src": "http://xsearch.uspto.gov/tmdb/dscm/032502.jpg",
+                        "description": null
+                      }
+                    ],
+                    "description": null,
+                    "excluding": []
+                  }
+                ],
+                "name": "Flying dinosaurs and other flying prehistoric animals",
+                "id": "02"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "highlight": {},
+  "dsc": {
+    "<em>03.09</em>.02": [
+      "Aardvarks",
+      "Anteaters",
+      "Badgers",
+      "Beavers",
+      "Chipmunks",
+      "Ferrets",
+      "Gophers",
+      "Groundhogs",
+      "Meerkats",
+      "Minks",
+      "Mongoose",
+      "Opossums",
+      "Otters",
+      "Platypus",
+      "Possums",
+      "Prairie dogs",
+      "Raccoons",
+      "Red pandas",
+      "Sables",
+      "Skunks",
+      "Sloths",
+      "Small mammals and rodents other than cats, dogs, rabbits, mice, and those with spines or armor",
+      "Small mammals other than rabbits, mice, and those with spines or armor. Includes squirrels, beavers, gophers, opossums, weasels, and so on.",
+      "Squirrels",
+      "Weasels",
+      "Wolverines",
+      "Woodchucks"
+    ],
+    "<em>03.09</em>.07": [
+      "Armadillos",
+      "Hedgehogs",
+      "Mammals with exterior armor, spines, or quills",
+      "Mammals with exteriors of armor, spines, or quills, such as armadillos and porcupines",
+      "Pangolins",
+      "Porcupines"
+    ],
+    "<em>03.09</em>.01": ["Bunnies", "Hares", "Rabbits", "Rabbits, hares"],
+    "<em>03.09</em>.06": [
+      "Chinchillas",
+      "Gerbils",
+      "Guinea pigs",
+      "Hamsters",
+      "Mice and related small rodents",
+      "Moles",
+      "Mouse",
+      "Rats",
+      "Rats, mice, moles, gerbils, guinea pigs and the like"
+    ],
+    "<em>03.09</em>.26": [
+      "Costumed rodents and other small mammals, other than cats and dogs, and those with human attributes"
+    ],
+    "<em>03.09</em>.09": ["Joeys", "Kangaroos", "Kangaroos and wallabies", "Wallabies"],
+    "<em>03.09</em>": "Rodents, kangaroos, and other small mammals, not including cats and dogs",
+    "<em>03.09</em>.24": ["Stylized rodents and other small mammals other than cats and dogs"]
+  }
+}
