@@ -69,6 +69,7 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   logo-vision.ts/.server    Reads an uploaded logo. Words only, never codes.
   logo-search.server.ts     The upload funnel, when the index is unavailable.
   live-candidates.ts        Merges patent + trademark owners onto one entity.
+  brand-strength.ts/.server A model's score for a portfolio. The one judgement.
   source-status.ts          Server functions. Returns booleans, never a credential.
   __fixtures__/             Responses captured off the live APIs, used by tests.
 
@@ -549,6 +550,42 @@ order and the schema dialects; `vision.server.ts` makes the requests.
   request context, and that context includes a user's image; only the message
   is ever printed.
 
+### Portfolio assessment
+
+`brand-strength.ts` is pure — the digest, the schema, the prompt, the bands;
+`brand-strength.server.ts` makes the one metered call, through `askVision` with
+no image so there is a single place a vendor is ever asked anything.
+
+**IT IS THE ONLY JUDGEMENT IN prop, and everything about how it is built and
+shown follows from that.** Ownership clarity, data completeness and source
+confidence are functions of the record set: a reader can recompute them by hand
+from the page. This one is a model forming a view, and no presentation makes
+those the same kind of number.
+
+- **The model is given the RECORDS and never the name.** `buildDigest` omits the
+  entity and the owners on purpose. Handed "Nike" a model returns a number about
+  Nike — its own prior, traceable to nothing on the page. Handed a portfolio it
+  returns a number about the portfolio. Same rule as the logo prompt forbidding
+  brand names, and the same reason: a model that recognises the subject stops
+  reading the evidence.
+- **Every factor must cite what it read**, and a factor with no `finding` is
+  DROPPED rather than shown bare. A score with no visible reasoning is a vibe
+  with a number attached.
+- **`limits` is never empty.** `FALLBACK_LIMIT` fills it when a model returns
+  none, because the caveat is what keeps a partial-coverage judgement from
+  reading as a complete one.
+- **The band is derived from the score here, not taken from the model.** A model
+  answering 82 with "developing" would otherwise put a contradiction on screen.
+- **No answer beats a default answer.** A missing or unparseable score returns
+  nothing; a neutral 50 would be a judgement prop never made, sitting on screen
+  looking exactly like one it did.
+- **Asked for, never automatic.** It sits last on the overview, after the
+  coverage notes that say what the records are and are not — never among the
+  counts, where it would read as another one. It also spends a metered call.
+
+Valuation, legal risk and registrability remain out of scope, and the prompt
+forbids all three by name.
+
 ### The design index
 
 `prop_design_index` in Supabase: one row per mark, codes in a `text[]` with a
@@ -784,11 +821,21 @@ coverage or by stating the gap — never by shipping records nobody filed.
 
 USPTO account login · browser automation or extensions · automated form filing ·
 automated signatures · payment collection or card handling · Mercury Agent Cards ·
-automatic submission · an attorney marketplace · subjective portfolio-strength,
-monetary-valuation, legal-risk or registrability scores.
+automatic submission · an attorney marketplace · **monetary-valuation,
+legal-risk or registrability scores**.
 
-Only data completeness, ownership clarity and source confidence are acceptable
-scores, and only because their calculation is stated on screen.
+Those three stay out for the same reason they always did: each turns on evidence
+prop does not hold, and each is a conclusion someone could be harmed by relying
+on. No amount of caveat makes "this mark is registrable" safe to compute here.
+
+**Portfolio strength is now IN, and it is the one exception — see § Portfolio
+assessment.** It was on this list; it was taken off deliberately rather than
+drifting off. The line it must not cross is unchanged: it describes the
+RECORDED portfolio, never the business, its value or its legal position.
+
+Data completeness, ownership clarity and source confidence remain the scores a
+reader can recompute by hand from what is on screen. The portfolio assessment
+cannot be, which is exactly why it is presented differently.
 
 ## Language
 

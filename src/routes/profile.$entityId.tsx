@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
 import { AssetCollection } from "@/components/prop/AssetCollection";
+import { BrandStrengthPanel } from "@/components/prop/BrandStrength";
 import {
   ActivityPanel,
   ConflictsPanel,
@@ -339,6 +340,14 @@ function ProfilePage() {
           <TrendPanel profile={profile} />
           <ActivityPanel profile={profile} />
           <CoveragePanel profile={profile} />
+          {/*
+            LAST among the panels, and deliberately after the coverage notes.
+            It is the only figure on this page a reader cannot recompute from
+            the records, so it comes after everything that says what the records
+            are and are not — never above them, where it would read as another
+            count.
+          */}
+          <BrandStrengthPanel profile={profile} />
           <SourcesPanel profile={profile} />
           <div className="print-hidden flex justify-center sm:justify-start">
             <Button variant="outline" size="sm" onClick={() => patch({ tab: "assets" })}>

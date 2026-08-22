@@ -13,6 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
+import type { PortfolioDigest, StrengthOutcome } from "./brand-strength";
 import { PROVIDER_LABEL } from "./vision";
 
 /**
@@ -364,6 +365,32 @@ export const searchSimilarMarks = createServerFn({ method: "GET" })
     } catch (error) {
       console.error("similar mark search failed", error);
       return [];
+    }
+  });
+
+/* ---------- portfolio assessment ---------- */
+
+/**
+ * A model's reading of a portfolio, scored 0–100.
+ *
+ * ON DEMAND ONLY, never with the profile. It spends a metered call, and unlike
+ * every other figure on a profile page it is a JUDGEMENT rather than a count —
+ * so a reader asks for it rather than finding it already there among numbers
+ * they can check by hand.
+ *
+ * The digest is built client-side from the profile already on screen and
+ * carries no entity name. See `brand-strength.ts`: a model handed the name
+ * scores the brand it remembers instead of the records it was given.
+ */
+export const assessBrandStrength = createServerFn({ method: "POST" })
+  .inputValidator((digest: PortfolioDigest) => digest)
+  .handler(async ({ data: digest }): Promise<StrengthOutcome> => {
+    try {
+      const { assessPortfolio } = await import("./brand-strength.server");
+      return await assessPortfolio(digest);
+    } catch (error) {
+      console.error("brand strength assessment failed", error);
+      return { attempts: [] };
     }
   });
 
