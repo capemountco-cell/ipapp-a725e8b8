@@ -5,8 +5,11 @@ import {
   MAX_IMAGE_BYTES,
   READING_PROMPT,
   READING_SCHEMA,
+  describeUnreadable,
   isAcceptedImageType,
+  isReadingResult,
   normalizeReading,
+  type LogoUnreadable,
 } from "./logo-vision";
 
 describe("the reading contract", () => {
@@ -113,5 +116,69 @@ describe("upload limits", () => {
     // A 5MB file is roughly 6.7MB encoded and would be rejected in transit,
     // after prop had already accepted it from the user.
     expect(MAX_IMAGE_BYTES).toBeLessThan(5_000_000 * 0.75);
+  });
+});
+
+describe("saying why an image could not be read", () => {
+  const failure = (over: Partial<LogoUnreadable> = {}): LogoUnreadable => ({
+    unreadable: "vendor-failed",
+    attempts: [],
+    ...over,
+  });
+
+  it("tells the two refusals that spend NOTHING apart from a vendor failure", () => {
+    /*
+     * The distinction that decides who can act. A file prop will not accept and
+     * one over the size cap are refused before anything is transmitted, and are
+     * the reader's to fix. A vendor refusing is the operator's, and nothing the
+     * reader does to their picture will help.
+     */
+    const unsupported = describeUnreadable(failure({ unreadable: "unsupported-type" }));
+    const large = describeUnreadable(failure({ unreadable: "too-large" }));
+
+    expect(unsupported).toMatch(/nothing was sent and nothing was spent/);
+    expect(large).toMatch(/nothing was sent and nothing was spent/);
+    expect(describeUnreadable(failure({ attempts: ["OpenAI answered 401"] }))).not.toMatch(
+      /nothing was sent/,
+    );
+  });
+
+  it("names a deployment with no provider as a configuration gap", () => {
+    // Previously indistinguishable from a vendor outage, which sent four
+    // rounds of investigation at the wrong layer.
+    const message = describeUnreadable(failure({ unreadable: "no-vendor" }));
+
+    expect(message).toMatch(/no vision provider configured/i);
+    expect(message).toMatch(/not a finding about the mark/);
+  });
+
+  it("repeats what each vendor said, in order", () => {
+    const message = describeUnreadable(
+      failure({ attempts: ["OpenAI answered 401", "Google answered 403"] }),
+    );
+
+    expect(message).toContain("OpenAI answered 401");
+    expect(message).toContain("Google answered 403");
+    expect(message.indexOf("OpenAI")).toBeLessThan(message.indexOf("Google"));
+  });
+
+  it("still refuses to imply a finding about the mark", () => {
+    // Every branch. A failed retrieval is never evidence about the logo.
+    for (const reason of [
+      "unsupported-type",
+      "too-large",
+      "no-vendor",
+      "vendor-failed",
+      "error",
+    ] as const) {
+      const message = describeUnreadable(failure({ unreadable: reason, attempts: ["X failed"] }));
+      expect(message).not.toMatch(/nothing (similar|like)/i);
+      expect(message.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("reads a success as a success and a failure as a failure", () => {
+    expect(isReadingResult({ reading: {} as never, elements: [], codes: [] })).toBe(true);
+    expect(isReadingResult(failure())).toBe(false);
   });
 });

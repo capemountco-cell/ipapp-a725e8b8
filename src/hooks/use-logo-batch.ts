@@ -37,6 +37,7 @@ import { claimSearch, recordComparisons, type AllowanceState } from "@/services/
 import { findByDesignCodes, type IndexCoverage } from "@/services/account/design-index";
 import { markDrawingUrl, parseDesignCodes, sharedDesign } from "@/services/live/design-codes";
 import type { LogoReadingResult, VisualVerdictResult } from "@/services/live/logo-vision";
+import { describeUnreadable, isReadingResult } from "@/services/live/logo-vision";
 import { compareLogo, readLogo } from "@/services/live/source-status";
 
 /**
@@ -180,18 +181,17 @@ export function useLogoBatch() {
           patch(index, { state: "reading" });
 
           try {
-            const reading = await readLogo({
+            const outcome = await readLogo({
               data: { data: image.data, mediaType: image.mediaType },
             });
 
-            if (!reading) {
-              patch(index, {
-                state: "failed",
-                message:
-                  "prop could not read this image. That is a limit of the retrieval, not a finding about the mark.",
-              });
+            if (!isReadingResult(outcome)) {
+              // The screen names the cause rather than blaming the picture —
+              // see `describeUnreadable`.
+              patch(index, { state: "failed", message: describeUnreadable(outcome) });
               continue;
             }
+            const reading = outcome;
 
             if (!reading.reading.isFigurative || reading.codes.length === 0) {
               patch(index, {

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { READING_SCHEMA } from "./logo-vision";
 import {
+  DEFAULT_VISION_MODEL,
   DEFAULT_VISION_ORDER,
   describeRecipients,
+  openAiModelFields,
   parseVisionOrder,
   toGeminiSchema,
   toOpenAiStrictSchema,
@@ -150,5 +152,38 @@ describe("toOpenAiStrictSchema", () => {
     const item = ((out["properties"] as Json)["elements"] as Json)["items"] as Json;
     const confidence = (item["properties"] as Json)["confidence"] as Json;
     expect(confidence["enum"]).toEqual(["certain", "likely", "possible"]);
+  });
+});
+
+describe("openAiModelFields", () => {
+  it("caps reasoning on the default model, which is a reasoning model", () => {
+    /*
+     * THE FAILURE THIS PREVENTS looks exactly like success: on a GPT-5 model
+     * `max_completion_tokens` bounds the reasoning as well as the answer, and
+     * the reasoning runs first — so a request can return 200, be billed, and
+     * carry no content at all. Downstream that was indistinguishable from
+     * "the model looked at the logo and saw nothing".
+     */
+    expect(openAiModelFields(DEFAULT_VISION_MODEL.openai)).toEqual({
+      reasoning_effort: "minimal",
+    });
+  });
+
+  it("sends NOTHING for a model that does not take the parameter", () => {
+    /*
+     * A deployment can pin another model through PROP_VISION_MODEL_OPENAI, and
+     * an unrecognised field is a 400 from this API rather than an ignored one.
+     * Sending it unconditionally would switch the logo search off for exactly
+     * the deployments that overrode the default.
+     */
+    for (const model of ["gpt-4o-mini", "gpt-4.1", "o4-mini", "chatgpt-4o-latest"]) {
+      expect(openAiModelFields(model)).toEqual({});
+    }
+  });
+
+  it("recognises the family, not one model id", () => {
+    for (const model of ["gpt-5", "gpt-5-mini", "gpt-5-nano", "GPT-5-Nano"]) {
+      expect(openAiModelFields(model)["reasoning_effort"]).toBe("minimal");
+    }
   });
 });
