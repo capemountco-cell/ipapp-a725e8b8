@@ -222,6 +222,48 @@ export function visionHeaders(provider: VisionProvider): Record<string, string> 
  */
 export const anthropicKey = (): string | undefined => visionKey("anthropic");
 
+/* ---------- Supabase, for a host that has no build-time env ---------- */
+
+export interface SupabasePublicConfig {
+  url: string;
+  publishableKey: string;
+}
+
+/**
+ * The PUBLIC Supabase pair, read from the server's environment.
+ *
+ * THIS IS THE ONE THING THIS MODULE DELIBERATELY HANDS TO THE BROWSER, and the
+ * exception needs stating because the rest of the file exists to prevent
+ * exactly that. Neither value is a secret. The URL is an address, and the
+ * publishable key identifies the project while granting nothing on its own —
+ * every table it reaches is gated by row level security. They are already meant
+ * to be inlined into the client bundle by Vite, so serving them is the same two
+ * values arriving in the same place by a different route. The SERVICE-ROLE key
+ * is a different object entirely and must never be returned from here.
+ *
+ * WHY A ROUTE AROUND VITE IS NEEDED AT ALL. `VITE_` variables are substituted
+ * into the bundle at BUILD time. A host that supplies configuration as runtime
+ * secrets — which is how this deployment supplies every other credential —
+ * therefore cannot populate them: the build never sees the value, so it
+ * substitutes an empty string and the app silently decides it has no database.
+ * Verified against the deployed bundle: all twenty chunks carried the Supabase
+ * SDK and no project URL anywhere.
+ *
+ * Every spelling is read. Supabase renamed the anon key to the publishable key,
+ * hosts inject one or the other, and a value set under a name prop does not
+ * read looks exactly like no value at all.
+ */
+export function supabasePublicConfig(): SupabasePublicConfig | undefined {
+  const url = env("SUPABASE_URL") ?? env("VITE_SUPABASE_URL");
+  const publishableKey =
+    env("SUPABASE_PUBLISHABLE_KEY") ??
+    env("SUPABASE_ANON_KEY") ??
+    env("VITE_SUPABASE_PUBLISHABLE_KEY") ??
+    env("VITE_SUPABASE_ANON_KEY");
+
+  return url && publishableKey ? { url, publishableKey } : undefined;
+}
+
 export const anthropicBaseUrl = (): string =>
   env("ANTHROPIC_BASE_URL") ?? "https://api.anthropic.com";
 

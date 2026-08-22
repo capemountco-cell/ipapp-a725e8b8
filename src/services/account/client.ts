@@ -60,12 +60,17 @@ export const isAccountsConfigured = (): boolean => url.length > 0 && publishable
 
 let cached: SupabaseClient | undefined;
 
-export function getClient(): SupabaseClient | undefined {
-  // Server-side rendering has no storage to persist a session into, and the
-  // account layer is browser-only by design.
-  if (typeof window === "undefined") return undefined;
-  if (!isAccountsConfigured()) return undefined;
-  cached ??= createClient(url, publishableKey, {
+/**
+ * The config the SERVER supplied, once asked for. See `ensureClient`.
+ *
+ * `null` means asked and answered "nothing configured" — distinct from
+ * `undefined`, which means not asked yet. Without that distinction an
+ * unconfigured deployment would re-ask on every single call.
+ */
+let runtimeConfig: { url: string; publishableKey: string } | null | undefined;
+
+const build = (address: string, key: string): SupabaseClient => {
+  cached ??= createClient(address, key, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
@@ -75,4 +80,54 @@ export function getClient(): SupabaseClient | undefined {
     },
   });
   return cached;
+};
+
+/**
+ * The client, asking the server for configuration when the build had none.
+ *
+ * WHY THIS EXISTS. `VITE_` values are substituted into the bundle at BUILD
+ * time. A host that supplies configuration as runtime secrets — which is how
+ * this deployment supplies every other credential — cannot populate them, so
+ * the build substitutes empty strings and the app silently concludes it has no
+ * database. That shipped: every Supabase-backed feature switched itself off,
+ * and the logo search reported it as an allowance it could not check.
+ *
+ * The build-time values still win when present, because they cost nothing and
+ * are correct for an ordinary Vite deployment. The server is asked only when
+ * they are absent, once per session, and a "nothing configured" answer is
+ * remembered so an unconfigured deployment does not ask again.
+ *
+ * Async because a network call cannot be anything else. Every caller that
+ * actually needs the database — the logo allowance and the design index — is
+ * already async; `getClient` stays synchronous for the dormant account layer.
+ */
+export async function ensureClient(): Promise<SupabaseClient | undefined> {
+  if (typeof window === "undefined") return undefined;
+  if (cached) return cached;
+  if (isAccountsConfigured()) return build(url, publishableKey);
+
+  if (runtimeConfig === undefined) {
+    try {
+      const { getSupabasePublicConfig } = await import("@/services/live/source-status");
+      runtimeConfig = await getSupabasePublicConfig();
+    } catch (error) {
+      console.error("supabase runtime config lookup failed", error);
+      // Left undefined rather than null: a transport failure is not an answer,
+      // and the next call should be free to ask again.
+      return undefined;
+    }
+  }
+
+  return runtimeConfig ? build(runtimeConfig.url, runtimeConfig.publishableKey) : undefined;
+}
+
+export function getClient(): SupabaseClient | undefined {
+  // Server-side rendering has no storage to persist a session into, and the
+  // account layer is browser-only by design.
+  if (typeof window === "undefined") return undefined;
+  // Whatever a previous `ensureClient` already built counts here too: once the
+  // server has supplied configuration, the synchronous callers can use it.
+  if (cached) return cached;
+  if (!isAccountsConfigured()) return undefined;
+  return build(url, publishableKey);
 }

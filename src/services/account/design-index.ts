@@ -18,7 +18,7 @@
  * anon and authenticated alike, so a visitor can check a logo before deciding
  * whether prop is worth an account.
  */
-import { getClient, isAccountsConfigured } from "./client";
+import { ensureClient, isAccountsConfigured } from "./client";
 
 /** One indexed mark. Register facts only. */
 export interface IndexedMark {
@@ -95,7 +95,7 @@ export async function findByDesignCodes(
   codes: readonly string[],
   options: { classes?: readonly string[]; limit?: number } = {},
 ): Promise<IndexSearchResult> {
-  const client = getClient();
+  const client = await ensureClient();
   const wanted = [...new Set(codes.map(undot).filter((code) => code.length === 6))];
   if (!client || wanted.length === 0) return EMPTY;
 
@@ -130,7 +130,7 @@ export async function findByDesignCodes(
  * longer matches the rows the same query just returned.
  */
 export async function readCoverage(classes: readonly string[] = []): Promise<IndexCoverage> {
-  const client = getClient();
+  const client = await ensureClient();
   const empty: IndexCoverage = {
     marks: 0,
     classified: 0,
