@@ -399,14 +399,33 @@ re-unlocking on the same device. No email is collected, shown or sent.
 
 ### Setting it up
 
-1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Both are public
-   by design — see the note in `.env.example` for why they alone may carry the
-   `VITE_` prefix, and why the service-role key never may.
+1. Set the project URL and publishable key. Both are public by design — see the
+   note in `.env.example` for why they alone may carry a `VITE_` prefix, and why
+   the service-role key never may.
+   - **On a host that supplies configuration as runtime secrets** — Lovable,
+     and most platforms with a Secrets panel — set **`PROP_SUPABASE_URL`** and
+     **`PROP_SUPABASE_PUBLISHABLE_KEY`**. `VITE_` values are substituted into
+     the bundle at **build** time, so a runtime secret can never reach one: the
+     build sees nothing, substitutes empty strings, and the app concludes it has
+     no database. The server hands this pair to the browser instead.
+     The `PROP_` prefix is not decoration — Lovable reserves `SUPABASE_` and
+     refuses a secret under it.
+   - **Building locally or on a host with build-time env**, `VITE_SUPABASE_URL`
+     and `VITE_SUPABASE_PUBLISHABLE_KEY` still work and take precedence.
 2. Run `supabase/migrations/0001_prop_saved_profiles.sql` against the project.
 3. **Turn off Authentication → Email → "Confirm email".** Required, not
    optional: with it on, Supabase mails a confirmation link to an address that
    can never receive one, so no account can ever be completed. `signUp` detects
    the state and says so rather than appearing to succeed.
+
+To check what a **deployed** instance actually received, run
+`bun run build && bun run scripts/check-deployment.ts https://your-host`. It
+asks the live server which sources it can reach and prints one line each. A
+missing server secret is otherwise invisible from outside: the build succeeds,
+every page serves, and the feature that needed it reports itself unavailable —
+which reads as a bug in the feature rather than a gap in the deployment. On
+Lovable, note that a secret added after the last publish reaches the preview
+immediately and the published app only on the next publish.
 
 The migration grants table privileges as well as defining RLS policies, and both
 are load-bearing. RLS decides which rows a role may touch; it does not grant the
