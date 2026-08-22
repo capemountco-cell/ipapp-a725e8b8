@@ -112,8 +112,25 @@ describe("UNCONFIGURED_STATUS", () => {
    * screen claim a source was available before anything had been checked.
    */
   it("reports every source as unavailable, including logo vision", () => {
-    const { notes, ...flags } = UNCONFIGURED_STATUS;
+    const { notes, visionProviders, ...flags } = UNCONFIGURED_STATUS;
     expect(notes.length).toBeGreaterThan(0);
     expect(Object.values(flags).every((flag) => flag === false)).toBe(true);
+    /*
+     * And names nobody. This list is what the consent step prints, so a
+     * placeholder carrying a vendor would tell a reader their image goes to a
+     * company before prop has established that it does.
+     */
+    expect(visionProviders).toEqual([]);
+  });
+
+  it("has no field that could read as available", () => {
+    // A guard for the NEXT field added here: the placeholder stands in while
+    // the real check is in flight, so anything truthy on it is a claim prop has
+    // not verified.
+    for (const [name, value] of Object.entries(UNCONFIGURED_STATUS)) {
+      if (name === "notes") continue;
+      const empty = Array.isArray(value) ? value.length === 0 : value === false;
+      expect(empty, `${name} must not read as available`).toBe(true);
+    }
   });
 });

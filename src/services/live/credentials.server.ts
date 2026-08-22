@@ -11,6 +11,7 @@
  * reaches the client bundle is readable by every visitor. Nothing in this file
  * may be imported from a component.
  */
+import { DEFAULT_VISION_MODEL, parseVisionOrder, type VisionProvider } from "./vision";
 
 /** Reads an env var from whichever runtime this is executing under. */
 function env(name: string): string | undefined {
@@ -67,7 +68,14 @@ export function capabilities(): SourceCapabilities {
     entityResolution: !!env("DATAFORSEO_LOGIN") && !!env("DATAFORSEO_PASSWORD"),
     trademarkIndex: true,
     trademarkIndexKeyed: !!env("MARKBASE_API_KEY"),
-    logoVision: !!env("ANTHROPIC_API_KEY"),
+    /*
+     * Asked of the vendor chain rather than tested against one key name here.
+     * Two copies of "which key means vision is on" would drift the moment a
+     * vendor is added, and the failure is invisible: the screen would report
+     * the logo search as unconfigured while it worked, or offer it while it
+     * could not run.
+     */
+    logoVision: visionConfigured(),
   };
 }
 
@@ -145,36 +153,97 @@ export const markbaseBaseUrl = (): string => env("MARKBASE_BASE_URL") ?? "https:
 /* ---------- vision ---------- */
 
 /**
- * Anthropic, for reading an uploaded logo.
+ * The vision vendors, for reading an uploaded logo.
  *
- * UNLIKE EVERY OTHER CREDENTIAL HERE, this one is spent on something the user
+ * UNLIKE EVERY OTHER CREDENTIAL HERE, these are spent on something the user
  * supplied rather than on retrieving a public record. An uploaded logo may be
  * an unreleased brand, so the flow that uses this asks for consent first and
  * says where the image goes. A configured key is capability, never permission.
  *
- * `x-api-key` is the header Anthropic validates, and `anthropic-version` is
- * required on every request — omitting it fails the call rather than defaulting.
+ * THE KEYS STAY IN THIS MODULE, like every other secret. `vision.server.ts`
+ * makes the requests but never reads a key: it asks for assembled headers, the
+ * same shape `markbaseHeaders` returns. Two modules reading credentials is how
+ * a key ends up somewhere it should not be.
+ *
+ * Each vendor's key is accepted under the spellings people actually use. A key
+ * set under a name prop does not read looks exactly like no key at all — the
+ * logo search reports itself unconfigured and nobody can tell why.
  */
-export function anthropicHeaders(): Record<string, string> | undefined {
-  const key = env("ANTHROPIC_API_KEY");
-  return key
-    ? {
+function visionKey(provider: VisionProvider): string | undefined {
+  switch (provider) {
+    case "openai":
+      return env("OPENAI_API_KEY");
+    case "google":
+      return env("GEMINI_API_KEY") ?? env("GOOGLE_API_KEY") ?? env("GOOGLE_GENERATIVE_AI_API_KEY");
+    case "anthropic":
+      return env("ANTHROPIC_API_KEY");
+  }
+}
+
+/** Which vendors are configured, in the order they should be asked. */
+export function visionProviders(): VisionProvider[] {
+  return parseVisionOrder(env("PROP_VISION_ORDER")).filter((provider) => !!visionKey(provider));
+}
+
+const visionConfigured = (): boolean => visionProviders().length > 0;
+
+/**
+ * The auth headers for one vendor, or undefined when it has no key.
+ *
+ * Returns headers rather than the key, so no caller ever holds a secret value.
+ */
+export function visionHeaders(provider: VisionProvider): Record<string, string> | undefined {
+  const key = visionKey(provider);
+  if (!key) return undefined;
+
+  switch (provider) {
+    case "openai":
+      return { Authorization: `Bearer ${key}`, "content-type": "application/json" };
+    case "google":
+      // On a header, never in the query string: a URL is the part of a request
+      // most likely to reach a log or a proxy trace.
+      return { "x-goog-api-key": key, "content-type": "application/json" };
+    case "anthropic":
+      // `anthropic-version` is required on every request — omitting it fails
+      // the call rather than defaulting.
+      return {
         "x-api-key": key,
         "anthropic-version": "2023-06-01",
         "content-type": "application/json",
-      }
-    : undefined;
+      };
+  }
 }
+
+/**
+ * The Anthropic SDK still needs the raw key, being a client rather than a
+ * request. Kept beside the other vision credentials so there is one place to
+ * look, and used only by the Anthropic branch — which is not in the default
+ * chain.
+ */
+export const anthropicKey = (): string | undefined => visionKey("anthropic");
 
 export const anthropicBaseUrl = (): string =>
   env("ANTHROPIC_BASE_URL") ?? "https://api.anthropic.com";
 
+export const openAiBaseUrl = (): string => env("OPENAI_BASE_URL") ?? "https://api.openai.com";
+
+export const googleBaseUrl = (): string =>
+  env("GOOGLE_BASE_URL") ?? "https://generativelanguage.googleapis.com";
+
 /**
- * The model that reads logos. Overridable so a deployment can move without a
- * code change, but pinned by default: a silent model swap changes what prop
- * sees in a picture, and that is a product change, not a config one.
+ * The model each vendor is asked for.
+ *
+ * Overridable so a deployment can move without a code change, but pinned by
+ * default: a silent model swap changes what prop sees in a picture, and that is
+ * a product change, not a config one. `PROP_VISION_MODEL` is the older
+ * single-model spelling and still means Anthropic, which is what it named.
  */
-export const visionModel = (): string => env("PROP_VISION_MODEL") ?? "claude-opus-5";
+export function visionModel(provider: VisionProvider): string {
+  const override = env(`PROP_VISION_MODEL_${provider.toUpperCase()}`);
+  if (override) return override;
+  if (provider === "anthropic") return env("PROP_VISION_MODEL") ?? DEFAULT_VISION_MODEL[provider];
+  return DEFAULT_VISION_MODEL[provider];
+}
 
 /** DataForSEO origin. The sandbox returns fixed data and costs nothing. */
 export const dataForSeoBaseUrl = (): string =>

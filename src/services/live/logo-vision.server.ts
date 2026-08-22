@@ -1,27 +1,21 @@
 /**
- * Vision requests. Server-only: this module spends a credential.
+ * The two questions prop asks a vision model. Server-only: this spends a
+ * credential.
  *
- * TWO THINGS HERE DIFFER FROM EVERY OTHER ADAPTER IN prop.
+ * Both go through `vision.server.ts`, which owns the vendor chain, the schema
+ * dialects and the no-retry rule. This module owns the QUESTIONS — what is in
+ * this picture, and how alike are these two — and nothing about who answers
+ * them.
  *
- * 1. **It sends user content outward.** Every other live source retrieves a
- *    public record; this one transmits an image someone uploaded, which may be
- *    an unreleased brand. The caller asks for consent before reaching this
- *    module. A configured key is capability, never permission.
- *
- * 2. **It does not go through `http.server.ts`.** That module exists to retry
- *    transient failures and redact credentials, and the official SDK already
- *    does both — with the API's own typed errors, which a hand-rolled fetch
- *    cannot reproduce as the surface evolves. What carries over is the rule
- *    that matters: `maxRetries: 0`, because CLAUDE.md forbids retrying a
- *    metered POST and the SDK would otherwise retry twice by default, billing
- *    three times for one upload.
+ * A configured key is capability, never permission: the caller asks for consent
+ * before reaching this module, because an uploaded logo may be an unreleased
+ * brand and this is the only place in prop that transmits user content rather
+ * than retrieving a public record.
  */
-import Anthropic from "@anthropic-ai/sdk";
-
-import type { LogoReading } from "./logo-vision";
-import type { VisualVerdictResult } from "./logo-vision";
+import type { LogoReading, VisualVerdictResult } from "./logo-vision";
 import { READING_PROMPT, READING_SCHEMA, normalizeReading } from "./logo-vision";
 import type { AcceptedImageType } from "./logo-vision";
+import { askVision, fetchDrawing } from "./vision.server";
 
 /** An uploaded image, already validated by the caller. */
 export interface UploadedImage {
@@ -30,117 +24,57 @@ export interface UploadedImage {
   mediaType: AcceptedImageType;
 }
 
-async function client(): Promise<Anthropic | undefined> {
-  const { anthropicBaseUrl } = await import("./credentials.server");
-  const key = process.env["ANTHROPIC_API_KEY"]?.trim();
-  if (!key) return undefined;
-
-  return new Anthropic({
-    apiKey: key,
-    baseURL: anthropicBaseUrl(),
-    // Never retry: this is a metered POST and a retry bills again for work the
-    // first call may well have completed. One attempt, and a failure is
-    // reported as a failure.
-    maxRetries: 0,
-    timeout: 60_000,
-  });
-}
-
-const READING_TOOL: Anthropic.Tool = {
-  name: "record_reading",
-  description: "Record what is visibly drawn in the mark, in plain words only.",
-  input_schema: READING_SCHEMA as unknown as Anthropic.Tool["input_schema"],
-  // Guarantees the input validates against the schema rather than merely
-  // resembling it, so `normalizeReading` is a safety net and not the parser.
-  strict: true,
-};
+/** Re-exported so the server module's callers need only one import. */
+export type { VisualVerdictResult as VisualVerdict } from "./logo-vision";
 
 /**
  * Reads an uploaded logo into plain-English elements.
  *
- * Returns `undefined` when the model is unreachable or unconfigured — never a
- * partial or invented reading. A search that could not look at the image must
- * say so; producing an empty element list would read as "prop looked and saw
- * nothing", which is a finding prop did not make.
+ * Returns `undefined` when no vendor could answer — never a partial or invented
+ * reading. A search that could not look at the image must say so; producing an
+ * empty element list would read as "prop looked and saw nothing", which is a
+ * finding prop did not make.
  */
 export async function readLogo(
   image: UploadedImage,
   signal?: AbortSignal | undefined,
 ): Promise<LogoReading | undefined> {
-  const anthropic = await client();
-  if (!anthropic) return undefined;
+  const answer = await askVision(
+    {
+      images: [{ data: image.data, mediaType: image.mediaType }],
+      prompt: READING_PROMPT,
+      schema: READING_SCHEMA,
+      schemaName: "record_reading",
+      maxTokens: 2_000,
+    },
+    signal,
+  );
 
-  const { visionModel } = await import("./credentials.server");
-
-  try {
-    const response = await anthropic.messages.create(
-      {
-        model: visionModel(),
-        max_tokens: 2_000,
-        // A description of a picture, not a reasoning problem. Low effort keeps
-        // an upload cheap enough to be worth offering at all, and the schema is
-        // what holds the output's shape.
-        output_config: { effort: "low" },
-        tools: [READING_TOOL],
-        tool_choice: { type: "tool", name: READING_TOOL.name },
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "image",
-                source: { type: "base64", media_type: image.mediaType, data: image.data },
-              },
-              { type: "text", text: READING_PROMPT },
-            ],
-          },
-        ],
-      },
-      { signal: signal ?? null },
-    );
-
-    const call = response.content.find(
-      (block): block is Anthropic.ToolUseBlock => block.type === "tool_use",
-    );
-    return call ? normalizeReading(call.input) : undefined;
-  } catch (error) {
-    // Deliberately not rethrown with the request attached: an SDK error can
-    // carry request context, and that context here includes a user's image.
-    console.error("logo reading failed", error instanceof Error ? error.message : "unknown");
-    return undefined;
-  }
+  return answer ? normalizeReading(answer.value) : undefined;
 }
 
-/** Re-exported so the server module's callers need only one import. */
-export type { VisualVerdictResult as VisualVerdict } from "./logo-vision";
-
-const VERDICT_TOOL: Anthropic.Tool = {
-  name: "record_comparison",
-  description: "Record how alike two trademark drawings look.",
-  input_schema: {
-    type: "object",
-    additionalProperties: false,
-    required: ["sharedTraits", "differences", "resemblance"],
-    properties: {
-      sharedTraits: {
-        type: "array",
-        items: { type: "string" },
-        description: "Concrete things both marks show. Plain words, no brand names.",
-      },
-      differences: {
-        type: "array",
-        items: { type: "string" },
-        description: "Concrete things that plainly differ.",
-      },
-      resemblance: {
-        type: "number",
-        description:
-          "0 to 1, how alike the two drawings look overall. 1 means visually near-identical.",
-      },
+const VERDICT_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["sharedTraits", "differences", "resemblance"],
+  properties: {
+    sharedTraits: {
+      type: "array",
+      items: { type: "string" },
+      description: "Concrete things both marks show. Plain words, no brand names.",
     },
-  } as unknown as Anthropic.Tool["input_schema"],
-  strict: true,
-};
+    differences: {
+      type: "array",
+      items: { type: "string" },
+      description: "Concrete things that plainly differ.",
+    },
+    resemblance: {
+      type: "number",
+      description:
+        "0 to 1, how alike the two drawings look overall. 1 means visually near-identical.",
+    },
+  },
+} as const;
 
 const COMPARE_PROMPT = `Two trademark drawings are shown. The FIRST is a proposed mark; the SECOND is registered.
 
@@ -162,8 +96,10 @@ Score resemblance on appearance alone.`;
  * side and described is the step that separates a beaver resembling a beaver
  * from a beaver merely catalogued beside one.
  *
- * The registered drawing is passed by URL: TSDR serves it publicly, so the
- * image never has to be fetched, stored or re-uploaded by prop.
+ * The registered drawing is fetched here rather than handed over as a URL: not
+ * every vendor will retrieve a remote image, so passing a link would mean the
+ * fallback model was asked a different question from the first. TSDR serves
+ * these publicly, so no credential is involved.
  */
 export async function compareToMark(
   image: UploadedImage,
@@ -171,57 +107,35 @@ export async function compareToMark(
   drawingUrl: string,
   signal?: AbortSignal | undefined,
 ): Promise<VisualVerdictResult | undefined> {
-  const anthropic = await client();
-  if (!anthropic) return undefined;
+  const drawing = await fetchDrawing(drawingUrl, signal);
+  // No drawing, no comparison. Asking a model to compare one picture against
+  // nothing would return a number with no second subject behind it.
+  if (!drawing) return undefined;
 
-  const { visionModel } = await import("./credentials.server");
+  const answer = await askVision(
+    {
+      images: [{ data: image.data, mediaType: image.mediaType }, drawing],
+      prompt: COMPARE_PROMPT,
+      schema: VERDICT_SCHEMA,
+      schemaName: "record_comparison",
+      maxTokens: 1_500,
+    },
+    signal,
+  );
+  if (!answer) return undefined;
 
-  try {
-    const response = await anthropic.messages.create(
-      {
-        model: visionModel(),
-        max_tokens: 1_500,
-        output_config: { effort: "low" },
-        tools: [VERDICT_TOOL],
-        tool_choice: { type: "tool", name: VERDICT_TOOL.name },
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "image",
-                source: { type: "base64", media_type: image.mediaType, data: image.data },
-              },
-              { type: "image", source: { type: "url", url: drawingUrl } },
-              { type: "text", text: COMPARE_PROMPT },
-            ],
-          },
-        ],
-      },
-      { signal: signal ?? null },
-    );
+  const input = answer.value as Record<string, unknown>;
+  const strings = (value: unknown): string[] =>
+    (Array.isArray(value) ? value : [])
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
 
-    const call = response.content.find(
-      (block): block is Anthropic.ToolUseBlock => block.type === "tool_use",
-    );
-    if (!call) return undefined;
+  const raw = typeof input["resemblance"] === "number" ? input["resemblance"] : 0;
 
-    const input = call.input as Record<string, unknown>;
-    const strings = (value: unknown): string[] =>
-      (Array.isArray(value) ? value : [])
-        .map((item) => (typeof item === "string" ? item.trim() : ""))
-        .filter(Boolean);
-
-    const raw = typeof input["resemblance"] === "number" ? input["resemblance"] : 0;
-
-    return {
-      serialNumber,
-      sharedTraits: strings(input["sharedTraits"]),
-      differences: strings(input["differences"]),
-      resemblance: Math.min(1, Math.max(0, raw)),
-    };
-  } catch (error) {
-    console.error("mark comparison failed", error instanceof Error ? error.message : "unknown");
-    return undefined;
-  }
+  return {
+    serialNumber,
+    sharedTraits: strings(input["sharedTraits"]),
+    differences: strings(input["differences"]),
+    resemblance: Math.min(1, Math.max(0, raw)),
+  };
 }

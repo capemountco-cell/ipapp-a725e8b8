@@ -23,6 +23,7 @@ import { LogoResults } from "@/components/prop/LogoResults";
 import { compareDepth, useLogoBatch } from "@/hooks/use-logo-batch";
 import { useSourceStatus } from "@/hooks/use-ip-data";
 import type { FileIntent } from "@/services/file-intent";
+import { describeRecipients } from "@/services/live/vision";
 
 /** `035, 43` from the box to the `["035","043"]` the index stores. */
 function parseClassInput(value: string): string[] {
@@ -49,6 +50,7 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
    */
   const { data: sourceStatus, isPlaceholderData } = useSourceStatus();
   const visionOff = !isPlaceholderData && sourceStatus?.logoVision === false;
+  const recipients = describeRecipients(sourceStatus?.visionProviders ?? []);
 
   /*
    * A new drop is a new question. Leaving the previous run's rows on screen
@@ -125,11 +127,19 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
           and an unreleased brand leaving their control is a decision they get
           to make explicitly rather than discover afterwards.
         */}
+        {/*
+          The recipients are NAMED, from the live configuration rather than
+          from a constant in this file. This sentence was hard-coded to one
+          vendor and became untrue the moment the chain changed — a consent
+          notice naming the wrong company is worse than a vague one, because it
+          is a specific false assurance about where someone's unreleased brand
+          went.
+        */}
         <p className="rounded-md bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-          Running this sends {images.length === 1 ? "your image" : `all ${images.length} images`} to
-          Anthropic&rsquo;s API to be described and compared.{" "}
-          {images.length === 1 ? "It is" : "They are"} not stored by prop. Registered drawings are
-          fetched from USPTO. Do not upload artwork you cannot share with a third party.
+          Running this sends {images.length === 1 ? "your image" : `all ${images.length} images`} to{" "}
+          {recipients} to be described and compared. {images.length === 1 ? "It is" : "They are"}{" "}
+          not stored by prop. Registered drawings are fetched from USPTO. Do not upload artwork you
+          cannot share with a third party.
         </p>
 
         <Button
