@@ -21,6 +21,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoResults } from "@/components/prop/LogoResults";
 import { compareDepth, useLogoBatch } from "@/hooks/use-logo-batch";
+import { useSourceStatus } from "@/hooks/use-ip-data";
 import type { FileIntent } from "@/services/file-intent";
 
 /** `035, 43` from the box to the `["035","043"]` the index stores. */
@@ -37,6 +38,19 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
   const images = dropped.images;
 
   /*
+   * Whether reading an image is configured at all.
+   *
+   * `isPlaceholderData` is load-bearing, not defensive. `UNCONFIGURED_STATUS`
+   * is the placeholder while the check is in flight and reports every source as
+   * off — gating on the value alone would tell a correctly-configured
+   * deployment its logo search was unavailable for the first few hundred
+   * milliseconds. prop refuses only when it KNOWS the source is off; an
+   * unfinished check is not evidence a source is down.
+   */
+  const { data: sourceStatus, isPlaceholderData } = useSourceStatus();
+  const visionOff = !isPlaceholderData && sourceStatus?.logoVision === false;
+
+  /*
    * A new drop is a new question. Leaving the previous run's rows on screen
    * beside a different set of thumbnails would present one image's finding as
    * another's — the single worst confusion this panel could produce.
@@ -45,6 +59,30 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
   useEffect(() => reset(), [dropped, reset]);
 
   if (images.length === 0) return null;
+
+  /*
+   * Said before anything is spent, not discovered after.
+   *
+   * The allowance is claimed BEFORE the read, so running here would take one of
+   * the visitor's checks for a call that cannot succeed — and the row would
+   * then say "prop could not read this image", pointing at their picture rather
+   * than at the deployment. This is the not-checked rule: a source that is not
+   * configured is reported as unconfigured, never as a finding.
+   */
+  if (visionOff) {
+    return (
+      <div className="mt-4 rounded-md border border-warning/30 bg-warning/8 p-3 text-xs leading-relaxed text-warning-foreground">
+        <p>
+          Reading an image needs a vision credential, and this deployment has none set. Nothing was
+          run and nothing was spent — this says the logo search is switched off here, not that your
+          {images.length === 1 ? " image" : " images"} could not be read.
+        </p>
+        <p className="mt-1.5">
+          Every other search on prop is unaffected: the registers need no credential for this.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>
