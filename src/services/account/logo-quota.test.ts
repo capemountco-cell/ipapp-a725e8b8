@@ -5,91 +5,124 @@ vi.mock("./client", () => ({
   isAccountsConfigured: () => true,
 }));
 
-/** A minimal stand-in for the query builder the quota reader uses. */
 let mockClient: unknown;
-const rowsReturning = (result: { data?: unknown; error?: unknown }) => ({
-  from: () => ({
-    select: () => ({
-      eq: () => ({
-        gte: () => ({
-          order: () => Promise.resolve(result),
-        }),
-      }),
-    }),
-    insert: () => Promise.resolve({ error: null }),
-  }),
+let lastCall: { name: string; args: Record<string, unknown> } | undefined;
+
+/** A stand-in for the Supabase client's `rpc`, capturing what was sent. */
+const rpcReturning = (result: { data?: unknown; error?: unknown }) => ({
+  rpc: (name: string, args: Record<string, unknown>) => {
+    lastCall = { name, args };
+    return Promise.resolve(result);
+  },
+});
+
+const claim = (over: Record<string, unknown> = {}) => ({
+  allowed: true,
+  reason: null,
+  globalUsed: 5,
+  globalLimit: 200,
+  clientUsed: 1,
+  clientLimit: 5,
+  ...over,
 });
 
 afterEach(() => {
   mockClient = undefined;
+  lastCall = undefined;
   vi.resetModules();
 });
 
-async function quota(userId: string) {
-  const { readQuota } = await import("./logo-quota");
-  return readQuota(userId);
+async function claimSearch() {
+  const module = await import("./logo-quota");
+  return module.claimSearch();
 }
 
-describe("readQuota", () => {
-  it("counts searches inside the window", async () => {
-    mockClient = rowsReturning({
-      data: [{ searched_at: "2026-08-01T00:00:00Z" }, { searched_at: "2026-08-02T00:00:00Z" }],
-    });
-    const state = await quota("user-1");
+describe("claimSearch", () => {
+  it("allows a search when both ceilings have room", async () => {
+    mockClient = rpcReturning({ data: claim() });
+    const state = await claimSearch();
 
-    expect(state.used).toBe(2);
-    expect(state.remaining).toBe(state.limit - 2);
-    expect(state.unknown).toBe(false);
+    expect(state.allowed).toBe(true);
+    expect(state.reason).toBeUndefined();
+    expect(state.globalUsed).toBe(5);
+    expect(state.clientLimit).toBe(5);
   });
 
-  it("refuses when the counter cannot be read, rather than assuming an allowance", async () => {
+  it("claims through the database rather than deciding here", async () => {
     /*
-     * The direction this must fail in. Reading an unavailable counter as
-     * "plenty left" turns an outage into an unbounded bill on a metered API;
-     * refusing until it can be read costs a user one retry.
+     * The enforcement has to be atomic and server-side: checking a ceiling in
+     * the browser and then spending is a suggestion, and a visitor holding the
+     * publishable key could ignore it.
      */
-    mockClient = rowsReturning({ error: { message: "network" } });
-    const state = await quota("user-1");
-
-    expect(state.unknown).toBe(true);
-    expect(state.remaining).toBe(0);
+    mockClient = rpcReturning({ data: claim() });
+    await claimSearch();
+    expect(lastCall?.name).toBe("prop_claim_logo_search");
   });
 
-  it("refuses with no client at all", async () => {
-    mockClient = undefined;
-    const state = await quota("user-1");
-    expect(state.unknown).toBe(true);
-    expect(state.remaining).toBe(0);
-  });
-
-  it("refuses without a user, since there is nothing to count against", async () => {
-    mockClient = rowsReturning({ data: [] });
-    const state = await quota("");
-    expect(state.unknown).toBe(true);
-    expect(state.remaining).toBe(0);
-  });
-
-  it("never reports a negative allowance once the limit is passed", async () => {
-    const { LOGO_QUOTA } = await import("./logo-quota");
-    mockClient = rowsReturning({
-      data: Array.from({ length: LOGO_QUOTA.searches + 5 }, () => ({
-        searched_at: "2026-08-01T00:00:00Z",
-      })),
+  it("refuses when the global ceiling is reached", async () => {
+    mockClient = rpcReturning({
+      data: claim({ allowed: false, reason: "global", globalUsed: 200 }),
     });
-    const state = await quota("user-1");
+    const state = await claimSearch();
 
-    expect(state.used).toBe(LOGO_QUOTA.searches + 5);
-    expect(state.remaining).toBe(0);
+    expect(state.allowed).toBe(false);
+    expect(state.reason).toBe("global");
   });
 
-  it("reports when the oldest counted search falls out of the window", async () => {
-    const { LOGO_QUOTA } = await import("./logo-quota");
-    mockClient = rowsReturning({ data: [{ searched_at: "2026-08-01T00:00:00Z" }] });
-    const state = await quota("user-1");
+  it("refuses when this browser has used its share", async () => {
+    mockClient = rpcReturning({
+      data: claim({ allowed: false, reason: "client", clientUsed: 5 }),
+    });
+    const state = await claimSearch();
 
-    const expected = new Date(
-      new Date("2026-08-01T00:00:00Z").getTime() + LOGO_QUOTA.windowDays * 86_400_000,
-    ).toISOString();
-    expect(state.resetsAt).toBe(expected);
+    expect(state.allowed).toBe(false);
+    expect(state.reason).toBe("client");
+  });
+
+  it("REFUSES when the counter cannot be read, rather than assuming room", async () => {
+    /*
+     * The single most important behaviour in this module. Reading a failed
+     * check as "plenty left" turns an outage into an unbounded bill on a
+     * metered API; refusing costs a visitor one retry.
+     */
+    mockClient = rpcReturning({ error: { message: "network" } });
+    const state = await claimSearch();
+
+    expect(state.allowed).toBe(false);
+    expect(state.reason).toBe("unavailable");
+  });
+
+  it("refuses when there is no client at all", async () => {
+    mockClient = undefined;
+    const state = await claimSearch();
+
+    expect(state.allowed).toBe(false);
+    expect(state.reason).toBe("unavailable");
+  });
+
+  it("refuses a malformed response rather than reading it optimistically", async () => {
+    // `allowed` absent is not `allowed: true`.
+    mockClient = rpcReturning({ data: { globalUsed: 1 } });
+    expect((await claimSearch()).allowed).toBe(false);
+  });
+
+  it("needs no account: nothing in the call identifies a person", async () => {
+    // The whole point of the global ceiling — it bounds spend without a login.
+    mockClient = rpcReturning({ data: claim() });
+    await claimSearch();
+
+    const keys = Object.keys(lastCall?.args ?? {});
+    expect(keys).not.toContain("user_id");
+    expect(keys).not.toContain("p_user_id");
+  });
+});
+
+describe("the ceilings", () => {
+  it("bounds the shared total, which is what a bill is measured in", async () => {
+    const { LOGO_ALLOWANCE } = await import("./logo-quota");
+    expect(LOGO_ALLOWANCE.globalDaily).toBeGreaterThan(0);
+    // The per-browser figure is courtesy and must sit well under the global
+    // one, or a single visitor could exhaust the shared pool alone.
+    expect(LOGO_ALLOWANCE.clientDaily).toBeLessThan(LOGO_ALLOWANCE.globalDaily);
   });
 });
