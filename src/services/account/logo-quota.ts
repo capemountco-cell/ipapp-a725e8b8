@@ -74,22 +74,32 @@ export function clientKey(): string | undefined {
 
 export interface AllowanceState {
   allowed: boolean;
-  /** Which ceiling refused, when one did. */
-  reason: "global" | "client" | "unavailable" | undefined;
+  /**
+   * Which ceiling refused, when one did.
+   *
+   * `unconfigured` is kept DISTINCT from `unavailable`, and the distinction is
+   * not cosmetic. Both refuse, but one is a deployment that never had a counter
+   * and the other is a counter that could not be read — and collapsing them
+   * cost a long investigation once, because the screen said "the allowance
+   * could not be checked" when the truth was "this build has no Supabase
+   * configuration at all". A refusal that cannot say which of those it is sends
+   * the reader looking at the wrong system.
+   */
+  reason: "global" | "client" | "unavailable" | "unconfigured" | undefined;
   globalUsed: number;
   globalLimit: number;
   clientUsed: number;
   clientLimit: number;
 }
 
-const REFUSED: AllowanceState = {
+const refusal = (reason: "unavailable" | "unconfigured"): AllowanceState => ({
   allowed: false,
-  reason: "unavailable",
+  reason,
   globalUsed: 0,
   globalLimit: LOGO_ALLOWANCE.globalDaily,
   clientUsed: 0,
   clientLimit: LOGO_ALLOWANCE.clientDaily,
-};
+});
 
 /**
  * Claims one search, or refuses.
@@ -110,7 +120,9 @@ const CLAIM_TIMEOUT_MS = 8_000;
 
 export async function claimSearch(): Promise<AllowanceState> {
   const client = getClient();
-  if (!client) return REFUSED;
+  // No project configured in this build — not a failed check. See the note on
+  // `reason` for why the two must not read the same.
+  if (!client) return refusal("unconfigured");
 
   // Only the browser key is sent. The ceilings are the function's — see
   // LOGO_ALLOWANCE for why passing them was a hole rather than a convenience.
@@ -123,7 +135,7 @@ export async function claimSearch(): Promise<AllowanceState> {
 
   if (error || !data) {
     console.error("logo allowance check failed", error?.message);
-    return REFUSED;
+    return refusal("unavailable");
   }
 
   const value = data as Record<string, unknown>;

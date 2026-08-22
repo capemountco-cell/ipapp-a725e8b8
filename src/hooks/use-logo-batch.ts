@@ -97,12 +97,23 @@ const queued = (image: DroppedImage): BatchRow => ({
   message: undefined,
 });
 
-const refusalMessage = (reason: AllowanceState["reason"]): string =>
-  reason === "client"
-    ? "Not run — this browser has used its logo checks for today. The count resets on a rolling 24 hours."
-    : reason === "global"
-      ? "Not run — prop reached its shared daily limit for logo checks. Reading an image costs a metered request, and that ceiling is what keeps this open to everyone without an account."
-      : "Not run — the allowance could not be checked, so nothing was spent. A precaution, not a finding about the image.";
+const refusalMessage = (reason: AllowanceState["reason"]): string => {
+  switch (reason) {
+    case "client":
+      return "Not run — this browser has used its logo checks for today. The count resets on a rolling 24 hours.";
+    case "global":
+      return "Not run — prop reached its shared daily limit for logo checks. Reading an image costs a metered request, and that ceiling is what keeps this open to everyone without an account.";
+    /*
+     * Named separately from a failed check, because they send a reader to
+     * different places. This one is a build with no Supabase configuration —
+     * nothing is wrong with the counter, there isn't one.
+     */
+    case "unconfigured":
+      return "Not run — this deployment has no database configured, so there is no allowance to claim and nothing was spent. A configuration gap, not a finding about the image.";
+    default:
+      return "Not run — the allowance could not be checked, so nothing was spent. A precaution, not a finding about the image.";
+  }
+};
 
 export function useLogoBatch() {
   const [rows, setRows] = useState<BatchRow[]>([]);

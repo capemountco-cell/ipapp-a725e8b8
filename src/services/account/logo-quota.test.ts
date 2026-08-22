@@ -92,12 +92,34 @@ describe("claimSearch", () => {
     expect(state.reason).toBe("unavailable");
   });
 
-  it("refuses when there is no client at all", async () => {
+  it("refuses when there is no client at all, and says it is UNCONFIGURED", async () => {
+    /*
+     * Distinct from a failed check, and the distinction is the point.
+     *
+     * Both refuse and neither spends, but one is a deployment that never had a
+     * counter and the other is a counter that could not be read. Collapsing
+     * them cost a long investigation: the screen said "the allowance could not
+     * be checked" — sending the reader at the database — when the truth was
+     * that the build carried no Supabase configuration at all.
+     */
     mockClient = undefined;
     const state = await claimSearch();
 
     expect(state.allowed).toBe(false);
-    expect(state.reason).toBe("unavailable");
+    expect(state.reason).toBe("unconfigured");
+  });
+
+  it("keeps the two refusals apart", async () => {
+    mockClient = undefined;
+    const unconfigured = await claimSearch();
+
+    mockClient = rpcReturning({ error: { message: "network" } });
+    const unavailable = await claimSearch();
+
+    expect(unconfigured.reason).not.toBe(unavailable.reason);
+    // Both still refuse: neither is ever read as "plenty left".
+    expect(unconfigured.allowed).toBe(false);
+    expect(unavailable.allowed).toBe(false);
   });
 
   it("refuses a malformed response rather than reading it optimistically", async () => {
