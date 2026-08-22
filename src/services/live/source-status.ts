@@ -12,6 +12,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
+import type { LogoReadingResult, VisualVerdictResult } from "./logo-vision";
 
 /**
  * What each source can and cannot reach, stated wherever a screen would
@@ -339,5 +340,86 @@ export const findDesignMatches = createServerFn({ method: "GET" })
     } catch (error) {
       console.error("design match search failed", error);
       return undefined;
+    }
+  });
+
+/* ---------- uploaded logos ---------- */
+
+/**
+ * What prop read in an uploaded logo, and the codes USPTO assigns it.
+ *
+ * The FIRST of two server functions, and the split is deliberate. This one
+ * spends a vision call to read the image; the caller then searches prop's
+ * design index from the browser — a public read needing no credential — and
+ * sends only the candidates worth looking at back to `compareLogo`. Doing the
+ * whole funnel server-side would mean either duplicating the Supabase client
+ * there or spending comparison calls before anyone had seen what was found.
+ */
+export const readLogo = createServerFn({ method: "POST" })
+  .inputValidator((input: { data: string; mediaType: string }) => input)
+  .handler(async ({ data: input }): Promise<LogoReadingResult | undefined> => {
+    try {
+      const { isAcceptedImageType, MAX_IMAGE_BYTES } = await import("./logo-vision");
+      if (!isAcceptedImageType(input.mediaType)) return undefined;
+
+      // Base64 is about 4/3 the size of the bytes it encodes; checking the
+      // decoded size is what the API's own limit is measured against.
+      if ((input.data.length * 3) / 4 > MAX_IMAGE_BYTES) return undefined;
+
+      const { readLogo: read } = await import("./logo-vision.server");
+      const { resolveElements } = await import("./design-manual.server");
+      const { codesFrom } = await import("./design-manual");
+
+      const reading = await read({ data: input.data, mediaType: input.mediaType });
+      if (!reading) return undefined;
+
+      const elements = reading.isFigurative ? await resolveElements(reading.elements) : [];
+      return { reading, elements, codes: codesFrom(elements) };
+    } catch (error) {
+      console.error("logo reading failed", error);
+      return undefined;
+    }
+  });
+
+/**
+ * The eye test: the uploaded logo beside each candidate's registered drawing.
+ *
+ * This is what makes a result match what a person expects. Shared design codes
+ * FIND candidates, but a code only says two marks were each catalogued under
+ * "small mammals" — not that one looks like the other. Two pictures compared is
+ * what separates a beaver resembling a beaver from a beaver filed near one.
+ *
+ * Capped by `LOGO_LIMITS.compared`, because each comparison is a metered
+ * request carrying two images.
+ */
+export const compareLogo = createServerFn({ method: "POST" })
+  .inputValidator(
+    (input: {
+      image: { data: string; mediaType: string };
+      candidates: Array<{ serialNumber: string; drawingUrl: string }>;
+    }) => input,
+  )
+  .handler(async ({ data: input }): Promise<VisualVerdictResult[]> => {
+    try {
+      const { isAcceptedImageType } = await import("./logo-vision");
+      if (!isAcceptedImageType(input.image.mediaType)) return [];
+
+      const { compareToMark } = await import("./logo-vision.server");
+      const { LOGO_LIMITS } = await import("./logo-search.server");
+
+      const image = { data: input.image.data, mediaType: input.image.mediaType };
+      const out: VisualVerdictResult[] = [];
+
+      // Sequential: each call carries two images, and firing a dozen at once at
+      // a metered endpoint is how a rate limit turns into a half-finished
+      // result that looks complete.
+      for (const candidate of input.candidates.slice(0, LOGO_LIMITS.compared)) {
+        const verdict = await compareToMark(image, candidate.serialNumber, candidate.drawingUrl);
+        if (verdict) out.push(verdict);
+      }
+      return out;
+    } catch (error) {
+      console.error("logo comparison failed", error);
+      return [];
     }
   });

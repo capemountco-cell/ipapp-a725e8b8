@@ -56,6 +56,10 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   tm-status-codes.ts        USPTO's numeric status codes -> normalized status.
   design-codes.ts           PURE design-code parsing, rarity and ranking.
   design-code-frequency.ts  GENERATED code frequencies. Never hand-edit.
+  design-code-names.ts      GENERATED USPTO manual names. Never hand-edit.
+  design-manual.ts/.server  Plain word -> the code USPTO assigns it.
+  logo-vision.ts/.server    Reads an uploaded logo. Words only, never codes.
+  logo-search.server.ts     The upload funnel, when the index is unavailable.
   live-candidates.ts        Merges patent + trademark owners onto one entity.
   source-status.ts          Server functions. Returns booleans, never a credential.
   __fixtures__/             Responses captured off the live APIs, used by tests.
@@ -277,12 +281,20 @@ established by probing the live API.
 **No register or index can be QUERIED by design code.** Markbase returns
 `design_search_codes` on a record but accepts no parameter to search by one, and
 `smcronin/uspto-cli` downloads a mark's drawing rather than searching by it. So
-visual similarity is a ranking within a pool prop retrieved, never a search of
-the register — see § Visual similarity. Do not build a reverse-image feature:
-turning an uploaded picture into a design code is the examiner's classification
-job, and there is no corpus to train it on either. USPTO's bulk catalogue was
-queried directly — all eight trademark products are labelled "(No Images)",
-while patents get TIFF and PDF sets.
+so prop keeps its OWN index — see § The design index. USPTO's bulk catalogue
+was queried directly and all eight trademark products are labelled
+"(No Images)", while patents get TIFF and PDF sets, so there is no corpus for an
+image model and none is used.
+
+**A picture CAN be turned into design codes, and this was wrong here twice.**
+`tmdesigncodes.uspto.gov` proxies USPTO's Design Search Code Manual with no
+credential: `?query=beaver` answers `03.09.02`, and a POST of
+`{category, division, subdivision}` returns a whole category. The earlier
+"unreachable" conclusion came from probing parameters it does not take. Two
+shapes will ruin a parser — `<em>` markup appears INSIDE the response's keys
+(`"<em>03.09</em>.02"`), and a nested node's `id` is only its own two digits, so
+a code must be composed from the nesting path or all thirty categories collapse
+onto one. See § Reading an uploaded logo.
 
 - **Entity resolution spans both registers.** `live-candidates.ts` merges patent
   applicants and trademark owners onto one owner key, so a company in both is
@@ -331,6 +343,78 @@ exactly), an eagle → a rooster then three other animals, a tree → a tree
 (`05.01.02`). The residue is honest and stated: a shared _lettering_ code can
 still tie a shared subject code, because frequency measures commonness and not
 semantic depth. Both are shown with their codes so a reader can weigh them.
+
+### Reading an uploaded logo
+
+Drag a logo in, get registered marks classified under the same design elements.
+Four steps, and each is shown to the reader.
+
+1. **A vision model describes the picture in plain English.** `logo-vision.ts`
+   holds the schema and the prompt; the model's entire output is words —
+   "a beaver", "a baseball cap".
+2. **USPTO's manual turns those words into codes.** `design-manual.server.ts`
+   asks the register's own index. **THE MODEL NEVER EMITS A CODE.** One asked
+   for `03.09.02` directly would be inventing register vocabulary, and a
+   confidently wrong code is indistinguishable from a right one until someone
+   checks. The prompt also forbids naming the brand: a model that recognises a
+   logo answers "the Buc-ee's beaver", which has prop searching for a conclusion
+   it already assumed and fails for exactly the unknown marks this exists to
+   find.
+3. **prop's design index returns candidates** — see § The design index.
+4. **The model looks at both drawings.** Shared codes FIND candidates; a code
+   only says two marks were each catalogued under "small mammals", which is not
+   the claim "these look alike". The side-by-side is what separates a beaver
+   resembling a beaver from a beaver filed near one, and it is what makes the
+   ranking match what a person expects.
+
+**It reports a finding, never a verdict.** It shows both drawings, what they
+share, and the codes an examiner assigned. It never says a mark is too close to
+file, that anyone would be confused, or that anything infringes — a multi-factor
+legal test on evidence prop does not hold. § Out of scope still governs.
+
+**The credential is capability, not permission.** This is the only place in prop
+that transmits something a user supplied rather than retrieving a public record,
+and an uploaded logo may be an unreleased brand. Consent is a step in the UI.
+`ANTHROPIC_API_KEY` is the only key this needs; `maxRetries: 0`, because the
+retry rule forbids repeating a metered POST and the SDK default bills three
+times per upload.
+
+### The design index
+
+`prop_design_index` in Supabase: one row per mark, codes in a `text[]` with a
+GIN index, so `codes && array['030902']` is a millisecond lookup. Populated by
+`scripts/ingest-design-index.ts` with the service-role key.
+
+It exists because **no public source can be QUERIED by design code** — the one
+question a logo search most needs to ask. Without it prop retrieved a pool by
+class and hoped the answer was inside; tested honestly, a 200-mark class pool
+contained no beaver at all.
+
+- **Public rows, readable by anon and authenticated; writable by nobody.** These
+  are register facts, so a visitor can check a logo before signing up. There is
+  deliberately NO write policy: a signed-in user who could insert here could put
+  anything into what the product presents as the register. Ingestion runs with
+  the service role, which bypasses RLS.
+- **Coverage travels with every answer.** The index is always partial.
+  `prop_design_index_coverage` is what lets a screen say "3,412 marks indexed in
+  class 035" instead of implying it searched the register. An empty result means
+  "not in the indexed set", never "not registered" — the not-checked rule, and
+  it matters most here, because a confident empty answer to "is my logo too
+  close to something?" is the most damaging thing this product could say.
+- **Coverage reports the OLDEST refresh across the classes searched**, not the
+  newest. Coverage is only as current as its stalest part.
+
+### The logo-search allowance
+
+`prop_logo_searches`, checked before anything is spent. Every other search in
+prop reads a public register and costs nothing; this one spends a metered call
+to read the image and another per comparison, so a ceiling is what makes it safe
+to offer. It is the one feature that requires an account — there is no honest
+way to ration an anonymous visitor.
+
+**An unreadable quota refuses, never assumes an allowance.** Reading a failed
+counter as "plenty left" turns an outage into an unbounded bill. The table
+stores no image and no result, only that a search happened.
 
 ### Two live behaviours the adapter absorbs
 
