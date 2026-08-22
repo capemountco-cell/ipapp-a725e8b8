@@ -12,8 +12,9 @@
  * conclusion came from probing the wrong parameter name.
  */
 import { requestJson } from "./http.server";
-import type { ManualResponse, ResolvedElement, SeenElement } from "./design-manual";
-import { parseManualHits } from "./design-manual";
+import type { ManualHit, ManualResponse, ResolvedElement, SeenElement } from "./design-manual";
+import { parseManualHits, rankHits } from "./design-manual";
+import { describeCode } from "./design-codes";
 
 const MANUAL_URL = "https://tmdesigncodes.uspto.gov/dscm/proxy/api/search";
 
@@ -23,10 +24,23 @@ const MANUAL_URL = "https://tmdesigncodes.uspto.gov/dscm/proxy/api/search";
  * `terms` bounds requests per search; `hitsPerTerm` stops one broad word
  * ("star" returns seventeen codes) from swamping the classification with a
  * single observation's worth of evidence.
+ *
+ * `hitsPerTerm` WAS 3, AND A CAP ON AN UNRANKED LIST IS A COIN TOSS. The manual
+ * answers a full-text search and returns its hits in no useful order, so taking
+ * the first three took whichever three USPTO happened to serialise first:
+ * `?query=bands` led with a rubber band and a watch band and put the horizontal,
+ * diagonal and straight band codes sixth, seventh and eighth. Those last two are
+ * on 7-Eleven's striped trapezoid, so a logo copying it could not be retrieved.
+ *
+ * The cap is still needed and is still small — what changed is that `rankHits`
+ * decides WHICH ones it keeps. Six rather than three because the manual's own
+ * primary listings for one word run to about that many: "Bands, curved",
+ * "Bands, diagonal", "Bands, horizontal", "Bands, straight", "Bands, vertical",
+ * "Bands, wavy" are six senses of one thing and a mark may be any of them.
  */
 export const MANUAL_LIMITS = {
   terms: 12,
-  hitsPerTerm: 3,
+  hitsPerTerm: 6,
 } as const;
 
 /** Codes USPTO's manual returns for one plain-English term. */
@@ -61,15 +75,27 @@ export async function resolveElements(
   elements: readonly SeenElement[],
   signal?: AbortSignal | undefined,
 ): Promise<ResolvedElement[]> {
-  const resolved: ResolvedElement[] = [];
+  const wanted = elements.slice(0, MANUAL_LIMITS.terms);
 
-  for (const element of elements.slice(0, MANUAL_LIMITS.terms)) {
+  /*
+   * EVERY HIT IS COLLECTED BEFORE ANY IS DROPPED, and that ordering is the fix.
+   * The cap used to be applied per term as each response arrived, which meant a
+   * term was judged with no knowledge of the rest of the picture — and nothing
+   * inside the word "bands" can tell a rubber band from the band across a
+   * striped sign. `rankHits` sees all of them at once and scores each on
+   * whether the other things prop saw agree with it.
+   */
+  const byTerm = new Map<string, ManualHit[]>();
+  for (const element of wanted) {
+    if (byTerm.has(element.term)) continue;
     const response = await lookupTerm(element.term, signal);
-    const hits = response
-      ? parseManualHits(response, element.term).slice(0, MANUAL_LIMITS.hitsPerTerm)
-      : [];
-    resolved.push({ ...element, hits });
+    byTerm.set(element.term, response ? parseManualHits(response, element.term) : []);
   }
 
-  return resolved;
+  const ranked = rankHits(byTerm, describeCode);
+
+  return wanted.map((element) => ({
+    ...element,
+    hits: (ranked.get(element.term) ?? []).slice(0, MANUAL_LIMITS.hitsPerTerm),
+  }));
 }

@@ -1,0 +1,214 @@
+{
+  "highlight": {
+    "27.01.01": [
+      "Letters or <em>numerals</em>, including punctuation, forming representations of human beings or parts of human beings",
+      "Humans composed of letters or <em>numerals</em>",
+      "Letters or <em>numerals</em>, including punctuation, that form a representation of a human are in 27.01.01 and in the appropriate sections of Category 02."
+    ],
+    "27.01.02": [
+      "Animals composed of letters or <em>numerals</em>",
+      "Letters or <em>numerals</em>, including punctuation, that form a representation of an animal are in 27.01.02 and in the appropriate realistic third-level code section and the stylized section for the animal in Category 03.",
+      "Letters or <em>numerals</em>, including punctuation, forming representations of animals or parts of animals"
+    ],
+    "27.01.03": [
+      "Letters or <em>numerals</em>, including punctuation, forming representations of plants or parts of plants",
+      "Letters or <em>numerals</em>, including punctuation, that form a representation of a plant are in 27.01.03 and in the appropriate section for the plant in Category 05.",
+      "Plants composed of letters or <em>numerals</em>"
+    ],
+    "27.01.04": [
+      "Objects composed of letters or <em>numerals</em>",
+      "Letters or <em>numerals</em>, including punctuation, forming representations of objects, parts of objects, or maps",
+      "Letters or <em>numerals</em>, including punctuation, that form a representation of an object are in 27.01.04 and in the specific code section for the object."
+    ],
+    "27.03.01": [
+      "Geometric figures forming letters or <em>numerals</em>, including punctuation",
+      "Geometric figures that form letters or <em>numerals</em>, including punctuation, are in 27.03.01 and in the appropriate section for the geometric shape in Category 26.",
+      "Geometric figures forming letters, <em>numerals</em> or punctuation"
+    ],
+    "27.03.02": [
+      "Humans forming letters or <em>numerals</em>",
+      "A human being that forms letters or <em>numerals</em>, including punctuation, is in 27.03.02 and in the appropriate sections in Category 02.",
+      "Representations of human beings or parts of human beings forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "27.03.03": [
+      "Animals forming letters or <em>numerals</em>",
+      "Representations of animals or parts of animals forming letters or <em>numerals</em>, including punctuation",
+      "An animal that forms letters or <em>numerals</em>, including punctuation, is in 27.03.03 , the appropriate realistic third-level code section and, if applicable, the stylized section for the animal in Category 03."
+    ],
+    "27.03.04": [
+      "Plants forming letters or <em>numerals</em>",
+      "A plant that forms letters or <em>numerals</em>, including punctuation, is in 27.03.04 and in the appropriate section for the plant in Category 05.",
+      "Representations of plants or parts of plants forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "27.03.05": [
+      "Objects forming letters or <em>numerals</em>",
+      "Representations of objects forming letters or <em>numerals</em>, including punctuation",
+      "An object that forms letters or <em>numerals</em>, including punctuation, is in 27.03.05 and in the specific code section for the object."
+    ],
+    "27.01": [
+      "If there is one letter or <em>numeral</em> created by one object, human, plant, animal, or geometric figure, always search in the appropriate section of Division 27.03 . If there is not a direct correlation between the number of letters, <em>numerals</em> or punctuation and the number of objects, humans, etc., forming design elements, then either 27.01 or 27.03 may apply.",
+      "Letters or <em>numerals</em> including punctuation, forming figurative elements"
+    ],
+    "27.03": [
+      "Figurative elements forming representations of letters or <em>numerals</em>, including punctuation"
+    ],
+    "02": [
+      "Representations of human beings forming letters or <em>numerals</em>, including punctuation",
+      "Letters or <em>numerals</em>, including punctuation, forming representations of human beings",
+      "Letters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising a geometric shape."
+    ],
+    "02.01.33": [
+      "04.07.03 Geometric figures representing a person 27.01.01 Letters or <em>numerals</em>, including punctuation, forming representations of human beings 27.03.02 Representations of human beings forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "02.03.26": [
+      "04.07.03 Geometric figures representing a person 27.01.01 Letters or <em>numerals</em>, including punctuation, forming representations of human beings 27.03.02 Representations of human beings forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "02.05.26": [
+      "04.07.03 Geometric figures representing a person 27.01.01 Letters or <em>numerals</em>, including punctuation, forming representations of human beings 27.03.02 Representations of human beings forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "26.01.08": [
+      "Letters, <em>numerals</em> or punctuation forming or bordering the perimeter of a circle",
+      "Circles having letters or <em>numerals</em> as a border"
+    ],
+    "26.01.11": [
+      "Letters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising a circle",
+      "Circles comprised of letters or <em>numerals</em>"
+    ],
+    "26.03.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of an oval or bordering the perimeter of an oval",
+      "Ovals having letters or <em>numerals</em> as a border"
+    ],
+    "26.03.11": [
+      "Ovals comprised of letters or <em>numerals</em>",
+      "Letters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising an oval"
+    ],
+    "26.05.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a triangle or comprising a triangle",
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a triangle, bordering the perimeter of a triangle or forming a triangle"
+    ],
+    "26.09.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a square, bordering the perimeter of a square or forming a square",
+      "Squares comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a square or bordering the  perimeter of a square"
+    ],
+    "26.11.08": [
+      "Letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a rectangle, bordering the perimeter of a rectangle or forming a rectangle",
+      "Rectangles comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a rectangle or  bordering the perimeter of a rectangle."
+    ],
+    "26.13.08": [
+      "Quadrilaterals comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a quadrilateral",
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a quadrilateral, bordering the perimeter of a quadrilateral or forming a quadrilateral"
+    ],
+    "26.15.08": [
+      "Polygons comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a polygon or bordering the perimeter of a polygon",
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a polygon, bordering the perimeter of a polygon or forming a polygon"
+    ],
+    "26": ["Geometric figures forming letters or <em>numerals</em>, including punctuation"],
+    "04.07": [
+      "Letters or <em>numerals</em>, including punctuation, forming representations of human beings or animals ( 27.01.01 ; 27.01.02 )."
+    ],
+    "intro": [
+      "<p>\n  This manual contains three sections concerning the maintenance and use of the automated design mark database. The sections include: (1) the General Guidelines, (2) the design search code section and (3) an alphabetical index.\n</p>\n<ol>\n  <li>\n    The General Guidelines provide broad instructions and procedures for coding and interpreting the design search codes.</li>\n\n  <li>\n    A design search code is a numerical classification index that codifies design figurative elements into categories, divisions and sections. The design search codes act as the equivalent of a filing system for paper records. Each design element in a specific category is assigned a six-digit number. The first two numbers indicate the category; the second group of two-digit numbers indicates the division; and the third group of two-digit numbers indicates the section.\n    <div class=\"pl-4 my-4\">\n      For example, a five-pointed star would be coded in category 01 (celestial bodies, natural phenomena and geographical maps), division 01 (stars, comets) and section 03 (stars with five points). The complete design code is 01.01.03.\n    </div>\n    The design code manual also contains explanatory notes and specific guidelines that provide instructions for specific code sections, cross-reference notes which direct users to other code categories, sections and divisions, and notes describing elements that are included or excluded from a code section.\n  </li>\n  <li>\n\n    The alphabetical index is a list of design elements with their corresponding numeric code. If the specific item you are looking for is not listed, there may be a synonym or related item that will direct you to the appropriate code. For example, if the term <strong>flip-flops</strong> is not in the index, you should look for the terms <strong>sandals</strong> or <strong>shoes</strong>.\n  </li>\n</ol>"
+    ],
+    "intro.12": [
+      "Grotesque human designs are comprised of objects, plants, or geometric figures, or designs that form an incongruous appearance. Stick figures are coded as grotesque humans because they are comprised of geometric designs (lines and circles). In addition, letters or <em>numerals</em>, including punctuation, forming representations of humans are coded as grotesque humans."
+    ],
+    "intro.10": [
+      "Numeric references in third level codes - Some third level codes contain numeric references that indicate whether a particular design element appears once or more than once in a mark. In such cases, the design element is double coded with the code for the object and with the code for the number of times the design element appears."
+    ],
+    "15.05.02": ["Numeric keypads"],
+    "help.1": [
+      "<p>\n    The design search code is a\n    numerical classification index which codifies design figurative elements\n    into\n    categories, the most general classification, divisions, subsets of\n    categories,\n    and sections, subsets of divisions. The design search code is the equivalent\n    of\n    a filing system for paper records, such as, the system in use in the\n    Trademark\n    Search Room. Each design element in a specific section is assigned a\n    six-digit\n    number. The first two numbers, which may range from 01 to 29, indicate the\n    <b>category</b>;\n    the second group of two-digit numbers, which may be any odd number between\n    01 to 25,\n    indicates the <b>division</b>; and the third group of two-digit numbers,\n    which may\n    range from 01 to 33, indicates the <b>section</b>. For example, category 01\n    represents\n    celestial bodies, natural phenomena and geographical maps. Division 01 in\n    category 01 (01.01)\n    represents stars. Section 03 in division 01 in category 01 (01.01.03)\n    represents\n    five pointed stars.\n</p>\n\n<p>\n    The design code also\n    contains explanatory notes, such as, specific guidelines which provide\n    instructions for specific code sections, cross-reference notes which direct\n    users to other code categories, sections and divisions and notes describing\n    elements which are included or excluded from a code section.\n</p>\n\n<p>\n    Generally, users of this manual are interested in finding the 6-digit design\n    code corresponding to a design element so search for marks with that design\n    element on TESS, the Trademark Electronic Search System. On TESS, design\n    codes are strictly coded as 6-digit numeric fields. Periods are not included\n    in the TESS design codes. In this manual, design codes may be searched\n    either with the embedded periods (e.g., <b>15.05.01</b>) or using the simple\n    numeric string (e.g., <b>150501</b>) as used on TESS.\n</p>\n\n<p><b><i>Example:</i></b> Enter either <b>150501</b> or <b>15.05.01</b> to\n    retrieve records with text descriptions for design code <b>15.05.01</b>, a\n    design code for trademarks incorporating typewriters in the design.</p>"
+    ],
+    "help.3": [
+      "<h3>Design Code</h3>\n                   <p>\n    The design search code is a numerical classification index which codifies design figurative elements into categories, the most general classification, divisions, subsets of categories, and sections, subsets of divisions. The design search code is the equivalent of a filing system for paper records, such as, the system in use in the Trademark Search Room. Each design element in a specific section is assigned a six-digit number. The first two numbers, which may range from 01 to 29, indicate the category; the second group of two-digit numbers, which may be any odd number between 01 to 25, indicates the division; and the third group of two-digit numbers,\n     which may range from 01 to 33, indicates the section. For example, category 01 represents celestial bodies, natural phenomena and geographical maps.\n     Division 01 in category 01 (01.01) represents stars. Section 03 in division 01 in category 01 (01.01.03) represents five pointed stars.\n</p>"
+    ],
+    "03": [
+      "Letters or <em>numerals</em>, including punctuation, forming representations of animals",
+      "Letters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising a geometric shape.",
+      "Representations of animals forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "05": [
+      "Representations of plants forming letters or <em>numerals</em>, including punctuation",
+      "PLetters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising a geometric shape.",
+      "Letters or <em>numerals</em>, including punctuation, forming representations of plants"
+    ]
+  },
+  "dsc": {
+    "27.01.02": [
+      "Animals composed of letters or <em>numerals</em>",
+      "Letters or <em>numerals</em>, including punctuation, forming representations of animals or parts of animals"
+    ],
+    "27.03.03": [
+      "Animals forming letters or <em>numerals</em>",
+      "Representations of animals or parts of animals forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "26.01.11": [
+      "Circles comprised of letters or <em>numerals</em>",
+      "Letters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising a circle"
+    ],
+    "26.01.08": [
+      "Circles having letters or <em>numerals</em> as a border",
+      "Letters, <em>numerals</em> or punctuation forming or bordering the perimeter of a circle"
+    ],
+    "27.03": [
+      "Figurative elements forming representations of letters or <em>numerals</em>, including punctuation"
+    ],
+    "27.03.01": [
+      "Geometric figures forming letters or <em>numerals</em>, including punctuation",
+      "Geometric figures forming letters, <em>numerals</em> or punctuation"
+    ],
+    "27.01.01": [
+      "Humans composed of letters or <em>numerals</em>",
+      "Letters or <em>numerals</em>, including punctuation, forming representations of human beings or parts of human beings"
+    ],
+    "27.03.02": [
+      "Humans forming letters or <em>numerals</em>",
+      "Representations of human beings or parts of human beings forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "27.01.04": [
+      "Letters or <em>numerals</em>, including punctuation, forming representations of objects, parts of objects, or maps",
+      "Objects composed of letters or <em>numerals</em>"
+    ],
+    "27.01.03": [
+      "Letters or <em>numerals</em>, including punctuation, forming representations of plants or parts of plants",
+      "Plants composed of letters or <em>numerals</em>"
+    ],
+    "27.01": ["Letters or <em>numerals</em> including punctuation, forming figurative elements"],
+    "26.11.08": [
+      "Letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a rectangle, bordering the perimeter of a rectangle or forming a rectangle",
+      "Rectangles comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a rectangle or  bordering the perimeter of a rectangle."
+    ],
+    "26.15.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a polygon, bordering the perimeter of a polygon or forming a polygon",
+      "Polygons comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a polygon or bordering the perimeter of a polygon"
+    ],
+    "26.13.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a quadrilateral, bordering the perimeter of a quadrilateral or forming a quadrilateral",
+      "Quadrilaterals comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a quadrilateral"
+    ],
+    "26.09.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a square, bordering the perimeter of a square or forming a square",
+      "Squares comprised of letters, <em>numerals</em> or punctuation and letters, <em>numerals</em> or punctuation forming the perimeter of a square or bordering the  perimeter of a square"
+    ],
+    "26.05.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a triangle or comprising a triangle",
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of a triangle, bordering the perimeter of a triangle or forming a triangle"
+    ],
+    "26.03.08": [
+      "Letters, <em>numerals</em> or punctuation forming the perimeter of an oval or bordering the perimeter of an oval",
+      "Ovals having letters or <em>numerals</em> as a border"
+    ],
+    "26.03.11": [
+      "Letters, <em>numerals</em>, punctuation, geometric figures, objects, humans, plants or animals comprising an oval",
+      "Ovals comprised of letters or <em>numerals</em>"
+    ],
+    "27.03.05": [
+      "Objects forming letters or <em>numerals</em>",
+      "Representations of objects forming letters or <em>numerals</em>, including punctuation"
+    ],
+    "27.03.04": [
+      "Plants forming letters or <em>numerals</em>",
+      "Representations of plants or parts of plants forming letters or <em>numerals</em>, including punctuation"
+    ]
+  }
+}

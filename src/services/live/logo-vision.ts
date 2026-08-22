@@ -211,8 +211,11 @@ If "kind" is anything other than "mark", that is all that matters — leave "ele
 The rest applies only when "kind" is "mark". Describe ONLY what you can see drawn:
 
 - Use the plainest everyday noun for each element: "beaver", not "rodent mascot"; "baseball cap", not "headwear".
-- Name the SUBJECT first — the animal, person, object or plant depicted — then secondary elements, then decorative ones like borders, frames, circles and banners.
+- Name the SUBJECT first — the animal, person, object or plant depicted — then secondary elements, then the shape and markings the mark is built from.
 - Break compound things apart. A beaver wearing a cap is two elements: "beaver" and "baseball cap".
+- ALWAYS name the panel or outline the mark sits in, as its own element: "circle", "oval", "square", "rectangle", "triangle", "shield", "banner". For any four-sided panel — including a trapezoid, a slanted box or a tapered one — use the word "quadrilateral". USPTO's manual has no entry for "trapezoid" and returns nothing at all for it.
+- ALWAYS add "bands" as an element if the mark carries stripes, bars, or blocks of colour laid across it, and say in the note whether they run horizontally, vertically or diagonally. USPTO indexes every one of those under that word; "stripes" matches nothing in its manual.
+ The shape and the bands are not decoration when they are what the mark is made of. A striped panel with a character on it is catalogued by its panel and its stripes, and a mark that omits them cannot be matched against one.
 - Do NOT name the company, brand, or product, even if you recognise the logo. Describe the drawing as if you had never seen it before.
 - Do NOT output design codes or numbers. Only words.
 - Transcribe any legible words exactly as they appear, into "words".

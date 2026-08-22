@@ -95,6 +95,105 @@ export function parseDesignCodes(raw: readonly (string | null | undefined)[] | n
  */
 export const CODE_WEIGHTS = { section: 1, division: 0.45, category: 0.12 } as const;
 
+/* ---------- USPTO's geometric grid ---------- */
+
+/**
+ * Category 26's shape divisions: circles, ovals, triangles, diamonds, squares,
+ * rectangles, quadrilaterals, polygons.
+ *
+ * They form a GRID. Every one carries the same section numbers with the same
+ * meanings — `.01` carrier borders, `.02` plain, `.12` with bars and bands,
+ * `.13` two of them, `.28` miscellaneous designs with that overall shape — so
+ * only the division says which shape it is. `design-codes.test.ts` verifies the
+ * grid against USPTO's own captured names rather than trusting this comment.
+ *
+ * 26.17 (lines, bands, bars) and 26.19 (solids) are deliberately absent. Their
+ * sections mean directions and forms, not the same grid.
+ */
+export const SHAPE_DIVISIONS = [
+  "2601",
+  "2603",
+  "2605",
+  "2607",
+  "2609",
+  "2611",
+  "2613",
+  "2615",
+] as const;
+
+/**
+ * The four-sided divisions, and the reason this whole section exists.
+ *
+ * A DIAMOND, A SQUARE, A RECTANGLE AND A QUADRILATERAL ARE ALL FOUR-SIDED, AND
+ * WHICH ONE AN EXAMINER PICKS IS NOT PREDICTABLE FROM THE DRAWING. USPTO
+ * classified 7-Eleven's tapered striped panel as `26.07.28` — "Diamond shapes
+ * (miscellaneous overall shape)". Any honest reading of that panel, or of a
+ * logo copying it, calls it a quadrilateral and lands in `26.13`. Two adjacent
+ * cells of the same grid, describing the same figure, and an exact-section
+ * search can never cross between them: measured on the live index, a correct
+ * quadrilateral reading retrieved none of 7-Eleven's marks out of 88,167
+ * matches, while the same reading widened across the family put the trapezoid
+ * at rank 141 of 104,143 — inside the pool the comparison actually ranks.
+ *
+ * This is not a rule about 7-Eleven. It is a rule about a taxonomy that offers
+ * four names for one shape and no way to tell which was used.
+ */
+export const FOUR_SIDED_DIVISIONS = ["2607", "2609", "2611", "2613"] as const;
+
+/**
+ * The sections that describe a shape as the mark's OWN OUTLINE: `.01` carrier
+ * borders and background fields, `.28` miscellaneous designs with that overall
+ * shape.
+ *
+ * A plain shape word is evidence of exactly this much. It cannot tell you
+ * whether there are two of them, whether one is shaded, whether the border is
+ * decorative or the figure incomplete — those are the other twelve sections,
+ * and carrying all thirteen into a query is what dilutes it: measured, the same
+ * search with every quadrilateral section pushed the target out of the top 200
+ * that the family-outline query ranked 141st.
+ */
+export const SHAPE_OUTLINE_SECTIONS = ["01", "28"] as const;
+
+const shapeDivisions: ReadonlySet<string> = new Set(SHAPE_DIVISIONS);
+const fourSided: ReadonlySet<string> = new Set(FOUR_SIDED_DIVISIONS);
+
+/**
+ * Rewrites shape codes into the outline of their shape family.
+ *
+ * A code in a shape division is REPLACED, not supplemented — see
+ * `SHAPE_OUTLINE_SECTIONS` for why. Everything else passes through untouched,
+ * so a beaver stays a beaver and a band stays a band.
+ *
+ * Order is preserved and the result deduplicated, so `codesFrom`'s ranking by
+ * how many observations agreed still shows through.
+ */
+export function expandShapeFamily(codes: readonly string[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (code: string) => {
+    if (seen.has(code)) return;
+    seen.add(code);
+    out.push(code);
+  };
+
+  for (const raw of codes) {
+    const code = parseDesignCode(raw);
+    const division = code ? `${code.category}${code.division}` : "";
+
+    if (!code || !shapeDivisions.has(division)) {
+      add((raw ?? "").replace(/\D/g, "") || raw);
+      continue;
+    }
+
+    const family = fourSided.has(division) ? FOUR_SIDED_DIVISIONS : [division];
+    for (const sibling of family) {
+      for (const section of SHAPE_OUTLINE_SECTIONS) add(`${sibling}${section}`);
+    }
+  }
+
+  return out;
+}
+
 /* ---------- rarity ---------- */
 
 /**
