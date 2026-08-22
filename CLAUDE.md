@@ -69,6 +69,7 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   logo-vision.ts/.server    Reads an uploaded logo. Words only, never codes.
   logo-search.server.ts     The upload funnel, when the index is unavailable.
   live-candidates.ts        Merges patent + trademark owners onto one entity.
+  mark-holders.ts/.server   Who the register records as holding a NAMED brand.
   portfolio-reading.ts/.server A model's reading of a portfolio. Words, no score.
   source-status.ts          Server functions. Returns booleans, never a credential.
   __fixtures__/             Responses captured off the live APIs, used by tests.
@@ -429,6 +430,32 @@ semantic depth. Both are shown with their codes so a reader can weigh them.
 
 Drag a logo in, get registered marks classified under the same design elements.
 Four steps, and each is shown to the reader.
+
+**AN IMAGE IS NOT ALWAYS A LOGO, and the funnel forks on that.** The commonest
+thing people paste is a SCREENSHOT. Dropped a TechCrunch article headed "Meta
+brings Pocket, an app that lets you vibe-code and share games", prop hunted for
+design codes in a page of body text and reported that USPTO's manual had no code
+for what it saw — true, and an answer to a question nobody asked. The question
+the picture actually raises is written in it: does Meta hold a US mark reading
+POCKET? So `LogoReading.kind` decides the path — a `mark` goes to the design
+index, anything else goes to the register BY NAME through `mark-holders.ts`.
+Checked before the figurative test, because a screenshot is full of pictures and
+would otherwise spend a design search on the layout of a web page.
+
+**Two rules about names, and the line between them is the whole thing.** READ,
+always: a name written in the picture is data, and transcribing "Meta" and
+"Pocket" off a screen is OCR. INFER, never: a model that RECOGNISES a logo
+answers "the Buc-ee's beaver", which has prop searching for a conclusion it
+already assumed. Transcribe what is written; never supply what is not.
+
+**The owner answer is THREE-STATE, never a boolean.** A screenshot says "Meta";
+the register holds "Meta Platforms, Inc." and also "Meta Materials Inc.". Both
+begin with the word, one is the company the article meant, and nothing in the
+name decides it. A boolean has to guess, and the wrong guess is the worst thing
+this could print: a confident "yes, they hold it" naming an unrelated business.
+So `matchOwner` returns `exact` / `possible` / `none`, a `possible` names the
+owners in question, and the reader resolves it — the same rule entity resolution
+already follows. Verified live: ten marks read POCKET and none is Meta's.
 
 **The drop runs the search.** There is no confirm step: someone who drops a logo
 on a panel headed "check this logo against the register" has said what they
