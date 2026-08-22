@@ -180,6 +180,65 @@ export interface LogoReadingResult {
   codes: string[];
 }
 
+/**
+ * Why an image could not be read, when it could not.
+ *
+ * IT NAMES THE CAUSE, and that is the point. Every one of these used to reach
+ * the screen as the same sentence — "prop could not read this image" — which is
+ * true and useless: it points the reader at their picture when the cause was a
+ * deployment with no vision key, a vendor answering 401, or a model that spent
+ * its entire budget reasoning and wrote nothing. Four rounds of investigation
+ * went into a question the server could have answered on the first screen.
+ *
+ * Distinguishing them also decides who can act. `unsupported-type` and
+ * `too-large` are the reader's to fix and were never sent anywhere.
+ * `no-vendor` and `vendor-failed` are the operator's, and nothing the reader
+ * does will help.
+ */
+export interface LogoUnreadable {
+  unreadable: "unsupported-type" | "too-large" | "no-vendor" | "vendor-failed" | "error";
+  /**
+   * One phrase per vendor asked, in order — vendor label plus its HTTP status,
+   * or a fixed phrase. Never a response body, never a key. Empty unless
+   * `unreadable` is `vendor-failed`.
+   */
+  attempts: string[];
+}
+
+export type LogoReadingOutcome = LogoReadingResult | LogoUnreadable;
+
+export const isReadingResult = (outcome: LogoReadingOutcome): outcome is LogoReadingResult =>
+  !("unreadable" in outcome);
+
+/**
+ * The sentence a reader sees when their image could not be read.
+ *
+ * Pure so it is testable and so the wording lives beside the reasons it
+ * describes. Every branch says what happened and, where it matters, whose
+ * problem it is — and none of them implies a finding about the mark.
+ */
+export function describeUnreadable(failure: LogoUnreadable): string {
+  switch (failure.unreadable) {
+    case "unsupported-type":
+      return "prop reads PNG, JPEG, GIF and WebP images. That file is none of them, so nothing was sent and nothing was spent.";
+    case "too-large":
+      return "That image is over prop's 3.5 MB limit, so nothing was sent and nothing was spent. A smaller copy will read fine.";
+    case "no-vendor":
+      return "This deployment has no vision provider configured, so no image can be read at all. A configuration gap, not a finding about the mark.";
+    case "vendor-failed":
+      return `prop could not read this image: ${listAttempts(failure.attempts)}. That is a limit of the retrieval, not a finding about the mark.`;
+    default:
+      return "prop could not read this image. That is a limit of the retrieval, not a finding about the mark.";
+  }
+}
+
+/** "OpenAI answered 401 and Google answered 403". Oxford-free, one clause. */
+function listAttempts(attempts: readonly string[]): string {
+  if (attempts.length === 0) return "no provider answered";
+  if (attempts.length === 1) return attempts[0] ?? "no provider answered";
+  return `${attempts.slice(0, -1).join(", ")} and ${attempts[attempts.length - 1] ?? ""}`;
+}
+
 /** One registered mark judged against the upload, by eye. */
 export interface VisualVerdictResult {
   serialNumber: string;

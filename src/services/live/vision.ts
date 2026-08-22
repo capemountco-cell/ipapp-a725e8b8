@@ -86,6 +86,32 @@ export function describeRecipients(labels: readonly string[]): string {
   return `${first}’s API, or ${rest.join(" or ")} if ${first} cannot answer`;
 }
 
+/* ---------- model dialects ---------- */
+
+/**
+ * Extra request fields for one OpenAI model.
+ *
+ * GPT-5 IS A REASONING FAMILY, and `max_completion_tokens` bounds the reasoning
+ * tokens as well as the visible answer — with the reasoning spent FIRST. So a
+ * budget sized for the answer alone comes back `finish_reason: "length"` with
+ * EMPTY content: a request that succeeded, was billed, and produced nothing.
+ * Downstream that is indistinguishable from "the model looked and saw nothing",
+ * which is the reading prop must never invent.
+ *
+ * Describing a picture is not a reasoning problem, so the effort goes to the
+ * floor and the budget goes to the answer. `askVision`'s caller also asks for
+ * far more room than the answer needs, because the cap is billed on use.
+ *
+ * Sent ONLY for the family that takes the parameter. A deployment may pin a
+ * different model through `PROP_VISION_MODEL_OPENAI`, and an unrecognised field
+ * is a 400 from this API rather than an ignored one — so a blanket addition
+ * would switch the logo search off for exactly the deployments that overrode
+ * the default.
+ */
+export function openAiModelFields(model: string): Record<string, string> {
+  return /^gpt-5/i.test(model) ? { reasoning_effort: "minimal" } : {};
+}
+
 /* ---------- schema dialects ---------- */
 
 type Json = Record<string, unknown>;

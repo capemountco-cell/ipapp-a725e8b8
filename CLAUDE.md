@@ -500,6 +500,29 @@ order and the schema dialects; `vision.server.ts` makes the requests.
   (`GEMINI_API_KEY` / `GOOGLE_API_KEY` / `GOOGLE_GENERATIVE_AI_API_KEY`),
   because a key set under a name prop does not read looks exactly like no key at
   all.
+- **The token cap covers REASONING, and the reasoning is spent first.**
+  gpt-5-nano is a reasoning model: run the budget out and the call returns
+  `200`, is billed, and carries EMPTY content with `finish_reason: "length"`.
+  That is the failure that looks like success, and downstream it was
+  indistinguishable from "the model looked at the logo and saw nothing" — which
+  is a finding prop must never invent. Two things guard it: `openAiModelFields`
+  sends `reasoning_effort: "minimal"` to the GPT-5 family ONLY, since an
+  unrecognised field is a 400 rather than an ignored one and a deployment may
+  pin another model; and the caller asks for far more room than the answer needs
+  (`READING_TOKENS`), which costs nothing unused. Gemini's `finishReason` is
+  checked the same way — a cut-off answer and a safety refusal both arrive as a
+  200 with no text.
+- **A failure NAMES ITSELF, and only in words this code composed.** `askVision`
+  returns `attempts`: one phrase per vendor, vendor label plus HTTP status or a
+  fixed sentence. `describeUnreadable` turns those into the line on screen, and
+  it separates the two refusals that spend NOTHING (`unsupported-type`,
+  `too-large` — the reader's to fix, never transmitted) from `no-vendor` (the
+  deployment has no key) and `vendor-failed` (an outage). All four used to read
+  as one sentence blaming the picture, and four rounds of investigation went
+  into a question the server already knew the answer to. The `VendorRefusal`
+  type is the guard: anything else that throws is reported as "could not be
+  reached", because a raw error here can carry request context and the request
+  context is a user's image.
 - **Nothing logs a request body.** An error from any of these APIs can carry
   request context, and that context includes a user's image; only the message
   is ever printed.

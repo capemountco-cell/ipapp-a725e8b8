@@ -28,29 +28,45 @@ export interface UploadedImage {
 export type { VisualVerdictResult as VisualVerdict } from "./logo-vision";
 
 /**
+ * How much room the answer is given.
+ *
+ * FAR MORE THAN THE ANSWER NEEDS, deliberately. A reading is a few hundred
+ * tokens, but on a reasoning model the cap covers the reasoning too and the
+ * reasoning is spent first — so a budget sized for the answer returns a
+ * successful, billed, EMPTY response. See `openAiModelFields` in `vision.ts`.
+ *
+ * The cap costs nothing unused: output tokens are billed as written, so the
+ * only thing a generous ceiling buys is the answer actually arriving.
+ */
+const READING_TOKENS = 8_000;
+const COMPARISON_TOKENS = 6_000;
+
+/**
  * Reads an uploaded logo into plain-English elements.
  *
- * Returns `undefined` when no vendor could answer — never a partial or invented
- * reading. A search that could not look at the image must say so; producing an
+ * Carries no reading when no vendor could answer — never a partial or invented
+ * one. A search that could not look at the image must say so; producing an
  * empty element list would read as "prop looked and saw nothing", which is a
- * finding prop did not make.
+ * finding prop did not make. `attempts` says which vendor declined and how, so
+ * the screen can name the cause instead of blaming the picture.
  */
 export async function readLogo(
   image: UploadedImage,
   signal?: AbortSignal | undefined,
-): Promise<LogoReading | undefined> {
-  const answer = await askVision(
+): Promise<{ reading?: LogoReading; attempts: string[] }> {
+  const { answer, attempts } = await askVision(
     {
       images: [{ data: image.data, mediaType: image.mediaType }],
       prompt: READING_PROMPT,
       schema: READING_SCHEMA,
       schemaName: "record_reading",
-      maxTokens: 2_000,
+      maxTokens: READING_TOKENS,
     },
     signal,
   );
 
-  return answer ? normalizeReading(answer.value) : undefined;
+  const reading = answer ? normalizeReading(answer.value) : undefined;
+  return reading ? { reading, attempts } : { attempts };
 }
 
 const VERDICT_SCHEMA = {
@@ -112,13 +128,13 @@ export async function compareToMark(
   // nothing would return a number with no second subject behind it.
   if (!drawing) return undefined;
 
-  const answer = await askVision(
+  const { answer } = await askVision(
     {
       images: [{ data: image.data, mediaType: image.mediaType }, drawing],
       prompt: COMPARE_PROMPT,
       schema: VERDICT_SCHEMA,
       schemaName: "record_comparison",
-      maxTokens: 1_500,
+      maxTokens: COMPARISON_TOKENS,
     },
     signal,
   );

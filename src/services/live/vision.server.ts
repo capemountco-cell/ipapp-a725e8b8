@@ -23,11 +23,22 @@
  * message is ever printed.
  */
 import {
+  openAiModelFields,
   PROVIDER_LABEL,
   toGeminiSchema,
   toOpenAiStrictSchema,
   type VisionProvider,
 } from "./vision";
+
+/**
+ * A refusal whose message is safe to put on a screen.
+ *
+ * THE TYPE IS THE GUARD. Only messages this module composes — a vendor's HTTP
+ * status, or a fixed phrase — travel outward; anything else that throws is
+ * reported as a generic failure. A raw error from `fetch` or an SDK can carry
+ * request context, and for this module the request context is a user's image.
+ */
+class VendorRefusal extends Error {}
 
 /** One picture, already base64-encoded. */
 export interface VisionImage {
@@ -131,6 +142,10 @@ async function askOpenAi(
     body: JSON.stringify({
       model,
       max_completion_tokens: request.maxTokens,
+      // Reasoning effort for the models that take it. See `openAiModelFields`:
+      // on a GPT-5 model the cap covers reasoning too, and reasoning runs
+      // first, so a request can succeed and return nothing at all.
+      ...openAiModelFields(model),
       response_format: {
         type: "json_schema",
         json_schema: {
@@ -158,13 +173,21 @@ async function askOpenAi(
 
   if (!response.ok) {
     // Status only. The body can echo the request, and the request holds an image.
-    throw new Error(`openai ${response.status}`);
+    throw new VendorRefusal(`answered ${String(response.status)}`);
   }
 
   const body = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
   };
-  return parseJson(body.choices?.[0]?.message?.content);
+  const choice = body.choices?.[0];
+  const value = parseJson(choice?.message?.content);
+
+  // Named separately, because it is the one failure that looks like success:
+  // 200, billed, and no answer. See `openAiModelFields`.
+  if (value === undefined && choice?.finish_reason === "length") {
+    throw new VendorRefusal("stopped at the token cap before writing an answer");
+  }
+  return value;
 }
 
 async function askGoogle(
@@ -202,13 +225,24 @@ async function askGoogle(
     }),
   });
 
-  if (!response.ok) throw new Error(`google ${response.status}`);
+  if (!response.ok) throw new VendorRefusal(`answered ${String(response.status)}`);
 
   const body = (await response.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    candidates?: Array<{
+      content?: { parts?: Array<{ text?: string }> };
+      finishReason?: string;
+    }>;
   };
-  const parts = body.candidates?.[0]?.content?.parts ?? [];
-  return parseJson(parts.map((part) => part.text ?? "").join(""));
+  const candidate = body.candidates?.[0];
+  const parts = candidate?.content?.parts ?? [];
+  const value = parseJson(parts.map((part) => part.text ?? "").join(""));
+
+  // Gemini's own version of the same trap: a 200 whose answer was cut off, or
+  // one refused by a safety filter, both arrive with no usable text.
+  if (value === undefined && candidate?.finishReason && candidate.finishReason !== "STOP") {
+    throw new VendorRefusal(`stopped early (${candidate.finishReason})`);
+  }
+  return value;
 }
 
 async function askAnthropic(
@@ -272,22 +306,45 @@ async function askAnthropic(
 }
 
 /**
+ * What came back, and — when nothing did — what each vendor said.
+ *
+ * `attempts` exists because "prop could not read this image" is true but
+ * useless. Every distinct cause collapsed into that one sentence: no key
+ * configured, a vendor answering 401, a model that spent its whole budget
+ * reasoning. The reader cannot act on it and neither can anyone debugging the
+ * deployment, and four rounds of investigation went into a question the server
+ * already knew the answer to.
+ *
+ * ONLY WHAT THIS MODULE COMPOSED TRAVELS OUT. A vendor label plus its HTTP
+ * status, or a fixed phrase — see `VendorRefusal`. Never a response body, never
+ * a request, never a key.
+ */
+export interface VisionResult {
+  /** Absent when no vendor answered. Never a partial or invented reading. */
+  answer?: VisionAnswer;
+  /** One phrase per vendor asked, in order. Empty when none is configured. */
+  attempts: string[];
+}
+
+/**
  * Asks each configured vendor in turn until one gives a usable answer.
  *
- * Returns `undefined` when none did — never a partial or invented answer. A
- * search that could not look at the image must say so; an empty result would
- * read as "prop looked and saw nothing", which is a finding prop did not make.
+ * Returns no answer when none did — never a partial or invented one. A search
+ * that could not look at the image must say so; an empty result would read as
+ * "prop looked and saw nothing", which is a finding prop did not make.
  */
 export async function askVision(
   request: VisionRequest,
   signal?: AbortSignal | undefined,
-): Promise<VisionAnswer | undefined> {
+): Promise<VisionResult> {
   const { visionHeaders, visionModel, visionProviders } = await import("./credentials.server");
+  const attempts: string[] = [];
 
   for (const provider of visionProviders()) {
     const headers = visionHeaders(provider);
     if (!headers) continue;
     const model = visionModel(provider);
+    const label = PROVIDER_LABEL[provider];
 
     try {
       const value =
@@ -297,18 +354,24 @@ export async function askVision(
             ? await askGoogle(request, headers, model, signal)
             : await askAnthropic(request, model, signal);
 
-      if (value && typeof value === "object") return { provider, model, value };
+      if (value && typeof value === "object")
+        return { answer: { provider, model, value }, attempts };
 
       // A vendor that answered without content is treated exactly like one that
       // failed: the next is asked. An empty answer is not a reading.
-      console.error(`vision: ${PROVIDER_LABEL[provider]} returned no usable answer`);
+      attempts.push(`${label} returned no answer`);
     } catch (error) {
-      console.error(
-        `vision: ${PROVIDER_LABEL[provider]} failed —`,
-        error instanceof Error ? error.message : "unknown",
+      /*
+       * Only a refusal this module composed is repeated. Anything else — a
+       * transport failure, an SDK error — is reported generically, because such
+       * an error can carry request context and here that means a user's image.
+       */
+      attempts.push(
+        `${label} ${error instanceof VendorRefusal ? error.message : "could not be reached"}`,
       );
     }
+    console.error(`vision: ${attempts[attempts.length - 1] ?? label}`);
   }
 
-  return undefined;
+  return { attempts };
 }

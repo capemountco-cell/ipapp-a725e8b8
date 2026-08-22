@@ -12,7 +12,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
-import type { LogoReadingResult, VisualVerdictResult } from "./logo-vision";
+import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
 import { PROVIDER_LABEL } from "./vision";
 
 /**
@@ -408,27 +408,46 @@ export const findDesignMatches = createServerFn({ method: "GET" })
  */
 export const readLogo = createServerFn({ method: "POST" })
   .inputValidator((input: { data: string; mediaType: string }) => input)
-  .handler(async ({ data: input }): Promise<LogoReadingResult | undefined> => {
+  .handler(async ({ data: input }): Promise<LogoReadingOutcome> => {
     try {
       const { isAcceptedImageType, MAX_IMAGE_BYTES } = await import("./logo-vision");
-      if (!isAcceptedImageType(input.mediaType)) return undefined;
+
+      /*
+       * Both of these refuse BEFORE anything is transmitted or billed, and both
+       * used to return the same "could not read this image" as a vendor
+       * failure. They are the reader's to fix and nobody could tell.
+       */
+      if (!isAcceptedImageType(input.mediaType)) {
+        return { unreadable: "unsupported-type", attempts: [] };
+      }
 
       // Base64 is about 4/3 the size of the bytes it encodes; checking the
       // decoded size is what the API's own limit is measured against.
-      if ((input.data.length * 3) / 4 > MAX_IMAGE_BYTES) return undefined;
+      if ((input.data.length * 3) / 4 > MAX_IMAGE_BYTES) {
+        return { unreadable: "too-large", attempts: [] };
+      }
 
       const { readLogo: read } = await import("./logo-vision.server");
       const { resolveElements } = await import("./design-manual.server");
       const { codesFrom } = await import("./design-manual");
 
-      const reading = await read({ data: input.data, mediaType: input.mediaType });
-      if (!reading) return undefined;
+      const { reading, attempts } = await read({
+        data: input.data,
+        mediaType: input.mediaType,
+      });
+      if (!reading) {
+        // No vendor asked at all is a different deployment state from every
+        // vendor refusing, and only one of them is the operator's to fix now.
+        return attempts.length === 0
+          ? { unreadable: "no-vendor", attempts }
+          : { unreadable: "vendor-failed", attempts };
+      }
 
       const elements = reading.isFigurative ? await resolveElements(reading.elements) : [];
       return { reading, elements, codes: codesFrom(elements) };
     } catch (error) {
       console.error("logo reading failed", error);
-      return undefined;
+      return { unreadable: "error", attempts: [] };
     }
   });
 

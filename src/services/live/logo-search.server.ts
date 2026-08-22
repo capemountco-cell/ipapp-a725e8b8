@@ -165,7 +165,7 @@ export async function searchByLogo(
   const { resolveElements } = await import("./design-manual.server");
   const { resolveTrademarkStatusCode } = await import("./tm-status-codes");
 
-  const reading = await readLogo(input.image, signal);
+  const { reading } = await readLogo(input.image, signal);
   if (!reading) return undefined;
 
   const base = {
