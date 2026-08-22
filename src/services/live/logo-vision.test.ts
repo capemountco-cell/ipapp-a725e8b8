@@ -182,3 +182,28 @@ describe("saying why an image could not be read", () => {
     expect(isReadingResult(failure())).toBe(false);
   });
 });
+
+describe("the manual's own vocabulary", () => {
+  it("asks for 'numeral' and 'letter' by name", () => {
+    /*
+     * USPTO's Design Search Code Manual is a CONTROLLED vocabulary, and a plain
+     * everyday word can miss it entirely. Probed against the live manual:
+     * `?query=numeral` returns twenty curated codes led by 27.01.02, while
+     * `?query=number seven` returns ZERO and buries the relevant code sixth in
+     * the full-text hits behind five seven-pointed stars.
+     *
+     * So a model that says "number seven" gets no code at all, and the screen
+     * says "no code in USPTO's manual" for the most distinctive element in the
+     * mark. That is how a 7-Eleven knock-off came back ranked on its border
+     * alone: the big red 7 contributed nothing to the search.
+     */
+    expect(READING_PROMPT).toMatch(/\bnumeral\b/i);
+    expect(READING_PROMPT).toMatch(/\bletter\b/i);
+  });
+
+  it("still forbids the model from emitting a code", () => {
+    // Naming the manual's vocabulary is not the same as naming its codes, and
+    // the second is the thing this design exists to prevent.
+    expect(READING_PROMPT).toMatch(/do NOT output design codes/i);
+  });
+});

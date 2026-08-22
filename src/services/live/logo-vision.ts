@@ -119,6 +119,7 @@ Describe ONLY what you can see drawn. Follow these rules exactly:
 - Do NOT name the company, brand, or product, even if you recognise the logo. Describe the drawing as if you had never seen it before.
 - Do NOT output design codes or numbers. Only words.
 - Transcribe any legible words exactly as they appear, into "words".
+- If a NUMERAL or a LETTER is drawn as a design feature — large, stylised, or the subject of the mark — add the plain word "numeral" or "letter" as an element in its own right, as well as transcribing the character into "words". USPTO codes these, but only under those words: "number seven" matches nothing in its manual while "numeral" matches the section that covers it.
 - If the mark is only text set in a plain typeface with no picture, set isFigurative to false and leave elements empty.
 
 Be honest about uncertainty: mark an element "possible" rather than leaving it out, and "certain" only when it is unmistakable.`;
