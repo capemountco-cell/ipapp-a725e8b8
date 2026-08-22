@@ -572,6 +572,27 @@ application by explicit choice. Everything prop owns is prefixed `prop_` so it
 can never collide, and RLS scopes every row. Identify the project by looking for
 `prop_saved_profiles`, not by its name.
 
+**Lovable RESERVES the `SUPABASE_` prefix and will not let you create a secret
+under it.** This is the deployment fact to remember, because it is invisible
+from the code: `SUPABASE_URL` cannot be set, so instructing an operator to add
+one is advice they cannot follow — and the app stays dark while the setting
+looks correct. The name prop actually reads first is **`PROP_SUPABASE_URL`** and
+**`PROP_SUPABASE_PUBLISHABLE_KEY`**, matching the `PROP_` prefix already used
+for `PROP_VISION_ORDER` and friends. `SUPABASE_*`, `VITE_*` and `NEXT_PUBLIC_*`
+are all still read, because each is correct on some host.
+
+**The browser gets its Supabase configuration FROM THE SERVER when the build
+had none**, and that path exists for a related reason. `VITE_` values are
+substituted into the bundle at BUILD time, `.env` is gitignored, and Lovable
+supplies configuration as RUNTIME secrets — which reach `process.env` on the
+server and can never reach a build-time substitution. So the pair silently
+resolved to empty strings, `isAccountsConfigured()` went false, and every
+Supabase-backed feature switched itself off while the logo screen blamed an
+allowance it could not check. `ensureClient()` asks the server once per session;
+build-time values still win when present. Both values are public by design, so
+serving them is the same two values reaching the same place by another route —
+the service-role key is a different object and is never returned.
+
 ### The logo-search allowance
 
 `prop_logo_searches`, claimed before anything is spent. Every other search in

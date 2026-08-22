@@ -249,17 +249,36 @@ export interface SupabasePublicConfig {
  * Verified against the deployed bundle: all twenty chunks carried the Supabase
  * SDK and no project URL anywhere.
  *
- * Every spelling is read. Supabase renamed the anon key to the publishable key,
- * hosts inject one or the other, and a value set under a name prop does not
- * read looks exactly like no value at all.
+ * `PROP_` IS FIRST BECAUSE THE OBVIOUS NAMES CANNOT BE SET. Lovable RESERVES the
+ * `SUPABASE_` prefix for its own integration and refuses a secret named
+ * `SUPABASE_URL` — so telling an operator to add one is advice they cannot
+ * follow, and the app stays dark while the setting looks correct. `PROP_` is
+ * the prefix this codebase already uses for its own configuration
+ * (`PROP_VISION_ORDER`, `PROP_VISION_MODEL_*`) and no host reserves it.
+ *
+ * Every other spelling is still read, because each is right somewhere:
+ * `SUPABASE_*` on a host that does not reserve it, `VITE_*` for the build-time
+ * convention, `NEXT_PUBLIC_*` because Lovable demonstrably accepts it. Supabase
+ * also renamed the anon key to the publishable key, so both of those are read
+ * too. A value set under a name prop does not read looks exactly like no value
+ * at all — the same rule the vision vendors follow.
  */
 export function supabasePublicConfig(): SupabasePublicConfig | undefined {
-  const url = env("SUPABASE_URL") ?? env("VITE_SUPABASE_URL");
+  const url =
+    env("PROP_SUPABASE_URL") ??
+    env("SUPABASE_URL") ??
+    env("VITE_SUPABASE_URL") ??
+    env("NEXT_PUBLIC_SUPABASE_URL");
+
   const publishableKey =
+    env("PROP_SUPABASE_PUBLISHABLE_KEY") ??
+    env("PROP_SUPABASE_ANON_KEY") ??
     env("SUPABASE_PUBLISHABLE_KEY") ??
     env("SUPABASE_ANON_KEY") ??
     env("VITE_SUPABASE_PUBLISHABLE_KEY") ??
-    env("VITE_SUPABASE_ANON_KEY");
+    env("VITE_SUPABASE_ANON_KEY") ??
+    env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") ??
+    env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
 
   return url && publishableKey ? { url, publishableKey } : undefined;
 }
