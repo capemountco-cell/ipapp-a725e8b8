@@ -40,6 +40,16 @@ export interface SourceStatus {
   /** Whether that index is keyed. False means the reduced open tier. */
   trademarkIndexKeyed: boolean;
   /**
+   * Whether an uploaded logo can be read at all.
+   *
+   * Surfaced so the upload panel can say the search is not configured rather
+   * than accept an image and fail on it. Without this the allowance was claimed
+   * BEFORE the read, so a visitor lost one of their checks to a call that could
+   * never have run — and the failure read as "prop could not read this image",
+   * which points at the picture rather than at the deployment.
+   */
+  logoVision: boolean;
+  /**
    * What each source can and cannot reach. Surfaced so the
    * limitation is visible in the product, not buried in a README.
    */
@@ -56,6 +66,7 @@ export const UNCONFIGURED_STATUS: SourceStatus = {
   entityResolution: false,
   trademarkIndex: false,
   trademarkIndexKeyed: false,
+  logoVision: false,
   notes: ["Source availability could not be checked."],
 };
 
@@ -105,6 +116,7 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
       entityResolution: caps.entityResolution,
       trademarkIndex: caps.trademarkIndex,
       trademarkIndexKeyed: caps.trademarkIndexKeyed,
+      logoVision: caps.logoVision,
       notes: sourceNotes(caps),
     };
   },

@@ -9,7 +9,7 @@
  * deployed app beside real marks retrieved from the real register.
  */
 import { describe, expect, it } from "vitest";
-import { type SourceCapabilityFlags, sourceNotes } from "./source-status";
+import { UNCONFIGURED_STATUS, type SourceCapabilityFlags, sourceNotes } from "./source-status";
 
 const caps = (over: Partial<SourceCapabilityFlags> = {}): SourceCapabilityFlags => ({
   usptoPatents: false,
@@ -88,5 +88,32 @@ describe("source disclosure", () => {
     const keyed = all(caps({ trademarkIndexKeyed: true, usptoPatents: true }));
     expect(keyed).not.toMatch(/1,000 requests/i);
     expect(keyed).not.toMatch(/caps a page/i);
+  });
+
+  /*
+   * The logo credential is deliberately NOT in these notes. They are prop's
+   * standing coverage statement and appear under a candidate list, a profile
+   * and an empty result — none of which involve an uploaded image. A line about
+   * a vision key there would describe a limit that does not apply to the
+   * numbers it sits beside. The upload panel states it instead, where it bears
+   * on what the reader is about to do.
+   */
+  it("keeps the logo credential out of the register coverage notes", () => {
+    for (const flags of [caps(), caps({ usptoPatents: true, trademarkIndexKeyed: false })]) {
+      expect(all(flags)).not.toMatch(/logo|vision|image/i);
+    }
+  });
+});
+
+describe("UNCONFIGURED_STATUS", () => {
+  /*
+   * This value is the placeholder while the real check is in flight, so every
+   * flag on it has to read as "not known to be up". A `true` here would have a
+   * screen claim a source was available before anything had been checked.
+   */
+  it("reports every source as unavailable, including logo vision", () => {
+    const { notes, ...flags } = UNCONFIGURED_STATUS;
+    expect(notes.length).toBeGreaterThan(0);
+    expect(Object.values(flags).every((flag) => flag === false)).toBe(true);
   });
 });
