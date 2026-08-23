@@ -16,6 +16,7 @@ import {
 } from "@/components/prop/ProfileSections";
 import {
   BackLink,
+  Chip,
   SourceBadge,
   EmptyState,
   LoadingState,
@@ -35,6 +36,7 @@ import { emptyFilters } from "@/domain/types";
 import { useProfile, useRefreshProfile } from "@/hooks/use-ip-data";
 import { useSavedProfiles } from "@/hooks/use-saved-profiles";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
+import { canonicalAdds, exactTime, relativeTime, visibleAliases } from "@/services/display";
 import { exportProfile } from "@/services/export";
 import { applyFilters, sortAssets } from "@/services/quantify";
 import { createShare, listShares, pushRecent } from "@/services/store";
@@ -144,6 +146,14 @@ function ProfilePage() {
 
   const visible = sortAssets(applyFilters(profile.assets, filters), sort);
 
+  /*
+    One instant for the whole render. Safe to read the clock here: `profile` is
+    a client query, so this branch is never reached during SSR — the loading
+    state above is what the server renders.
+  */
+  const now = new Date();
+  const aliases = visibleAliases(profile.entity.displayName, profile.entity.aliases);
+
   function handleSave() {
     if (saved) {
       void unsave(entityId);
@@ -169,8 +179,16 @@ function ProfilePage() {
 
   async function handleRefresh() {
     await refresh(entityId);
+    /*
+      The entity's own name as the query. `pushRecent` restores whatever was
+      actually typed to find it — a re-query changes nothing about how the
+      entity was reached, and losing "searched Media Temple" is losing the one
+      thing that tells this row apart from the other Media Temple on the
+      register.
+    */
     pushRecent({
       query: profile!.entity.displayName,
+      displayName: profile!.entity.displayName,
       entityId,
       at: new Date().toISOString(),
     });
@@ -211,20 +229,52 @@ function ProfilePage() {
               </h1>
               <SourceBadge provenance={profile.provenance} />
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Canonical / legal name:{" "}
-              <span className="text-foreground">{profile.entity.canonicalName}</span>
-              {profile.entity.jurisdictionOfFormation
-                ? ` · ${profile.entity.jurisdictionOfFormation}`
-                : ""}
-            </p>
-            {profile.entity.aliases.length ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Aliases: {profile.entity.aliases.map((a) => `${a.value} (${a.kind})`).join(" · ")}
+
+            {/*
+              The header used to print the name twice — the title, then
+              "Canonical / legal name: <the same string>" underneath it. That
+              line carries information only when the canonical name DIFFERS,
+              compared on the normalized owner key so a casing or punctuation
+              respelling does not resurrect it.
+
+              What it was really carrying alongside — the jurisdiction, and the
+              aliases below it — survives as chips, which is what the rest of
+              this app already uses for short facts about a subject.
+            */}
+            {canonicalAdds(profile.entity.displayName, profile.entity.canonicalName) ? (
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Recorded as <span className="text-foreground">{profile.entity.canonicalName}</span>
               </p>
             ) : null}
-            <p className="num mt-1 text-xs text-muted-foreground">
-              Last verified {new Date(profile.lastCheckedAt).toLocaleString()}
+
+            {profile.entity.jurisdictionOfFormation || aliases.values.length ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {profile.entity.jurisdictionOfFormation ? (
+                  <Chip>{profile.entity.jurisdictionOfFormation}</Chip>
+                ) : null}
+                {aliases.values.map((value) => (
+                  <Chip key={value}>
+                    {/*
+                      The tag is printed only where it says something. Every
+                      register name is a legal one, so "(legal) · (legal)" on
+                      two spellings of one company distinguished nothing; a
+                      FORMER name is worth marking.
+                    */}
+                    {aliases.sharedKind === "former" ? "Formerly " : "Also "}“{value}”
+                  </Chip>
+                ))}
+              </div>
+            ) : null}
+
+            {/*
+              "Last verified 8/22/2026, 9:05:58 PM" claimed a precision no
+              verification has. How STALE it is, is the figure a reader wants;
+              the exact stamp stays on the title for anyone who needs it.
+            */}
+            <p className="num mt-2 text-xs text-muted-foreground">
+              <span title={exactTime(profile.lastCheckedAt)}>
+                Verified {relativeTime(profile.lastCheckedAt, now)}
+              </span>
             </p>
           </div>
 
@@ -235,28 +285,58 @@ function ProfilePage() {
             than competing with each other for the header.
           */}
           {/*
-            Centred on a phone, where these wrap onto their own full-width row
-            and a left edge with nothing above it reads as misaligned. From `sm`
-            up the cluster sits opposite the entity name in the same row, so it
-            keeps its natural alignment there.
+            THREE CONTROLS, NOT FOUR, AND ONE ARCHITECTURE AT BOTH WIDTHS.
+
+            Save and Refresh are the two things a reader DOES to a profile.
+            Share, CSV, JSON and Print are four spellings of one verb — handing
+            this to someone else — so they fold behind a single control instead
+            of competing with each other and with Save for a 320px row.
+
+            Only the third control's LABEL is responsive: "Share & export" where
+            there is room, an ellipsis where there is not. Four buttons on
+            desktop and three on a phone would be two menus to keep right, and
+            this codebase has already paid for one duplicated pair of those.
+
+            The two visible buttons stretch to fill a phone row and size to
+            their content from `sm` up, where the cluster sits opposite the
+            entity name.
           */}
-          <div className="print-hidden flex w-full flex-wrap justify-center gap-2 sm:w-auto sm:justify-start">
-            <Button size="sm" variant={saved ? "secondary" : "default"} onClick={handleSave}>
+          <div className="print-hidden flex w-full gap-2 sm:w-auto">
+            <Button
+              size="sm"
+              variant={saved ? "secondary" : "default"}
+              onClick={handleSave}
+              className="flex-1 sm:flex-none"
+            >
               {saved ? "Saved" : "Save profile"}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => void handleRefresh()}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void handleRefresh()}
+              className="flex-1 sm:flex-none"
+            >
               Refresh
-            </Button>
-            <Button size="sm" variant="outline" onClick={handleShare}>
-              Share
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="outline">
-                  Export
+                <Button size="sm" variant="outline" aria-label="Share and export">
+                  <span className="hidden sm:inline">Share &amp; export</span>
+                  <span className="sm:hidden" aria-hidden>
+                    &#8943;
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuItem onSelect={handleShare}>
+                  <span>
+                    Share link
+                    <span className="block text-xs text-muted-foreground">
+                      Read-only, resolves on this device
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => exportProfile(profile, visible, "csv")}>
                   <span>
                     CSV

@@ -466,7 +466,19 @@ export interface SavedProfile {
 }
 
 export interface RecentSearch {
+  /** What was typed into the box. */
   query: string;
+  /**
+   * The entity that was actually reached.
+   *
+   * `pushRecent` de-duplicates on `entityId`, so two rows can only ever be two
+   * DIFFERENT companies — which meant a history labelled by `query` alone
+   * showed "Pixate" twice, opening two unrelated profiles. The row leads with
+   * this and drops `query` underneath only when the two differ.
+   *
+   * Optional because entries written before it existed are still in browsers.
+   */
+  displayName?: string | undefined;
   entityId: string;
   at: string;
   researchId?: string | undefined;

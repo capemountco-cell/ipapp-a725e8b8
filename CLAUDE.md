@@ -52,6 +52,7 @@ src/services/
   research.ts       Research-job engine, driven by the real request lifecycle.
   registration.ts   Trademark preparation helpers (class hints, packet, gaps).
   export.ts         CSV / JSON export. Origin is stamped per record.
+  display.ts        Presentation-only formatting. Pure; `now` is an argument.
   store.ts          localStorage persistence boundary (saved, shares, jobs).
 
 src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
@@ -167,6 +168,37 @@ one. There were two hooks for a while and they drifted immediately — compariso
 depth, allowance handling and empty-result wording all had to be right in both,
 and only one was tested. `LogoRun` and `LogoResults` are shared by `/` and
 `/register` for the same reason.
+
+## What a row is labelled with
+
+`display.ts` is the one place a value is formatted for reading, and it is pure —
+`now` is always an argument, so every rule is asserted at a fixed instant rather
+than observed. It formats; it never normalizes. Register values are still
+normalized only in `normalize.ts` (invariant 5), and `display.ts` IMPORTS that
+rather than keeping a second opinion about what two strings mean.
+
+Three things it settles, each of which shipped wrong first.
+
+- **A history row is labelled with who was REACHED, not what was TYPED.**
+  `pushRecent` de-duplicates on `entityId`, so two rows can only ever be two
+  DIFFERENT companies — which is why a list labelled by query alone showed
+  "Pixate" twice, opening two unrelated profiles, and read as a duplication bug
+  in the store. `RecentSearch.displayName` leads and the query drops underneath
+  only when the two differ. A refresh from a profile has no idea what was typed
+  to get there, so `pushRecent` restores the prior row's query rather than
+  overwriting it with the entity's own name.
+- **A repeated fact is one fact.** The profile header printed the entity name,
+  then "Canonical / legal name: `<the same string>`" under it, then "Media
+  Temple, Inc. (legal) · MEDIA TEMPLE, INC. (legal)" under that. `canonicalAdds`
+  and `visibleAliases` compare on the NORMALIZED owner key, so a casing or
+  legal-form respelling collapses; the first-recorded spelling is what survives,
+  because invariant 6 keeps source-native values. A tag every alias carries
+  ("legal") distinguishes nothing and is not printed; "formerly" is.
+- **A timestamp states staleness, not precision.** "Last verified 8/22/2026,
+  9:05:58 PM" claimed a resolution no verification has. `relativeTime` says how
+  old it is and the exact stamp travels in a `title`. Day headings (`groupByDay`)
+  replace a column of eight identical dates, and rows older than yesterday carry
+  `shortDate`, where a heading has stopped locating anything.
 
 ## Searching a term, not a company
 
@@ -1184,15 +1216,23 @@ hover detail materially help. Ranked breakdowns use compact CSS bars.
 `/design` produces a canvas of `.dc.html` artboards under `design/`, published
 as an Artifact the reader can edit and export.
 
-**`Main` IS THE SPEC, NOT A MOCKUP. BUILD IT INTO THE APP, ALWAYS, IN THE SAME
+**A CANVAS IS THE SPEC, NOT A MOCKUP. BUILD IT INTO THE APP, ALWAYS, IN THE SAME
 SESSION — do not wait to be asked.** A design that stops at a picture is a
 second source of truth that starts drifting from the app immediately, and the
 gap between "here is what it should look like" and "here is what it does" is
 work somebody has to do later with less context than you have now.
 
-The other artboards are for the DECISION, not for building: alternates on a
-named axis, and states that stress-test the layout (the crowded case, the empty
-case). Build one only when it is chosen, and say which you would ship and why.
+**Which artboards are specs depends on why they exist, and the canvas has to say
+so.** A request naming several SCREENS makes each one a deliverable — build them
+all. A request naming one screen makes `Main` the deliverable and the rest
+alternates for the DECISION: a named axis, or states that stress-test the layout
+(the crowded case, the empty case). Build an alternate only when it is chosen,
+and say which you would ship and why. Give every artboard a `title` in
+`canvas.json` that makes its role obvious.
+
+**A shipped artboard comes off the canvas.** The canvas is the working surface
+for the brief in hand, not an archive — a spec that is already in the app is
+another copy of the app that nobody updates. Git holds the history.
 
 Two things a canvas never overrides. The domain rules still govern — a design
 depicting a score, a verdict or a number that does not reconcile is wrong, not

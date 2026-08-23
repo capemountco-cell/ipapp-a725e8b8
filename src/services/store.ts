@@ -91,8 +91,20 @@ export function unsaveProfile(entityId: string) {
 
 export const listRecent = () => read<RecentSearch[]>(KEYS.recent, []);
 
+/**
+ * A refresh keeps the query that FOUND the entity.
+ *
+ * `handleRefresh` on a profile has no idea what was typed to get there, so it
+ * pushes the entity's own name. De-duplication is by `entityId`, so without
+ * this the refresh overwrites the original row and "searched Media Temple" —
+ * the one thing that distinguishes it from the other Media Temple on the
+ * register — is lost to a re-query that changed nothing about how it was found.
+ */
 export function pushRecent(entry: RecentSearch) {
-  const next = [entry, ...listRecent().filter((r) => r.entityId !== entry.entityId)].slice(0, 8);
+  const previous = listRecent().find((r) => r.entityId === entry.entityId);
+  const merged: RecentSearch =
+    previous && entry.query === entry.displayName ? { ...entry, query: previous.query } : entry;
+  const next = [merged, ...listRecent().filter((r) => r.entityId !== entry.entityId)].slice(0, 8);
   write(KEYS.recent, next);
 }
 

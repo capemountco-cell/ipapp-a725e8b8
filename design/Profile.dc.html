@@ -1,0 +1,210 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              -apple-system,
+              "Segoe UI",
+              Helvetica,
+              Arial,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+          }
+          .display {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+            font-weight: 400;
+            letter-spacing: -0.015em;
+          }
+          .chip {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            border: 1px solid #e1dfdc;
+            background: #f0efeb;
+            padding: 2px 8px;
+            font-size: 11px;
+            color: #67645f;
+          }
+        </style>
+      </helmet>
+
+      <!--
+        THE HEADER SAID THE NAME TWICE. "GoDaddy Media Temple Inc." as the title
+        and "Canonical / legal name: GoDaddy Media Temple Inc." underneath it —
+        the line only carries information when the canonical name DIFFERS from
+        the display name, so it renders only then. The jurisdiction it was
+        carrying survives as a chip.
+
+        "Aliases: Media Temple, Inc. (legal) · MEDIA TEMPLE, INC. (legal)" is
+        one alias printed twice in two casings. `normalizeOwnerName` already
+        collapses those to one key — invariant 5 says that is where the
+        collapsing belongs — so the line de-duplicates on it. The "(legal)" tag
+        is dropped when every alias shares a kind, because then it distinguishes
+        nothing.
+
+        "Last verified 8/22/2026, 9:05:58 PM" claimed a precision no
+        verification has. Relative, with the exact stamp on hover — the figure a
+        reader wants is how STALE it is.
+
+        Four near-equal buttons wrapped onto their own row and crowded a phone.
+        Save and Refresh are what a reader does to a profile; Share and the
+        three export formats are all one verb — taking it away — so they fold
+        behind one control.
+      -->
+      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 28px">
+        <div style="font-size: 13px; color: #3755b1; margin-bottom: 14px">← New search</div>
+
+        <div style="display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap">
+          <h1 class="display" style="margin: 0; font-size: 26px; color: #171613; min-width: 0">
+            GoDaddy Media Temple Inc.
+          </h1>
+          <span
+            style="
+              display: inline-flex;
+              align-items: center;
+              border-radius: 999px;
+              border: 1px solid rgba(27, 122, 102, 0.3);
+              background: rgba(27, 122, 102, 0.08);
+              padding: 2px 8px;
+              font-size: 10px;
+              font-weight: 600;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+              color: #1b7a66;
+              margin-top: 6px;
+            "
+            >Live records</span
+          >
+        </div>
+
+        <!-- what the canonical-name line was actually carrying -->
+        <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px">
+          <span class="chip">United States</span>
+          <span class="chip">Also “Media Temple, Inc.”</span>
+        </div>
+
+        <p class="num" style="margin: 10px 0 0; font-size: 12px; color: #67645f">
+          Verified 18 hours ago
+          <span style="color: #ceccc7">·</span>
+          <span style="color: #3755b1">Refresh</span>
+        </p>
+
+        <!--
+          Save is the decision; Refresh is the other verb. Share, CSV, JSON and
+          Print are four spellings of "take this away" and sit behind one
+          control, so three touch targets fit a 390px row without wrapping.
+        -->
+        <div style="margin-top: 16px; display: flex; gap: 8px">
+          <button
+            style="
+              flex: 1;
+              height: 36px;
+              border: none;
+              border-radius: 8px;
+              background: #3755b1;
+              color: #ffffff;
+              font-size: 13px;
+              font-weight: 500;
+              font-family: inherit;
+            "
+          >
+            Save profile
+          </button>
+          <button
+            style="
+              flex: 1;
+              height: 36px;
+              border: 1px solid #ceccc7;
+              border-radius: 8px;
+              background: #ffffff;
+              color: #171613;
+              font-size: 13px;
+              font-weight: 500;
+              font-family: inherit;
+            "
+          >
+            Refresh
+          </button>
+          <button
+            style="
+              width: 44px;
+              height: 36px;
+              border: 1px solid #ceccc7;
+              border-radius: 8px;
+              background: #ffffff;
+              color: #171613;
+              font-size: 15px;
+              font-family: inherit;
+            "
+          >
+            ⋯
+          </button>
+        </div>
+
+        <div
+          style="
+            margin-top: 18px;
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 999px;
+            background: #f0efeb;
+            border: 1px solid #e1dfdc;
+          "
+        >
+          <span
+            style="
+              border-radius: 999px;
+              background: #ffffff;
+              padding: 5px 14px;
+              font-size: 13px;
+              font-weight: 500;
+              color: #171613;
+              box-shadow: 0 1px 2px rgba(23, 22, 19, 0.06);
+            "
+            >Overview</span
+          >
+          <span style="padding: 5px 14px; font-size: 13px; color: #67645f"
+            >Records <span class="num">10</span></span
+          >
+        </div>
+
+        <!-- what the fold now reveals, unchanged in kind, just no longer pushed down -->
+        <div
+          style="
+            margin-top: 18px;
+            background: #ffffff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+            padding: 14px;
+          "
+        >
+          <div
+            style="
+              font-size: 11px;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+              color: #67645f;
+              font-weight: 500;
+            "
+          >
+            Identifiable assets
+          </div>
+          <div class="num" style="margin-top: 4px; font-size: 28px; color: #171613">10</div>
+        </div>
+      </div>
+    </x-dc>
+  </body>
+</html>

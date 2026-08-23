@@ -19,508 +19,409 @@
               sans-serif;
             -webkit-font-smoothing: antialiased;
           }
-          a {
-            color: #3755b1;
-            text-decoration: none;
-          }
-          a:hover {
-            color: #263f92;
-          }
           .num {
             font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+          }
+          .eyebrow {
+            font-size: 11px;
+            line-height: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #67645f;
+            font-weight: 500;
           }
         </style>
       </helmet>
 
       <!--
-        LIVE MARKS ARE THE ANSWER; THE DEAD ONES ARE THE ARCHIVE.
-        Measured on "altavista": 47 marks, 11 live, 36 dead. The shipped screen
-        listed all 47 in one flat run, so the nine registered marks a reader
-        actually has to weigh were buried under thirty-six rows of "Cancelled —
-        Section 8". Live leads and is complete; dead collapses to one line.
+        THE THREE ROWS READING "PIXATE", "PIXATE", "HALCYON", "HALCYON" WERE NOT
+        DUPLICATES. `pushRecent` already de-duplicates by entityId, so two rows
+        can only be two DIFFERENT companies — the list was labelling each row
+        with what was TYPED instead of who was REACHED. Two rows reading
+        "Pixate" that open two different profiles is the least useful thing this
+        list could say. The entity leads; the typed query drops underneath, and
+        only when it differs.
 
-        The row also had a real bug: the register's own status wording went in a
-        92px right-hand column, so "Response after non-final action — Entered
-        mediathreat letter" wrapped over the owner and truncated mid-word. The
-        bucket goes right; the register's wording gets its own line and wraps.
+        Dates were absolute and identical-looking (2026-08-23 eight times over).
+        Day headings carry it instead, so the rows lose their right-hand column
+        entirely and the entity name gets the full width.
+
+        Three sections at one visual weight became a hierarchy: the unfinished
+        job is the only URGENT thing here, history is a bare list, and saved
+        profiles are the one durable object — so they get the card. On a warm
+        ground a white card is separation enough; nothing needs a heavier border.
       -->
-      <div style="background: #f7f6f3; min-height: 100%; padding: 20px 16px 40px">
-        <!-- the answer -->
-        <div
-          style="
-            background: #ffffff;
-            border: 1px solid #e1dfdc;
-            border-radius: 12px;
-            padding: 20px 18px;
-            box-shadow:
-              0 1px 2px rgba(37, 33, 25, 0.05),
-              0 1px 3px -1px rgba(37, 33, 25, 0.05);
-          "
-        >
-          <p
-            style="
-              margin: 0;
-              font-size: 11px;
-              font-weight: 600;
-              letter-spacing: 0.06em;
-              text-transform: uppercase;
-              color: #67645f;
-            "
-          >
-            Marks reading “altavista”
-          </p>
-
-          <p
-            style="
-              margin: 10px 0 0;
-              font-size: 26px;
-              line-height: 1.22;
-              font-weight: 600;
-              letter-spacing: -0.02em;
-              color: #171613;
-              text-wrap: pretty;
-            "
-          >
-            <span class="num">47</span> US marks read this name.<br />
-            <span class="num">11</span> are live.
-          </p>
-
+      <div style="background: #f7f6f3; min-height: 100%; padding: 8px 16px 40px">
+        <!-- the only urgent thing on the page -->
+        <section style="margin-bottom: 28px">
           <div
             style="
-              display: flex;
-              height: 10px;
-              margin-top: 16px;
-              border-radius: 9999px;
-              overflow: hidden;
-              background: #f0efeb;
-            "
-          >
-            <span style="width: 19.1%; background: #1b7a66"></span>
-            <span style="width: 4.3%; background: #c87f2c"></span>
-            <span style="width: 76.6%; background: #ceccc7"></span>
-          </div>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px">
-            <div style="display: flex; align-items: center; gap: 6px">
-              <span
-                style="width: 7px; height: 7px; border-radius: 9999px; background: #1b7a66"
-              ></span>
-              <span style="font-size: 12px; color: #67645f">Registered</span>
-              <span class="num" style="font-size: 12px; font-weight: 600; color: #171613">9</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px">
-              <span
-                style="width: 7px; height: 7px; border-radius: 9999px; background: #c87f2c"
-              ></span>
-              <span style="font-size: 12px; color: #67645f">Pending</span>
-              <span class="num" style="font-size: 12px; font-weight: 600; color: #171613">2</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px">
-              <span
-                style="width: 7px; height: 7px; border-radius: 9999px; background: #67645f"
-              ></span>
-              <span style="font-size: 12px; color: #67645f">Dead</span>
-              <span class="num" style="font-size: 12px; font-weight: 600; color: #171613">36</span>
-            </div>
-          </div>
-
-          <p
-            style="
-              margin: 14px 0 0;
-              font-size: 12px;
-              line-height: 1.55;
-              color: #67645f;
-              text-wrap: pretty;
-            "
-          >
-            The index also returned 52 marks whose text does not contain “altavista” — its search is
-            fuzzy — and prop does not count them.
-          </p>
-        </div>
-
-        <!-- class filter -->
-        <div style="display: flex; gap: 8px; margin-top: 18px; overflow-x: auto">
-          <span
-            style="
-              flex-shrink: 0;
-              padding: 6px 12px;
-              border-radius: 9999px;
-              border: 1px solid #3755b1;
+              border: 1px solid rgba(55, 85, 177, 0.3);
               background: #eaeffb;
-              font-size: 13px;
-              font-weight: 500;
-              color: #263f92;
+              border-radius: 12px;
+              padding: 14px 16px;
             "
-            >All classes <span class="num">47</span></span
           >
-          <span
-            style="
-              flex-shrink: 0;
-              padding: 6px 12px;
-              border-radius: 9999px;
-              border: 1px solid #e1dfdc;
-              background: #ffffff;
-              font-size: 13px;
-              color: #171613;
-            "
-            >042 <span class="num" style="color: #67645f">8</span></span
-          >
-          <span
-            style="
-              flex-shrink: 0;
-              padding: 6px 12px;
-              border-radius: 9999px;
-              border: 1px solid #e1dfdc;
-              background: #ffffff;
-              font-size: 13px;
-              color: #171613;
-            "
-            >035 <span class="num" style="color: #67645f">7</span></span
-          >
-          <span
-            style="
-              flex-shrink: 0;
-              padding: 6px 12px;
-              border-radius: 9999px;
-              border: 1px solid #e1dfdc;
-              background: #ffffff;
-              font-size: 13px;
-              color: #171613;
-            "
-            >009 <span class="num" style="color: #67645f">6</span></span
-          >
-          <span
-            style="
-              flex-shrink: 0;
-              padding: 6px 12px;
-              border-radius: 9999px;
-              border: 1px solid #e1dfdc;
-              background: #ffffff;
-              font-size: 13px;
-              color: #171613;
-            "
-            >016 <span class="num" style="color: #67645f">6</span></span
-          >
-        </div>
-
-        <!--
-          LIVE. Complete, never collapsed, and first. The heading carries the
-          count so the section states its own denominator.
-        -->
-        <h3 style="margin: 22px 0 8px; font-size: 13px; font-weight: 600; color: #171613">
-          Live <span class="num" style="color: #67645f">11</span>
-        </h3>
-
-        <div
-          style="
-            background: #ffffff;
-            border: 1px solid #e1dfdc;
-            border-radius: 12px;
-            box-shadow:
-              0 1px 2px rgba(37, 33, 25, 0.05),
-              0 1px 3px -1px rgba(37, 33, 25, 0.05);
-          "
-        >
-          <sc-for list="{{live}}" as="row" hint-placeholder-count="4">
             <div
-              style="display: flex; gap: 10px; padding: 13px 16px; border-bottom: 1px solid #e1dfdc"
+              style="
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+              "
             >
-              <span
-                style="flex-shrink: 0; width: 7px; height: 7px; margin-top: 7px; border-radius: 9999px; background: {{row.dot}}"
-              ></span>
-              <div style="flex: 1; min-width: 0">
+              <span class="eyebrow" style="color: #263f92">Unfinished research</span>
+              <span class="num" style="font-size: 11px; color: #263f92">14 min ago</span>
+            </div>
+            <div
+              style="
+                margin-top: 6px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+              "
+            >
+              <span style="font-size: 15px; font-weight: 600; color: #171613">Media Temple</span>
+              <span style="font-size: 13px; font-weight: 600; color: #3755b1; white-space: nowrap"
+                >Resume →</span
+              >
+            </div>
+
+            <!--
+              Step counts are MEASURED — every ResearchStep carries its own
+              state — so pips are a real figure, not a bar creeping on a timer.
+              That distinction is already load-bearing in ResearchProgress.
+            -->
+            <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px">
+              <div style="display: flex; gap: 4px; flex: 1">
+                <span style="height: 4px; flex: 1; border-radius: 2px; background: #3755b1"></span>
+                <span style="height: 4px; flex: 1; border-radius: 2px; background: #3755b1"></span>
+                <span style="height: 4px; flex: 1; border-radius: 2px; background: #3755b1"></span>
+                <span
+                  style="
+                    height: 4px;
+                    flex: 1;
+                    border-radius: 2px;
+                    background: rgba(55, 85, 177, 0.2);
+                  "
+                ></span>
+                <span
+                  style="
+                    height: 4px;
+                    flex: 1;
+                    border-radius: 2px;
+                    background: rgba(55, 85, 177, 0.2);
+                  "
+                ></span>
+              </div>
+              <span class="num" style="font-size: 11px; color: #263f92; white-space: nowrap"
+                >3 of 5 steps</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- history: a bare list, not cards -->
+        <section style="margin-bottom: 28px">
+          <h2
+            style="
+              margin: 0 0 2px;
+              font-size: 14px;
+              font-weight: 600;
+              letter-spacing: -0.01em;
+              color: #171613;
+            "
+          >
+            Recent research
+          </h2>
+          <p style="margin: 0 0 10px; font-size: 12px; color: #67645f">
+            Eight companies, on this device.
+          </p>
+
+          <div class="eyebrow" style="padding: 8px 0 4px">Today</div>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <li style="border-top: 1px solid #e1dfdc">
+              <div style="padding: 10px 2px">
                 <div
                   style="
-                    display: flex;
-                    align-items: baseline;
-                    justify-content: space-between;
-                    gap: 10px;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
                   "
                 >
-                  <span style="font-size: 15px; font-weight: 500; color: #171613"
-                    >{{row.mark}}</span
-                  >
-                  <span
-                    style="flex-shrink: 0; font-size: 11px; font-weight: 500; color: {{row.dot}}"
-                    >{{row.bucket}}</span
-                  >
+                  Media Temple, Inc.
                 </div>
-                <p
-                  style="
-                    margin: 3px 0 0;
-                    font-size: 12px;
-                    line-height: 1.45;
-                    color: #67645f;
-                    text-wrap: pretty;
-                  "
-                >
-                  {{row.owner}}
-                </p>
-                <!--
-                  The register's own wording, on its own line, free to wrap.
-                  This is the bug being fixed: in a 92px right-hand column it
-                  collided with the owner and truncated mid-word.
-                -->
-                <p
-                  style="
-                    margin: 2px 0 0;
-                    font-size: 11px;
-                    line-height: 1.45;
-                    color: #67645f;
-                    text-wrap: pretty;
-                  "
-                >
-                  {{row.native}}
-                </p>
+                <div style="margin-top: 2px; font-size: 12px; color: #67645f">
+                  searched “Media Temple”
+                </div>
               </div>
-            </div>
-          </sc-for>
-        </div>
+            </li>
+            <li style="border-top: 1px solid #e1dfdc">
+              <div style="padding: 10px 2px">
+                <div
+                  style="
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  Pixate, Inc.
+                </div>
+                <div style="margin-top: 2px; font-size: 12px; color: #67645f">
+                  searched “Pixate”
+                </div>
+              </div>
+            </li>
+            <li style="border-top: 1px solid #e1dfdc">
+              <div style="padding: 10px 2px">
+                <div
+                  style="
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  Pixatel Systems, Inc.
+                </div>
+                <div style="margin-top: 2px; font-size: 12px; color: #67645f">
+                  searched “Pixate”
+                </div>
+              </div>
+            </li>
+          </ul>
 
-        <!--
-          DEAD. One line, closed. Nothing is hidden — the count is stated and
-          the rows are one tap away.
-        -->
-        <div
-          onClick="{{ toggleDead }}"
-          style="
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 12px;
-            padding: 14px 16px;
-            background: #ffffff;
-            border: 1px solid #e1dfdc;
-            border-radius: 12px;
-            cursor: pointer;
-            box-shadow:
-              0 1px 2px rgba(37, 33, 25, 0.05),
-              0 1px 3px -1px rgba(37, 33, 25, 0.05);
-          "
-        >
-          <span
-            style="
-              flex-shrink: 0;
-              width: 7px;
-              height: 7px;
-              border-radius: 9999px;
-              background: #67645f;
-            "
-          ></span>
-          <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #171613">
-            Dead <span class="num" style="color: #67645f">36</span>
-          </span>
-          <span style="flex-shrink: 0; font-size: 12px; color: #67645f">{{deadVerb}}</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#67645f"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-            style="flex-shrink: 0; transform: {{caret}}"
-          >
-            <path d="m6 9 6 6 6-6"></path>
-          </svg>
-        </div>
+          <div class="eyebrow" style="padding: 14px 0 4px">Yesterday</div>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <li style="border-top: 1px solid #e1dfdc">
+              <div style="padding: 10px 2px">
+                <div
+                  style="
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  Staytooned, LLC
+                </div>
+              </div>
+            </li>
+            <li style="border-top: 1px solid #e1dfdc">
+              <div style="padding: 10px 2px">
+                <div
+                  style="
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  GoDaddy Media Temple Inc.
+                </div>
+                <div style="margin-top: 2px; font-size: 12px; color: #67645f">
+                  searched “GODADDY MEDIA TEMPLE INC.”
+                </div>
+              </div>
+            </li>
+          </ul>
 
-        <sc-if value="{{deadOpen}}" hint-placeholder-val="{{ false }}">
-          <div
-            style="
-              margin-top: 8px;
-              background: #ffffff;
-              border: 1px solid #e1dfdc;
-              border-radius: 12px;
-              box-shadow:
-                0 1px 2px rgba(37, 33, 25, 0.05),
-                0 1px 3px -1px rgba(37, 33, 25, 0.05);
-            "
-          >
-            <sc-for list="{{dead}}" as="row" hint-placeholder-count="3">
+          <!--
+            Past yesterday a weekday stops helping, so the date comes back — on
+            the row, where it is one short figure rather than a column of eight.
+          -->
+          <div class="eyebrow" style="padding: 14px 0 4px">Earlier</div>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <li style="border-top: 1px solid #e1dfdc">
               <div
                 style="
                   display: flex;
-                  gap: 10px;
-                  padding: 12px 16px;
-                  border-bottom: 1px solid #e1dfdc;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                  padding: 10px 2px;
                 "
               >
                 <span
                   style="
-                    flex-shrink: 0;
-                    width: 7px;
-                    height: 7px;
-                    margin-top: 6px;
-                    border-radius: 9999px;
-                    background: #67645f;
+                    min-width: 0;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
                   "
-                ></span>
-                <div style="flex: 1; min-width: 0">
-                  <span style="font-size: 14px; color: #171613">{{row.mark}}</span>
-                  <p
-                    style="
-                      margin: 2px 0 0;
-                      font-size: 11px;
-                      line-height: 1.45;
-                      color: #67645f;
-                      text-wrap: pretty;
-                    "
-                  >
-                    {{row.owner}} · {{row.native}}
-                  </p>
-                </div>
+                  >Halcyon Tech, Inc.</span
+                >
+                <span class="num" style="font-size: 11px; color: #67645f; white-space: nowrap"
+                  >Aug 21</span
+                >
               </div>
-            </sc-for>
-            <div style="padding: 12px 16px">
-              <span style="font-size: 13px; font-weight: 500; color: #3755b1"
-                >Show all <span class="num">36</span> →</span
+            </li>
+            <li style="border-top: 1px solid #e1dfdc">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                  padding: 10px 2px;
+                "
               >
-            </div>
-          </div>
-        </sc-if>
+                <span
+                  style="
+                    min-width: 0;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  >YOLO Board LLC</span
+                >
+                <span class="num" style="font-size: 11px; color: #67645f; white-space: nowrap"
+                  >Aug 21</span
+                >
+              </div>
+            </li>
+            <li style="border-top: 1px solid #e1dfdc; border-bottom: 1px solid #e1dfdc">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                  padding: 10px 2px;
+                "
+              >
+                <span
+                  style="
+                    min-width: 0;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  >Halcyon Technologies, LLC</span
+                >
+                <span class="num" style="font-size: 11px; color: #67645f; white-space: nowrap"
+                  >Aug 21</span
+                >
+              </div>
+            </li>
+          </ul>
+        </section>
 
-        <!--
-          The breakdowns move BELOW the marks. They were above, so a reader
-          scrolled past ten rows of class and owner bars before reaching a
-          single mark.
-        -->
-        <h3 style="margin: 24px 0 8px; font-size: 13px; font-weight: 600; color: #171613">
-          Who holds them
-        </h3>
-        <div
-          style="
-            background: #ffffff;
-            border: 1px solid #e1dfdc;
-            border-radius: 12px;
-            padding: 14px 16px;
-            box-shadow:
-              0 1px 2px rgba(37, 33, 25, 0.05),
-              0 1px 3px -1px rgba(37, 33, 25, 0.05);
-          "
-        >
-          <div style="display: flex; flex-direction: column; gap: 9px">
-            <sc-for list="{{owners}}" as="o" hint-placeholder-count="4">
+        <!-- the durable object: the one thing here that is a card -->
+        <section>
+          <div
+            style="
+              display: flex;
+              align-items: baseline;
+              justify-content: space-between;
+              gap: 12px;
+              margin-bottom: 10px;
+            "
+          >
+            <div>
+              <h2
+                style="
+                  margin: 0 0 2px;
+                  font-size: 14px;
+                  font-weight: 600;
+                  letter-spacing: -0.01em;
+                  color: #171613;
+                "
+              >
+                Saved profiles
+              </h2>
+              <p style="margin: 0; font-size: 12px; color: #67645f">Pinned for a quick re-query.</p>
+            </div>
+            <span style="font-size: 12px; color: #3755b1; white-space: nowrap">All →</span>
+          </div>
+
+          <div
+            style="
+              background: #ffffff;
+              border-radius: 12px;
+              border: 1px solid #e1dfdc;
+              overflow: hidden;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 14px;
+              "
+            >
               <div style="min-width: 0">
                 <div
                   style="
-                    display: flex;
-                    align-items: baseline;
-                    justify-content: space-between;
-                    gap: 10px;
-                  "
-                >
-                  <span style="min-width: 0; font-size: 13px; color: #171613; text-wrap: pretty"
-                    >{{o.name}}</span
-                  >
-                  <span
-                    class="num"
-                    style="flex-shrink: 0; font-size: 12px; font-weight: 500; color: #67645f"
-                    >{{o.n}}</span
-                  >
-                </div>
-                <div
-                  style="
-                    margin-top: 4px;
-                    height: 4px;
-                    border-radius: 9999px;
-                    background: #f0efeb;
+                    font-size: 14px;
+                    color: #171613;
                     overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
                   "
                 >
-                  <span
-                    style="display: block; height: 100%; border-radius: 9999px; background: #3755b1; opacity: 0.55; width: {{o.w}}"
-                  ></span>
+                  GoDaddy Media Temple Inc.
+                </div>
+                <div class="num" style="margin-top: 2px; font-size: 11px; color: #67645f">
+                  Verified yesterday
                 </div>
               </div>
-            </sc-for>
+              <div style="text-align: right; white-space: nowrap">
+                <div class="num" style="font-size: 16px; font-weight: 600; color: #171613">9</div>
+                <div style="font-size: 11px; color: #67645f">records</div>
+              </div>
+            </div>
+            <div
+              style="
+                border-top: 1px solid #e1dfdc;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 14px;
+              "
+            >
+              <div style="min-width: 0">
+                <div
+                  style="
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  StumbleUpon, Inc.
+                </div>
+                <div class="num" style="margin-top: 2px; font-size: 11px; color: #67645f">
+                  Verified Aug 19
+                </div>
+              </div>
+              <div style="text-align: right; white-space: nowrap">
+                <div class="num" style="font-size: 16px; font-weight: 600; color: #171613">7</div>
+                <div style="font-size: 11px; color: #67645f">records</div>
+              </div>
+            </div>
           </div>
-          <p style="margin: 12px 0 0; font-size: 12px; color: #67645f">and 26 more</p>
-        </div>
-
-        <p
-          style="
-            margin: 22px 0 0;
-            font-size: 11px;
-            line-height: 1.6;
-            color: #67645f;
-            text-wrap: pretty;
-          "
-        >
-          US register records from a third-party index, retrieved just now. Shows what is recorded —
-          not whether a name can be registered, and not whether anything would be confused with
-          anything else.
-        </p>
+        </section>
       </div>
     </x-dc>
-
-    <script data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
-      class Component extends DCLogic {
-        renderVals() {
-          const open = this.state && this.state.deadOpen;
-          return {
-            deadOpen: !!open,
-            deadVerb: open ? "Hide" : "Show",
-            caret: open ? "rotate(180deg)" : "rotate(0deg)",
-            toggleDead: () => this.setState({ deadOpen: !open }),
-            live: [
-              {
-                mark: "ALTAVISTA",
-                owner: "AltaVista Strategic Partners, LLC · class 035",
-                bucket: "Registered",
-                dot: "#1b7a66",
-                native: "Registered — Sections 8 and 15 accepted",
-              },
-              {
-                mark: "ALTAVISTA",
-                owner: "AltaVista Company · class 042",
-                bucket: "Registered",
-                dot: "#1b7a66",
-                native: "Renewed Post Reg.",
-              },
-              {
-                mark: "ALTAVISTA",
-                owner: "AltaVista Company · class 009, 016",
-                bucket: "Registered",
-                dot: "#1b7a66",
-                native: "Registered — Sections 8 and 15 accepted",
-              },
-              {
-                mark: "ALTAVISTA",
-                owner: "YAHOO HOLDINGS, INC. · class 035",
-                bucket: "Pending",
-                dot: "#c87f2c",
-                native: "Response after non-final action — Entered mediathreat letter",
-              },
-            ],
-            dead: [
-              {
-                mark: "ALTAVISTA",
-                owner: "ABACUS 2000 S.R.L. · class 025",
-                native: "Cancelled — Section 8",
-              },
-              {
-                mark: "ALTAVISTA",
-                owner: "DIGITAL EQUIPMENT CORPORATION · class 009",
-                native: "Cancelled — Section 8",
-              },
-              {
-                mark: "ALTAVISTA:",
-                owner: "AltaVista Company · class 042",
-                native: "Abandoned — Failure to Respond",
-              },
-            ],
-            owners: [
-              { name: "AltaVista Company", n: 11, w: "100%" },
-              { name: "DIGITAL EQUIPMENT CORPORATION", n: 4, w: "36%" },
-              { name: "AltaVista Strategic Partners, LLC", n: 2, w: "18%" },
-              { name: "YAHOO HOLDINGS, INC.", n: 2, w: "18%" },
-            ],
-          };
-        }
-      }
-    </script>
   </body>
 </html>
