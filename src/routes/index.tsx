@@ -12,13 +12,7 @@ import {
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
-import {
-  CoverageNote,
-  Panel,
-  PendingBar,
-  SectionHeading,
-  Wordmark,
-} from "@/components/prop/primitives";
+import { Panel, PendingBar, SectionHeading, Wordmark } from "@/components/prop/primitives";
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -530,10 +524,6 @@ function Home() {
               ))}
             </div>
           )}
-
-          {searching || !sourceStatus ? null : (
-            <CoverageNote status={sourceStatus} className="w-full max-w-xl" />
-          )}
         </div>
 
         {/* ---------- a dropped image, or several ---------- */}
@@ -940,17 +930,6 @@ function Home() {
             )}
           </section>
         </div>
-
-        {/*
-          The footer carried prop's standing coverage statement on every other
-          screen, and this page no longer has one. On the landing the note sits
-          under the hero; once a search pushes that away it reappears here, so
-          the page never presents a candidate list — or an empty one — without
-          saying which registers were actually searched.
-        */}
-        {searching && sourceStatus ? (
-          <CoverageNote status={sourceStatus} className="mt-10 border-t border-border pt-5" />
-        ) : null}
       </div>
     </AppShell>
   );

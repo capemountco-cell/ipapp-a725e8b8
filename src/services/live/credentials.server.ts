@@ -283,6 +283,122 @@ export function supabasePublicConfig(): SupabasePublicConfig | undefined {
   return url && publishableKey ? { url, publishableKey } : undefined;
 }
 
+/* ---------- the operator's own door ---------- */
+
+const sha256 = async (value: string): Promise<Uint8Array> =>
+  new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+
+/**
+ * Constant-time comparison of two secrets.
+ *
+ * `===` on a secret leaks its prefix through timing: it returns on the first
+ * differing byte, so someone who can measure the response learns the password
+ * one character at a time. Comparing the SHA-256 DIGESTS rather than the
+ * strings makes that constant-time by construction — both operands are always
+ * 32 bytes, so neither the length nor the content of the input can steer how
+ * long the loop runs. Comparing the raw strings needs length-padding games that
+ * are easy to write subtly wrong.
+ */
+async function secretsMatch(a: string, b: string): Promise<boolean> {
+  const [left, right] = await Promise.all([sha256(a), sha256(b)]);
+  let diff = 0;
+  for (let i = 0; i < left.length; i += 1) diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
+  return diff === 0;
+}
+
+/**
+ * Whether an operator credential exists at all.
+ *
+ * BOTH are required, and a missing one is a REFUSAL rather than a default. An
+ * admin panel that falls open when its password is unset is worse than no panel
+ * — it is a door that looks locked. Same rule as the logo allowance: an
+ * unreadable counter refuses rather than assuming an allowance.
+ */
+export const adminConfigured = (): boolean =>
+  !!env("PROP_ADMIN_PASSWORD") && !!env("PROP_ADMIN_PIN");
+
+/**
+ * Checks an operator's password and PIN. Never returns either value.
+ *
+ * Two secrets and no username, which is what was asked for and is coherent:
+ * there is exactly one operator, so a username would be a third constant
+ * printed in the source rather than a factor. Both are compared even when the
+ * first fails, so the answer takes the same time either way.
+ */
+export async function verifyAdmin(password: string, pin: string): Promise<boolean> {
+  const expectedPassword = env("PROP_ADMIN_PASSWORD");
+  const expectedPin = env("PROP_ADMIN_PIN");
+  if (!expectedPassword || !expectedPin) return false;
+
+  // Both are checked even when the first fails, so the answer takes the same
+  // time whether the password was wrong, the PIN was wrong, or both.
+  const [passwordOk, pinOk] = await Promise.all([
+    secretsMatch(password, expectedPassword),
+    secretsMatch(pin, expectedPin),
+  ]);
+  return passwordOk && pinOk;
+}
+
+/**
+ * The key the session cookie is sealed with.
+ *
+ * DERIVED FROM THE CREDENTIAL, so changing the password or the PIN invalidates
+ * every session that credential ever issued — a rotation that would otherwise
+ * need a second secret to remember to rotate. `PROP_ADMIN_SESSION_SECRET`
+ * overrides it for a deployment that wants sessions to survive a password
+ * change.
+ *
+ * Returns undefined when unconfigured, so the caller cannot seal a session
+ * against an empty key and then trust what it unseals.
+ */
+export async function adminSessionKey(): Promise<string | undefined> {
+  const explicit = env("PROP_ADMIN_SESSION_SECRET");
+  if (explicit && explicit.length >= 32) return explicit;
+
+  const password = env("PROP_ADMIN_PASSWORD");
+  const pin = env("PROP_ADMIN_PIN");
+  if (!password || !pin) return undefined;
+
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`prop-admin-session:${password}:${pin}`),
+  );
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export interface SupabaseServiceConfig {
+  url: string;
+  serviceRoleKey: string;
+}
+
+/**
+ * The SERVICE-ROLE pair. Server-only, and never returned to a browser.
+ *
+ * It bypasses row level security entirely, which is exactly why the site
+ * settings table has no write policy at all: writes arrive through this key
+ * from a server function that has already checked the operator session, and
+ * through nothing else. The same arrangement `prop_design_index` uses for
+ * ingestion.
+ *
+ * `scripts/server-only.test.ts` permits the mention here because this file is
+ * `.server.ts`; it would fail the build in any client-reachable module.
+ */
+export function supabaseServiceConfig(): SupabaseServiceConfig | undefined {
+  const url =
+    env("PROP_SUPABASE_URL") ??
+    env("SUPABASE_URL") ??
+    env("VITE_SUPABASE_URL") ??
+    env("NEXT_PUBLIC_SUPABASE_URL");
+
+  const serviceRoleKey =
+    env("PROP_SUPABASE_SERVICE_ROLE_KEY") ??
+    env("SUPABASE_SERVICE_ROLE_KEY") ??
+    env("PROP_SUPABASE_SECRET_KEY") ??
+    env("SUPABASE_SECRET_KEY");
+
+  return url && serviceRoleKey ? { url, serviceRoleKey } : undefined;
+}
+
 export const anthropicBaseUrl = (): string =>
   env("ANTHROPIC_BASE_URL") ?? "https://api.anthropic.com";
 
