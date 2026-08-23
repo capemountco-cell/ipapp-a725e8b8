@@ -32,6 +32,7 @@ import {
   type LandscapeMark,
 } from "@/services/mark-landscape";
 import type { StatusBucket } from "@/domain/types";
+import { trademarkRecordUrl } from "@/domain/registers";
 
 /** The buckets in the order a reader weighs them: living rights first. */
 const BUCKETS: { key: StatusBucket; label: string; bar: string; dot: string }[] = [
@@ -275,13 +276,13 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
                     BUCKETS.find((b) => b.key === mark.status)?.dot,
                   )}
                 />
-                <Link
-                  to="/asset/$assetId"
-                  params={{ assetId: mark.assetId }}
-                  className="min-w-0 flex-1 basis-32 truncate text-sm text-foreground underline-offset-2 hover:underline"
-                >
-                  {mark.text}
-                </Link>
+                {/*
+                  Same dead link as the counted rows carried: `/asset/{id}` on a
+                  landscape mark resolves nothing, because these are
+                  canonicalized under a synthetic entity with no profile. The
+                  register's own record always resolves.
+                */}
+                <NearMissLink mark={mark} />
                 <span className="shrink-0 text-[11px] text-muted-foreground">
                   {mark.nativeStatus ?? BUCKETS.find((b) => b.key === mark.status)?.label}
                 </span>
@@ -349,28 +350,91 @@ function ClassChip({
   );
 }
 
+/** A near-miss row: the register's record, or plain text when there is no serial. */
+function NearMissLink({ mark }: { mark: LandscapeMark }) {
+  const record = trademarkRecordUrl(mark.serialNumber);
+  const className = "min-w-0 flex-1 basis-32 truncate text-sm text-foreground";
+
+  return record ? (
+    <a
+      href={record}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(className, "underline-offset-2 hover:underline")}
+      title={`Open serial ${mark.serialNumber ?? ""} on USPTO TSDR`}
+    >
+      {mark.text}
+    </a>
+  ) : (
+    <span className={className}>{mark.text}</span>
+  );
+}
+
+/**
+ * One mark, and TWO destinations, because a row raises two questions.
+ *
+ * THE WHOLE CARD IS THE TARGET, AND IT USED TO BE THE WORDMARK ALONE — about
+ * fifteen characters of a card the width of a phone. Everything else on the row
+ * looked clickable and was not.
+ *
+ * IT ALSO USED TO GO NOWHERE. The link was `/asset/{id}`, and that page resolves
+ * a record out of its owner's PROFILE — no register offers "fetch one record by
+ * prop's canonical id". A landscape's marks are canonicalized under the
+ * synthetic entity `tm-landscape`, which has no profile, so every mark in every
+ * landscape landed on "Record not found. Open it from a profile so prop knows
+ * which portfolio it belongs to." Making that target bigger would have made a
+ * dead end easier to hit.
+ *
+ * So the card opens the REGISTER's own record on TSDR, which always resolves
+ * and is the authoritative copy — the same place every source record already
+ * links to for verification. And the OWNER gets its own link into prop's entity
+ * resolution (`/?q=`), which is the established answer to "which company is
+ * this string": the logo funnel hands recorded owners over the same way, rather
+ * than deciding from the name.
+ *
+ * Stretched-link pattern: the wordmark is the real anchor and its `::after`
+ * covers the card, so the accessibility tree still sees one link per row rather
+ * than a card-shaped div with a click handler. The owner sits above it on `z-10`
+ * — nesting one anchor inside another is invalid, and this is how you get two
+ * targets without doing that.
+ */
 function MarkRow({ mark }: { mark: LandscapeMark }) {
   const bucket = BUCKETS.find((b) => b.key === mark.status);
-  const detail = [
-    mark.owner ?? "owner not recorded",
+  const record = trademarkRecordUrl(mark.serialNumber);
+  const rest = [
     mark.niceClasses.length > 0 ? `class ${mark.niceClasses.join(", ")}` : "",
     mark.filingYear ? `filed ${String(mark.filingYear)}` : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
 
   return (
-    <li className="flex min-w-0 gap-2.5 px-4 py-3.5">
+    <li
+      className={cn(
+        "relative flex min-w-0 gap-2.5 px-4 py-3.5 transition-colors",
+        record && "hover:bg-muted/50",
+      )}
+    >
       <span aria-hidden className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", bucket?.dot)} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2.5">
-          <Link
-            to="/asset/$assetId"
-            params={{ assetId: mark.assetId }}
-            className="min-w-0 text-[15px] font-medium text-foreground underline-offset-2 hover:underline"
-          >
-            {mark.text}
-          </Link>
+          {record ? (
+            <a
+              href={record}
+              target="_blank"
+              rel="noreferrer"
+              /*
+                A row prop holds no serial for is not a link — TSDR takes a
+                serial and no other handle, so there is nothing honest to point
+                at. Rendering it as plain text is the same rule as everywhere
+                else here: prop never invents an identifier.
+              */
+              className="min-w-0 text-[15px] font-medium text-foreground underline-offset-2 after:absolute after:inset-0 hover:underline"
+              title={`Open serial ${mark.serialNumber ?? ""} on USPTO TSDR`}
+            >
+              {mark.text}
+            </a>
+          ) : (
+            <span className="min-w-0 text-[15px] font-medium text-foreground">{mark.text}</span>
+          )}
           {/*
            * Only the BUCKET goes in the right-hand column — one short word.
            * The register's own wording used to live here in a 92px box and
@@ -408,7 +472,26 @@ function MarkRow({ mark }: { mark: LandscapeMark }) {
           </span>
         </div>
 
-        <p className="mt-0.5 text-pretty text-xs leading-snug text-muted-foreground">{detail}</p>
+        <p className="mt-0.5 text-pretty text-xs leading-snug text-muted-foreground">
+          {mark.owner ? (
+            /*
+              Deciding which company a string means was never possible from the
+              string. Offering the register's own answer is — so the owner hands
+              off to entity resolution rather than asserting anything.
+            */
+            <Link
+              to="/"
+              search={{ q: mark.owner }}
+              className="relative z-10 underline-offset-2 hover:text-foreground hover:underline"
+              title={`Resolve “${mark.owner}” against the registers`}
+            >
+              {mark.owner}
+            </Link>
+          ) : (
+            "owner not recorded"
+          )}
+          {rest.length > 0 ? ` · ${rest.join(" · ")}` : ""}
+        </p>
 
         {mark.nativeStatus ? (
           <p className="mt-0.5 text-pretty text-[11px] leading-snug text-muted-foreground">

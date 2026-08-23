@@ -327,6 +327,19 @@ bare words. Two rules came out of that:
   taken" is a question about the whole register; "how crowded is my class" is
   the next one down, and answering the second in the headline would overstate
   how clear the name is.
+- **A row has TWO destinations, and neither is `/asset/{id}`.** That page
+  resolves a record out of its owner's PROFILE — no register offers "fetch one
+  record by prop's canonical id" — and a landscape's marks are canonicalized
+  under the synthetic entity `tm-landscape`, which has no profile. So every mark
+  in every landscape used to land on "Record not found", from a link that was
+  fifteen characters of wordmark wide. The CARD opens the register's own record
+  on TSDR (`trademarkRecordUrl`, and no link at all without a serial, since TSDR
+  takes no other handle); the OWNER opens `/?q=`, prop's entity resolution,
+  which is the same hand-off the logo funnel already makes rather than deciding
+  which company a string means. Stretched-link pattern — the wordmark is the
+  anchor and its `::after` covers the card, so the accessibility tree still sees
+  one link per row, and the owner sits on `z-10` because nesting anchors is
+  invalid.
 
 **It shows both, and does not guess.** The landscape renders above entity
 resolution rather than instead of it: a term can legitimately be a mark and a
