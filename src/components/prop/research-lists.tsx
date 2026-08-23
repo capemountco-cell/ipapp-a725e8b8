@@ -48,34 +48,28 @@ export function OpenJobCard({
   const done = job.steps.filter((s) => s.state === "complete").length;
 
   /*
-    AN UNFINISHED JOB IS OUTSTANDING, NOT IN PROGRESS — SO IT IS YELLOW.
+    AN UNFINISHED JOB IS OUTSTANDING, NOT IN PROGRESS — SO IT IS YELLOW. But it
+    is a yellow MARKER on a white card, not a yellow card.
 
-    This card was the app's accent, which was indigo at the time and was also
-    what a link and a primary action were drawn in. On a card whose whole point
-    is "you left something half-done", that read as decoration rather than as a
-    state: a reader scanning /saved saw a blue panel and took it for a heading.
-    The accent has since gone greyscale for the same reason this card left it —
-    a hue on this screen should mean a status and nothing else.
+    It was `bg-warning/20` across the whole panel, and six abandoned searches
+    stack up in ordinary use — which rendered as a column of solid yellow
+    blocks with the entity names lost inside them. A state that shouts at that
+    volume stops being a state and becomes the page.
 
-    The ladder now matches `ResearchOutcome`, which already had it: warning for
-    a gap or a hold, destructive for something that actually failed. So
-    `needs-attention` escalates off yellow rather than sharing it — the two
-    states were previously yellow and blue, which put the LESS urgent one in the
-    louder colour.
+    Worse, the wash was TRANSLUCENT, and that is what broke the right-hand side:
+    the "Clear" panel revealed by a swipe sits behind this card, so at 20% it
+    showed straight through at rest. Every row printed "Clear" between its
+    timestamp and its Resume link, which reads as a third control nobody put
+    there. An opaque `bg-card` is the fix for both at once — the state moves to
+    a rail and a label, and nothing behind the card can bleed through it.
 
-    Only the tone changes; both cards keep the same anatomy.
+    The ladder still matches `ResearchOutcome`: warning for a gap or a hold,
+    destructive for something that actually failed. `needs-attention` escalates
+    off yellow rather than sharing it.
   */
   const tone = stalled
-    ? {
-        card: "border-destructive/40 bg-destructive/10 hover:border-destructive/60",
-        text: "text-destructive",
-        done: "bg-destructive",
-      }
-    : {
-        card: "border-warning/50 bg-warning/20 hover:border-warning/70",
-        text: "text-warning-foreground",
-        done: "bg-warning",
-      };
+    ? { rail: "bg-destructive", text: "text-destructive", done: "bg-destructive" }
+    : { rail: "bg-warning", text: "text-warning-foreground", done: "bg-warning" };
 
   /*
     A STORED JOB HAS NO STEPS UNTIL THE RESEARCH ROUTE HYDRATES IT.
@@ -118,10 +112,23 @@ export function OpenJobCard({
       <div
         {...swipe.target}
         className={cn(
-          "spring relative block rounded-xl border p-4 transition-[background-color,border-color]",
-          tone.card,
+          /*
+            OPAQUE, and that word is doing the work. `bg-card` is what stops the
+            "Clear" panel behind this card showing through it at rest — see the
+            tone note above. `overflow-hidden` clips the rail to the rounded
+            corner; the stretched link inside is `inset-0` so it is unaffected.
+          */
+          "relative block overflow-hidden rounded-xl border border-border bg-card p-4 pl-5 shadow-panel",
+          "transition-[border-color] hover:border-border-strong",
+          swipe.target.className,
         )}
       >
+        {/*
+          The rail carries the state now. Inside the card so it travels with a
+          swipe — the row leaves as one object rather than shedding its colour.
+        */}
+        <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", tone.rail)} />
+
         <div className="flex items-baseline justify-between gap-2">
           <span className={cn("label-eyebrow min-w-0 truncate", tone.text)}>
             {stalled ? "Research needs attention" : "Unfinished research"}
@@ -217,19 +224,67 @@ export function OpenJobCard({
  * ajar, and a drag never becomes a navigation — `onClick` is suppressed after
  * any real movement, so a swipe cannot open the job it was clearing.
  */
-const SWIPE_THRESHOLD = 72;
+export const SWIPE_THRESHOLD = 72;
+
+/**
+ * How far the card actually moves for a given drag.
+ *
+ * LEFT ONLY, AND RESISTANT PAST THE THRESHOLD. Dragging right does nothing, so
+ * the card cannot be pulled off the side of the screen that has no action
+ * behind it. Beyond the point where releasing would clear the row, further
+ * travel moves it a third as far — the standard way a gesture says "you have
+ * done enough" without a hard stop, which reads as the card having jammed.
+ *
+ * Pulled out of the handler so the curve is checkable. The rest of the gesture
+ * needs a touch device and a DOM, which this project's test runner has neither
+ * of; this is the part that is arithmetic rather than feel.
+ */
+export function swipeOffset(deltaX: number, threshold = SWIPE_THRESHOLD): number {
+  const raw = Math.min(0, deltaX);
+  if (raw >= -threshold) return raw;
+  return -threshold + (raw + threshold) / 3;
+}
 
 function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
   const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; y: number; live: boolean } | null>(null);
   const moved = useRef(false);
+  /*
+    THE DISTANCE IS HELD IN A REF AS WELL AS IN STATE, and that is not
+    belt-and-braces. `onPointerUp` used to read `dx` out of its closure to
+    decide whether the swipe passed the threshold — which is the value from the
+    render that installed the handler, not the one the last move produced. A
+    fast flick is exactly the gesture where those differ, so the swipe that most
+    deserved to dismiss was the one most likely to spring back instead.
+  */
+  const travelled = useRef(0);
 
-  if (!onDismiss) return { container: {}, target: {} } as const;
+  if (!onDismiss) return { container: {}, target: { className: "" } } as const;
+
+  const settle = () => {
+    start.current = null;
+    travelled.current = 0;
+    setDragging(false);
+    setDx(0);
+  };
 
   return {
-    container: { className: "relative touch-pan-y" },
+    container: { className: "relative" },
     target: {
-      style: dx ? { transform: `translateX(${String(dx)}px)` } : undefined,
+      /*
+        NO TRANSITION WHILE DRAGGING, a spring on release. The card used to
+        carry `transition-[background-color,border-color]` and nothing else, so
+        `translateX` was never animated at all: the card tracked the finger
+        correctly and then TELEPORTED back to zero when it was let go. That jump
+        is the whole of "the swiping feels broken" — the gesture had no ending,
+        it just stopped existing.
+
+        `spring-snappy` sets the curve and the duration only, so it is paired
+        with an explicit `transition-transform`, per § Motion.
+      */
+      className: dragging ? "touch-pan-y" : "spring-snappy touch-pan-y transition-transform",
+      style: { transform: `translateX(${String(dx)}px)` },
       onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
         start.current = { x: event.clientX, y: event.clientY, live: false };
@@ -250,24 +305,26 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
             return;
           }
           from.live = true;
+          setDragging(true);
           event.currentTarget.setPointerCapture(event.pointerId);
         }
 
         moved.current = true;
-        // Left only. Dragging right does nothing, so the card cannot be pulled
-        // off the side of the screen that has no action behind it.
-        setDx(Math.min(0, deltaX));
+        /*
+          The REAL distance decides dismissal; the RESISTED one is what is
+          drawn. Deciding on the drawn value would tie the threshold to the
+          resistance curve, so tuning the feel would silently move the point at
+          which a swipe counts.
+        */
+        travelled.current = Math.min(0, deltaX);
+        setDx(swipeOffset(deltaX));
       },
       onPointerUp: () => {
-        const past = dx <= -SWIPE_THRESHOLD;
-        start.current = null;
-        setDx(0);
+        const past = travelled.current <= -SWIPE_THRESHOLD;
+        settle();
         if (past) onDismiss();
       },
-      onPointerCancel: () => {
-        start.current = null;
-        setDx(0);
-      },
+      onPointerCancel: settle,
       onClick: (event: React.MouseEvent) => {
         // A swipe that ended on the card must not also open it.
         if (moved.current) {
