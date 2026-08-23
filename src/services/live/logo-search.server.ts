@@ -25,7 +25,7 @@
  */
 import type { IpAsset } from "@/domain/types";
 import type { ResolvedElement } from "./design-manual";
-import { codesFrom } from "./design-manual";
+import { weighCodes } from "./design-manual";
 import type { LogoReading } from "./logo-vision";
 import type { UploadedImage, VisualVerdict } from "./logo-vision.server";
 import { expandShapeFamily, markDrawingUrl, parseDesignCodes, sharedDesign } from "./design-codes";
@@ -190,7 +190,7 @@ export async function searchByLogo(
   // Step 2: USPTO's manual assigns the codes. prop never authors one — the
   // shape family widens across divisions USPTO itself treats as one figure.
   const elements = await resolveElements(reading.elements, signal);
-  const codes = expandShapeFamily(codesFrom(elements));
+  const codes = expandShapeFamily(weighCodes(elements)).map(({ code }) => code);
   const subjectCodes = parseDesignCodes(codes);
 
   if (subjectCodes.length === 0) {

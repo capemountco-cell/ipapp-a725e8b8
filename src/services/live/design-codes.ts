@@ -24,6 +24,7 @@
 
 import { CATEGORY_FREQUENCY, FREQUENCY_SAMPLE, SECTION_FREQUENCY } from "./design-code-frequency";
 import { DESIGN_CODE_NAMES } from "./design-code-names";
+import type { WeightedCode } from "./design-manual";
 
 /** A parsed code. USPTO writes them dotted; the index sends them bare. */
 export interface DesignCode {
@@ -141,21 +142,51 @@ export const SHAPE_DIVISIONS = [
 export const FOUR_SIDED_DIVISIONS = ["2607", "2609", "2611", "2613"] as const;
 
 /**
- * The sections that describe a shape as the mark's OWN OUTLINE: `.01` carrier
- * borders and background fields, `.28` miscellaneous designs with that overall
- * shape.
+ * The sections that describe a shape as the mark's OWN OUTLINE.
  *
- * A plain shape word is evidence of exactly this much. It cannot tell you
- * whether there are two of them, whether one is shaded, whether the border is
- * decorative or the figure incomplete — those are the other twelve sections,
- * and carrying all thirteen into a query is what dilutes it: measured, the same
- * search with every quadrilateral section pushed the target out of the top 200
- * that the family-outline query ranked 141st.
+ * `.01` carriers and border fields, `.28` miscellaneous designs with that
+ * overall shape. A plain shape word is evidence of exactly this much: that the
+ * mark has that outline. Whether there are two of them, whether one is shaded,
+ * whether the border is decorative — those are other sections, and the word
+ * says nothing about them.
+ *
+ * `.02` (plain) AND `.21` (shaded) WERE TRIED HERE AND MEASURABLY MADE THINGS
+ * WORSE. The case for them looked strong: 7-Eleven's two registered logo marks
+ * are `260921 + 261302` and `260901 + 261302`, a shaded square and a plain
+ * quadrilateral, so uploading the GENUINE logo could not retrieve the company
+ * that owns it. Adding both sections did not fix that — and it cost the one
+ * case that worked. `26.01.21`, shaded circles, is one of the commonest codes
+ * in the register; including it took the Buc-ee's beaver search from 23,509
+ * candidates to 130,060 and dropped the correct answer from rank 2 to rank 88.
+ *
+ * A shape word cannot carry a mark that is only ever described by its shape.
+ * That is a limit of the classification, not a cut that can be tuned.
  */
 export const SHAPE_OUTLINE_SECTIONS = ["01", "28"] as const;
 
+/**
+ * Sections that describe the shape AND something else, and must survive intact.
+ *
+ * `.08` letters forming its perimeter, `.09` made of figures, objects, humans,
+ * plants or animals, `.11` those comprising it, `.12` with bars, bands and
+ * lines. Each is strictly more specific than the outline, so collapsing one
+ * into `.01`/`.28` throws away the best information prop has.
+ *
+ * IT DID EXACTLY THAT, AND IT COST THE GUCCI CONTROL. Gucci's interlocking GG
+ * is registered under `26.01.11` — "letters, numerals, punctuation, geometric
+ * figures, objects, humans, plants or animals comprising a CIRCLE". A reading
+ * of "letter" and "circle" reaches `26.01.08`, its immediate neighbour; the
+ * expansion then replaced it with a generic circle outline, and the search went
+ * from finding Gucci at rank 174 to not finding it in 500. The one code that
+ * described what the mark actually is got traded for two that describe a ring.
+ *
+ * Verified against USPTO's captured names in `design-codes.test.ts`.
+ */
+export const SHAPE_COMPOUND_SECTIONS = ["08", "09", "11", "12"] as const;
+
 const shapeDivisions: ReadonlySet<string> = new Set(SHAPE_DIVISIONS);
 const fourSided: ReadonlySet<string> = new Set(FOUR_SIDED_DIVISIONS);
+const compoundSections: ReadonlySet<string> = new Set(SHAPE_COMPOUND_SECTIONS);
 
 /**
  * Rewrites shape codes into the outline of their shape family.
@@ -164,34 +195,40 @@ const fourSided: ReadonlySet<string> = new Set(FOUR_SIDED_DIVISIONS);
  * `SHAPE_OUTLINE_SECTIONS` for why. Everything else passes through untouched,
  * so a beaver stays a beaver and a band stays a band.
  *
- * Order is preserved and the result deduplicated, so `codesFrom`'s ranking by
- * how many observations agreed still shows through.
+ * WEIGHT IS CONSERVED. A code carrying one share becomes a family of sixteen
+ * carrying a sixteenth each, so widening the search never costs the other terms
+ * anything — which is what makes a family this broad safe to ask for at all.
+ * Codes landing on the same family member accumulate, so a reading that says
+ * both "square" and "quadrilateral" asserts the four-sided outline twice as
+ * strongly as one that says either alone, exactly as it should.
+ *
+ * Order is by weight, so `weighCodes`'s ranking still shows through.
  */
-export function expandShapeFamily(codes: readonly string[]): string[] {
-  const out: string[] = [];
-  const seen = new Set<string>();
-  const add = (code: string) => {
-    if (seen.has(code)) return;
-    seen.add(code);
-    out.push(code);
-  };
+export function expandShapeFamily(codes: readonly WeightedCode[]): WeightedCode[] {
+  const weight = new Map<string, number>();
+  const add = (code: string, value: number) => weight.set(code, (weight.get(code) ?? 0) + value);
 
-  for (const raw of codes) {
-    const code = parseDesignCode(raw);
+  for (const entry of codes) {
+    const code = parseDesignCode(entry.code);
     const division = code ? `${code.category}${code.division}` : "";
 
-    if (!code || !shapeDivisions.has(division)) {
-      add((raw ?? "").replace(/\D/g, "") || raw);
+    // A compound section says more than the outline does — see
+    // `SHAPE_COMPOUND_SECTIONS`. It passes through with its full weight.
+    if (!code || !shapeDivisions.has(division) || compoundSections.has(code.section)) {
+      add(entry.code.replace(/\D/g, "") || entry.code, entry.weight);
       continue;
     }
 
     const family = fourSided.has(division) ? FOUR_SIDED_DIVISIONS : [division];
+    const share = entry.weight / (family.length * SHAPE_OUTLINE_SECTIONS.length);
     for (const sibling of family) {
-      for (const section of SHAPE_OUTLINE_SECTIONS) add(`${sibling}${section}`);
+      for (const section of SHAPE_OUTLINE_SECTIONS) add(`${sibling}${section}`, share);
     }
   }
 
-  return out;
+  return [...weight]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([code, value]) => ({ code, weight: value }));
 }
 
 /* ---------- rarity ---------- */

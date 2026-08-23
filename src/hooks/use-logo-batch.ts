@@ -283,7 +283,10 @@ export function useLogoBatch() {
 
             patch(index, { state: "searching", reading });
 
-            const found = await findByDesignCodes(reading.codes, { classes });
+            const found = await findByDesignCodes(reading.codes, {
+              classes,
+              weights: reading.codeWeights,
+            });
             if (found.unavailable) {
               patch(index, {
                 state: "failed",

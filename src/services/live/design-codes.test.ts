@@ -6,6 +6,7 @@ import {
   FOUR_SIDED_DIVISIONS,
   MIN_RARITY,
   REGISTER_FREQUENCY,
+  SHAPE_COMPOUND_SECTIONS,
   SHAPE_DIVISIONS,
   SHAPE_OUTLINE_SECTIONS,
   codeRarity,
@@ -22,6 +23,10 @@ import {
 } from "./design-codes";
 
 const codes = (...raw: string[]) => parseDesignCodes(raw);
+
+/** One unit of evidence per code, which is what the old flat list assumed. */
+const weigh = (raw: string[]) => raw.map((code) => ({ code, weight: 1 }));
+const codesOf = (out: { code: string }[]) => out.map(({ code }) => code);
 
 describe("parseDesignCode", () => {
   it("splits six digits into the taxonomy's three tiers", () => {
@@ -465,7 +470,7 @@ describe("the shape family", () => {
     // The assertion the whole rule exists for: 26.07.28 must be reachable from
     // a reading that said "quadrilateral", because that is the cell USPTO put
     // 7-Eleven's panel in.
-    const widened = expandShapeFamily(["261312"]);
+    const widened = codesOf(expandShapeFamily(weigh(["261302"])));
     expect(widened).toContain("260728");
     expect(widened).toContain("261328");
     expect(widened).toContain("260928");
@@ -475,46 +480,65 @@ describe("the shape family", () => {
   it("keeps a shape to its OWN family when it is not four-sided", () => {
     // A circle is not confusable with a rectangle, and widening it there would
     // buy nothing and cost precision.
-    const widened = expandShapeFamily(["260102"]);
-    expect(widened).toEqual(["260101", "260128"]);
+    expect(codesOf(expandShapeFamily(weigh(["260102"])))).toEqual(["260101", "260128"]);
   });
 
   it("replaces a shape's other sections rather than adding to them", () => {
     /*
      * A plain shape word is evidence that the mark has that outline, and
      * nothing more — not that there are two of them, or that one is shaded.
-     * Measured on the live index, carrying all thirteen quadrilateral sections
-     * diluted the query enough to push the target out of the top 200 that the
-     * outline-only query ranked 141st.
+     * Carrying all thirteen quadrilateral sections dilutes the query.
      */
-    const widened = expandShapeFamily(["261313", "261321"]);
+    const widened = codesOf(expandShapeFamily(weigh(["261313", "261321"])));
     expect(widened).not.toContain("261313");
     expect(widened).not.toContain("261321");
+  });
+
+  it("PRESERVES a compound section rather than flattening it to an outline", () => {
+    /*
+     * `26.01.11` is "letters, numerals … comprising a CIRCLE", and it is the
+     * code Gucci's interlocking GG is actually registered under. Collapsing a
+     * compound into `.01`/`.28` trades the one code that describes what the
+     * mark IS for two that describe a ring — measured, that took the Gucci
+     * control from rank 174 to not found in 500.
+     */
+    for (const section of SHAPE_COMPOUND_SECTIONS) {
+      const code = `2601${section}`;
+      expect(codesOf(expandShapeFamily(weigh([code])))).toEqual([code]);
+    }
+  });
+
+  it("names every compound section as describing two things", () => {
+    // Checked against USPTO's own wording, so a taxonomy revision fails here
+    // rather than silently changing what a search keeps.
+    for (const section of SHAPE_COMPOUND_SECTIONS) {
+      const name = describeCode(`2613${section}`) ?? describeCode(`2601${section}`) ?? "";
+      expect(name, `26.xx.${section}`).toMatch(
+        /letters|numerals|figures|objects|humans|plants|animals|bars|bands|lines/i,
+      );
+    }
   });
 
   it("leaves everything that is not a shape alone", () => {
     // A beaver stays a beaver; a band stays a band. 26.17 is lines and bands,
     // whose sections are directions and not part of the grid.
-    expect(expandShapeFamily(["030902", "261701", "261706"])).toEqual([
+    expect(codesOf(expandShapeFamily(weigh(["030902", "261701", "261706"])))).toEqual([
       "030902",
       "261701",
       "261706",
     ]);
   });
 
-  it("deduplicates without losing the order agreement produced", () => {
-    // `codesFrom` orders by how many observations agreed. Two shape words in
-    // the same family must not reorder what came before them.
-    expect(expandShapeFamily(["030902", "261312", "260728"])).toEqual([
-      "030902",
-      "260701",
-      "260728",
-      "260901",
-      "260928",
-      "261101",
-      "261128",
-      "261301",
-      "261328",
-    ]);
+  it("CONSERVES weight when it widens", () => {
+    /*
+     * The property that makes a family this broad safe to ask for: widening
+     * splits one observation's mass, it never manufactures more. Without this
+     * every added family member diluted every other term in the query.
+     */
+    const before = weigh(["261302"]);
+    const after = expandShapeFamily(before);
+    const sum = (xs: { weight: number }[]) => xs.reduce((t, x) => t + x.weight, 0);
+    expect(sum(after)).toBeCloseTo(sum(before), 10);
+    expect(after.length).toBe(FOUR_SIDED_DIVISIONS.length * SHAPE_OUTLINE_SECTIONS.length);
   });
 });

@@ -329,14 +329,53 @@ export interface ResolvedElement extends SeenElement {
  * term reached.
  */
 export function codesFrom(elements: readonly ResolvedElement[]): string[] {
+  return weighCodes(elements).map(({ code }) => code);
+}
+
+/** A code and how much of the picture it accounts for. */
+export interface WeightedCode {
+  code: string;
+  /** Relative evidence, not a probability. Only the ratios between them matter. */
+  weight: number;
+}
+
+const RANK: Record<ElementConfidence, number> = { certain: 3, likely: 2, possible: 1 };
+
+/**
+ * The codes a resolution produced, each carrying how much of the picture it
+ * accounts for.
+ *
+ * ONE OBSERVATION IS ONE UNIT OF EVIDENCE, HOWEVER MANY CODES USPTO OFFERS FOR
+ * IT — and that is the correction. The flat list this replaces let a term's
+ * influence grow with the number of codes the manual happened to return for it,
+ * which has nothing to do with the picture. Measured on a red apple bearing a
+ * white cross: "apple" resolved to two codes, "cross" to four and "leaf" to six,
+ * so two thirds of the query was about leaves. Apple Inc. holds many marks
+ * classified `05.09.05` and nothing else — a perfect, exact answer — and they
+ * ranked 494th, outside the pool entirely.
+ *
+ * So an element's confidence is its total mass and it is SPLIT across whatever
+ * codes it reached. A beaver, which resolves to exactly one code, spends all of
+ * its weight there; a border that scatters over six spends a sixth on each.
+ * Rarity still applies downstream — this decides how much the picture asserts,
+ * `codeRarity` decides how much the register's answer is worth.
+ *
+ * The knock-on effect is that widening a search stopped being expensive. Adding
+ * sections to a shape family used to dilute every other term by lengthening the
+ * query; now the family shares one element's mass however many members it has.
+ */
+export function weighCodes(elements: readonly ResolvedElement[]): WeightedCode[] {
   const weight = new Map<string, number>();
-  const RANK: Record<ElementConfidence, number> = { certain: 3, likely: 2, possible: 1 };
 
   for (const element of elements) {
+    if (element.hits.length === 0) continue;
+    const share = RANK[element.confidence] / element.hits.length;
     for (const hit of element.hits) {
-      weight.set(hit.code, (weight.get(hit.code) ?? 0) + RANK[element.confidence]);
+      weight.set(hit.code, (weight.get(hit.code) ?? 0) + share);
     }
   }
 
-  return [...weight].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([code]) => code);
+  return [...weight]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([code, value]) => ({ code, weight: value }));
 }

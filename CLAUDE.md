@@ -466,6 +466,37 @@ in `markbase.server.ts` builds the pool. Four things are load-bearing.
   query enough to lose the target again. `design-codes.test.ts` verifies the
   grid against USPTO's captured names, so a taxonomy revision fails loudly.
 
+**THE EIGHT-IMAGE TEST SET, AND THE NUMBER IT PRODUCES.** Eight real logos —
+five knock-offs beside the marks they copy, three genuine famous logos as
+controls — run through the whole word→code→index pipeline. Rank of the target
+owner in the returned pool:
+
+| upload                  | target     | rank              |
+| ----------------------- | ---------- | ----------------- |
+| SUPER FUELS beaver      | Buc-ee's   | **5** of 23,509   |
+| red apple + white cross | Apple Inc. | **146** of 29,415 |
+| GUCCI (genuine)         | Gucci      | not in 500        |
+| SUPER 7                 | 7-Eleven   | not in 500        |
+| 7-ELEVEN (genuine)      | 7-Eleven   | not in 500        |
+| SARDARBUKSH COFFEE      | Starbucks  | not in 500        |
+| STARPREYA COFFEE        | Starbucks  | not in 500        |
+| MINI (genuine)          | BMW        | not in 500        |
+
+**Two of eight, and the CONTROLS are what settle it.** Uploading 7-Eleven's own
+logo does not find 7-Eleven; uploading MINI's own logo does not find BMW. This
+was never about knock-offs being subtle. The beaver works because `03.09.02`
+sits on 1,009 of 686,197 marks — one rare, specific, correct subject code is the
+whole mechanism. 7-Eleven's logo is registered as `260901 + 261302`, a square
+and a plain quadrilateral; Gucci's interlocking GG as `260111`, letters
+comprising a circle. Tens of thousands of marks carry those, and nothing
+distinguishes the right one.
+
+**Design codes identify a logo only when it contains a rare, nameable SUBJECT.**
+Geometric marks, lettering marks and common-subject marks are beyond them at any
+ranking quality. Three separate rounds of tuning were measured against this set
+and each traded one case for another — that variance IS the ceiling. Do not tune
+the code ranking again; extend the test set and change the CHANNEL.
+
 **WHERE THIS CHANNEL ENDS, measured rather than assumed.** After all of the
 above, a logo copying 7-Eleven's trapezoid still does not retrieve it from an
 unfiltered search, and the reason is not a bug. Its three codes are `260728`
