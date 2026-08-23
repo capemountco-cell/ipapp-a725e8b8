@@ -435,6 +435,42 @@ export function parseStatements(
 }
 
 /**
+ * What statements a record actually contains, before any filter is applied.
+ *
+ * WHY A SURVEY AND NOT JUST A COUNT. The first run over partition 45 stored 919
+ * statements across 155,000 marks and reported ZERO marks disclaiming a word.
+ * Disclaimers are far commoner in trademark practice than section 2(f) claims,
+ * so "919 statements, none of them disclaimers" is not a plausible property of
+ * the register — it is a claim about the parser or about the file, and nothing
+ * in the run could tell which.
+ *
+ * Three outcomes this separates, and they need different fixes:
+ *
+ *   no block at all      the annual product does not carry statements
+ *   block, no type codes it carries them without the code the filter reads
+ *   codes prop ignores   the filter is wrong about the vocabulary
+ *
+ * Deliberately independent of `parseStatements`: it re-finds the elements with
+ * its own patterns and reports the RAW two-character prefixes, so a bug in the
+ * filter cannot hide itself from the diagnostic meant to find it. The singular
+ * element is counted separately from the plural wrapper in case the annual file
+ * nests them differently from the daily one this DTD documents.
+ */
+export function surveyStatements(xml: string): {
+  hasBlock: boolean;
+  elements: number;
+  categories: string[];
+} {
+  const block = /<case-file-statements>([\s\S]*?)<\/case-file-statements>/.exec(xml)?.[1];
+  const elements = [...xml.matchAll(/<case-file-statement>/g)].length;
+  const categories = [...xml.matchAll(/<type-code>([^<]*)<\/type-code>/g)]
+    .map((m) => (m[1] ?? "").trim().slice(0, 2).toUpperCase())
+    .filter(Boolean);
+
+  return { hasBlock: block !== undefined, elements, categories };
+}
+
+/**
  * The design-index row, or nothing when the mark carries no design codes.
  *
  * Kept so `prop_design_index` goes on being filled while `prop_marks` is
@@ -820,6 +856,10 @@ async function main(): Promise<number> {
   let classifiedAll = 0;
   let disclaimingAll = 0;
   let ownersAll = 0;
+  // Dry-run diagnostics — see `surveyStatements`.
+  let blocksSeen = 0;
+  let elementsSeen = 0;
+  const categoriesSeen = new Map<string, number>();
 
   for (const [position, file] of chosen.entries()) {
     const local = `${WORK}/${file.fileName}`;
@@ -856,6 +896,17 @@ async function main(): Promise<number> {
         owners += ownerRows.length;
         if (row.design_codes.length > 0) classified += 1;
         if (statementRows.some((s) => s.type_code.startsWith("D"))) disclaiming += 1;
+
+        // Only on a dry run: this is a diagnostic, and the write path should
+        // not pay for a second scan of every record to produce it.
+        if (dryRun) {
+          const survey = surveyStatements(xml);
+          if (survey.hasBlock) blocksSeen += 1;
+          elementsSeen += survey.elements;
+          for (const category of survey.categories) {
+            categoriesSeen.set(category, (categoriesSeen.get(category) ?? 0) + 1);
+          }
+        }
 
         if (batch.marks.length >= BATCH) {
           await writeBatch(batch, edition);
@@ -910,6 +961,35 @@ async function main(): Promise<number> {
       `${String(disclaimingAll)} disclaiming a word (${dShare}%)\n` +
       `statements kept: ${statementCategories.length > 0 ? statementCategories.join(", ") : "every category"}`,
   );
+
+  if (dryRun) {
+    /*
+     * WHAT THE FILE ACTUALLY CONTAINS, reported before any conclusion rests on
+     * it. `919 statements and no disclaimers` was not a finding about the
+     * register, it was an unanswered question about the parser — and printing
+     * a count without the vocabulary behind it is how that stayed unanswered.
+     */
+    console.log(
+      `\nStatements in the source: ${String(blocksSeen)} records carried a ` +
+        `<case-file-statements> block, ${String(elementsSeen)} <case-file-statement> elements ` +
+        `in total.`,
+    );
+    if (categoriesSeen.size === 0) {
+      console.log(
+        "  NO <type-code> elements at all. Either this product omits statements, or it " +
+          "writes them without the code the filter reads.",
+      );
+    } else {
+      const ranked = [...categoriesSeen].sort((a, b) => b[1] - a[1]);
+      console.log("  Categories present, commonest first:");
+      for (const [category, count] of ranked) {
+        const kept = statementCategories.length === 0 || statementCategories.includes(category);
+        console.log(
+          `    ${category}  ${String(count).padStart(8)}  ${kept ? "stored" : "not stored"}`,
+        );
+      }
+    }
+  }
 
   if (dryRun && payload.size > 0) {
     console.log("\nPayload per table (JSON bytes on the wire, NOT Postgres storage):");
