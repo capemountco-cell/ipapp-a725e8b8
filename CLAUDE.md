@@ -1305,6 +1305,43 @@ bar shows a travelling band and a live elapsed time — both true — and no
 percentage. A bar creeping upward on a timer is a number nobody measured, which
 is the one thing this product does not do. See `ResearchProgress.tsx`.
 
+**And a FINISHED job has no percentage either, which cost the more serious bug.**
+The figure came back once the request resolved, and it read **100% on every job
+prop has ever run** — including the ones that searched six sources of eight. A
+`not-checked` step is settled, correctly, because the job will never wait on it
+again; `stepProgress` counts it; and `international` is ALWAYS not-checked, since
+no WIPO, EUIPO or UKIPO adapter exists. So `settled / total` was 8/8 by
+construction, and "Research complete · 100% · 8 of 8 settled" sat on top of steps
+that each said, correctly, that a whole family of registers was never searched.
+That is § Live sources rule 6 broken by a summary rather than by an adapter.
+
+`jobCoverage` replaces it with the SPLIT — `ran`, `notChecked`, `failed`, summing
+to `total` exactly — and names the reasons. Three things hold it up:
+
+- **No single figure can be honest here.** Any one number folds "we searched it"
+  and "we could not" together, and that fold is the whole problem. The split
+  reconciles by counting markers in the list underneath, like every other
+  headline number in prop.
+- **The gap is a DISCLOSURE, not an alarm.** Nothing failed: what ran returned
+  valid records and what did not was never configured. So the summary carries a
+  dash, the same glyph the not-checked step markers use — never an exclamation
+  mark — and the heading is "finished with gaps", not "incomplete". Dressing a
+  coverage note as an error is the opposite mistake to hiding it, and
+  `stepSummaries` already refuses to count coverage notes as discrepancies.
+- **It is stated loudly ONCE and quietly thereafter.** The reasons are named in
+  the summary, where a reader cannot miss them; in the list the step keeps a
+  dashed marker and a neutral chip, and its reason takes the place of the result
+  rather than sitting under a number that does not exist.
+
+**A finished step is not struck through.** It was, so the eye would land on what
+was outstanding — but strikethrough reads as CANCELLED, not as done, and on a
+finished job every label carries it, so the whole activity list read as deleted
+and the grey descriptions looked more prominent than the step names. The marker
+says done; weight says which step is live. And the RESULT leads the row: "8
+trademark records retrieved" is the fact, while the description of the work drops
+underneath it — kept, because which register was searched is coverage
+information, and this product cares about that more than about brevity.
+
 ## Brand assets
 
 `public/` is generated, not hand-drawn. Sources: `public/favicon.svg` (the

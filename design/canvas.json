@@ -5,61 +5,61 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1010,
-      "title": "Home · who you reached, not what you typed"
+      "h": 1290,
+      "title": "Finished · what ran, what did not"
     },
     {
-      "file": "Profile.dc.html",
+      "file": "Running.dc.html",
       "x": 490,
       "y": 0,
       "w": 390,
-      "h": 560,
-      "title": "Profile header · phone"
+      "h": 900,
+      "title": "In flight · elapsed, never a percentage"
     },
     {
-      "file": "ProfileWide.dc.html",
-      "x": 490,
-      "y": 680,
-      "w": 960,
-      "h": 330,
-      "title": "Profile header · desktop"
+      "file": "Degraded.dc.html",
+      "x": 980,
+      "y": 0,
+      "w": 390,
+      "h": 1130,
+      "title": "No patent key · two sources not checked"
     }
   ],
   "annotations": [
     {
-      "id": "recent",
-      "x": 1540,
+      "id": "the-bug",
+      "x": 1470,
       "y": 0,
-      "w": 400,
-      "text": "The two \"Pixate\" rows and the two \"Halcyon\" rows in your screenshot were never duplicates.\n\npushRecent already de-duplicates by entityId, so two rows can only be two DIFFERENT companies. The list was labelling each row with what you TYPED instead of who you REACHED — and two rows reading \"Pixate\" that open two different profiles is the least useful thing it could say.\n\nSo the entity leads and the query drops underneath, only when it differs. Eight rows that looked like five now read as eight distinct companies."
+      "w": 420,
+      "text": "YOUR SCREENSHOT SAYS 100% ABOUT A JOB THAT NEVER SEARCHED THE INTERNATIONAL REGISTERS.\n\n`stepProgress` counts `not-checked` as settled, and the international step is ALWAYS not-checked — no WIPO, EUIPO or UKIPO adapter is configured. So this is not an edge case: every completed job in prop today reports 8 of 8 and 100%.\n\nOn a deployment with no patent key it reports 100% having searched six of eight (third artboard).\n\nThat is the not-checked rule being broken by the summary sitting ON TOP of the steps that state it correctly."
     },
     {
-      "id": "dates",
-      "x": 1540,
-      "y": 300,
-      "w": 400,
-      "text": "Eight rows carrying \"2026-08-23\" and \"2026-08-22\" in a right-hand column read as a column of noise.\n\nDay headings carry it instead — Today / Yesterday / Earlier — so the rows lose the column entirely and the company name gets the full 390px. Past yesterday the date comes back on the row, where it is one short figure rather than eight."
+      "id": "split",
+      "x": 1470,
+      "y": 360,
+      "w": 420,
+      "text": "So the percentage goes, and the headline becomes the SPLIT: \"7 steps ran · 1 not checked\".\n\nIt is countable, it reconciles against the list by counting rings, and it cannot say 100% about work that did not happen.\n\nThe bar goes with it — at 100% it is decoration. Its real job is the travelling band while the request is open, which belongs to the in-flight state and is unchanged."
     },
     {
-      "id": "weight",
-      "x": 1540,
-      "y": 600,
-      "w": 400,
-      "text": "Three sections at one visual weight became a hierarchy.\n\nThe unfinished job is the only URGENT thing on the page, so it keeps the accent card and gains real progress — step counts are measured, unlike a bar creeping on a timer.\n\nHistory is ephemeral, so it is a bare list.\n\nSaved profiles are the one durable object, so they get the card. On a warm ground a white card is separation enough."
+      "id": "strike",
+      "x": 1470,
+      "y": 660,
+      "w": 420,
+      "text": "THE STRIKETHROUGH GOES.\n\nA struck-through label reads as CANCELLED, not as done — and on a finished job EVERY label is struck, so the whole activity list reads as deleted. That is why the descriptions currently look more prominent than the step names.\n\nThe check already says done. Weight says which step is live: the running one is the only row in foreground bold."
     },
     {
-      "id": "header",
-      "x": 1540,
-      "y": 940,
-      "w": 400,
-      "text": "The header said the name twice: \"GoDaddy Media Temple Inc.\" as the title, then \"Canonical / legal name: GoDaddy Media Temple Inc.\" underneath. That line only carries information when the canonical name DIFFERS, so it renders only then. Its jurisdiction survives as a chip.\n\n\"Media Temple, Inc. (legal) · MEDIA TEMPLE, INC. (legal)\" is one alias in two casings. normalizeOwnerName already collapses those — invariant 5 says that is where collapsing belongs.\n\n\"8/22/2026, 9:05:58 PM\" claimed a precision no verification has. Relative, exact stamp on hover."
+      "id": "result",
+      "x": 1470,
+      "y": 960,
+      "w": 420,
+      "text": "THE RESULT LEADS THE ROW.\n\n\"8 trademark records retrieved\" is the fact. \"Querying the USPTO trademark register for every matched owner string\" describes work that has already happened — so it drops to the third line rather than sitting above the number.\n\nIt is kept, not dropped: which register was searched is coverage information, and this product cares about that more than it cares about brevity."
     },
     {
-      "id": "actions",
-      "x": 1540,
-      "y": 1300,
-      "w": 400,
-      "text": "Four near-equal buttons wrapped onto their own row and crowded a phone.\n\nSave and Refresh are what a reader does to a profile. Share, CSV, JSON and Print are four spellings of one verb — taking it away — so they fold behind one control.\n\nOne architecture at both widths: only the LABEL changes, \"Share & export\" from sm up and \"⋯\" on a phone. Two different menus would be two things to keep right, and this codebase has already paid for one duplicated pair of those."
+      "id": "tone",
+      "x": 1470,
+      "y": 1280,
+      "w": 420,
+      "text": "A NOT-CHECKED STEP IS A DISCLOSURE, NOT AN ALARM.\n\nStated loudly ONCE, in the summary card, where a reader cannot miss it. Quiet in the list: dashed ring, neutral chip, and the reason takes the place of the result rather than sitting under a number that does not exist.\n\nNothing failed. The retrieval that ran is completely valid — there is simply no figure for the part that did not."
     }
   ],
   "launch": { "view": "canvas" }
