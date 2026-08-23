@@ -1110,6 +1110,53 @@ build-time values still win when present. Both values are public by design, so
 serving them is the same two values reaching the same place by another route —
 the service-role key is a different object and is never returned.
 
+### The operator panel
+
+`/aaravos`, unlinked, `noindex`. It toggles settings that apply to everyone —
+today just whether the detailed coverage note renders in the footer.
+
+**Being unlinked is not the security.** The path would be known to anyone who
+read a bundle. What keeps it shut is that every handler behind it checks a
+sealed session, and that session can only be sealed by a password and a PIN the
+server compares in constant time against values only the deployment holds.
+
+- **Two secrets, no username.** There is exactly one operator, so a username
+  would be a third constant in the source rather than a factor.
+  `PROP_ADMIN_PASSWORD` and `PROP_ADMIN_PIN`, read only in
+  `credentials.server.ts`, which returns a boolean and never the values.
+- **Constant-time on the DIGESTS, not the strings.** `===` returns at the first
+  differing byte and leaks the password one character at a time. Comparing
+  SHA-256 digests is constant-time by construction — both operands are always 32
+  bytes — where padding two raw strings to equal length is easy to write subtly
+  wrong. Both factors are checked even when the first fails.
+- **UNCONFIGURED IS A REFUSAL.** With either secret missing there is no sealing
+  key, so no session can exist and the panel says so. An admin panel that falls
+  open when its credential is unset is worse than none — it is a door that only
+  looks locked. Every failure path in `getAdminStatus` returns signed OUT for
+  the same reason.
+- **A sealed cookie, not a flag.** TanStack Start's `useSession` encrypts the
+  payload and checks its integrity with a key the browser never sees. `httpOnly`
+  keeps it out of `document.cookie`; `sameSite: lax` is what makes CSRF against
+  the write handlers hard rather than merely unlikely. The key is DERIVED from
+  the credential, so changing either secret signs every session out with no
+  second secret to remember to rotate.
+- **`prop_site_settings` grants write access to NOBODY.** Public select, no
+  insert/update/delete policy at all — a publishable key that could change what
+  the site says about its own coverage would undo the point of saying it. Writes
+  arrive from a server function holding the service-role key, after the session
+  check, and from nothing else. Same shape as `prop_design_index`.
+- **A setting is declared in `settings.ts` and nowhere else.** `isSettingKey`
+  guards the writer, so reaching the handler is not the same as being able to
+  seed arbitrary rows into a table every visitor reads. Unknown rows are ignored
+  on read; missing rows fall back to defaults, and the defaults are the QUIET
+  answer in every case — an outage must not look like a decision somebody made.
+- **The panel never names the service-role variable.** `server-only.test.ts`
+  refuses any mention of that credential in client-reachable code, and it is
+  right to: a component that names it is one edit away from a component that
+  holds it. The spelling lives in `.env.example`.
+- **Read-only is stated once, at the top.** With no write credential the
+  toggles disable and say why, rather than each one failing when it is tried.
+
 ### Checking a deployment
 
 `bun run scripts/check-deployment.ts [host]` asks a DEPLOYED prop what its

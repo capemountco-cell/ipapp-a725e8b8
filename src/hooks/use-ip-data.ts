@@ -30,6 +30,8 @@ import {
   searchSimilarMarks,
   suggestMarkNames,
 } from "@/services/live/source-status";
+import { getSiteSettings } from "@/services/admin/admin";
+import { DEFAULT_SETTINGS, type SiteSettings } from "@/services/admin/settings";
 import { markRefreshed } from "@/services/store";
 
 export const profileKey = (entityId: string) => ["profile", entityId] as const;
@@ -252,3 +254,24 @@ export function useSourceStatus() {
 /** One-off profile fetch for imperative handlers (exports, refreshes). */
 export const loadProfile = async (entityId: string): Promise<IpProfile | undefined> =>
   (await getLiveProfile({ data: entityId })) ?? undefined;
+
+/**
+ * Settings the operator controls, honoured by every page.
+ *
+ * Long `staleTime` because these change when one person flips a switch, not
+ * with the data — and every screen mounts the shell that reads them, so a short
+ * one would be a request per navigation for an answer that is almost never
+ * different.
+ *
+ * It never fails: the handler falls back to the declared defaults, which are
+ * the quiet ones. An outage cannot turn something on.
+ */
+export function useSiteSettings(): SiteSettings {
+  const { data } = useQuery<SiteSettings>({
+    queryKey: ["site-settings"],
+    queryFn: () => getSiteSettings(),
+    staleTime: 300_000,
+    retry: false,
+  });
+  return data ?? DEFAULT_SETTINGS;
+}

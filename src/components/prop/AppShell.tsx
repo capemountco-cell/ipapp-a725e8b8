@@ -11,9 +11,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAccount } from "@/hooks/use-account";
-import { useSourceStatus } from "@/hooks/use-ip-data";
+import { useSiteSettings, useSourceStatus } from "@/hooks/use-ip-data";
 import { cn } from "@/lib/utils";
-import { ResearchDisclaimer, Wordmark } from "./primitives";
+import { CoverageNote, ResearchDisclaimer, Wordmark } from "./primitives";
 
 /**
  * Grouped rather than flat: prop does two different jobs, and a three-item row
@@ -179,6 +179,7 @@ export function AppShell({
   // is actually running rather than claiming coverage the app may not have.
   const { data: status } = useSourceStatus();
   const patentsLive = status?.usptoPatents ?? false;
+  const settings = useSiteSettings();
   const minimal = chrome === "minimal";
 
   return (
@@ -344,6 +345,20 @@ export function AppShell({
                   */}
                   <ResearchDisclaimer className="mt-2 max-w-3xl" />
                 </details>
+
+                {/*
+                  THE DETAILED COVERAGE NOTE, WHEN THE OPERATOR TURNS IT ON.
+
+                  It used to render inline on the landing and again on /saved,
+                  saying almost exactly what the line above already says. Hiding
+                  it loses no disclosure: the summary here states the coverage
+                  and the legal-advice caveat on every screen, and this is the
+                  long form rather than the only form. Off by default, and
+                  `/aaravos` is where it goes back on.
+                */}
+                {settings.coverage_note_in_footer && status ? (
+                  <CoverageNote status={status} className="mt-4 text-left" />
+                ) : null}
               </div>
             </footer>
           </div>

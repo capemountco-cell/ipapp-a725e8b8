@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
-import { CoverageNote, EmptyState, SectionHeading } from "@/components/prop/primitives";
+import { EmptyState, SectionHeading } from "@/components/prop/primitives";
 import {
   JobHistoryList,
   OpenJobCard,
@@ -86,13 +86,6 @@ function SavedPage() {
           </p>
         </div>
       </div>
-
-      {/*
-        A four-bullet slab used to sit here and push a reader's own saved work
-        below the fold on a phone. Nothing is lost — the same notes expand from
-        one line, which is the pattern the landing already uses.
-      */}
-      {sourceStatus ? <CoverageNote status={sourceStatus} className="mt-4 text-left" /> : null}
 
       {/*
         The unfinished job leads, because it is the only row on this page asking

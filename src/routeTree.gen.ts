@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AaravosRouteImport } from './routes/aaravos'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SavedRouteImport } from './routes/saved'
@@ -21,6 +22,11 @@ import { Route as ShareTokenRouteImport } from './routes/share.$token'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AaravosRoute = AaravosRouteImport.update({
+  id: '/aaravos',
+  path: '/aaravos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -61,6 +67,7 @@ const ShareTokenRoute = ShareTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aaravos': typeof AaravosRoute
   '/account': typeof AccountRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aaravos': typeof AaravosRoute
   '/account': typeof AccountRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aaravos': typeof AaravosRoute
   '/account': typeof AccountRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aaravos'
     | '/account'
     | '/register'
     | '/saved'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/aaravos'
     | '/account'
     | '/register'
     | '/saved'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/aaravos'
     | '/account'
     | '/register'
     | '/saved'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AaravosRoute: typeof AaravosRoute
   AccountRoute: typeof AccountRoute
   RegisterRoute: typeof RegisterRoute
   SavedRoute: typeof SavedRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aaravos': {
+      id: '/aaravos'
+      path: '/aaravos'
+      fullPath: '/aaravos'
+      preLoaderRoute: typeof AaravosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -197,6 +217,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AaravosRoute: AaravosRoute,
   AccountRoute: AccountRoute,
   RegisterRoute: RegisterRoute,
   SavedRoute: SavedRoute,
