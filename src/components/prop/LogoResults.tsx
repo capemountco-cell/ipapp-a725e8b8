@@ -40,7 +40,8 @@ export function CodeChip({ code, tone }: { code: string; tone: "own" | "shared" 
       className={cn(
         "num rounded border px-1.5 py-px text-[11px] leading-relaxed",
         tone === "own" && "border-primary/35 text-primary",
-        tone === "shared" && "border-positive/45 bg-positive/8 font-medium text-positive",
+        tone === "shared" &&
+          "border-positive/45 bg-positive/8 font-medium text-positive-foreground",
         tone === "weak" && "border-border text-muted-foreground",
       )}
     >

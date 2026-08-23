@@ -81,7 +81,7 @@ export const EVENT_TONE_STYLE: Record<
 > = {
   granted: {
     dot: "bg-positive ring-positive/20",
-    label: "text-positive",
+    label: "text-positive-foreground",
     rail: "bg-positive/30",
   },
   // The filing. A milestone, not a state — black on grey, the way the rest of

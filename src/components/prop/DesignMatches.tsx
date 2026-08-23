@@ -67,7 +67,7 @@ function SharedCodes({ shared }: { shared: DesignMatch["shared"] }) {
     {
       codes: shared.section,
       label: "same design code",
-      tone: "border-positive/45 bg-positive/8 font-medium text-positive",
+      tone: "border-positive/45 bg-positive/8 font-medium text-positive-foreground",
     },
     {
       codes: shared.division,

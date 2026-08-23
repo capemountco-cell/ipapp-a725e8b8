@@ -38,7 +38,7 @@ export const Route = createFileRoute("/research/$researchId")({
 const stateStyles: Record<ResearchStep["state"], string> = {
   queued: "border-border bg-surface text-muted-foreground",
   running: "border-primary/40 bg-accent/50 text-primary",
-  complete: "border-positive/30 bg-positive/10 text-positive",
+  complete: "border-positive/30 bg-positive/10 text-positive-foreground",
   partial: "border-warning/40 bg-warning/10 text-warning-foreground",
   failed: "border-destructive/30 bg-destructive/10 text-destructive",
   "not-checked": "border-border bg-surface text-muted-foreground",
@@ -48,8 +48,8 @@ const stateStyles: Record<ResearchStep["state"], string> = {
 const stepMarker: Record<ResearchStep["state"], string> = {
   queued: "border-border text-border-strong",
   running: "border-primary/50 text-primary",
-  complete: "border-positive/40 text-positive",
-  partial: "border-warning/50 text-warning",
+  complete: "border-positive/40 text-positive-foreground",
+  partial: "border-warning/50 text-warning-foreground",
   failed: "border-destructive/40 text-destructive",
   "not-checked": "border-dashed border-border-strong text-muted-foreground",
 };

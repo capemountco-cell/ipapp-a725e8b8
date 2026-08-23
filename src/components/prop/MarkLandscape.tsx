@@ -378,15 +378,32 @@ function MarkRow({ mark }: { mark: LandscapeMark }) {
            * wrapped over the owner line and truncated mid-word. It now has its
            * own line below and is free to wrap.
            */}
+          {/*
+            The DOT carries the tone, not the text. At 11px a green or a yellow
+            dark enough to be readable has lost most of what makes it green or
+            yellow — dark yellow at this size reads olive, which is how
+            "pending" came to look brown. The swatch beside it is the hue at
+            full strength and is what the eye picks up scanning a column.
+          */}
           <span
             className={cn(
-              "shrink-0 text-[11px] font-medium",
-              mark.status === "active" && "text-positive",
+              "flex shrink-0 items-center gap-1.5 text-[11px] font-medium",
+              mark.status === "active" && "text-positive-foreground",
               mark.status === "pending" && "text-warning-foreground",
               (mark.status === "inactive" || mark.status === "undetermined") &&
                 "text-muted-foreground",
             )}
           >
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                mark.status === "active" && "bg-positive",
+                mark.status === "pending" && "bg-warning",
+                mark.status === "inactive" && "bg-muted-foreground",
+                mark.status === "undetermined" && "bg-border-strong",
+              )}
+            />
             {bucket?.label}
           </span>
         </div>

@@ -1193,8 +1193,35 @@ switching between views of the same thing, **rounded status chips**, grouped
 cards under an eyebrow label, and a left sidebar for navigation on interior
 routes — the landing page deliberately has none.
 
-Avoid: game or cartoon styling, neon, glassmorphism, heavy gradients, excessive
-green, oversized rounded cards, decorative dashboard clutter, AI sparkle effects.
+Avoid: game or cartoon styling, glassmorphism, heavy gradients, oversized
+rounded cards, decorative dashboard clutter, AI sparkle effects.
+
+**Status colour is TWO tokens per tone, and they cannot be one.** `--positive`
+and `--warning` are the SWATCH — the dot, the bar, the wash, the border — and
+carry the hue at full strength: `#35ea52` and `#f0cc00`. `-foreground` is the
+same hue taken down to a legible weight for text: `#067128` and `#725700`.
+
+They were one each, so the text was the only thing carrying the tone, and
+"pending" therefore read BROWN — its text was `#422200`, and no amount of yellow
+elsewhere survives a dark brown label sitting in the middle of it. Registered
+had the matching problem in reverse: `#1b7a66` is a deep teal, not a green.
+
+The split is forced by contrast, not by taste. A colour bright enough to read as
+yellow or as neon green sits near 1.6:1 against a white card, where readable text
+needs 4.5:1 — so no single value can be both. Measured on the shipped tokens:
+text 6.8:1 (yellow) and 6.1:1 (green) on card white; 6.1:1 and 5.5:1 on their own
+chip fills; every dark-mode pairing above 11:1.
+
+Two consequences to keep:
+
+- **Text uses `-foreground`; only fills and swatches use the bare token.** A
+  `text-positive` anywhere is a 1.6:1 label. Dark mode inverts which end is
+  readable, so `-foreground` is light there — it was dark in both modes once,
+  which would have put `#422200` on a near-black panel.
+- **At 11px the DOT carries the tone, not the text.** A yellow dark enough to
+  read at that size has stopped looking yellow. Status labels in dense rows pair
+  the swatch dot with muted-weight text, which is what `StatusPill` and
+  `asset-view` already do.
 
 Support 320px through large desktop. Semantic headings, labelled form controls,
 visible focus, keyboard navigation, and loading / empty / error / completion

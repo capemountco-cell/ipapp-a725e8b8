@@ -986,14 +986,17 @@ function OpenJobCard({ job, now }: { job: ResearchJob; now: Date }) {
       >
         <div className="flex items-baseline justify-between gap-3">
           <span
-            className={cn("label-eyebrow", stalled ? "text-warning" : "text-accent-foreground")}
+            className={cn(
+              "label-eyebrow",
+              stalled ? "text-warning-foreground" : "text-accent-foreground",
+            )}
           >
             {stalled ? "Research needs attention" : "Unfinished research"}
           </span>
           <span
             className={cn(
               "num shrink-0 text-[11px]",
-              stalled ? "text-warning" : "text-accent-foreground",
+              stalled ? "text-warning-foreground" : "text-accent-foreground",
             )}
           >
             {relativeTime(job.createdAt, now)}
@@ -1007,7 +1010,7 @@ function OpenJobCard({ job, now }: { job: ResearchJob; now: Date }) {
           <span
             className={cn(
               "shrink-0 text-[13px] font-semibold",
-              stalled ? "text-warning" : "text-primary",
+              stalled ? "text-warning-foreground" : "text-primary",
             )}
           >
             {stalled ? "Review →" : "Resume →"}
@@ -1035,7 +1038,7 @@ function OpenJobCard({ job, now }: { job: ResearchJob; now: Date }) {
           <span
             className={cn(
               "num shrink-0 text-[11px]",
-              stalled ? "text-warning" : "text-accent-foreground",
+              stalled ? "text-warning-foreground" : "text-accent-foreground",
             )}
           >
             {done} of {job.steps.length} steps

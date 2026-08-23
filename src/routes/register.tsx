@@ -574,7 +574,7 @@ function RegisterPage() {
                 </ul>
               </div>
             ) : (
-              <p className="rounded-md border border-positive/30 bg-positive/10 p-3 text-sm text-positive">
+              <p className="rounded-md border border-positive/30 bg-positive/10 p-3 text-sm text-positive-foreground">
                 Every field this flow checks has an answer. An attorney should still review before
                 anything is filed.
               </p>
