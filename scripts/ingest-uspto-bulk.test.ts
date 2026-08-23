@@ -18,6 +18,7 @@ import {
   parseCaseFile,
   parseOwners,
   parseStatements,
+  resolveStatements,
   selectPartitions,
   usptoDate,
 } from "./ingest-uspto-bulk";
@@ -428,6 +429,54 @@ describe("parseStatements", () => {
       DESCRIPTIVENESS_STATEMENTS,
     );
     expect(rows[0]?.statement_text).toBeNull();
+  });
+});
+
+describe("resolveStatements", () => {
+  it("defaults to the descriptiveness slice", () => {
+    expect(resolveStatements("")).toEqual(DESCRIPTIVENESS_STATEMENTS);
+    expect(resolveStatements("   ")).toEqual(DESCRIPTIVENESS_STATEMENTS);
+  });
+
+  it("takes every category on 'all', which is the empty filter", () => {
+    expect(resolveStatements("all")).toEqual([]);
+    expect(resolveStatements("ALL")).toEqual([]);
+  });
+
+  it("accepts a named list of real categories", () => {
+    expect(resolveStatements("d0,d1")).toEqual(["D0", "D1"]);
+    expect(resolveStatements("GS")).toEqual(["GS"]);
+  });
+
+  it("FALLS BACK ON A TYPO instead of storing nothing", () => {
+    /*
+     * The bug this function exists for. Slicing any input to two characters
+     * turned `STATEMENTS=banana` into the category "BA", which matches nothing
+     * in USPTO's vocabulary — so the run stored zero statements and the table
+     * later read as "no mark in the register disclaims anything". A request
+     * that never really ran, presented as a finding, arriving through a config
+     * value this time.
+     */
+    const warnings: string[] = [];
+    expect(resolveStatements("banana", (m) => warnings.push(m))).toEqual(
+      DESCRIPTIVENESS_STATEMENTS,
+    );
+    expect(warnings[0]).toContain("BANANA");
+    expect(warnings[0]).toContain("not a USPTO statement category");
+  });
+
+  it("falls back on the WHOLE setting when one entry is wrong", () => {
+    // Silently keeping the valid half would narrow the run in a way nobody
+    // asked for, which is the same class of surprise in a smaller size.
+    expect(resolveStatements("d0,banana")).toEqual(DESCRIPTIVENESS_STATEMENTS);
+  });
+
+  it("names the valid vocabulary, so the fix is in the message", () => {
+    const warnings: string[] = [];
+    resolveStatements("zz", (m) => warnings.push(m));
+    for (const category of ["D0", "D1", "TF", "GS"]) {
+      expect(warnings[0]).toContain(category);
+    }
   });
 });
 
