@@ -16,7 +16,7 @@ export function Wordmark({ className }: { className?: string }) {
 const SOURCE_BADGE: Record<SourceMode, { label: string; className: string; title: string }> = {
   live: {
     label: "live records",
-    className: "border-positive/30 bg-positive/10 text-positive",
+    className: "border-positive/50 bg-positive/15 text-positive-foreground",
     title: "Every record shown here was retrieved from a live register.",
   },
   // Neither of the following can occur while prop has no non-live source. They
@@ -174,8 +174,15 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize",
-        bucket === "active" && "border-positive/25 bg-positive/10 text-positive",
-        bucket === "pending" && "border-warning/30 bg-warning/10 text-warning-foreground",
+        /*
+          Stronger fills than the other chips carry. Registered and pending are
+          the two states a reader is actually scanning for, and a 10% wash of
+          any hue reads as "a faintly tinted grey pill" — which is how a green
+          one and a yellow one ended up telling each other apart only by their
+          text. The dot below carries the tone at full strength.
+        */
+        bucket === "active" && "border-positive/55 bg-positive/18 text-positive-foreground",
+        bucket === "pending" && "border-warning/60 bg-warning/22 text-warning-foreground",
         bucket === "inactive" && "border-border bg-muted text-muted-foreground",
         // Dashed, not grey: "we could not tell" must not look like "dead".
         bucket === "undetermined" &&

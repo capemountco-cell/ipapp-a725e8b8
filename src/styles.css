@@ -96,10 +96,28 @@
   --accent-foreground: oklch(0.4 0.14 267);
   --destructive: oklch(0.55 0.19 25);
   --destructive-foreground: oklch(0.99 0.002 265);
-  --warning: oklch(0.66 0.13 65);
-  --warning-foreground: oklch(0.29 0.07 65);
-  --positive: oklch(0.52 0.09 175);
-  --positive-foreground: oklch(0.99 0.002 265);
+  /*
+   * TWO TOKENS PER TONE: THE SWATCH AND THE TEXT, AND THEY CANNOT BE ONE.
+   *
+   * A colour bright enough to read as "yellow" or as "neon green" is nowhere
+   * near dark enough to be text on a white card — #f0cc00 sits at 1.6:1 and
+   * #35ea52 at 1.6:1, where readable body text needs 4.5:1. That is colour
+   * science, not a preference, so the tone splits: `--warning` / `--positive`
+   * are the SWATCH (the dot, the bar, the wash, the border) and carry the hue
+   * at full strength; `-foreground` is the same hue taken down to a legible
+   * weight for text sitting on that wash.
+   *
+   * They used to be one each, so text was the only thing carrying the colour —
+   * which is why "pending" read BROWN. Its text was #422200, and no amount of
+   * yellow elsewhere survives a dark brown label sitting in the middle of it.
+   *
+   * Contrast of each text token against a white card, measured: yellow 6.8:1,
+   * green 6.1:1; on their own chip fills, 6.1:1 and 5.5:1.
+   */
+  --warning: oklch(0.85 0.175 96); /* #f0cc00 — yellow, at hue 96 rather than the old amber 65 */
+  --warning-foreground: oklch(0.47 0.115 92); /* #725700 */
+  --positive: oklch(0.82 0.24 145); /* #35ea52 — neon green, off the old teal 175 */
+  --positive-foreground: oklch(0.48 0.14 147); /* #067128 */
   --border: oklch(0.905 0.005 85);
   --border-strong: oklch(0.845 0.007 85);
   --input: oklch(0.888 0.006 85);
@@ -140,10 +158,18 @@
   --accent-foreground: oklch(0.86 0.07 267);
   --destructive: oklch(0.65 0.18 25);
   --destructive-foreground: oklch(0.17 0.012 265);
-  --warning: oklch(0.74 0.12 65);
-  --warning-foreground: oklch(0.19 0.03 65);
-  --positive: oklch(0.68 0.09 175);
-  --positive-foreground: oklch(0.17 0.012 265);
+  /*
+   * Same split, inverted: on a near-black ground the readable text is the LIGHT
+   * end of the hue, not the dark one. The old values had `-foreground` dark in
+   * both modes, which would have put #422200 on a #15181f panel — 1.4:1, and
+   * invisible. Nothing toggles `.dark` today; it is fixed here so enabling it
+   * later does not ship an unreadable status chip. Measured against the dark
+   * card: every one of these is above 11:1.
+   */
+  --warning: oklch(0.87 0.17 97); /* #f4d32c */
+  --warning-foreground: oklch(0.86 0.14 96); /* #ecd05a */
+  --positive: oklch(0.82 0.24 145); /* #35ea52 */
+  --positive-foreground: oklch(0.85 0.2 148); /* #5df07e */
   --border: oklch(1 0 0 / 11%);
   --border-strong: oklch(1 0 0 / 18%);
   --input: oklch(1 0 0 / 15%);
