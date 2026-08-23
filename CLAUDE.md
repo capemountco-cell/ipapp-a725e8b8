@@ -1379,6 +1379,16 @@ bar shows a travelling band and a live elapsed time — both true — and no
 percentage. A bar creeping upward on a timer is a number nobody measured, which
 is the one thing this product does not do. See `ResearchProgress.tsx`.
 
+**Every open request shows the SAME band, from one component.** `ProgressBand`
+is the bar; `PendingBar` adds the sentence for the places with no heading of
+their own. Entity resolution, a serial lookup and an article ranking are each
+one server round-trip with no milestones, so every one of them is indeterminate
+for the same reason the research bar is — and none of them may grow a
+percentage. It is one component because it was three different treatments on
+one screen: a bare line of text reading "Resolving “Instagram”…", a second bare
+line for a serial, and a spinner in the article panel, with a fourth copy of the
+band's markup inside `ResearchProgress`.
+
 **And a FINISHED job has no percentage either, which cost the more serious bug.**
 The figure came back once the request resolved, and it read **100% on every job
 prop has ever run** — including the ones that searched six sources of eight. A

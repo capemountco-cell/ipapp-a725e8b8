@@ -17,10 +17,9 @@
  * The publisher is offered too, last. An article on a publication's own site
  * really might be about that publication, and prop is not required to decide.
  */
-import { Loader2 } from "lucide-react";
 import type { ArticleSubjectOutcome } from "@/services/live/article-subject";
 import { cn } from "@/lib/utils";
-import { Panel, SectionHeading } from "./primitives";
+import { Panel, PendingBar, SectionHeading } from "./primitives";
 
 export function ArticlePick({
   reading,
@@ -49,10 +48,7 @@ export function ArticlePick({
         <p className="text-sm text-muted-foreground">{reading}</p>
 
         {isPending ? (
-          <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
-            Reading the address…
-          </p>
+          <PendingBar className="mt-3" label="Reading the address…" />
         ) : names.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
             Nothing in that address reads as a name. Search the brand or company directly.

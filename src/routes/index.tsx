@@ -7,7 +7,13 @@ import { ArticlePick } from "@/components/prop/ArticlePick";
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
-import { CoverageNote, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
+import {
+  CoverageNote,
+  Panel,
+  PendingBar,
+  SectionHeading,
+  Wordmark,
+} from "@/components/prop/primitives";
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -573,9 +579,7 @@ function Home() {
 
         {submitted?.kind === "serial" ? (
           serialSearch.isPending ? (
-            <p className="mt-8 text-sm text-muted-foreground" role="status">
-              Looking up serial {submitted.query}…
-            </p>
+            <PendingBar className="mt-8" label={`Looking up serial ${submitted.query}…`} />
           ) : serialSearch.data ? (
             <div className="mt-8">
               <SearchOutcome
@@ -752,9 +756,10 @@ function Home() {
         {/* ---------- a name, or a web address ---------- */}
 
         {isFetching && entityQuery ? (
-          <p className="mt-8 text-sm text-muted-foreground" role="status">
-            Resolving “{entityQuery}”…
-          </p>
+          <PendingBar
+            className="mt-8"
+            label={`Resolving “${entityQuery}” against both registers…`}
+          />
         ) : null}
 
         {/*
