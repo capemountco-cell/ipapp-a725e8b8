@@ -219,11 +219,28 @@ PIRATE'S BOOTY. Nothing of theirs matches "Pixate".
 
 `mark-landscape.ts` fixes the sentence. Four rules are load-bearing:
 
-- **`matchTerm` is a STRING rule and states itself.** A mark counts when one of
-  its words IS the term, begins with it, or the term begins with it. PIXATEL
-  and PIXATELL count; PIRATE and PILATES do not. Whether PIRATE is confusable
-  with PIXATE is a legal judgement on evidence prop does not hold, and folding
+- **`matchTerm` is a STRING rule and states itself.** A term is a PHRASE, and a
+  mark counts when a run of its WORDS spells that phrase — punctuation and
+  spacing ignored, word boundaries respected. Two allowances at the ends: the
+  run may continue past the term (PIXATEL from PIXATE), and the term's FINAL
+  word may be cut short by anything leaving three characters (PIXA, MEDIA
+  TEMPL). Every word before the last must be present in full. PIXATEL and
+  PIXATELL count; PIRATE and PILATES do not. Whether PIRATE is confusable with
+  PIXATE is a legal judgement on evidence prop does not hold, and folding
   phonetic neighbours into a count would publish that judgement as a number.
+- **A MULTI-WORD TERM IS WHERE THAT RULE WENT WRONG, AND THE FAILURE WAS TOTAL.**
+  It used to match word by word: "the term begins with one of the mark's words"
+  was the truncation allowance, and correct while a term was one word. Searching
+  "Hey you never know" made `hey` a prefix of the term, so EVERY mark containing
+  HEY counted — HEY CAVIAR, HEY SNAXY, HEY BUDDY, HEY CHAMP, HEY! YOU LIKE
+  BARBECUE SAUCE? — and the screen read "120 US marks read this name. 57 are
+  live." Measured against the live index the true answer is **two**, both NEW
+  YORK STATE LOTTERY marks reading HEY, YOU NEVER KNOW, both cancelled, and both
+  were the top two rows of page one the whole time. `MIN` bounding the LAST word
+  is what stops the allowance meaning "shares an opening": HEY YOU is a real
+  mark and a real near-miss, and it is not HEY YOU NEVER KNOW. Spelling is
+  compared without spaces so `buc-ees.com` still reaches BUC-EE'S; runs are
+  still built from whole words, so this is not a substring search.
 - **What was excluded is REPORTED, with examples.** An unexplained gap between
   "the index returned thirty" and "prop counted four" is the same silence this
   codebase keeps meeting from new directions.
