@@ -38,3 +38,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Design canvases (`/design`). The `.dc.html` artboards and canvas.json are the
+# SOURCE and are tracked; the seeded page is not. It carries the whole canvas
+# editor inline — 2.3 MB per canvas — and is regenerated from the artboards on
+# every change, so committing it would bloat the repo with a build artifact that
+# also goes stale the moment anyone edits the design in the browser.
+design/*.html
+!design/*.dc.html
