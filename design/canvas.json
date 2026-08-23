@@ -1,0 +1,31 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 390, "h": 1580, "title": "Redesign — the answer leads" },
+    { "file": "LiveMarks.dc.html", "x": 490, "y": 0, "w": 390, "h": 1180, "title": "Same design, live marks" },
+    { "file": "Segmented.dc.html", "x": 980, "y": 0, "w": 390, "h": 1000, "title": "Alternate — segmented" }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "x": 0,
+      "y": -190,
+      "w": 380,
+      "text": "The problem in your screenshots isn't styling — it's hierarchy.\n\nFive sections at identical weight, the excluded-marks footnote floated to the top, and the actual answer pushed off-screen.\n\nHere the answer leads and everything else is subordinate to it."
+    },
+    {
+      "id": "live-note",
+      "x": 490,
+      "y": -190,
+      "w": 380,
+      "text": "\"Pixate\" is the easy case — all dead, one grey bar.\n\nThis is the case that matters: 38 marks, 24 live. If the hierarchy only works when the answer is \"no\", it doesn't work.\n\nNote the class filter earns its place here — 19 live marks across 14 classes is fourteen answers, not one."
+    },
+    {
+      "id": "alt-note",
+      "x": 980,
+      "y": -190,
+      "w": 380,
+      "text": "Alternate on one axis: segmented instead of one scroll.\n\nFor: the answer never scrolls away.\n\nAgainst: prop's segmented pill is for views of the SAME thing, and these are three different things. A reader who never taps \"Similar\" never learns the near-misses exist — which is the exact failure this redesign is fixing.\n\nI'd ship Main."
+    }
+  ],
+  "launch": { "view": "canvas" }
+}
