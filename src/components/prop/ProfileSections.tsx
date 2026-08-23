@@ -143,7 +143,7 @@ export function MetricGrid({
         onClick={() => setShowAll((v) => !v)}
         aria-expanded={showAll}
         aria-controls="all-measures"
-        className="print-hidden rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+        className="print-hidden rounded-sm text-xs font-medium link"
       >
         {showAll ? "Show fewer measures" : `All ${primary.length + secondary.length} measures →`}
       </button>
@@ -479,7 +479,7 @@ export function ActivityPanel({ profile }: { profile: IpProfile }) {
                       to="/asset/$assetId"
                       params={{ assetId: item.assetId }}
                       search={{ from: profile.entity.id }}
-                      className="underline-offset-4 hover:text-primary hover:underline"
+                      className="underline-offset-4 hover:underline"
                     >
                       {item.label}
                     </Link>
@@ -528,7 +528,7 @@ function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: Ip
                   to="/asset/$assetId"
                   params={{ assetId: id }}
                   search={{ from: profile.entity.id }}
-                  className="rounded border border-border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:border-primary/40 hover:text-primary"
+                  className="rounded border border-border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:border-border-strong hover:bg-muted"
                 >
                   {asset.title}
                 </Link>
@@ -614,7 +614,7 @@ export function ConflictsPanel({
         <button
           type="button"
           onClick={onShowConflicts}
-          className="print-hidden mt-3 text-xs font-medium text-primary hover:underline"
+          className="print-hidden mt-3 text-xs font-medium link"
         >
           Filter records to these →
         </button>
@@ -659,7 +659,7 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
                   href={register.searchUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="text-xs font-medium link"
                 >
                   {register.label}
                 </a>

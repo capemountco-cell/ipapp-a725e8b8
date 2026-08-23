@@ -25,7 +25,12 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            /*
+              Hand-rolled rather than `<Button>`: these render from the error
+              boundary, which has to work when the app around it did not. The
+              classes are the `default` variant's, kept in step by hand.
+            */
+            className="inline-flex items-center justify-center rounded-md border border-border-strong bg-gradient-to-b from-control to-control-edge px-4 py-2 text-sm font-medium text-foreground shadow-control transition-colors hover:from-control-edge hover:to-control-edge"
           >
             Go home
           </Link>
@@ -57,7 +62,12 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            /*
+              Hand-rolled rather than `<Button>`: these render from the error
+              boundary, which has to work when the app around it did not. The
+              classes are the `default` variant's, kept in step by hand.
+            */
+            className="inline-flex items-center justify-center rounded-md border border-border-strong bg-gradient-to-b from-control to-control-edge px-4 py-2 text-sm font-medium text-foreground shadow-control transition-colors hover:from-control-edge hover:to-control-edge"
           >
             Try again
           </button>

@@ -205,7 +205,7 @@ function Holdings({ row }: { row: BatchRow }) {
                 {holding.owners.slice(0, 4).map((owner, index) => (
                   <span key={owner}>
                     {index > 0 ? <span className="text-muted-foreground">, </span> : null}
-                    <Link to="/" search={{ q: owner }} className="text-primary hover:underline">
+                    <Link to="/" search={{ q: owner }} className="link">
                       {owner}
                     </Link>
                   </span>

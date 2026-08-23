@@ -1341,8 +1341,47 @@ implying a live government search ran when it did not.
 ## Design
 
 A premium financial-research terminal simplified for a normal customer.
-Near-black text, one restrained indigo accent, hairline borders, generous
-spacing, tabular numerals for figures.
+Near-black text, a greyscale accent, hairline borders, generous spacing,
+tabular numerals for figures.
+
+**THE ACCENT IS A VALUE, NOT A HUE, AND STATUS IS THE ONLY COLOUR LEFT.** It was
+indigo — a filled blue submit button, a blue focus ring, blue links, a blue
+selection wash and blue chart bars — and every one of those competed with the
+green, yellow, black and red that MEAN something on the same screen. A colour
+here should encode a register fact or nothing.
+
+- **`--primary` is the accent AS INK**: `#494744`, 9.2:1 on a white card.
+  Deliberately BETWEEN the two neutrals already in use — darker than
+  `muted-foreground` (5.9:1) so a link outranks secondary text, lighter than
+  `foreground` (18.1:1) so it does not dissolve into body copy. With value
+  carrying the whole signal the three steps have to be far enough apart to read
+  as three. Links, a ranked bar, a progress band, the skip link's fill.
+- **A raised control is a BEZEL, and that is why it is not `bg-primary`.**
+  `--control` / `--control-edge` are the two ends of a top-lit gradient, over a
+  `border-strong` hairline and `shadow-control`. Three values; no single token
+  raises a control off a surface, and the one that tried made every link on the
+  page the same colour as a submit button. The pair flips which end is lighter
+  between themes — `from-card to-secondary` is top-lit in one theme and
+  bottom-lit in the other, whichever way round it is written.
+- **A LINK IS UNDERLINED, because it can no longer be blue.** These were
+  `text-primary hover:underline`, where the hue was the affordance and the
+  underline was a flourish. Take the hue out and `hover:underline` carries the
+  whole job — and a hover does not exist on a phone, a size this product
+  commits to. "Advanced search" in graphite with nothing under it is a heading.
+  The `link` utility draws the rule always, at 32% of the text colour, and
+  hovering darkens both rather than conjuring one. A ROW TITLE in a table or
+  list is not this: it stays `text-foreground` with `hover:underline`, because
+  underlining every title is noise and the row already reads as a row.
+- **Focus is the one place the neutral must not go pale.** An indicator needs
+  3:1 against its surroundings and the silver a control is made of is 1.2:1 on
+  a white card, so `--ring` takes the accent's INK value, not its surface.
+- **The charts are a grey ramp.** Only two series are drawn, and adjacent
+  segments of a stacked bar need 3:1 against EACH OTHER, not just against the
+  card: 12.7:1 and 3.6:1 on the card, 3.5:1 between them.
+- **The brand mark keeps the indigo and did not follow.** It is in a browser tab
+  and a link preview, never beside a control — the one place a colour
+  identifies rather than competes. `brand-assets.test.ts` pins it so a later
+  sweep cannot quietly re-resolve it from a token that has moved.
 
 **The ground is a warm off-white and cards are pure white.** A card is separated
 by its own value, not by a heavy border or shadow — that single relationship
@@ -1375,11 +1414,14 @@ needs 4.5:1 — so no single value can be both. Measured on the shipped tokens:
 text 6.8:1 (yellow) and 6.1:1 (green) on card white; 6.1:1 and 5.5:1 on their own
 chip fills; every dark-mode pairing above 11:1.
 
-**An OUTSTANDING thing is yellow; a FAILED thing is red; indigo stays a link.**
-The unfinished-research card was the app's indigo — the colour prop uses for a
-primary action everywhere else — so on a panel whose whole point is "you left
-something half-done" it read as decoration rather than as a state, and a reader
-scanning `/saved` took it for a heading. Worse, `needs-attention` was the yellow
+**An OUTSTANDING thing is yellow; a FAILED thing is red; the accent stays a
+link.** The unfinished-research card was the app's accent — indigo at the time,
+and also what a link and a primary action were drawn in — so on a panel whose
+whole point is "you left something half-done" it read as decoration rather than
+as a state, and a reader scanning `/saved` took it for a heading. That card
+leaving the accent is the same argument the accent itself later lost by, so the
+rule now holds in both directions: a hue on these screens means a status, and a
+status is drawn in a hue. Worse, `needs-attention` was the yellow
 one, which put the LESS urgent of the two in the louder colour. The ladder is
 now the one `ResearchOutcome` already used: warning for a gap or a hold,
 destructive for something that actually failed. A failed step's pip is red in

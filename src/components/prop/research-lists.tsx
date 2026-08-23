@@ -50,10 +50,12 @@ export function OpenJobCard({
   /*
     AN UNFINISHED JOB IS OUTSTANDING, NOT IN PROGRESS — SO IT IS YELLOW.
 
-    This card was the app's indigo, which is the colour prop uses for a LINK and
-    a primary action everywhere else. On a card whose whole point is "you left
-    something half-done", that read as decoration rather than as a state: a
-    reader scanning /saved saw a blue panel and took it for a heading.
+    This card was the app's accent, which was indigo at the time and was also
+    what a link and a primary action were drawn in. On a card whose whole point
+    is "you left something half-done", that read as decoration rather than as a
+    state: a reader scanning /saved saw a blue panel and took it for a heading.
+    The accent has since gone greyscale for the same reason this card left it —
+    a hue on this screen should mean a status and nothing else.
 
     The ladder now matches `ResearchOutcome`, which already had it: warning for
     a gap or a hold, destructive for something that actually failed. So
@@ -356,10 +358,17 @@ export function RecentResearchList({
                 <Link
                   to="/profile/$entityId"
                   params={{ entityId: entry.entityId }}
-                  className="spring flex items-baseline justify-between gap-3 py-2.5 transition-[color,opacity] hover:text-primary"
+                  /*
+                    `hover:text-primary` here was a no-op the whole time: both
+                    children set their own colour, so nothing inherited it. Now
+                    that the accent is a value rather than a hue there is
+                    nothing to inherit anyway, so the row underlines the NAME —
+                    the same affordance a mark row in the landscape uses.
+                  */
+                  className="spring group flex items-baseline justify-between gap-3 py-2.5"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-sm text-foreground">
+                    <span className="block truncate text-sm text-foreground underline-offset-2 group-hover:underline">
                       {entry.displayName ?? entry.query}
                     </span>
                     {entry.displayName && entry.displayName !== entry.query ? (
@@ -409,9 +418,11 @@ export function JobHistoryList({ jobs, now }: { jobs: readonly ResearchJob[]; no
                   <Link
                     to="/research/$researchId"
                     params={{ researchId: job.id }}
-                    className="spring flex items-baseline justify-between gap-3 py-2.5 transition-[color] hover:text-primary"
+                    className="spring group flex items-baseline justify-between gap-3 py-2.5"
                   >
-                    <span className="min-w-0 truncate text-sm text-foreground">{job.query}</span>
+                    <span className="min-w-0 truncate text-sm text-foreground underline-offset-2 group-hover:underline">
+                      {job.query}
+                    </span>
                     <span className="num shrink-0 text-[11px] text-muted-foreground">
                       {/*
                         A job whose steps were never hydrated has nothing to

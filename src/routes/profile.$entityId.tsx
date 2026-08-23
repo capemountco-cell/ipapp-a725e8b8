@@ -371,11 +371,7 @@ function ProfilePage() {
         {shareLink ? (
           <p className="print-hidden mt-2 text-xs text-muted-foreground">
             Read-only view:{" "}
-            <Link
-              to="/share/$token"
-              params={{ token: shareLink.token }}
-              className="text-primary hover:underline"
-            >
+            <Link to="/share/$token" params={{ token: shareLink.token }} className="link">
               /share/{shareLink.token}
             </Link>
           </p>

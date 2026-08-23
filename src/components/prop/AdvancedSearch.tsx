@@ -240,7 +240,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="advanced-search"
-        className="spring-snappy rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+        className="spring-snappy rounded-sm text-xs font-medium link"
       >
         {open ? "Hide advanced search" : "Advanced search"}
       </button>

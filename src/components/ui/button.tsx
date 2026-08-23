@@ -9,7 +9,22 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        /*
+          THE PRIMARY ACTION IS A SILVER BEZEL, NOT A FILL. It was a flat
+          indigo rectangle, and that colour was doing two jobs at once: saying
+          "this is the button" and saying "indigo means something here". Only
+          the first is true, so the fill goes and the bezel takes over —
+          a top-lit gradient, a hairline, and a shadow under the bottom edge.
+
+          Three values, which is why this is not `bg-primary`: no single token
+          can raise a control off a surface, and the one that tried made every
+          link on the page the same colour as a submit button.
+
+          Hover flattens to the darker end rather than tinting, and active
+          drops the shadow, so pressing it reads as the bezel collapsing.
+        */
+        default:
+          "border border-border-strong bg-gradient-to-b from-control to-control-edge text-foreground shadow-control hover:from-control-edge hover:to-control-edge active:shadow-none",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
