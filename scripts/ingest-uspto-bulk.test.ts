@@ -20,6 +20,7 @@ import {
   parseStatements,
   resolveStatements,
   selectPartitions,
+  surveyStatements,
   usptoDate,
 } from "./ingest-uspto-bulk";
 
@@ -429,6 +430,44 @@ describe("parseStatements", () => {
       DESCRIPTIVENESS_STATEMENTS,
     );
     expect(rows[0]?.statement_text).toBeNull();
+  });
+});
+
+describe("surveyStatements", () => {
+  /*
+   * The diagnostic that exists because the first real run reported 919
+   * statements and zero disclaiming marks — a number that is not a plausible
+   * property of the register and that nothing in the run could explain.
+   */
+  it("reports the categories present, whatever the filter would keep", () => {
+    const survey = surveyStatements(`
+      <case-file-statements>
+        <case-file-statement><type-code>GS0181</type-code><text>goods</text></case-file-statement>
+        <case-file-statement><type-code>D10000</type-code><text>disclaimer</text></case-file-statement>
+      </case-file-statements>`);
+
+    expect(survey.hasBlock).toBe(true);
+    expect(survey.elements).toBe(2);
+    expect(survey.categories).toEqual(["GS", "D1"]);
+  });
+
+  it("separates 'no block' from 'block with no type codes'", () => {
+    // The two answers need different fixes, so they must not look the same.
+    expect(surveyStatements(WORD_ONLY)).toMatchObject({ hasBlock: false, categories: [] });
+    expect(
+      surveyStatements(`<case-file-statements>
+         <case-file-statement><text>untyped</text></case-file-statement>
+       </case-file-statements>`),
+    ).toMatchObject({ hasBlock: true, elements: 1, categories: [] });
+  });
+
+  it("does not depend on parseStatements, so a filter bug cannot hide", () => {
+    // A category the filter would drop still shows up in the survey.
+    expect(
+      surveyStatements(`<case-file-statements>
+        <case-file-statement><type-code>ZZ9999</type-code><text>x</text></case-file-statement>
+      </case-file-statements>`).categories,
+    ).toEqual(["ZZ"]);
   });
 });
 
