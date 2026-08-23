@@ -5,61 +5,61 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1290,
-      "title": "Finished · what ran, what did not"
+      "h": 1580,
+      "title": "Saved · the home page's lower half, unfixed"
     },
     {
-      "file": "Running.dc.html",
+      "file": "Record.dc.html",
       "x": 490,
       "y": 0,
       "w": 390,
-      "h": 900,
-      "title": "In flight · elapsed, never a percentage"
+      "h": 1290,
+      "title": "Record · a patent title is a sentence"
     },
     {
-      "file": "Degraded.dc.html",
+      "file": "RecordMark.dc.html",
       "x": 980,
       "y": 0,
       "w": 390,
-      "h": 1130,
-      "title": "No patent key · two sources not checked"
+      "h": 1010,
+      "title": "Record · a mark title is a name"
     }
   ],
   "annotations": [
     {
-      "id": "the-bug",
+      "id": "saved-is-home",
       "x": 1470,
       "y": 0,
       "w": 420,
-      "text": "YOUR SCREENSHOT SAYS 100% ABOUT A JOB THAT NEVER SEARCHED THE INTERNATIONAL REGISTERS.\n\n`stepProgress` counts `not-checked` as settled, and the international step is ALWAYS not-checked — no WIPO, EUIPO or UKIPO adapter is configured. So this is not an edge case: every completed job in prop today reports 8 of 8 and 100%.\n\nOn a deployment with no patent key it reports 100% having searched six of eight (third artboard).\n\nThat is the not-checked rule being broken by the summary sitting ON TOP of the steps that state it correctly."
+      "text": "/saved IS THE HOME PAGE'S LOWER HALF, UNFIXED.\n\nEvery defect corrected on the landing three commits ago is still sitting on this screen, because the two were built twice instead of once:\n\n· rows labelled by what was TYPED, so \"Pixate\" appears twice and opens two different companies;\n· absolute dates in a right-hand column — in TWO formats, since jobs use toLocaleDateString() (8/22/2026) and searches use at.slice(0,10) (2026-08-23), one list above the other;\n· three stacked lists of identical white pills, nothing separating a saved profile from a search from a job.\n\nSo the fix is mostly DELETION: the same components, so the pair cannot drift again."
     },
     {
-      "id": "split",
+      "id": "saved-card",
       "x": 1470,
-      "y": 360,
+      "y": 400,
       "w": 420,
-      "text": "So the percentage goes, and the headline becomes the SPLIT: \"7 steps ran · 1 not checked\".\n\nIt is countable, it reconciles against the list by counting rings, and it cannot say 100% about work that did not happen.\n\nThe bar goes with it — at 100% it is decoration. Its real job is the travelling band while the request is open, which belongs to the in-flight state and is unchanged."
+      "text": "THE ONE GENUINELY BROKEN LAYOUT.\n\nThree buttons in a flex-wrap row took the width and left the entity name a ~90px column: \"GoDaddy / Media Temple / Inc.\" on three lines, with a five-line meta ribbon under it carrying the same date twice (\"saved 8/22/2026 · last verified 8/22/2026\").\n\nIt is § Design's own trap — a flex item that may shrink to zero will do that rather than force its sibling to wrap.\n\nThe name gets the full width; the actions drop to their own row."
     },
     {
-      "id": "strike",
+      "id": "jobs",
       "x": 1470,
-      "y": 660,
+      "y": 760,
       "w": 420,
-      "text": "THE STRIKETHROUGH GOES.\n\nA struck-through label reads as CANCELLED, not as done — and on a finished job EVERY label is struck, so the whole activity list reads as deleted. That is why the descriptions currently look more prominent than the step names.\n\nThe check already says done. Weight says which step is live: the running one is the only row in foreground bold."
+      "text": "A DATE WAS THE ONLY THING A JOB ROW SAID, and it is the one fact nobody needs.\n\nWhat a reader wants: is it still going, did it stop, what did it cover. `jobCoverage` already computes exactly that for the research screen — reuse it.\n\nAnd the unfinished job leads, because it is the only row on this page asking for anything."
     },
     {
-      "id": "result",
+      "id": "title",
       "x": 1470,
-      "y": 960,
+      "y": 1040,
       "w": 420,
-      "text": "THE RESULT LEADS THE ROW.\n\n\"8 trademark records retrieved\" is the fact. \"Querying the USPTO trademark register for every matched owner string\" describes work that has already happened — so it drops to the third line rather than sitting above the number.\n\nIt is kept, not dropped: which register was searched is coverage information, and this product cares about that more than it cares about brevity."
+      "text": "A PATENT TITLE IS A SENTENCE, NOT A NAME.\n\n\"COMPUTING PLATFORM AND METHOD FOR PROVIDING INTEROPERABILITY BETWEEN DISTINCT PAYMENT PLATFORMS\" ran to five lines of 26px display serif — a whole phone screen before a single fact.\n\n§ Design puts the serif on TITLES because \"a serif in a dense table reads as decoration\". It works for CAPITAL ONE OFFERS because a mark IS a name. A specification title is prose, and gets set as prose.\n\nOne component, one conditional, and the third artboard shows why."
     },
     {
-      "id": "tone",
+      "id": "repeats",
       "x": 1470,
-      "y": 1280,
+      "y": 1440,
       "w": 420,
-      "text": "A NOT-CHECKED STEP IS A DISCLOSURE, NOT AN ALARM.\n\nStated loudly ONCE, in the summary card, where a reader cannot miss it. Quiet in the list: dashed ring, neutral chip, and the reason takes the place of the result rather than sitting under a number that does not exist.\n\nNothing failed. The retrieval that ran is completely valid — there is simply no figure for the part that did not."
+      "text": "THEN THE PAGE SAID IT AGAIN, THREE TIMES.\n\n\"Official title / mark\" repeated the h1 verbatim. \"Asset type: Patent\" repeated the eyebrow. \"Normalized status: pending\" repeated the chip. Three of the first four rows of Recorded detail restated what was on screen directly above them.\n\nSame rule the profile header needed: a line earns its place by saying something the reader has not just read.\n\nThe two-column grid went with them — its cells were a seven-line title beside the single word \"Patent\"."
     }
   ],
   "launch": { "view": "canvas" }

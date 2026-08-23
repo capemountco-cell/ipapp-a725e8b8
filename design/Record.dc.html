@@ -1,0 +1,304 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              -apple-system,
+              "Segoe UI",
+              Helvetica,
+              Arial,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+          }
+          .display {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+            font-weight: 400;
+            letter-spacing: -0.015em;
+          }
+          .eyebrow {
+            font-size: 11px;
+            line-height: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #67645f;
+            font-weight: 500;
+          }
+          .card {
+            background: #fff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+            padding: 14px;
+          }
+          .kv {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 7px 0;
+            border-top: 1px solid #e1dfdc;
+          }
+          .k {
+            flex-shrink: 0;
+            font-size: 12px;
+            color: #67645f;
+          }
+          .v {
+            min-width: 0;
+            text-align: right;
+            font-size: 13px;
+            color: #171613;
+          }
+        </style>
+      </helmet>
+
+      <!--
+        A PATENT TITLE IS A SENTENCE, NOT A NAME, AND THE PAGE SET IT LIKE A NAME.
+        "COMPUTING PLATFORM AND METHOD FOR PROVIDING INTEROPERABILITY BETWEEN
+        DISTINCT PAYMENT PLATFORMS" ran to five lines of 26px display serif — a
+        whole phone screen before a single fact. § Design puts the serif on
+        TITLES because "a serif in a dense table reads as decoration", and the
+        reason it works for CAPITAL ONE OFFERS is that a mark IS a name. A
+        specification title is prose, and prose gets set as prose.
+
+        THEN THE PAGE SAID IT AGAIN. "Official title / mark" repeated the h1
+        verbatim, "Asset type: Patent" repeated the eyebrow, and "Normalized
+        status: pending" repeated the chip — three of the first four rows of
+        Recorded detail restating what was already on screen above them. Same
+        rule the profile header needed: a line earns its place by saying
+        something the reader has not just read.
+
+        THE TWO-COLUMN GRID WAS THE WRONG CONTAINER. Its cells were a seven-line
+        title beside the single word "Patent", so every row was ragged and the
+        pairs stopped reading as pairs. A label/value list holds short values on
+        one line and lets a long one take the width.
+      -->
+      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 32px">
+        <div style="font-size: 13px; color: #3755b1">← Capital One Financial Corporation</div>
+
+        <div class="eyebrow" style="margin-top: 14px">Patent record</div>
+
+        <!--
+          Sans, 19px, normal leading. A trademark keeps the display serif — see
+          the second artboard — because there the title is the thing itself.
+        -->
+        <h1
+          style="
+            margin: 4px 0 0;
+            font-size: 19px;
+            line-height: 1.35;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #171613;
+          "
+        >
+          Computing platform and method for providing interoperability between distinct payment
+          platforms
+        </h1>
+
+        <div
+          style="margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px"
+        >
+          <span
+            style="
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              border-radius: 999px;
+              border: 1px solid rgba(240, 204, 0, 0.6);
+              background: rgba(240, 204, 0, 0.22);
+              padding: 2px 10px;
+              font-size: 12px;
+              font-weight: 500;
+              color: #725700;
+            "
+            ><span style="width: 6px; height: 6px; border-radius: 999px; background: #f0cc00"></span
+            >Pending</span
+          >
+          <!--
+            The identifier a person actually quotes, promoted out of the detail
+            list into the header. It is how you find this record anywhere else.
+          -->
+          <span class="num" style="font-size: 12px; color: #67645f">US 2026/0154668 A1</span>
+        </div>
+
+        <!-- ============ RECORDED DETAIL ============ -->
+        <div class="card" style="margin-top: 18px">
+          <div style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #171613">
+            Recorded detail
+          </div>
+          <p style="margin: 2px 0 8px; font-size: 12px; line-height: 1.5; color: #67645f">
+            Values as they appear on the register records that describe this right.
+          </p>
+
+          <!--
+            Title, asset type and normalized status are GONE from this list. All
+            three are on screen twelve pixels above it.
+          -->
+          <div class="kv">
+            <span class="k">Jurisdiction</span><span class="v">United States</span>
+          </div>
+          <div class="kv">
+            <span class="k">Application number</span><span class="v num">19465390</span>
+          </div>
+          <div class="kv">
+            <span class="k">Publication number</span><span class="v num">US 2026/0154668 A1</span>
+          </div>
+          <div class="kv">
+            <span class="k">Filing date</span><span class="v num">30 Jan 2026</span>
+          </div>
+
+          <!--
+            Six CPC codes will never fit a right-hand column, so this row takes
+            the width instead of wrapping into a ragged stack against its label.
+          -->
+          <div style="border-top: 1px solid #e1dfdc; padding: 7px 0">
+            <div class="k" style="margin-bottom: 3px">CPC classifications</div>
+            <div class="num" style="font-size: 13px; line-height: 1.5; color: #171613">
+              G06Q 20/027 · G06Q 20/102 · G06Q 20/223 · G06Q 20/326 · G06Q 20/3274 · G06Q 20/3276
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-top: 10px;
+              padding-top: 10px;
+              border-top: 1px solid #e1dfdc;
+              font-size: 12px;
+              color: #67645f;
+            "
+          >
+            4 fields not published for this record
+            <span style="color: #3755b1; text-decoration: underline; text-underline-offset: 3px"
+              >Show</span
+            >
+          </div>
+        </div>
+
+        <!-- ============ WHAT THE REGISTER ITSELF SAYS ============ -->
+        <div class="card" style="margin-top: 14px">
+          <div class="eyebrow">Source-native status</div>
+          <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #171613">
+            Docketed New Case — Ready for Examination
+          </p>
+          <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #67645f">
+            USPTO Open Data Portal. Normalized to <strong style="color: #171613">pending</strong>. A
+            terminal status reported by any register is never presented as active.
+          </p>
+        </div>
+
+        <!-- ============ PROVENANCE ============ -->
+        <div class="card" style="margin-top: 14px">
+          <div style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #171613">
+            Contributing source records
+          </div>
+          <p style="margin: 2px 0 10px; font-size: 12px; line-height: 1.5; color: #67645f">
+            Every raw row that describes this right, kept as provenance.
+          </p>
+
+          <div style="border-top: 1px solid #e1dfdc; padding-top: 10px">
+            <div style="font-size: 13px; color: #3755b1">USPTO Open Data Portal ↗</div>
+            <div style="margin-top: 3px; font-size: 12px; line-height: 1.5; color: #67645f">
+              Owner as stated: “Capital One Financial Corporation”
+            </div>
+            <!--
+              "Retrieved 8/22/2026, 10:40:38 PM" claimed a precision no retrieval
+              has — the same figure the profile header already gave up. Relative,
+              with the exact stamp on hover.
+            -->
+            <div class="num" style="margin-top: 3px; font-size: 11px; color: #8a8781">
+              Retrieved 22 hours ago
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ CHAIN OF TITLE ============ -->
+        <div class="card" style="margin-top: 14px">
+          <div style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #171613">
+            Assignment chain
+          </div>
+          <p style="margin: 2px 0 10px; font-size: 12px; line-height: 1.5; color: #67645f">
+            Recorded conveyances naming this record’s identifiers.
+          </p>
+
+          <!--
+            The conveyance leads and the filing metadata drops underneath. It was
+            the other way round, so every entry opened with "Recorded 2026-02-18
+            · executed 2022-02-09 · reel/frame 073819/0077" and the transfer —
+            the only thing a reader is here for — came second.
+          -->
+          <div style="position: relative; padding-left: 16px">
+            <span
+              style="
+                position: absolute;
+                left: 3px;
+                top: 6px;
+                bottom: 6px;
+                width: 1px;
+                background: #e1dfdc;
+              "
+            ></span>
+
+            <div style="position: relative; padding-bottom: 14px">
+              <span
+                style="
+                  position: absolute;
+                  left: -16px;
+                  top: 5px;
+                  width: 7px;
+                  height: 7px;
+                  border-radius: 999px;
+                  border: 1px solid #ceccc7;
+                  background: #fff;
+                "
+              ></span>
+              <div style="font-size: 13px; line-height: 1.45; color: #171613">
+                Gong, Zizhao <span style="color: #8a8781">→</span> Discover Financial Services
+              </div>
+              <div class="num" style="margin-top: 2px; font-size: 11px; color: #67645f">
+                Assignment of assignor’s interest · executed Feb 2022 · reel 073819/0077
+              </div>
+            </div>
+
+            <div style="position: relative">
+              <span
+                style="
+                  position: absolute;
+                  left: -16px;
+                  top: 5px;
+                  width: 7px;
+                  height: 7px;
+                  border-radius: 999px;
+                  border: 1px solid #3755b1;
+                  background: #3755b1;
+                "
+              ></span>
+              <div style="font-size: 13px; line-height: 1.45; color: #171613">
+                Discover Financial Services <span style="color: #8a8781">→</span> Capital One
+                Financial Corporation
+              </div>
+              <div class="num" style="margin-top: 2px; font-size: 11px; color: #67645f">
+                Merger · executed May 2025 · reel 073819/0083
+              </div>
+              <div style="margin-top: 3px; font-size: 11px; font-weight: 500; color: #067128">
+                Current recorded owner
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+  </body>
+</html>

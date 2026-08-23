@@ -1,0 +1,199 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              -apple-system,
+              "Segoe UI",
+              Helvetica,
+              Arial,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+          }
+          .display {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+            font-weight: 400;
+            letter-spacing: -0.015em;
+          }
+          .eyebrow {
+            font-size: 11px;
+            line-height: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #67645f;
+            font-weight: 500;
+          }
+          .card {
+            background: #fff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+            padding: 14px;
+          }
+          .kv {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 7px 0;
+            border-top: 1px solid #e1dfdc;
+          }
+          .k {
+            flex-shrink: 0;
+            font-size: 12px;
+            color: #67645f;
+          }
+          .v {
+            min-width: 0;
+            text-align: right;
+            font-size: 13px;
+            color: #171613;
+          }
+        </style>
+      </helmet>
+
+      <!--
+        THE SAME PAGE FOR A TRADEMARK, AND THE TITLE KEEPS THE SERIF.
+        This is why the rule is about what a title IS rather than about which
+        route renders it: CAPITAL ONE OFFERS is a NAME — three words, the thing
+        itself, exactly what § Design puts the display serif on. A patent title
+        is a sentence describing an invention and gets set as prose. One
+        component, one conditional, and the reason is stated rather than
+        discovered later by whoever wonders why two record pages differ.
+
+        Everything else is identical, which is the point of showing it: the
+        detail list drops the same three restatements (title, asset type,
+        normalized status), the identifier is promoted into the header, and
+        GOODS & SERVICES — a paragraph no right-hand column can hold — takes the
+        full width the way CPC classifications do on the patent.
+      -->
+      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 32px">
+        <div style="font-size: 13px; color: #3755b1">← Capital One Financial Corporation</div>
+
+        <div class="eyebrow" style="margin-top: 14px">Trademark record</div>
+
+        <h1 class="display" style="margin: 4px 0 0; font-size: 28px; color: #171613">
+          CAPITAL ONE OFFERS
+        </h1>
+
+        <div
+          style="margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px"
+        >
+          <span
+            style="
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              border-radius: 999px;
+              border: 1px solid rgba(53, 234, 82, 0.55);
+              background: rgba(53, 234, 82, 0.18);
+              padding: 2px 10px;
+              font-size: 12px;
+              font-weight: 500;
+              color: #067128;
+            "
+            ><span style="width: 6px; height: 6px; border-radius: 999px; background: #35ea52"></span
+            >Registered</span
+          >
+          <span class="num" style="font-size: 12px; color: #67645f">Reg. 8334940</span>
+          <span
+            style="
+              border-radius: 999px;
+              border: 1px solid #e1dfdc;
+              background: #f0efeb;
+              padding: 2px 8px;
+              font-size: 11px;
+              color: #67645f;
+            "
+            >Class 035</span
+          >
+        </div>
+
+        <div class="card" style="margin-top: 18px">
+          <div style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #171613">
+            Recorded detail
+          </div>
+          <p style="margin: 2px 0 8px; font-size: 12px; line-height: 1.5; color: #67645f">
+            Values as they appear on the register records that describe this right.
+          </p>
+
+          <div class="kv">
+            <span class="k">Jurisdiction</span><span class="v">United States</span>
+          </div>
+          <div class="kv">
+            <span class="k">Application number</span><span class="v num">99557416</span>
+          </div>
+          <div class="kv"><span class="k">Filed</span><span class="v num">19 Dec 2025</span></div>
+          <div class="kv">
+            <span class="k">Registered</span><span class="v num">7 Jul 2026</span>
+          </div>
+
+          <div
+            style="
+              margin-top: 10px;
+              padding-top: 10px;
+              border-top: 1px solid #e1dfdc;
+              font-size: 12px;
+              color: #67645f;
+            "
+          >
+            3 fields not published for this record
+            <span style="color: #3755b1; text-decoration: underline; text-underline-offset: 3px"
+              >Show</span
+            >
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 14px">
+          <div class="eyebrow">Source-native status</div>
+          <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #171613">
+            Section 8 and 15 — Accepted and acknowledged
+          </p>
+          <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #67645f">
+            USPTO Trademark Register. Normalized to
+            <strong style="color: #171613">registered</strong> — the register's own wording contains
+            no word that says so, which is why status resolves from the numeric code.
+          </p>
+        </div>
+
+        <!--
+          A block of prose, so it takes the width. In the two-column grid it
+          wrapped inside a half-width cell and ran to fourteen lines against a
+          label that had stopped being visible ten lines earlier.
+        -->
+        <div class="card" style="margin-top: 14px">
+          <div class="eyebrow">Goods &amp; services</div>
+          <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #171613">
+            Promoting the goods and services of others over the Internet; promoting the sale of
+            goods and services of others through electronic couponing, promotions and discounts;
+            promoting the sale of goods and services of others by awarding purchase points for
+            credit card use…
+          </p>
+          <div
+            style="
+              margin-top: 8px;
+              font-size: 12px;
+              color: #3755b1;
+              text-decoration: underline;
+              text-underline-offset: 3px;
+            "
+          >
+            Show the full recitation
+          </div>
+        </div>
+      </div>
+    </x-dc>
+  </body>
+</html>
