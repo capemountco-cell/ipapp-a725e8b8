@@ -208,6 +208,15 @@ direction the rule already points: reading the address stays a regex, and only
   sentence the fallback looks exactly like a model's ranking, which is a
   confidence prop did not earn.
 
+**The suggestion list closes on an INTENTION, never on a blur.** It used to
+close 120ms after the input lost focus, so the iOS keyboard's own dismiss key
+closed it — and dismissing the keyboard is exactly what someone does to SEE a
+list the keyboard is covering, so the gesture for reading the suggestions
+destroyed them. Closing is now tied to picking one, pressing Escape, or pointing
+at something else: a `pointerdown` outside the box, not a `click`, because on a
+touch screen a click resolves after the tap sequence and the list stayed up
+through a whole flick of the page underneath.
+
 **A dropped ZIP is a request for many searches, not one search of a ZIP.** That
 is the whole reason someone packs twenty logos into an archive. Expansion is
 bounded by `ARCHIVE_LIMITS` and the bound is stated — a truncated batch that
@@ -1529,6 +1538,20 @@ does not get its own opinion about what a row says.
 - **A job row says what it COVERED, not when it ran.** `jobCoverage` again —
   from a finished job a date is the one fact nobody needs. A job whose steps
   were never hydrated reports nothing rather than "0 ran".
+- **Unfinished jobs STACK, and clearing is two gestures.** A job is created the
+  moment a candidate is picked and only settles when its page is opened, so
+  abandoned searches accumulate. `OpenJobList` shows them all with one centred
+  "Clear all" above; each card takes a swipe LEFT. A swipe is never the only
+  way — it is invisible, unavailable to a keyboard and a screen reader, and
+  absent from a desktop pointer entirely, so every card also carries a real
+  dismiss button. Clearing needs no confirmation because a job is a POINTER: the
+  profile is re-retrieved on open, so nothing is lost that a search will not
+  rebuild.
+- **The card is a div and "Resume" is the stretched anchor.** It was a `Link`
+  wrapping everything, which left nowhere valid for the dismiss button — nesting
+  a button in an anchor is invalid, so it had to be positioned over the card
+  from outside, where it did not travel with the swipe and sat on the "Clear"
+  panel behind it. In flow it also stops overlapping the timestamp.
 - **A stored job has no steps until `/research/$id` hydrates it.**
   `createResearchJob` writes `steps: []`, so the resume card rendered "0 of 0
   steps" beside an empty track for any job created and never opened. A count of
