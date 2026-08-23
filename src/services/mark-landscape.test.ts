@@ -9,7 +9,13 @@
  */
 import { describe, expect, it } from "vitest";
 import type { IpAsset, StatusBucket } from "@/domain/types";
-import { buildLandscape, describeLandscape, matchTerm } from "./mark-landscape";
+import {
+  NEAR_MISS_LIMIT,
+  buildLandscape,
+  describeLandscape,
+  matchTerm,
+  verdictLines,
+} from "./mark-landscape";
 import { canonicalize } from "./canonicalize";
 import { toTrademarkRecords } from "./live/markbase";
 import type { MarkbaseRecord } from "./live/markbase";
@@ -134,8 +140,8 @@ describe("buildLandscape", () => {
      * marks a Pixatel-owned WORLDPAD contributes are not marks reading Pixate.
      */
     expect(landscape.excluded).toBe(6);
-    expect(landscape.excludedSample).toContain("PIRATE ISLAND COFFEE");
-    expect(landscape.excludedSample).toContain("WORLDPAD");
+    expect(landscape.nearMisses.map((m) => m.text)).toContain("PIRATE ISLAND COFFEE");
+    expect(landscape.nearMisses.map((m) => m.text)).toContain("WORLDPAD");
   });
 
   it("splits status back to the mark count exactly", () => {
@@ -248,7 +254,7 @@ describe("the live index answer for “pixate”", () => {
   it("excludes the fuzzy tail and can name what it dropped", () => {
     expect(landscape.excluded).toBe(26);
     // The rows that produced "Captain Sundae appears on records matching Pixate".
-    expect(landscape.excludedSample.some((t) => t.includes("PIRATE"))).toBe(true);
+    expect(landscape.nearMisses.some((m) => m.text.includes("PIRATE"))).toBe(true);
   });
 
   it("reconciles: the status buckets sum to the marks shown", () => {
@@ -282,5 +288,86 @@ describe("the live index answer for “pixate”", () => {
     expect(landscape.live).toBe(0);
     expect(landscape.status.inactive).toBe(4);
     expect(describeLandscape(landscape)).toMatch(/none of them live/);
+  });
+});
+
+describe("near misses", () => {
+  it("keeps the excluded marks as RECORDS, with their status", () => {
+    /*
+     * They were a list of bare strings in a grey footnote, and that hid the
+     * one thing a reader weighing a name most needs: for "Pixate" the index
+     * also returns PIRATE MIKE'S, which is registered and live. prop still
+     * refuses to judge whether it is close enough to matter — it shows it.
+     */
+    const landscape = buildLandscape("Pixate", [
+      mark("PIXATE", { status: "inactive" }),
+      mark("PIRATE MIKE'S", { status: "active", owner: "Pirate Mike's, Inc." }),
+    ]);
+
+    expect(landscape.nearMisses).toHaveLength(1);
+    expect(landscape.nearMisses[0]?.text).toBe("PIRATE MIKE'S");
+    expect(landscape.nearMisses[0]?.status).toBe("active");
+  });
+
+  it("puts the LIVE near-misses first", () => {
+    // A registered near-miss is the one that matters; the index returns them
+    // in its own fuzzy order, which is not that.
+    const landscape = buildLandscape("Pixate", [
+      mark("PIXATE", { status: "inactive" }),
+      mark("PIATEK", { status: "inactive" }),
+      mark("PILATEA", { status: "active" }),
+      mark("PIRATE PICKLES", { status: "pending" }),
+    ]);
+
+    expect(landscape.nearMisses.map((m) => m.status)).toEqual(["active", "pending", "inactive"]);
+  });
+
+  it("caps the list while still reporting the full excluded count", () => {
+    const many = Array.from({ length: 30 }, (_, i) => mark(`PIRATE ${String(i)}`));
+    const landscape = buildLandscape("Pixate", [mark("PIXATE"), ...many]);
+
+    expect(landscape.excluded).toBe(30);
+    expect(landscape.nearMisses).toHaveLength(NEAR_MISS_LIMIT);
+  });
+});
+
+describe("verdictLines", () => {
+  const of = (marks: IpAsset[]) => verdictLines(buildLandscape("Pixate", marks));
+
+  it("leads with the count and the live figure", () => {
+    expect(
+      of([mark("PIXATE", { status: "inactive" }), mark("PIXATEL", { status: "active" })]),
+    ).toEqual({ count: "2 US marks read this name.", live: "1 is live." });
+  });
+
+  it("says none are live when none are", () => {
+    // The measured answer for "Pixate", and the sentence a reader acts on.
+    expect(of([mark("PIXATE", { status: "inactive" })]).live).toBe("None of them are live.");
+  });
+
+  it("NEVER says the name is available", () => {
+    /*
+     * The line this must not cross. "No live mark" and "free to use" are
+     * different claims and only the first is one prop can make — unregistered
+     * and common-law rights never appear in this index.
+     */
+    for (const marks of [
+      [] as IpAsset[],
+      [mark("PIXATE", { status: "inactive" })],
+      [mark("PIXATE", { status: "active" })],
+    ]) {
+      const lines = of(marks);
+      expect(`${lines.count} ${lines.live}`).not.toMatch(/available|free|safe|clear|taken/i);
+    }
+  });
+
+  it("handles the singular and the all-live case without reading oddly", () => {
+    expect(of([mark("PIXATE", { status: "active" })])).toEqual({
+      count: "1 US mark reads this name.",
+      live: "It is live.",
+    });
+    expect(
+      of([mark("PIXATE", { status: "active" }), mark("PIXATEL", { status: "pending" })]).live,
+    ).toBe("All of them are live.");
   });
 });

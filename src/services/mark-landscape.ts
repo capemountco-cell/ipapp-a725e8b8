@@ -66,8 +66,17 @@ export interface MarkLandscape {
    * keeps having to fix.
    */
   excluded: number;
-  /** A few of them, so a reader can see the rule working rather than trust it. */
-  excludedSample: string[];
+  /**
+   * The excluded marks themselves, capped — not just their names.
+   *
+   * THEY WERE A LIST OF STRINGS IN GREY 11px, AND THAT WAS THE MISTAKE. For
+   * "Pixate" the index also returns PIRATE MIKE'S, which is REGISTERED and
+   * live. Whether it is close enough to matter is a judgement prop refuses to
+   * make — but a reader weighing the name has to be able to see it and its
+   * status, and a footnote of bare words hid exactly the thing they would want
+   * to weigh. prop still does not count them; it shows them and says why.
+   */
+  nearMisses: LandscapeMark[];
 }
 
 /**
@@ -83,6 +92,12 @@ export interface LandscapeResult extends MarkLandscape {
   /** Rows the index returned across every page walked. The denominator. */
   retrieved: number;
 }
+
+/**
+ * Near-misses kept for display. Enough to see the shape of what was excluded
+ * without turning a refusal to count into a second, longer list.
+ */
+export const NEAR_MISS_LIMIT = 12;
 
 /** Letters and digits only, lowercased. Punctuation and spacing are noise here. */
 const fold = (value: string): string =>
@@ -126,6 +141,19 @@ export function matchTerm(text: string, term: string): TermMatch | undefined {
   return undefined;
 }
 
+/**
+ * Live before dead, and "we could not tell" between them.
+ *
+ * Used for the counted marks and the near-misses alike: a registered mark is
+ * what a reader weighing a name has to see first, whichever list it is in.
+ */
+const LIVE_ORDER: Record<StatusBucket, number> = {
+  active: 0,
+  pending: 1,
+  undetermined: 2,
+  inactive: 3,
+};
+
 const EMPTY_STATUS: Record<StatusBucket, number> = {
   active: 0,
   pending: 0,
@@ -157,7 +185,7 @@ export function buildLandscape(
   ownerName: (asset: IpAsset) => string | undefined = () => undefined,
 ): MarkLandscape {
   const marks: LandscapeMark[] = [];
-  const excludedSample: string[] = [];
+  const nearMisses: LandscapeMark[] = [];
   let excluded = 0;
 
   const status = { ...EMPTY_STATUS };
@@ -170,18 +198,9 @@ export function buildLandscape(
     const text = (asset.title ?? "").trim();
     const match = text ? matchTerm(text, term) : undefined;
 
-    if (!match) {
-      excluded += 1;
-      if (text && excludedSample.length < 6 && !excludedSample.includes(text)) {
-        excludedSample.push(text);
-      }
-      continue;
-    }
-
     const filingYear = asset.filingYear;
     const owner = ownerName(asset)?.trim() || undefined;
-
-    marks.push({
+    const row: LandscapeMark = {
       assetId: asset.id,
       text,
       owner,
@@ -190,7 +209,17 @@ export function buildLandscape(
       niceClasses: asset.niceClasses ?? [],
       filingYear,
       serialNumber: asset.applicationNumber,
-    });
+    };
+
+    if (!match) {
+      excluded += 1;
+      // Live ones first: a registered near-miss is the one a reader most needs
+      // to see, and the index returns them in its own fuzzy order.
+      if (text && nearMisses.length < NEAR_MISS_LIMIT) nearMisses.push(row);
+      continue;
+    }
+
+    marks.push(row);
 
     status[asset.statusBucket] += 1;
     byMatch[match] += 1;
@@ -208,16 +237,10 @@ export function buildLandscape(
   // Strongest match first, then live before dead, then newest — the order a
   // reader weighing a name would put them in themselves.
   const WEIGHT: Record<TermMatch, number> = { exact: 0, contains: 1, prefix: 2 };
-  const LIVE: Record<StatusBucket, number> = {
-    active: 0,
-    pending: 1,
-    undetermined: 2,
-    inactive: 3,
-  };
   marks.sort(
     (a, b) =>
       WEIGHT[matchTerm(a.text, term) ?? "prefix"] - WEIGHT[matchTerm(b.text, term) ?? "prefix"] ||
-      LIVE[a.status] - LIVE[b.status] ||
+      LIVE_ORDER[a.status] - LIVE_ORDER[b.status] ||
       (b.filingYear ?? 0) - (a.filingYear ?? 0) ||
       a.text.localeCompare(b.text),
   );
@@ -232,7 +255,42 @@ export function buildLandscape(
     owners: rank(owners).map(([name, count]) => ({ name, marks: count })),
     years: [...years].sort((a, b) => a[0] - b[0]).map(([year, count]) => ({ year, marks: count })),
     excluded,
-    excludedSample,
+    nearMisses: [...nearMisses].sort((a, b) => LIVE_ORDER[a.status] - LIVE_ORDER[b.status]),
+  };
+}
+
+/**
+ * The two lines the screen leads with.
+ *
+ * Split from `describeLandscape` because the redesign makes them the headline
+ * rather than a caption, and they are the only figures a reader acts on: how
+ * many marks read the name, and how many of them are alive. Composed here
+ * rather than in the component so the claim and the arithmetic stay together —
+ * a screen stating a rule the code does not follow is the failure this whole
+ * module exists to correct.
+ *
+ * The second line deliberately never says "available" or "free". It reports a
+ * count of live rights and stops; `describeLandscape` carries the caveat that
+ * makes the difference explicit.
+ */
+export function verdictLines(landscape: MarkLandscape): { count: string; live: string } {
+  const { marks, live } = landscape;
+
+  if (marks.length === 0) {
+    return { count: "No US mark reads this name.", live: "Nothing was found in the index." };
+  }
+
+  const plural = marks.length === 1 ? "mark reads" : "marks read";
+  return {
+    count: `${String(marks.length)} US ${plural} this name.`,
+    live:
+      live === 0
+        ? "None of them are live."
+        : live === marks.length
+          ? marks.length === 1
+            ? "It is live."
+            : "All of them are live."
+          : `${String(live)} ${live === 1 ? "is" : "are"} live.`,
   };
 }
 

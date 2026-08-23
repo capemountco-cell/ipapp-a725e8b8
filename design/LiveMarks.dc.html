@@ -1,155 +1,447 @@
 <!doctype html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
-  <style>
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: #3755b1; text-decoration: none; }
-    a:hover { color: #263f92; }
-    .num { font-variant-numeric: tabular-nums; }
-  </style>
-</helmet>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              -apple-system,
+              "Segoe UI",
+              Helvetica,
+              Arial,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #3755b1;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #263f92;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+          }
+        </style>
+      </helmet>
 
-<!--
+      <!--
   THE SAME DESIGN UNDER LOAD. "Pixate" is the easy case — everything is dead
   and the answer is one grey bar. This is the case a reader actually has to
   think about: a crowded term where live rights exist. If the hierarchy only
   works when the answer is "no", it does not work.
 -->
-<div style="background: #f7f6f3; min-height: 100%; padding: 20px 16px 40px;">
+      <div style="background: #f7f6f3; min-height: 100%; padding: 20px 16px 40px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #e1dfdc;
+            border-radius: 9999px;
+            padding: 10px 10px 10px 18px;
+            box-shadow:
+              0 1px 2px rgba(37, 33, 25, 0.05),
+              0 1px 3px -1px rgba(37, 33, 25, 0.05);
+          "
+        >
+          <span style="flex: 1; font-size: 16px; color: #171613">Halcyon</span>
+          <span
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 38px;
+              height: 38px;
+              border-radius: 9999px;
+              background: #3755b1;
+            "
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </span>
+        </div>
 
-  <div style="display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #e1dfdc; border-radius: 9999px; padding: 10px 10px 10px 18px; box-shadow: 0 1px 2px rgba(37,33,25,0.05), 0 1px 3px -1px rgba(37,33,25,0.05);">
-    <span style="flex: 1; font-size: 16px; color: #171613;">Halcyon</span>
-    <span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9999px; background: #3755b1;">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
-      </svg>
-    </span>
-  </div>
+        <div
+          style="
+            margin-top: 20px;
+            background: #ffffff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+            padding: 20px 18px;
+            box-shadow:
+              0 1px 2px rgba(37, 33, 25, 0.05),
+              0 1px 3px -1px rgba(37, 33, 25, 0.05);
+          "
+        >
+          <p
+            style="
+              margin: 0;
+              font-size: 11px;
+              font-weight: 600;
+              letter-spacing: 0.06em;
+              text-transform: uppercase;
+              color: #67645f;
+            "
+          >
+            Marks reading “Halcyon”
+          </p>
 
-  <div style="margin-top: 20px; background: #ffffff; border: 1px solid #e1dfdc; border-radius: 12px; padding: 20px 18px; box-shadow: 0 1px 2px rgba(37,33,25,0.05), 0 1px 3px -1px rgba(37,33,25,0.05);">
-    <p style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #67645f;">Marks reading “Halcyon”</p>
+          <p
+            style="
+              margin: 10px 0 0;
+              font-size: 26px;
+              line-height: 1.22;
+              font-weight: 600;
+              letter-spacing: -0.02em;
+              color: #171613;
+              text-wrap: pretty;
+            "
+          >
+            <span class="num">38</span> US marks read this name.<br />
+            <span style="color: #171613"><span class="num">24</span> are live.</span>
+          </p>
 
-    <p style="margin: 10px 0 0; font-size: 26px; line-height: 1.22; font-weight: 600; letter-spacing: -0.02em; color: #171613; text-wrap: pretty;">
-      <span class="num">38</span> US marks read this name.<br>
-      <span style="color: #171613;"><span class="num">24</span> are live.</span>
-    </p>
+          <!-- Proportion, in the token colours: teal registered, amber pending, grey dead. -->
+          <div
+            style="
+              display: flex;
+              height: 10px;
+              margin-top: 16px;
+              border-radius: 9999px;
+              overflow: hidden;
+              background: #f0efeb;
+            "
+          >
+            <span style="width: 50%; background: #1b7a66"></span>
+            <span style="width: 13.2%; background: #c87f2c"></span>
+            <span style="width: 36.8%; background: #ceccc7"></span>
+          </div>
 
-    <!-- Proportion, in the token colours: teal registered, amber pending, grey dead. -->
-    <div style="display: flex; height: 10px; margin-top: 16px; border-radius: 9999px; overflow: hidden; background: #f0efeb;">
-      <span style="width: 50%; background: #1b7a66;"></span>
-      <span style="width: 13.2%; background: #c87f2c;"></span>
-      <span style="width: 36.8%; background: #ceccc7;"></span>
-    </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span
+                style="width: 7px; height: 7px; border-radius: 9999px; background: #1b7a66"
+              ></span>
+              <span style="font-size: 12px; color: #67645f">Registered</span>
+              <span class="num" style="font-size: 12px; font-weight: 600; color: #171613">19</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span
+                style="width: 7px; height: 7px; border-radius: 9999px; background: #c87f2c"
+              ></span>
+              <span style="font-size: 12px; color: #67645f">Pending</span>
+              <span class="num" style="font-size: 12px; font-weight: 600; color: #171613">5</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span
+                style="width: 7px; height: 7px; border-radius: 9999px; background: #67645f"
+              ></span>
+              <span style="font-size: 12px; color: #67645f">Dead</span>
+              <span class="num" style="font-size: 12px; font-weight: 600; color: #171613">14</span>
+            </div>
+          </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px;">
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <span style="width: 7px; height: 7px; border-radius: 9999px; background: #1b7a66;"></span>
-        <span style="font-size: 12px; color: #67645f;">Registered</span>
-        <span class="num" style="font-size: 12px; font-weight: 600; color: #171613;">19</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <span style="width: 7px; height: 7px; border-radius: 9999px; background: #c87f2c;"></span>
-        <span style="font-size: 12px; color: #67645f;">Pending</span>
-        <span class="num" style="font-size: 12px; font-weight: 600; color: #171613;">5</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <span style="width: 7px; height: 7px; border-radius: 9999px; background: #67645f;"></span>
-        <span style="font-size: 12px; color: #67645f;">Dead</span>
-        <span class="num" style="font-size: 12px; font-weight: 600; color: #171613;">14</span>
-      </div>
-    </div>
+          <p
+            style="
+              margin: 14px 0 0;
+              font-size: 12px;
+              line-height: 1.55;
+              color: #67645f;
+              text-wrap: pretty;
+            "
+          >
+            What the register records. Whether any of these bars a new filing turns on goods and
+            channels — a lawyer’s call.
+          </p>
+        </div>
 
-    <p style="margin: 14px 0 0; font-size: 12px; line-height: 1.55; color: #67645f; text-wrap: pretty;">
-      What the register records. Whether any of these bars a new filing turns on goods and channels — a lawyer’s call.
-    </p>
-  </div>
-
-  <!--
+        <!--
     THE CLASS FILTER EARNS ITS PLACE HERE. Nineteen live marks across
     fourteen classes is not one answer, it is fourteen. Narrowing to the
     filer's own class is the difference between "crowded" and "crowded
     somewhere else".
   -->
-  <div style="display: flex; align-items: center; gap: 8px; margin-top: 20px; overflow-x: auto;">
-    <span style="flex-shrink: 0; padding: 6px 12px; border-radius: 9999px; border: 1px solid #e1dfdc; background: #ffffff; font-size: 13px; color: #171613;">All <span class="num" style="color: #67645f;">38</span></span>
-    <span style="flex-shrink: 0; padding: 6px 12px; border-radius: 9999px; border: 1px solid #3755b1; background: #eaeffb; font-size: 13px; font-weight: 500; color: #263f92;">009 <span class="num">7</span></span>
-    <span style="flex-shrink: 0; padding: 6px 12px; border-radius: 9999px; border: 1px solid #e1dfdc; background: #ffffff; font-size: 13px; color: #171613;">035 <span class="num" style="color: #67645f;">6</span></span>
-    <span style="flex-shrink: 0; padding: 6px 12px; border-radius: 9999px; border: 1px solid #e1dfdc; background: #ffffff; font-size: 13px; color: #171613;">042 <span class="num" style="color: #67645f;">5</span></span>
-    <span style="flex-shrink: 0; padding: 6px 12px; border-radius: 9999px; border: 1px solid #e1dfdc; background: #ffffff; font-size: 13px; color: #171613;">025 <span class="num" style="color: #67645f;">4</span></span>
-  </div>
-
-  <p style="margin: 12px 0 0; font-size: 12px; color: #67645f;">
-    Showing <span class="num">7</span> in class 009 — <span style="color: #171613; font-weight: 500;"><span class="num">5</span> live</span>.
-  </p>
-
-  <div style="margin-top: 10px; background: #ffffff; border: 1px solid #e1dfdc; border-radius: 12px; box-shadow: 0 1px 2px rgba(37,33,25,0.05), 0 1px 3px -1px rgba(37,33,25,0.05);">
-    <div style="display: flex; flex-direction: column;">
-
-      <div style="display: flex; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e1dfdc;">
-        <span style="flex-shrink: 0; width: 7px; height: 7px; margin-top: 7px; border-radius: 9999px; background: #1b7a66;"></span>
-        <div style="flex: 1; min-width: 0;">
-          <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613;">HALCYON</p>
-          <p style="margin: 3px 0 0; font-size: 12px; color: #67645f;">Halcyon Tech, Inc. · class 009 · filed <span class="num">2019</span></p>
+        <div
+          style="display: flex; align-items: center; gap: 8px; margin-top: 20px; overflow-x: auto"
+        >
+          <span
+            style="
+              flex-shrink: 0;
+              padding: 6px 12px;
+              border-radius: 9999px;
+              border: 1px solid #e1dfdc;
+              background: #ffffff;
+              font-size: 13px;
+              color: #171613;
+            "
+            >All <span class="num" style="color: #67645f">38</span></span
+          >
+          <span
+            style="
+              flex-shrink: 0;
+              padding: 6px 12px;
+              border-radius: 9999px;
+              border: 1px solid #3755b1;
+              background: #eaeffb;
+              font-size: 13px;
+              font-weight: 500;
+              color: #263f92;
+            "
+            >009 <span class="num">7</span></span
+          >
+          <span
+            style="
+              flex-shrink: 0;
+              padding: 6px 12px;
+              border-radius: 9999px;
+              border: 1px solid #e1dfdc;
+              background: #ffffff;
+              font-size: 13px;
+              color: #171613;
+            "
+            >035 <span class="num" style="color: #67645f">6</span></span
+          >
+          <span
+            style="
+              flex-shrink: 0;
+              padding: 6px 12px;
+              border-radius: 9999px;
+              border: 1px solid #e1dfdc;
+              background: #ffffff;
+              font-size: 13px;
+              color: #171613;
+            "
+            >042 <span class="num" style="color: #67645f">5</span></span
+          >
+          <span
+            style="
+              flex-shrink: 0;
+              padding: 6px 12px;
+              border-radius: 9999px;
+              border: 1px solid #e1dfdc;
+              background: #ffffff;
+              font-size: 13px;
+              color: #171613;
+            "
+            >025 <span class="num" style="color: #67645f">4</span></span
+          >
         </div>
-        <span style="flex-shrink: 0; align-self: center; font-size: 11px; color: #67645f; text-align: right; max-width: 92px;">Renewed Post Reg.</span>
-      </div>
 
-      <div style="display: flex; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e1dfdc;">
-        <span style="flex-shrink: 0; width: 7px; height: 7px; margin-top: 7px; border-radius: 9999px; background: #1b7a66;"></span>
-        <div style="flex: 1; min-width: 0;">
-          <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613;">HALCYON CLOUD</p>
-          <p style="margin: 3px 0 0; font-size: 12px; color: #67645f;">Halcyon Technologies, LLC · class 009, 042</p>
+        <p style="margin: 12px 0 0; font-size: 12px; color: #67645f">
+          Showing <span class="num">7</span> in class 009 —
+          <span style="color: #171613; font-weight: 500"><span class="num">5</span> live</span>.
+        </p>
+
+        <div
+          style="
+            margin-top: 10px;
+            background: #ffffff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+            box-shadow:
+              0 1px 2px rgba(37, 33, 25, 0.05),
+              0 1px 3px -1px rgba(37, 33, 25, 0.05);
+          "
+        >
+          <div style="display: flex; flex-direction: column">
+            <div
+              style="display: flex; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e1dfdc"
+            >
+              <span
+                style="
+                  flex-shrink: 0;
+                  width: 7px;
+                  height: 7px;
+                  margin-top: 7px;
+                  border-radius: 9999px;
+                  background: #1b7a66;
+                "
+              ></span>
+              <div style="flex: 1; min-width: 0">
+                <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613">HALCYON</p>
+                <p style="margin: 3px 0 0; font-size: 12px; color: #67645f">
+                  Halcyon Tech, Inc. · class 009 · filed <span class="num">2019</span>
+                </p>
+              </div>
+              <span
+                style="
+                  flex-shrink: 0;
+                  align-self: center;
+                  font-size: 11px;
+                  color: #67645f;
+                  text-align: right;
+                  max-width: 92px;
+                "
+                >Renewed Post Reg.</span
+              >
+            </div>
+
+            <div
+              style="display: flex; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e1dfdc"
+            >
+              <span
+                style="
+                  flex-shrink: 0;
+                  width: 7px;
+                  height: 7px;
+                  margin-top: 7px;
+                  border-radius: 9999px;
+                  background: #1b7a66;
+                "
+              ></span>
+              <div style="flex: 1; min-width: 0">
+                <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613">
+                  HALCYON CLOUD
+                </p>
+                <p style="margin: 3px 0 0; font-size: 12px; color: #67645f">
+                  Halcyon Technologies, LLC · class 009, 042
+                </p>
+              </div>
+              <span
+                style="
+                  flex-shrink: 0;
+                  align-self: center;
+                  font-size: 11px;
+                  color: #67645f;
+                  text-align: right;
+                  max-width: 92px;
+                "
+                >Sec. 8 &amp; 15 accepted</span
+              >
+            </div>
+
+            <div
+              style="display: flex; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e1dfdc"
+            >
+              <span
+                style="
+                  flex-shrink: 0;
+                  width: 7px;
+                  height: 7px;
+                  margin-top: 7px;
+                  border-radius: 9999px;
+                  background: #c87f2c;
+                "
+              ></span>
+              <div style="flex: 1; min-width: 0">
+                <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613">
+                  HALCYON LABS
+                </p>
+                <p style="margin: 3px 0 0; font-size: 12px; color: #67645f">
+                  Bright Field Holdings · class 009 · filed <span class="num">2025</span>
+                </p>
+              </div>
+              <span
+                style="
+                  flex-shrink: 0;
+                  align-self: center;
+                  font-size: 11px;
+                  color: #67645f;
+                  text-align: right;
+                  max-width: 92px;
+                "
+                >Published for opposition</span
+              >
+            </div>
+
+            <div style="display: flex; gap: 10px; padding: 14px 16px">
+              <span
+                style="
+                  flex-shrink: 0;
+                  width: 7px;
+                  height: 7px;
+                  margin-top: 7px;
+                  border-radius: 9999px;
+                  background: #67645f;
+                "
+              ></span>
+              <div style="flex: 1; min-width: 0">
+                <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613">
+                  HALCYON GO
+                </p>
+                <p style="margin: 3px 0 0; font-size: 12px; color: #67645f">
+                  Nine Rivers Media · class 009 · filed <span class="num">2016</span>
+                </p>
+              </div>
+              <span
+                style="
+                  flex-shrink: 0;
+                  align-self: center;
+                  font-size: 11px;
+                  color: #67645f;
+                  text-align: right;
+                  max-width: 92px;
+                "
+                >Abandoned — no SOU</span
+              >
+            </div>
+          </div>
+          <div style="padding: 12px 16px; border-top: 1px solid #e1dfdc">
+            <span style="font-size: 13px; font-weight: 500; color: #3755b1"
+              >Show <span class="num">3</span> more in class 009 →</span
+            >
+          </div>
         </div>
-        <span style="flex-shrink: 0; align-self: center; font-size: 11px; color: #67645f; text-align: right; max-width: 92px;">Sec. 8 &amp; 15 accepted</span>
-      </div>
 
-      <div style="display: flex; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e1dfdc;">
-        <span style="flex-shrink: 0; width: 7px; height: 7px; margin-top: 7px; border-radius: 9999px; background: #c87f2c;"></span>
-        <div style="flex: 1; min-width: 0;">
-          <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613;">HALCYON LABS</p>
-          <p style="margin: 3px 0 0; font-size: 12px; color: #67645f;">Bright Field Holdings · class 009 · filed <span class="num">2025</span></p>
+        <div
+          style="
+            margin-top: 22px;
+            background: #ffffff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow:
+              0 1px 2px rgba(37, 33, 25, 0.05),
+              0 1px 3px -1px rgba(37, 33, 25, 0.05);
+          "
+        >
+          <div
+            style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px"
+          >
+            <p style="margin: 0; font-size: 13px; font-weight: 600; color: #171613">
+              Similar, not counted
+            </p>
+            <span class="num" style="font-size: 12px; color: #67645f">22</span>
+          </div>
+          <p
+            style="
+              margin: 5px 0 0;
+              font-size: 12px;
+              line-height: 1.55;
+              color: #67645f;
+              text-wrap: pretty;
+            "
+          >
+            HALCION, ALCYON, HALYCON and others. Their text does not contain “Halcyon”, so prop does
+            not count them — whether they are close enough to matter is a judgement it will not make
+            for you.
+          </p>
+          <p style="margin: 12px 0 0; font-size: 13px; font-weight: 500; color: #3755b1">
+            Show all <span class="num">22</span> →
+          </p>
         </div>
-        <span style="flex-shrink: 0; align-self: center; font-size: 11px; color: #67645f; text-align: right; max-width: 92px;">Published for opposition</span>
       </div>
-
-      <div style="display: flex; gap: 10px; padding: 14px 16px;">
-        <span style="flex-shrink: 0; width: 7px; height: 7px; margin-top: 7px; border-radius: 9999px; background: #67645f;"></span>
-        <div style="flex: 1; min-width: 0;">
-          <p style="margin: 0; font-size: 15px; font-weight: 500; color: #171613;">HALCYON GO</p>
-          <p style="margin: 3px 0 0; font-size: 12px; color: #67645f;">Nine Rivers Media · class 009 · filed <span class="num">2016</span></p>
-        </div>
-        <span style="flex-shrink: 0; align-self: center; font-size: 11px; color: #67645f; text-align: right; max-width: 92px;">Abandoned — no SOU</span>
-      </div>
-
-    </div>
-    <div style="padding: 12px 16px; border-top: 1px solid #e1dfdc;">
-      <span style="font-size: 13px; font-weight: 500; color: #3755b1;">Show <span class="num">3</span> more in class 009 →</span>
-    </div>
-  </div>
-
-  <div style="margin-top: 22px; background: #ffffff; border: 1px solid #e1dfdc; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(37,33,25,0.05), 0 1px 3px -1px rgba(37,33,25,0.05);">
-    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
-      <p style="margin: 0; font-size: 13px; font-weight: 600; color: #171613;">Similar, not counted</p>
-      <span class="num" style="font-size: 12px; color: #67645f;">22</span>
-    </div>
-    <p style="margin: 5px 0 0; font-size: 12px; line-height: 1.55; color: #67645f; text-wrap: pretty;">
-      HALCION, ALCYON, HALYCON and others. Their text does not contain “Halcyon”, so prop does not count them — whether they are close enough to matter is a judgement it will not make for you.
-    </p>
-    <p style="margin: 12px 0 0; font-size: 13px; font-weight: 500; color: #3755b1;">Show all <span class="num">22</span> →</p>
-  </div>
-
-</div>
-</x-dc>
-</body>
+    </x-dc>
+  </body>
 </html>
