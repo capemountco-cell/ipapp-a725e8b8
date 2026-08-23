@@ -448,17 +448,37 @@ describe("surveyStatements", () => {
 
     expect(survey.hasBlock).toBe(true);
     expect(survey.elements).toBe(2);
-    expect(survey.categories).toEqual(["GS", "D1"]);
+    expect(survey.entries.map((e) => e.category)).toEqual(["GS", "D1"]);
+  });
+
+  it("carries the TEXT beside the code, which is what named an undocumented one", () => {
+    /*
+      A code alone could only raise the question. Partition 45 contains no `D0`
+      and no `D1` — the two disclaimer codes USPTO's daily-XML DTD defines — and
+      41,651 statements under `DS`, which that DTD never mentions. A sample of
+      the wording is what turns that from a guess into a reading.
+    */
+    const survey = surveyStatements(`
+      <case-file-statements>
+        <case-file-statement><type-code>DS0000</type-code>
+          <text>No claim is made to the exclusive right</text>
+          <text> to use ROBOTAXI apart from the mark as shown.</text>
+        </case-file-statement>
+      </case-file-statements>`);
+
+    expect(survey.entries[0]?.text).toBe(
+      "No claim is made to the exclusive right to use ROBOTAXI apart from the mark as shown.",
+    );
   });
 
   it("separates 'no block' from 'block with no type codes'", () => {
     // The two answers need different fixes, so they must not look the same.
-    expect(surveyStatements(WORD_ONLY)).toMatchObject({ hasBlock: false, categories: [] });
+    expect(surveyStatements(WORD_ONLY)).toMatchObject({ hasBlock: false, entries: [] });
     expect(
       surveyStatements(`<case-file-statements>
          <case-file-statement><text>untyped</text></case-file-statement>
        </case-file-statements>`),
-    ).toMatchObject({ hasBlock: true, elements: 1, categories: [] });
+    ).toMatchObject({ hasBlock: true, elements: 1, entries: [] });
   });
 
   it("does not depend on parseStatements, so a filter bug cannot hide", () => {
@@ -466,7 +486,7 @@ describe("surveyStatements", () => {
     expect(
       surveyStatements(`<case-file-statements>
         <case-file-statement><type-code>ZZ9999</type-code><text>x</text></case-file-statement>
-      </case-file-statements>`).categories,
+      </case-file-statements>`).entries.map((e) => e.category),
     ).toEqual(["ZZ"]);
   });
 });
@@ -501,7 +521,7 @@ describe("resolveStatements", () => {
       DESCRIPTIVENESS_STATEMENTS,
     );
     expect(warnings[0]).toContain("BANANA");
-    expect(warnings[0]).toContain("not a USPTO statement category");
+    expect(warnings[0]).toContain("two characters");
   });
 
   it("falls back on the WHOLE setting when one entry is wrong", () => {
@@ -510,12 +530,29 @@ describe("resolveStatements", () => {
     expect(resolveStatements("d0,banana")).toEqual(DESCRIPTIVENESS_STATEMENTS);
   });
 
-  it("names the valid vocabulary, so the fix is in the message", () => {
+  it("names the documented vocabulary when it rejects on shape", () => {
     const warnings: string[] = [];
-    resolveStatements("zz", (m) => warnings.push(m));
-    for (const category of ["D0", "D1", "TF", "GS"]) {
+    resolveStatements("banana", (m) => warnings.push(m));
+    for (const category of ["D0", "D1", "TF", "GS", "DS"]) {
       expect(warnings[0]).toContain(category);
     }
+  });
+
+  it("ACCEPTS a well-formed code the documentation does not list, and says so", () => {
+    /*
+      Trusting the documentation over the data would have been the expensive
+      mistake here. USPTO's daily-XML DTD defines the disclaimer codes as D0 and
+      D1; partition 45 of the annual file contains neither, and 41,651
+      statements under `DS`, which the DTD never mentions. A whitelist alone
+      would have refused the one setting needed to capture them.
+    */
+    const warnings: string[] = [];
+    // DS is now documented here BECAUSE the data taught it, so it passes quietly.
+    expect(resolveStatements("ds", (m) => warnings.push(m))).toEqual(["DS"]);
+    expect(warnings).toHaveLength(0);
+    // Anything else well-formed is still used, and still said out loud.
+    expect(resolveStatements("zz", (m) => warnings.push(m))).toEqual(["ZZ"]);
+    expect(warnings[0]).toContain("not in USPTO's documented list");
   });
 });
 

@@ -1095,12 +1095,28 @@ paid a 60 GB cost three times for data that was in hand on the first.
   an assignment count and an ownership conflict are derived from the chain
   rather than asserted.
 - **A DISCLAIMER IS THE MOST DECISION-RELEVANT FACT THE REGISTER HOLDS ABOUT A
-  TERM.** `type_code` is six positions where the first TWO are the category:
-  `D1` is the predetermined text — "No claim is made to the exclusive right to
-  use ___, apart from the mark as shown" — `D0` is the same concession in the
-  applicant's own words, `TF` is a section 2(f) limitation, `GS` is goods and
-  services. The index is on `left(type_code, 2)` because every query asks about
-  the category and never about positions 3–6.
+  TERM.** `type_code` is six positions where the first TWO are the category, and
+  the index is on `left(type_code, 2)` because every query asks about the
+  category and never about positions 3–6.
+- **USPTO'S OWN DTD DOES NOT DESCRIBE THE ANNUAL FILE'S VOCABULARY, and this
+  cost a run to find out.** The daily-XML documentation defines the disclaimers
+  as `D0` (free text) and `D1` (predetermined text). Measured over partition 45:
+  155,000 marks, 361,000 statements, **not one `D0` and not one `D1`**. The
+  categories that are there are `GS` 186,729 · `PM` 45,151 · **`DS` 41,651** ·
+  `CC` 38,680 · `DM` 37,202 · `TR` 6,828 · `B0` 1,268 · `TF` 919 · `AF` 895 ·
+  `A0` 811 · `TL` 548 · `CS` 266 · `CU` 33 · `OR` 19 — summing to 361,000
+  exactly, so every element was categorised and none was a documented
+  disclaimer. `DS` and `TL` appear in no USPTO document found so far.
+  Storing `D0,D1` therefore captured NOTHING, and the run reported "0
+  disclaiming (0.0%)" — a figure that reads as a fact about the register and was
+  a fact about the filter.
+- **So the survey carries the TEXT, and the validator warns rather than
+  refuses.** A code alone could only raise the question of what `DS` is; a
+  sample of the wording answers it. And a whitelist built from the documentation
+  would have REJECTED `STATEMENTS=DS` — trusting the docs over the data, and
+  refusing the one setting needed to capture the thing. `resolveStatements` now
+  enforces the SHAPE (exactly two alphanumerics, which "banana" fails) and
+  accepts a well-formed unknown with a note.
 - **A STATEMENT'S TEXT IS SPLIT ACROSS REPEATING ELEMENTS.** `<text>` is a
   40-position field occurring "zero or more times" — the overflow of a
   fixed-width record — so one disclaimer arrives as several elements that must
