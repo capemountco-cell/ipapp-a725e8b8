@@ -187,9 +187,22 @@ export async function searchByLogo(
     };
   }
 
-  // Step 2: USPTO's manual assigns the codes. prop never authors one — the
-  // shape family widens across divisions USPTO itself treats as one figure.
-  const elements = await resolveElements(reading.elements, signal);
+  /*
+   * Step 2: the codes. The model classifies against USPTO's own captured
+   * manual and anything absent from it is dropped, so the register's
+   * vocabulary is still the only vocabulary. Looking words up in the manual
+   * stays as the fallback for a deployment with no vision vendor reachable.
+   * See `design-classify.ts` for the measurement that reversed this.
+   */
+  const { classifyDesign } = await import("./design-classify.server");
+  const { classifiedElements } = await import("./design-classify");
+
+  const classified = await classifyDesign(input.image, signal).catch(() => ({ codes: [] }));
+  const elements =
+    classified.codes.length > 0
+      ? classifiedElements(classified.codes)
+      : await resolveElements(reading.elements, signal);
+
   const codes = expandShapeFamily(weighCodes(elements)).map(({ code }) => code);
   const subjectCodes = parseDesignCodes(codes);
 

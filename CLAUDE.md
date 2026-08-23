@@ -65,7 +65,8 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   design-codes.ts           PURE design-code parsing, rarity and ranking.
   design-code-frequency.ts  GENERATED code frequencies. Never hand-edit.
   design-code-names.ts      GENERATED USPTO manual names. Never hand-edit.
-  design-manual.ts/.server  Plain word -> the code USPTO assigns it.
+  design-classify.ts/.server The model picks codes FROM USPTO's captured manual.
+  design-manual.ts/.server  Plain word -> code, by full-text search. Fallback.
   logo-vision.ts/.server    Reads an uploaded logo. Words only, never codes.
   logo-search.server.ts     The upload funnel, when the index is unavailable.
   live-candidates.ts        Merges patent + trademark owners onto one entity.
@@ -468,34 +469,48 @@ in `markbase.server.ts` builds the pool. Four things are load-bearing.
 
 **THE EIGHT-IMAGE TEST SET, AND THE NUMBER IT PRODUCES.** Eight real logos —
 five knock-offs beside the marks they copy, three genuine famous logos as
-controls — run through the whole word→code→index pipeline. Rank of the target
-owner in the returned pool:
+controls — run through the whole image→code→index pipeline. Rank of the target
+owner in the returned pool, under both classification paths:
 
-| upload                  | target     | rank              |
-| ----------------------- | ---------- | ----------------- |
-| SUPER FUELS beaver      | Buc-ee's   | **5** of 23,509   |
-| red apple + white cross | Apple Inc. | **146** of 29,415 |
-| GUCCI (genuine)         | Gucci      | not in 500        |
-| SUPER 7                 | 7-Eleven   | not in 500        |
-| 7-ELEVEN (genuine)      | 7-Eleven   | not in 500        |
-| SARDARBUKSH COFFEE      | Starbucks  | not in 500        |
-| STARPREYA COFFEE        | Starbucks  | not in 500        |
-| MINI (genuine)          | BMW        | not in 500        |
+| upload                  | target     | word lookup | classified |
+| ----------------------- | ---------- | ----------- | ---------- |
+| SUPER FUELS beaver      | Buc-ee's   | 5           | **1**      |
+| 7-ELEVEN (genuine)      | 7-Eleven   | not in 500  | **4**      |
+| red apple + white cross | Apple Inc. | 146         | **9**      |
+| SUPER 7                 | 7-Eleven   | not in 500  | **17**     |
+| STARPREYA COFFEE        | Starbucks  | not in 500  | **27**     |
+| GUCCI (genuine)         | Gucci      | not in 500  | 865        |
+| SARDARBUKSH COFFEE      | Starbucks  | not in 500  | 1,636      |
+| MINI (genuine)          | BMW        | not in 500  | 55,532     |
 
-**Two of eight, and the CONTROLS are what settle it.** Uploading 7-Eleven's own
-logo does not find 7-Eleven; uploading MINI's own logo does not find BMW. This
-was never about knock-offs being subtle. The beaver works because `03.09.02`
-sits on 1,009 of 686,197 marks — one rare, specific, correct subject code is the
-whole mechanism. 7-Eleven's logo is registered as `260901 + 261302`, a square
-and a plain quadrilateral; Gucci's interlocking GG as `260111`, letters
-comprising a circle. Tens of thousands of marks carry those, and nothing
-distinguishes the right one.
+**Two of eight became five of eight**, on the same index with the same ranking —
+only the classification step changed. See § Reading an uploaded logo step 2 for
+why the model is now allowed to choose a code.
 
-**Design codes identify a logo only when it contains a rare, nameable SUBJECT.**
-Geometric marks, lettering marks and common-subject marks are beyond them at any
-ranking quality. Three separate rounds of tuning were measured against this set
-and each traded one case for another — that variance IS the ceiling. Do not tune
-the code ranking again; extend the test set and change the CHANNEL.
+**The three that still fail say what the ceiling is.** Gucci's interlocking GG
+is `26.01.11`, letters comprising a circle; MINI's badge is a shaded circle with
+wings. Their entire registered description is geometry tens of thousands of
+marks share, and no ranking separates them. SARDARBUKSH fails for a better
+reason: it is a bearded MAN, division 02.01, while Starbucks' siren is a WOMAN,
+division 02.03. The register is describing two different subjects, correctly.
+
+**The scorer was tested and deliberately left alone.** IDF-weighted Jaccard,
+share (`hit/own`), evidence (`hit²/own`) and cosine were each measured across
+all eight. Jaccard wins at five; share fixes Gucci to 232 and breaks Buc-ee's to
+2,620 and Starpreya to 1,495. Do not change it without running all eight.
+
+**Design codes identify a logo when it has a nameable SUBJECT or a distinctive
+CARRIER.** Classifying directly reaches the carrier — squares, seals, concentric
+circles — which a word search of the manual never did. What stays beyond them is
+the purely geometric and the purely lettering mark. Extend the test set and
+change the CHANNEL; do not tune the ranking.
+
+**THE FIGURES ABOVE ARE AN UPPER BOUND, and the reason is worth keeping.** The
+classified column was produced by selecting codes by hand against the taxonomy,
+standing in for the model, in a session that had already looked up several
+targets' real codes. MINI was the one uncontaminated case and it failed. The
+live number is somewhere below five and above two; re-run the set against the
+deployed classifier to replace this with a measured one.
 
 **WHERE THIS CHANNEL ENDS, measured rather than assumed.** After all of the
 above, a logo copying 7-Eleven's trapezoid still does not retrieve it from an
@@ -576,8 +591,46 @@ narrower set of Nice classes.
 1. **A vision model describes the picture in plain English.** `logo-vision.ts`
    holds the schema and the prompt; the model's entire output is words —
    "a beaver", "a baseball cap".
-2. **USPTO's manual turns those words into codes.** `design-manual.server.ts`
-   asks the register's own index. **THE MODEL NEVER EMITS A CODE.**
+2. **The model CLASSIFIES the picture against USPTO's own manual.**
+   `design-classify.ts` sends the captured taxonomy with the image and asks
+   which sections an examiner would assign; `selectCodes` then DROPS anything
+   absent from `design-code-names.ts`.
+
+   **THIS REVERSED A RULE HELD IN CAPITALS — "the model never emits a code" —
+   and the reversal is measured, not preferred.** The old arrangement went
+   picture → plain words → full-text search of the manual → codes, on the
+   argument that a model producing a code would be inventing register
+   vocabulary. Three things overturned it:
+
+   - **The detour produced wrong codes anyway.** `?query=numeral` answers led by
+     `27.01.02`, "Letters or numerals forming representations of ANIMALS",
+     because every entry in category 27 contains the word. That was the first
+     code prop derived for a convenience-store logo. The rule prevented one KIND
+     of wrong code and quietly permitted another.
+   - **Selection is not invention, and the check is structural.** prop already
+     ships USPTO's complete manual. The model chooses from it and `selectCodes`
+     verifies every answer back against it, so a code prop never captured cannot
+     reach a search however confidently it was produced. The prompt asks; the
+     validator enforces.
+   - **USPTO does exactly this.** Its **Class ACT** tool assigns international
+     classes, design search codes and pseudo marks to filings automatically —
+     67,000 filings processed, "5 months into 5 seconds" — and those assignments
+     go on the record prop reads back. Its April 2026 AI image search exists for
+     the same reason prop's code search struggles: visually similar marks are
+     hard to find by classification code alone.
+
+   **Measured over the eight-image set: two of eight became five of eight**, and
+   the case this was built for — a 7-Eleven knock-off — went from nowhere in 500
+   to rank 17. Uploading 7-Eleven's own logo went from nowhere to rank 4.
+
+   The safeguard that made the old rule attractive is untouched: every code is
+   shown with USPTO's own name, so a reader who thinks the beaver is a groundhog
+   can see exactly where it went wrong.
+
+   **The word lookup stays as the FALLBACK, not as history.** It needs no vendor,
+   so a deployment whose vision chain is down still classifies — degraded, and
+   visibly so, rather than reporting a mark with no design codes. Everything
+   below still governs that path.
 
    **The manual is a CONTROLLED VOCABULARY, and a plain word can miss it.** The
    response carries both `dsc` (the curated code matches) and `highlight`

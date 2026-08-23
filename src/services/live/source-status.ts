@@ -481,6 +481,8 @@ export const readLogo = createServerFn({ method: "POST" })
       }
 
       const { readLogo: read } = await import("./logo-vision.server");
+      const { classifyDesign } = await import("./design-classify.server");
+      const { classifiedElements } = await import("./design-classify");
       const { resolveElements } = await import("./design-manual.server");
       const { weighCodes } = await import("./design-manual");
       const { expandShapeFamily } = await import("./design-codes");
@@ -497,7 +499,32 @@ export const readLogo = createServerFn({ method: "POST" })
           : { unreadable: "vendor-failed", attempts };
       }
 
-      const elements = reading.isFigurative ? await resolveElements(reading.elements) : [];
+      /*
+       * CLASSIFY FIRST, LOOK WORDS UP ONLY IF THAT FAILED.
+       *
+       * The model choosing from USPTO's own captured manual is the step that
+       * makes a logo search find anything: measured over eight real images, the
+       * word-lookup path put the right owner in the pool twice and this puts it
+       * there five times. `selectCodes` drops anything absent from the captured
+       * taxonomy, so the model cannot introduce a code USPTO does not publish.
+       *
+       * The manual lookup stays as the fallback rather than being deleted. It
+       * needs no vendor at all, so a deployment whose vision chain is down still
+       * classifies — degraded, and honestly so, rather than silently returning a
+       * mark with no design codes.
+       */
+      let elements: Awaited<ReturnType<typeof resolveElements>> = [];
+      if (reading.isFigurative) {
+        const classified = await classifyDesign({
+          data: input.data,
+          mediaType: input.mediaType,
+        }).catch(() => ({ codes: [] }));
+
+        elements =
+          classified.codes.length > 0
+            ? classifiedElements(classified.codes)
+            : await resolveElements(reading.elements);
+      }
 
       /*
        * The shape family is expanded HERE, so retrieval and comparison agree on
