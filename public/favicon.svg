@@ -6,8 +6,11 @@
     set in a typeface, so it renders identically everywhere with no font
     dependency.
 
-    Colours are the resolved sRGB values of the design tokens in
-    src/styles.css: #3755b1 is the indigo primary, #f7f6f3 the background.
+    #f7f6f3 is the resolved background token from src/styles.css. #3755b1 is
+    the indigo the interface accent USED to be, kept here on purpose after that
+    accent went greyscale: a mark lives in a browser tab and a link preview,
+    never beside a control, so it is the one place a colour identifies rather
+    than competes. Do not re-resolve it from the accent token.
 
     Geometry on a 64 unit grid: stroke weight 8, bowl outer radius 15, stem
     left edge aligned to the bowl left edge at x=17, glyph bounding box

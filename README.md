@@ -114,9 +114,12 @@ and the link-preview card can never drift from the product's design tokens:
 | `scripts/og-card.html` | `og.png` — the 1200×630 Open Graph / X card                                                                                 |
 
 The mark is a geometric lowercase **p**, drawn as vector geometry rather than
-set in a typeface so it needs no font at any size. Colours are the resolved
-sRGB values of the design tokens in `src/styles.css` (`#3755b1` indigo primary,
-`#fdfdfe` background).
+set in a typeface so it needs no font at any size. It is `#3755b1` on `#f7f6f3`
+— and that indigo is now the ONLY one left in the product: the interface accent
+went greyscale, and the mark deliberately did not follow it. A brand mark is not
+interface chrome. It appears in a browser tab and a link preview, never on a
+screen beside the controls, so it is the one place a colour costs nothing and
+identifies something.
 
 Regenerate after editing either source:
 

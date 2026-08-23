@@ -211,7 +211,7 @@ export function AssetCollection({
           onClick={() => setShowMoreFilters((v) => !v)}
           aria-expanded={showMoreFilters}
           aria-controls={moreFiltersId}
-          className="mt-3 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+          className="mt-3 rounded-sm text-xs font-medium link"
         >
           {showMoreFilters ? "Fewer filters" : "More filters"}
           {foldedFilterCount > 0 ? ` · ${foldedFilterCount} applied` : ""}
@@ -422,7 +422,7 @@ export function AssetCollection({
                         to="/asset/$assetId"
                         params={{ assetId: asset.id }}
                         search={{ from: fromEntityId }}
-                        className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                        className="font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {asset.title}
                       </Link>

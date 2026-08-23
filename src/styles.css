@@ -6,13 +6,24 @@
 
 /*
  * prop — design system
- * Research-terminal restraint: near-black type, a single restrained indigo
+ * Research-terminal restraint: near-black type, a single restrained NEUTRAL
  * accent, hairline borders, generous spacing.
  *
  * The ground is a warm off-white and cards are pure white, so a card is
  * separated by its own value rather than by a heavy border or shadow. That one
  * relationship carries most of the surface design: on a near-white ground a
  * white card is invisible and every panel has to be outlined to read at all.
+ *
+ * THE ACCENT IS GREYSCALE. It was indigo, and the indigo was the loudest thing
+ * on a screen whose whole job is to make register facts legible: a filled blue
+ * submit button, a blue focus ring, blue links, a blue selection wash and blue
+ * chart bars, all competing with the green / yellow / black that actually MEAN
+ * something here. Status is the only colour prop can spend, because status is
+ * the only thing on screen a colour can honestly encode.
+ *
+ * So emphasis is carried by VALUE, not by hue. The accent is a warm graphite
+ * that sits between muted text and body text, which leaves the four status
+ * tones — registered, pending, dead, failed — as the only hues in the product.
  */
 
 @theme inline {
@@ -63,6 +74,16 @@
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /*
+   * The two ends of a control's bezel. A raised button is lit from above in
+   * both themes, so the gradient runs `control` -> `control-edge` and the pair
+   * flips which is lighter between light and dark. One token could not do it:
+   * `from-card to-secondary` is light-to-dark on the light theme and
+   * dark-to-light on the dark one, which reads as a pressed button in one of
+   * them whichever way round it is written.
+   */
+  --color-control: var(--control);
+  --color-control-edge: var(--control-edge);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -71,6 +92,18 @@
 
   --shadow-panel: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);
   --shadow-lift: 0 10px 30px -14px oklch(0.25 0.02 85 / 22%);
+  /*
+   * A control sits ON the surface rather than in it, and with no fill colour
+   * left to say so that job falls to the bezel: a highlight along the top edge
+   * and a shadow under the bottom one. Heavier than `panel`, which separates a
+   * card that is already a different value from its ground.
+   *
+   * Indirected through `--control-shadow` rather than written literally like
+   * the two above it, because this one has to CHANGE between themes and a
+   * literal in `@theme inline` is inlined into the utility — a `.dark`
+   * override of the theme name itself would set a variable nothing reads.
+   */
+  --shadow-control: var(--control-shadow);
 }
 
 :root {
@@ -86,14 +119,40 @@
   --card-foreground: oklch(0.2 0.006 85);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.006 85);
-  --primary: oklch(0.48 0.15 267);
-  --primary-foreground: oklch(0.99 0.002 265);
+  /*
+   * THE ACCENT AS A VALUE, NOT A HUE — a warm graphite, #494744, 9.2:1 on a
+   * white card. Deliberately placed BETWEEN the two neutrals already in use:
+   * darker than `muted-foreground` (#67645f, 5.9:1) so a link outranks
+   * secondary text, and lighter than `foreground` (#171613, 18.1:1) so it does
+   * not dissolve into body copy. Value is the whole signal now, so the three
+   * steps have to be far enough apart to be read as three.
+   *
+   * `--primary` is the accent AS INK — link text, a ranked bar, a progress
+   * band, the skip link's fill. It is deliberately NOT the primary button's
+   * background: a raised control is a gradient, a hairline and a shadow, which
+   * is three values and cannot live in one token. See `--control`.
+   */
+  --primary: oklch(0.4 0.006 85); /* #494744 */
+  --primary-foreground: oklch(0.99 0.002 85);
   --secondary: oklch(0.945 0.005 85);
   --secondary-foreground: oklch(0.29 0.008 85);
   --muted: oklch(0.951 0.005 85);
   --muted-foreground: oklch(0.505 0.009 85);
-  --accent: oklch(0.951 0.017 267);
-  --accent-foreground: oklch(0.4 0.14 267);
+  /*
+   * The selection wash. Pushed a step DEEPER than `muted` (0.951) and
+   * `secondary` (0.945), because a hue used to do this work: the old wash was
+   * pale indigo, and a tint reads as "selected" at a contrast a neutral does
+   * not. With the hue gone the only thing left to say it is value.
+   */
+  --accent: oklch(0.925 0.005 85); /* #e6e4e0 */
+  --accent-foreground: oklch(0.28 0.006 85); /* #2a2926 — 12.1:1 on that wash */
+  /* The two ends of a raised control's bezel: white at the top, silver at the
+     bottom, which is the reference this was drawn from. */
+  --control: oklch(1 0 0);
+  --control-edge: oklch(0.94 0.005 85); /* #edebe7 */
+  --control-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%),
+    0 1px 1px -0.5px oklch(0.25 0.02 85 / 6%);
   --destructive: oklch(0.55 0.19 25);
   --destructive-foreground: oklch(0.99 0.002 265);
   /*
@@ -121,7 +180,13 @@
   --border: oklch(0.905 0.005 85);
   --border-strong: oklch(0.845 0.007 85);
   --input: oklch(0.888 0.006 85);
-  --ring: oklch(0.48 0.15 267);
+  /*
+   * FOCUS IS THE ONE PLACE THE NEUTRAL MUST NOT GO PALE. An indicator needs
+   * 3:1 against what surrounds it, and the silver a control is made of is
+   * 1.2:1 on a white card — so the ring takes the accent's INK value, not its
+   * surface. 7.1:1 against a button's own bottom edge, 9.2:1 against a card.
+   */
+  --ring: oklch(0.4 0.006 85);
   /*
    * The sidebar is dark in both themes. It is the one fixed edge of the app,
    * and holding it constant is what lets the content beside it stay pale
@@ -132,11 +197,17 @@
   --sidebar-muted: oklch(0.7 0.008 85);
   --sidebar-accent: oklch(0.28 0.008 85);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --chart-1: oklch(0.48 0.15 267);
-  --chart-2: oklch(0.62 0.1 240);
-  --chart-3: oklch(0.72 0.07 260);
-  --chart-4: oklch(0.55 0.08 200);
-  --chart-5: oklch(0.66 0.13 65);
+  /*
+   * A grey ramp, not a palette. Only two of these are drawn today — trademarks
+   * and patents, stacked in the filing-activity series — and adjacent segments
+   * of a stacked bar need 3:1 between THEM, not just against the card. 12.7:1
+   * and 3.6:1 on the card; 3.5:1 against each other.
+   */
+  --chart-1: oklch(0.32 0.006 85); /* #34332f */
+  --chart-2: oklch(0.62 0.006 85); /* #888682 */
+  --chart-3: oklch(0.78 0.006 85);
+  --chart-4: oklch(0.5 0.006 85);
+  --chart-5: oklch(0.86 0.006 85);
 }
 
 .dark {
@@ -148,14 +219,21 @@
   --card-foreground: oklch(0.96 0.003 265);
   --popover: oklch(0.21 0.014 265);
   --popover-foreground: oklch(0.96 0.003 265);
-  --primary: oklch(0.68 0.14 267);
+  /*
+   * The same three-step ladder inverted: accent ink LIGHTER than muted text
+   * (0.7) and darker than body text (0.96), so a link still sits between them.
+   */
+  --primary: oklch(0.8 0.004 265); /* #bcbec0 — 9.5:1 on the dark card */
   --primary-foreground: oklch(0.17 0.012 265);
   --secondary: oklch(0.26 0.016 265);
   --secondary-foreground: oklch(0.96 0.003 265);
   --muted: oklch(0.26 0.016 265);
   --muted-foreground: oklch(0.7 0.012 265);
-  --accent: oklch(0.28 0.03 267);
-  --accent-foreground: oklch(0.86 0.07 267);
+  --accent: oklch(0.3 0.008 265);
+  --accent-foreground: oklch(0.95 0.003 265);
+  /* Lit from above here too, so the lighter end is still the top. */
+  --control: oklch(0.31 0.012 265);
+  --control-edge: oklch(0.25 0.012 265);
   --destructive: oklch(0.65 0.18 25);
   --destructive-foreground: oklch(0.17 0.012 265);
   /*
@@ -173,7 +251,25 @@
   --border: oklch(1 0 0 / 11%);
   --border-strong: oklch(1 0 0 / 18%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.68 0.14 267);
+  --ring: oklch(0.8 0.004 265);
+  /*
+   * The ramp inverted: the heaviest series is the LIGHTEST value on a dark
+   * ground. 12.3:1 and 4.1:1 on the dark card, 3.0:1 against each other.
+   */
+  --chart-1: oklch(0.88 0.004 265);
+  --chart-2: oklch(0.58 0.004 265);
+  --chart-3: oklch(0.42 0.004 265);
+  --chart-4: oklch(0.72 0.004 265);
+  --chart-5: oklch(0.34 0.004 265);
+  /*
+   * The bezel's top highlight is a 70%-white inset line in the light theme,
+   * which on a dark control is far too bright — it draws a lit rim on a
+   * surface with nothing above it. The drop shadow goes the other way: a 10%
+   * warm shadow disappears entirely on a near-black ground.
+   */
+  --control-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 8%), 0 1px 2px oklch(0 0 0 / 40%),
+    0 1px 1px -0.5px oklch(0 0 0 / 25%);
 }
 
 @layer base {
@@ -237,6 +333,36 @@ input[type="date"]::-webkit-date-and-time-value {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.015em;
+}
+
+/*
+ * A LINK IS UNDERLINED, BECAUSE IT CAN NO LONGER BE BLUE.
+ *
+ * Every one of these used to be `text-primary hover:underline`, where the
+ * INDIGO was the affordance and the underline was a flourish on top of it. Take
+ * the hue out and `hover:underline` is left carrying the whole job — and a
+ * hover does not exist on a phone, which is a size this product commits to
+ * supporting. "Advanced search" in graphite with nothing under it is a heading.
+ *
+ * So the rule inverts: the underline is always there, drawn in a rule light
+ * enough to stay quiet in dense material, and hovering darkens BOTH the text
+ * and the rule rather than conjuring one. The colour still separates a link
+ * from body copy — it just no longer has to do it alone.
+ */
+@utility link {
+  color: var(--color-primary);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-primary) 32%, transparent);
+  text-decoration-thickness: from-font;
+  text-underline-offset: 3px;
+  transition:
+    color 300ms var(--ease-spring-snappy),
+    text-decoration-color 300ms var(--ease-spring-snappy);
+
+  &:hover {
+    color: var(--color-foreground);
+    text-decoration-color: currentcolor;
+  }
 }
 
 @utility label-eyebrow {

@@ -57,8 +57,16 @@ describe("favicon.svg", () => {
     expect((svg.match(/<!--/g) ?? []).length).toBe((svg.match(/-->/g) ?? []).length);
   });
 
-  it("uses the resolved brand tokens", () => {
-    expect(svg).toContain("#3755b1"); // primary  oklch(0.48 0.15 267)
+  /**
+   * The mark keeps the indigo the interface accent used to be. When that
+   * accent went greyscale the mark deliberately did not follow: it appears in
+   * a browser tab and a link preview, never beside a control, so a colour
+   * there identifies rather than competes. Pinned so a later sweep that
+   * re-resolves brand colours from the tokens fails loudly instead of quietly
+   * turning the tab icon grey.
+   */
+  it("keeps the brand indigo and the resolved background token", () => {
+    expect(svg).toContain("#3755b1"); // brand indigo — no longer a UI token
     expect(svg).toContain("#f7f6f3"); // background oklch(0.973 0.004 85)
   });
 });

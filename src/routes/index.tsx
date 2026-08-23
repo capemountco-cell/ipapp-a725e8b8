@@ -626,7 +626,7 @@ function Home() {
               <button
                 type="button"
                 onClick={() => runAsTyped(submitted)}
-                className="mt-2 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                className="mt-2 rounded-sm text-xs font-medium link"
               >
                 Search “{submitted.raw.trim()}” as an owner name instead →
               </button>
@@ -673,7 +673,7 @@ function Home() {
                 <button
                   type="button"
                   onClick={() => runAsTyped(submitted)}
-                  className="rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                  className="rounded-sm text-xs font-medium link"
                 >
                   Search “{submitted.raw.trim()}” as text anyway →
                 </button>
@@ -709,7 +709,7 @@ function Home() {
                     href="https://tsdr.uspto.gov/"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-primary hover:underline"
+                    className="link"
                   >
                     Open TSDR
                   </a>{" "}
@@ -719,7 +719,7 @@ function Home() {
                 <button
                   type="button"
                   onClick={() => runAsTyped(submitted)}
-                  className="rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                  className="rounded-sm text-xs font-medium link"
                 >
                   Search “{submitted.raw.trim()}” as text instead →
                 </button>
@@ -777,7 +777,7 @@ function Home() {
                     <button
                       type="button"
                       onClick={() => runSearch(term)}
-                      className="mt-2 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                      className="mt-2 rounded-sm text-xs font-medium link"
                     >
                       {restLabel(found.length - top.length, term)} →
                     </button>
@@ -831,7 +831,7 @@ function Home() {
               <button
                 type="button"
                 onClick={() => runAsTyped(submitted)}
-                className="mb-3 rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                className="mb-3 rounded-sm text-xs font-medium link"
               >
                 Search “{submitted.raw.trim()}” exactly as typed instead →
               </button>
@@ -877,7 +877,7 @@ function Home() {
                       onClick={() => setShowAllCandidates((v) => !v)}
                       aria-expanded={showAllCandidates}
                       aria-controls="other-candidates"
-                      className="rounded-sm text-xs font-medium text-primary transition-colors hover:underline"
+                      className="rounded-sm text-xs font-medium link"
                     >
                       {showAllCandidates
                         ? "Hide other owners"
@@ -958,7 +958,7 @@ function Home() {
               title="Saved profiles"
               hint="Pinned for a quick re-query."
               action={
-                <Link to="/saved" className="text-xs text-primary hover:underline">
+                <Link to="/saved" className="text-xs link">
                   All →
                 </Link>
               }

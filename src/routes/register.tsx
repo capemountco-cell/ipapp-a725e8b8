@@ -331,7 +331,7 @@ function RegisterPage() {
                       <button
                         type="button"
                         onClick={() => set({ niceClass: suggestion.code })}
-                        className="rounded border border-border bg-card px-1.5 py-0.5 text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                        className="rounded border border-border bg-card px-1.5 py-0.5 text-xs font-medium text-foreground hover:border-border-strong hover:bg-muted"
                       >
                         Class {suggestion.code}
                       </button>
@@ -523,7 +523,7 @@ function RegisterPage() {
                       href={`https://tsdr.uspto.gov/#caseNumber=${asset.applicationNumber}&caseType=SERIAL_NO&searchType=statusSearch`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-foreground hover:text-primary hover:underline"
+                      className="text-foreground underline-offset-4 hover:underline"
                     >
                       {asset.title}
                     </a>

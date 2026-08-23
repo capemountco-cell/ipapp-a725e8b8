@@ -419,7 +419,7 @@ function AssetPage() {
                       href={record.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-medium text-primary hover:underline"
+                      className="text-xs font-medium link"
                     >
                       {register?.label ?? record.register}
                     </a>
@@ -509,7 +509,7 @@ function AssetPage() {
                     to="/asset/$assetId"
                     params={{ assetId: sibling.id }}
                     search={{ from }}
-                    className="text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
                   >
                     {sibling.title}
                   </Link>
