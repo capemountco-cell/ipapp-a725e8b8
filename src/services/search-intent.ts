@@ -18,7 +18,13 @@
  * classification below is a rule someone can check.
  *
  * Pure — no I/O.
+ *
+ * The `article` kind below is the one place that rule bends, and it bends in
+ * the direction the rule already points: reading the ADDRESS stays a regex, and
+ * only the question of WHICH name in a headline matters is handed to a model —
+ * in `article-subject.ts`, on submit, choosing from candidates extracted here.
  */
+import { readArticleUrl } from "./article-intent";
 
 export type IntentKind =
   /** 7–8 digits: a USPTO application serial number. Looked up directly. */
@@ -27,6 +33,16 @@ export type IntentKind =
   | "registration"
   /** A web address. The domain names a company; prop searches for that. */
   | "url"
+  /**
+   * A web address pointing at ONE STORY rather than at a company.
+   *
+   * Its own kind because the domain is the wrong answer here and prop can prove
+   * it from the path: `techcrunch.com` is a company, `techcrunch.com/2025/05/08/
+   * <twelve words>/` is an article, and the publisher is the one company on the
+   * page nobody was asking about. `terms` carries the names the headline offers;
+   * nothing runs until one is chosen.
+   */
+  | "article"
   /** Several terms separated by commas. Each becomes its own search. */
   | "list"
   /**
@@ -119,6 +135,15 @@ const PLATFORMS = new Map([
 
 const looksLikeUrl = (text: string): boolean =>
   /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/|$|\?|#)/i.test(text) && !text.includes(" ");
+
+/** `https://techcrunch.com/2025/05/08/fizz-sues/?utm=x` → `/2025/05/08/fizz-sues/`. */
+export function pathFrom(text: string): string {
+  const trimmed = text.trim().replace(/^[a-z]+:\/\//i, "");
+  const slash = trimmed.indexOf("/");
+  if (slash === -1) return "";
+  // Query and fragment are tracking and anchors, never headline words.
+  return trimmed.slice(slash).split(/[?#]/)[0] ?? "";
+}
 
 /** `https://shop.buc-ees.com/x` → `buc-ees.com`. */
 export function registrableDomain(text: string): string | undefined {
@@ -218,6 +243,32 @@ export function readIntent(input: string): SearchIntent {
           query: "",
           terms: [],
           reading: `That address names ${platform}, not the company whose page it is — prop cannot tell those apart from a URL. Search the brand or company name instead.`,
+          raw,
+        };
+      }
+
+      /*
+       * ONE STORY, NOT ONE COMPANY.
+       *
+       * Checked before the plain-domain answer, because the plain answer is
+       * confidently wrong here: it announced "Searching the register for
+       * “techcrunch”, the company the domain names" for an article about Fizz
+       * suing Instacart and Partiful. The publisher is the one company on that
+       * page nobody was asking about — the same rule `PLATFORMS` above already
+       * applies to a profile URL, and the logo funnel already applies to a
+       * screenshot's address bar.
+       *
+       * The path is READ, never fetched. Scraping is out of scope, and the slug
+       * is text the reader already handed over.
+       */
+      const article = readArticleUrl(pathFrom(text), company);
+      if (article) {
+        return {
+          kind: "article",
+          // Nothing runs until a name is chosen — see `reading`.
+          query: "",
+          terms: [...article.candidates, company],
+          reading: `Read as one article on ${domain ?? company}. The domain names the publisher, not what the piece is about — pick the name to search.`,
           raw,
         };
       }

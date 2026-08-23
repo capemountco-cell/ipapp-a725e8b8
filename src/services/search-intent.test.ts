@@ -45,6 +45,39 @@ describe("readIntent", () => {
     expect(readIntent("buc-ees.com").kind).toBe("url");
   });
 
+  /*
+   * ONE STORY IS NOT ONE COMPANY.
+   *
+   * Pasting this made prop announce "Searching the register for “techcrunch”,
+   * the company the domain names." The piece is about Fizz suing Instacart and
+   * Partiful over the FIZZ mark; TechCrunch is the publisher, and the one
+   * company on that page nobody was asking about. Same rule the PLATFORMS guard
+   * below already applies to a profile URL — the path is what proves it here.
+   */
+  it("reads an article address as a choice of names, not as its publisher", () => {
+    const intent = readIntent(
+      "https://techcrunch.com/2025/05/08/social-media-startup-fizz-sues-instacart-and-partiful-for-trademark-infringement-over-new-fizz-app/",
+    );
+    expect(intent.kind).toBe("article");
+    // Nothing runs until a name is picked.
+    expect(intent.query).toBe("");
+    expect(intent.terms).toContain("fizz");
+    expect(intent.terms).toContain("instacart");
+    expect(intent.terms).toContain("partiful");
+    // The publisher is offered LAST rather than dropped: a piece on a
+    // publication's own site really might be about that publication.
+    expect(intent.terms.at(-1)).toBe("techcrunch");
+    expect(intent.reading).toMatch(/publisher, not what the piece is about/);
+  });
+
+  it("still reads a company's own pages as that company", () => {
+    // The old behaviour is correct for every page whose domain names its owner,
+    // and the article rule must not reach them.
+    for (const text of ["buc-ees.com/locations", "https://stripe.com/pricing", "acme.com"]) {
+      expect(readIntent(text).kind, text).toBe("url");
+    }
+  });
+
   it("refuses to name a company from a platform page", () => {
     /*
      * A platform host names the platform. Searching "instagram" for someone who

@@ -16,6 +16,7 @@ import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
 import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
 import type { MarkHolding, MarkQuestion } from "./mark-holders";
 import type { LandscapeResult } from "../mark-landscape";
+import type { ArticleSubjectOutcome } from "./article-subject";
 import { PROVIDER_LABEL } from "./vision";
 
 /**
@@ -247,6 +248,35 @@ export const getLiveProfile = createServerFn({ method: "GET" })
  * empty list on failure rather than an error: a suggestion list that cannot
  * load must never block the search the user is already typing.
  */
+/**
+ * Ranks the candidate names a pasted ARTICLE address offers.
+ *
+ * The one metered call the search box ever makes, and it is made on submit
+ * rather than while typing — the reading under the box updates on every
+ * keystroke and a network request cannot. The deterministic candidates are
+ * already on screen by then; this only reorders them.
+ *
+ * Never returns nothing when there are candidates: a declining vendor must not
+ * take prop's own reading of the address down with it, so the handler falls
+ * back to the deterministic order and `degraded` says so.
+ */
+export const rankArticleSubject = createServerFn({ method: "POST" })
+  .inputValidator((input: { url: string; candidates: string[]; repeated: string[] }) => input)
+  .handler(async ({ data }): Promise<ArticleSubjectOutcome> => {
+    try {
+      const { rankArticleSubject: rank } = await import("./article-subject.server");
+      return await rank(data.url, data.candidates, data.repeated);
+    } catch (error) {
+      console.error("article subject ranking failed", error);
+      const { fallbackSubject } = await import("./article-subject");
+      return {
+        ranking: fallbackSubject(data.candidates, data.repeated),
+        degraded: true,
+        attempts: [],
+      };
+    }
+  });
+
 export const suggestMarkNames = createServerFn({ method: "GET" })
   .inputValidator((query: string) => query)
   .handler(async ({ data: query }): Promise<MarkSuggestion[]> => {
