@@ -5,48 +5,32 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1580,
-      "title": "Redesign — the answer leads"
-    },
-    {
-      "file": "LiveMarks.dc.html",
-      "x": 490,
-      "y": 0,
-      "w": 390,
       "h": 1180,
-      "title": "Same design, live marks"
-    },
-    {
-      "file": "Segmented.dc.html",
-      "x": 980,
-      "y": 0,
-      "w": 390,
-      "h": 1000,
-      "title": "Alternate — segmented"
+      "title": "Live leads, dead collapses"
     }
   ],
   "annotations": [
     {
       "id": "brief",
-      "x": 0,
-      "y": -190,
-      "w": 380,
-      "text": "The problem in your screenshots isn't styling — it's hierarchy.\n\nFive sections at identical weight, the excluded-marks footnote floated to the top, and the actual answer pushed off-screen.\n\nHere the answer leads and everything else is subordinate to it."
+      "x": 470,
+      "y": 0,
+      "w": 400,
+      "text": "You only care about registered and pending — so those lead and are complete, and the 36 dead marks collapse to one line.\n\nMeasured on \"altavista\": 47 marks, 11 live, 36 dead. The shipped screen listed all 47 in one flat run, so the nine registered marks were buried under thirty-six rows of \"Cancelled — Section 8\".\n\nNothing is hidden — the dead count is stated and the rows are one tap away."
     },
     {
-      "id": "live-note",
-      "x": 490,
-      "y": -190,
-      "w": 380,
-      "text": "\"Pixate\" is the easy case — all dead, one grey bar.\n\nThis is the case that matters: 38 marks, 24 live. If the hierarchy only works when the answer is \"no\", it doesn't work.\n\nNote the class filter earns its place here — 19 live marks across 14 classes is fourteen answers, not one."
+      "id": "rowbug",
+      "x": 470,
+      "y": 300,
+      "w": 400,
+      "text": "Your screenshot caught a real bug I shipped.\n\n\"ALTAVISTA  Response after non-final action — Entered mediathreat l...\"\n\nI put the register's own status wording in a 92px right-hand column. Long USPTO statuses wrapped over the owner line and truncated mid-word.\n\nNow: the short bucket goes right (Registered / Pending), and the register's wording gets its own line and wraps freely."
     },
     {
-      "id": "alt-note",
-      "x": 980,
-      "y": -190,
-      "w": 380,
-      "text": "Alternate on one axis: segmented instead of one scroll.\n\nFor: the answer never scrolls away.\n\nAgainst: prop's segmented pill is for views of the SAME thing, and these are three different things. A reader who never taps \"Similar\" never learns the near-misses exist — which is the exact failure this redesign is fixing.\n\nI'd ship Main."
+      "id": "order",
+      "x": 470,
+      "y": 620,
+      "w": 400,
+      "text": "The class and owner breakdowns moved BELOW the marks.\n\nThey were above, so on a phone you scrolled past ten rows of bars before reaching a single mark."
     }
   ],
-  "launch": { "view": "canvas" }
+  "launch": { "view": "focused", "file": "Main.dc.html" }
 }
