@@ -209,6 +209,27 @@ direction the rule already points: reading the address stays a regex, and only
   sentence the fallback looks exactly like a model's ranking, which is a
   confidence prop did not earn.
 
+**PULL DOWN AT THE TOP TO REACH THE BOX, because `autoFocus` does nothing on a
+phone.** iOS refuses to focus an input and raise the keyboard without a user
+gesture, so the box's `autoFocus` works on a desktop and is inert on the one
+device where reaching it is actually a stretch. A touch IS that gesture, which
+is the whole mechanism: `focus()` is called SYNCHRONOUSLY inside the touch
+handler, because deferring it by even a `setTimeout` leaves the activation
+window and iOS silently declines.
+
+It fires on RELEASE, not at the threshold — raising a keyboard into a page that
+is still rubber-banding reads as a lurch, and waiting for the lift is what makes
+the gesture abandonable and lets the hint say "release to search" and mean it.
+The hint exists only while the pull is happening, so it costs nothing at rest
+and still makes an invisible shortcut discoverable; it is `aria-hidden`, because
+announcing a touch-only affordance describes something its listener cannot
+perform. Listeners are passive — nothing calls `preventDefault`, and the native
+rubber-band is the gesture's own feedback rather than something to fight.
+
+**It is a SHORTCUT, never the affordance** — the same rule swipe-to-clear
+states. `canBeginPull` and `pullProgress` hold the guards so they are checkable;
+the listener plumbing needs a thumb and says so.
+
 **The suggestion list closes on an INTENTION, never on a blur.** It used to
 close 120ms after the input lost focus, so the iOS keyboard's own dismiss key
 closed it — and dismissing the keyboard is exactly what someone does to SEE a
