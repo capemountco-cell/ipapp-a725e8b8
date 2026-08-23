@@ -339,6 +339,17 @@ export type JobState = "running" | "done" | "needs-attention";
 export interface ResearchJob {
   id: string;
   query: string;
+  /**
+   * WHO WAS REACHED, where `query` is what was TYPED. Optional because jobs
+   * stored before this field existed have none, and a reader's history is not
+   * worth discarding to add a label.
+   *
+   * The distinction is the same one `RecentSearch` draws and for the same
+   * reason: typing "Pixate" reaches one of about twenty companies whose records
+   * match that string, so a list labelled by the query alone shows the same
+   * word twice and opens two unrelated businesses.
+   */
+  displayName?: string | undefined;
   entityId: string;
   scope: "legal-entity" | "ecosystem";
   createdAt: string;

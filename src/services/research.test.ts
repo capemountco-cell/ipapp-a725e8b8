@@ -6,14 +6,15 @@
  *   - a step that did not run is never reported as a zero result, and
  *   - every count shown is read off the profile, never invented.
  */
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { JobStepId, ResearchJob } from "@/domain/types";
 import {
   fixturePatentRecords,
   fixtureProfile,
   fixtureTrademarkRecords,
 } from "./live/__fixtures__/profiles";
-import { hydrateJob, jobCoverage, stepProgress } from "./research";
+import { createResearchJob, hydrateJob, jobCoverage, stepProgress } from "./research";
+import { listJobs, putJob } from "./store";
 
 const job = (): ResearchJob => ({
   id: "r-test",
@@ -141,5 +142,82 @@ describe("research jobs", () => {
     expect(stepById(one, "uspto-patents").resultSummary).toBe(
       "1 patent application record retrieved",
     );
+  });
+});
+
+/**
+ * Opening research twice on one entity.
+ *
+ * `store.ts` is the localStorage boundary and this is the one behaviour that
+ * cannot be checked without crossing it, so the test supplies the smallest
+ * `window` that boundary looks for. Everything else in this file stays pure.
+ */
+describe("createResearchJob", () => {
+  beforeAll(() => {
+    const store = new Map<string, string>();
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        localStorage: {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => void store.set(key, value),
+        },
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      },
+    });
+  });
+
+  it("REUSES the job already open on an entity rather than duplicating it", () => {
+    /*
+      The defect this exists for. Every call minted a fresh random id and
+      `putJob` de-duplicates on that id, so nothing collapsed them: researching
+      one company twice left two cards identical in every particular — same
+      name, same timestamp, same destination — and clearing one did nothing
+      about the other.
+    */
+    const first = createResearchJob("Pixate", "usp:pixate-inc", "legal-entity", "Pixate, Inc.");
+    const again = createResearchJob("Pixate", "usp:pixate-inc", "legal-entity", "Pixate, Inc.");
+
+    expect(again.id).toBe(first.id);
+    expect(listJobs().filter((j) => j.entityId === "usp:pixate-inc")).toHaveLength(1);
+  });
+
+  it("keeps the original age, because that is the staleness the card reports", () => {
+    // Re-searching does not make the task newer. It is the same task, still
+    // not done, and "unfinished for 15 hours" is the fact a reader acts on.
+    const first = createResearchJob("Veyra", "usp:veyra", "legal-entity", "Veyra Ltd");
+    const again = createResearchJob("Veyra", "usp:veyra", "legal-entity", "Veyra Ltd");
+
+    expect(again.createdAt).toBe(first.createdAt);
+  });
+
+  it("keeps two DIFFERENT companies apart, even from the same typed word", () => {
+    /*
+      "Pixate" reaches about twenty companies whose records match the string.
+      Collapsing on the query rather than the entity would merge unrelated
+      businesses, which § Domain invariant 8 forbids outright.
+    */
+    const inc = createResearchJob("Pixate", "usp:pixate-a", "legal-entity", "Pixate, Inc.");
+    const systems = createResearchJob("Pixate", "usp:pixate-b", "legal-entity", "Pixatel Systems");
+
+    expect(systems.id).not.toBe(inc.id);
+    expect(systems.displayName).toBe("Pixatel Systems");
+  });
+
+  it("does not reuse a FINISHED job, because that one is history", () => {
+    // Having researched an entity last week is no reason to refuse now.
+    const done = createResearchJob("Halcyon", "usp:halcyon", "legal-entity", "Halcyon Tech");
+    putJob({ ...done, state: "done" });
+
+    const fresh = createResearchJob("Halcyon", "usp:halcyon", "legal-entity", "Halcyon Tech");
+    expect(fresh.id).not.toBe(done.id);
+  });
+
+  it("records who was reached, not only what was typed", () => {
+    const job = createResearchJob("buc-ees.com", "usp:bucees", "legal-entity", "Buc-ee's, Ltd.");
+    expect(job.query).toBe("buc-ees.com");
+    expect(job.displayName).toBe("Buc-ee's, Ltd.");
   });
 });

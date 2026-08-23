@@ -7,7 +7,7 @@
  * produced. Nothing here can claim a number the profile contradicts.
  */
 import type { IpProfile, JobStepId, JobStepState, ResearchJob, ResearchStep } from "@/domain/types";
-import { putJob } from "./store";
+import { listJobs, putJob } from "./store";
 
 interface StepSpec {
   id: JobStepId;
@@ -65,15 +65,50 @@ const base = (spec: StepSpec, state: JobStepState): ResearchStep => ({
   state,
 });
 
+/**
+ * Opens research on an entity, or RETURNS THE ONE ALREADY OPEN ON IT.
+ *
+ * TWO UNFINISHED JOBS ON THE SAME ENTITY ARE ONE JOB. Every call used to mint a
+ * fresh random id, and `putJob` de-duplicates on that id, so nothing ever
+ * collapsed them: researching Pixate, going back, and researching Pixate again
+ * left two cards that were identical in every particular — same name, same
+ * timestamp, same destination — and clearing one did nothing about the other.
+ *
+ * A job is a POINTER, not data: the profile behind it is re-retrieved whenever
+ * it is opened, so there is no sense in which a second pointer at the same
+ * entity holds anything the first does not. Resuming is the same act as
+ * starting again.
+ *
+ * `createdAt` is deliberately NOT refreshed on reuse. It is what the card
+ * reports as "unfinished for 15 hours", and that staleness is the fact a reader
+ * is acting on — re-searching does not make the task newer, it is the same task
+ * still not done.
+ *
+ * Scoped to jobs that are not `done`, because a FINISHED job is history. Having
+ * researched an entity last week is no reason to refuse to research it now.
+ */
 export function createResearchJob(
   query: string,
   entityId: string,
   scope: ResearchJob["scope"],
+  displayName?: string,
 ): ResearchJob {
+  const open = listJobs().find(
+    (job) => job.state !== "done" && job.entityId === entityId && job.scope === scope,
+  );
+  if (open) {
+    // The label may have been missing or may have improved since — the id, the
+    // steps and the age are what must survive.
+    return displayName && displayName !== open.displayName
+      ? putJob({ ...open, displayName })
+      : open;
+  }
+
   const now = Date.now();
   return putJob({
     id: `r-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
     query,
+    displayName,
     entityId,
     scope,
     createdAt: new Date(now).toISOString(),

@@ -146,7 +146,7 @@ export function OpenJobCard({
             {onDismiss ? (
               <button
                 type="button"
-                aria-label={`Clear ${job.query}`}
+                aria-label={`Clear ${job.displayName ?? job.query}`}
                 onClick={() => onDismiss(job.id)}
                 className={cn(
                   "spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full transition-[background-color] hover:bg-foreground/10",
@@ -160,8 +160,21 @@ export function OpenJobCard({
         </div>
 
         <div className="mt-1.5 flex items-center justify-between gap-3">
-          <span className="min-w-0 truncate text-[15px] font-semibold text-foreground">
-            {job.query}
+          {/*
+            LABELLED BY WHO WAS REACHED, not by what was typed — the rule
+            `RecentSearch` already follows, arriving in the jobs list. The query
+            drops underneath only when the two differ, because printing
+            "searched Pixate" under "Pixate" is one fact said twice.
+          */}
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-semibold text-foreground">
+              {job.displayName ?? job.query}
+            </span>
+            {job.displayName && job.displayName !== job.query ? (
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                searched “{job.query}”
+              </span>
+            ) : null}
           </span>
           <Link
             to="/research/$researchId"
@@ -477,8 +490,9 @@ export function JobHistoryList({ jobs, now }: { jobs: readonly ResearchJob[]; no
                     params={{ researchId: job.id }}
                     className="spring group flex items-baseline justify-between gap-3 py-2.5"
                   >
+                    {/* Who was reached, same rule as the open cards above. */}
                     <span className="min-w-0 truncate text-sm text-foreground underline-offset-2 group-hover:underline">
-                      {job.query}
+                      {job.displayName ?? job.query}
                     </span>
                     <span className="num shrink-0 text-[11px] text-muted-foreground">
                       {/*

@@ -299,6 +299,9 @@ function Home() {
       queryText,
       candidate.entityId,
       candidate.kind === "ecosystem" ? "ecosystem" : "legal-entity",
+      // Who was reached. Without it every job on the list is labelled with what
+      // was typed, and "Pixate" reaches about twenty different companies.
+      candidate.title,
     );
     pushRecent({
       query: queryText,
