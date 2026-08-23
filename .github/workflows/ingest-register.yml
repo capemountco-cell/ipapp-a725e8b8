@@ -1,0 +1,102 @@
+# Runs the USPTO bulk ingest from the browser, with no terminal.
+#
+# WHY THIS EXISTS. The ingest streams tens of gigabytes of XML over hours, which
+# normally means a shell and a machine that stays awake. This is the same script
+# on a hosted runner, started from a form on github.com — which works from a
+# phone, a borrowed laptop, or a Mac whose terminal is out of reach.
+#
+# IT DEFAULTS TO A DRY RUN, AND THAT IS THE SECURITY DESIGN, NOT A CONVENIENCE.
+# A dry run parses, counts, and measures payload size while writing nothing, so
+# it needs ONLY `USPTO_ODP_API_KEY` — a low-privilege key for a public dataset.
+# It answers the three questions a first run is for (how many owner links a mark
+# carries, what share disclaim a word, real bytes per row) without the
+# service-role key existing in GitHub at all.
+#
+# Writing is opt-in per run and needs the service role, which bypasses row level
+# security. Storing that in repository secrets is a real decision and belongs to
+# whoever owns the project — see the note in .env.example.
+#
+# `workflow_dispatch` ONLY. Never on push, never on pull_request, and never on
+# pull_request_target: a workflow holding these secrets that any branch could
+# trigger is a workflow that hands them to anyone who can open a pull request.
+
+name: Ingest the USPTO register
+
+on:
+  workflow_dispatch:
+    inputs:
+      partitions:
+        description: "Partitions, comma-separated. 45 is a good first one — it is modern marks."
+        required: true
+        default: "45"
+      write:
+        description: "Write to Supabase. Leave off to measure without storing anything."
+        type: boolean
+        required: true
+        default: false
+      statements:
+        description: "Statement categories to keep."
+        type: choice
+        required: true
+        default: "descriptiveness only (D0, D1, TF)"
+        options:
+          - "descriptiveness only (D0, D1, TF)"
+          - "every category, including goods and services"
+
+# Read-only. The job checks out code and talks to two APIs; it never pushes,
+# never comments, and never needs a token that could.
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    # A partition takes minutes, not hours, but the cap stops a hung download
+    # burning a whole day of runner time before anyone notices.
+    timeout-minutes: 330
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Report what this run will do
+        run: |
+          echo "Partitions: ${{ inputs.partitions }}"
+          echo "Mode:       ${{ inputs.write && 'WRITING to Supabase' || 'DRY RUN — nothing is stored' }}"
+          echo "Statements: ${{ inputs.statements }}"
+
+      # Named so a run that fails here fails with the reason rather than with a
+      # 401 from a request nobody can explain.
+      - name: Check the credentials this mode needs
+        env:
+          USPTO_ODP_API_KEY: ${{ secrets.USPTO_ODP_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$USPTO_ODP_API_KEY" ]; then
+            echo "::error::USPTO_ODP_API_KEY is not set. It opens the bulk product listing."
+            echo "Add it under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          if [ "${{ inputs.write }}" = "true" ]; then
+            if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+              echo "::error::Writing needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+              echo "Or re-run with 'Write' unchecked to measure without storing anything."
+              exit 1
+            fi
+          fi
+
+      - name: Ingest
+        env:
+          USPTO_ODP_API_KEY: ${{ secrets.USPTO_ODP_API_KEY }}
+          # Deliberately not passed at all on a dry run, so the run cannot write
+          # even if the script were changed to try.
+          SUPABASE_URL: ${{ inputs.write && secrets.SUPABASE_URL || '' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ inputs.write && secrets.SUPABASE_SERVICE_ROLE_KEY || '' }}
+          DRY_RUN: ${{ inputs.write && '0' || '1' }}
+          PARTITIONS: ${{ inputs.partitions }}
+          STATEMENTS: ${{ startsWith(inputs.statements, 'every') && 'all' || '' }}
+        run: bun run scripts/ingest-uspto-bulk.ts

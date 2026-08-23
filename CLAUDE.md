@@ -1202,6 +1202,27 @@ million records as having been refused the Principal Register. And **an absent
 date is `00000000`, not a missing element**, which Postgres rejects outright, so
 one unregistered mark would otherwise fail a whole batch of two thousand.
 
+**IT RUNS FROM A BROWSER TOO.** `.github/workflows/ingest-register.yml` is the
+same script on a hosted runner, started from a form on github.com — which works
+from a phone or from a machine whose terminal is out of reach. Three things
+about it are deliberate:
+
+- **It DEFAULTS to a dry run, and that is the security design.** A dry run
+  parses, counts and measures payload size while writing nothing, so it needs
+  only `USPTO_ODP_API_KEY` — a low-privilege key for a public dataset. It
+  answers what a first run is for without the service-role key existing in
+  GitHub at all. Writing is a checkbox, and the Supabase secrets are not even
+  passed to the step unless it is ticked.
+- **`workflow_dispatch` ONLY.** Never on push, never on `pull_request`, and
+  never on `pull_request_target`: a workflow holding these secrets that any
+  branch could trigger is a workflow that hands them to anyone who can open a
+  pull request.
+- **A dry run reports JSON payload bytes per table**, labelled as exactly that.
+  It is not Postgres storage — a stored row carries tuple headers and index
+  entries and drops the key names JSON repeats — but it is a real per-row
+  measurement where the alternative was extrapolating from a six-column table
+  to a twenty-column one.
+
 `prop_refresh_design_coverage()` recomputes the coverage table FROM THE INDEX
 afterwards, never from a run's own tally — the index is the union of every run,
 so a three-partition pass would otherwise report a class holding two hundred

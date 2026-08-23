@@ -347,6 +347,41 @@ export function parseOwners(xml: string, serial: string): OwnerRow[] {
 export const DESCRIPTIVENESS_STATEMENTS = ["D0", "D1", "TF"] as const;
 
 /**
+ * Every statement category USPTO's DTD defines, by the first two positions.
+ *
+ * Here so an asked-for category can be CHECKED rather than trusted. Without it
+ * `STATEMENTS=banana` resolves to the category "BA", which matches nothing and
+ * stores nothing — and an empty statements table does not read as "that setting
+ * was a typo", it reads as "no mark in the register disclaims anything". That
+ * is this codebase's recurring failure, arriving through a config value: a
+ * request that never really ran, presented as a finding.
+ */
+export const STATEMENT_CATEGORIES = [
+  "AF",
+  "A0",
+  "B0",
+  "CC",
+  "CD",
+  "CS",
+  "CU",
+  "DM",
+  "D0",
+  "D1",
+  "FN",
+  "GS",
+  "IN",
+  "LS",
+  "MD",
+  "MK",
+  "NR",
+  "N0",
+  "OR",
+  "PM",
+  "TF",
+  "TR",
+] as const;
+
+/**
  * Case-file statements, filtered to the categories asked for.
  *
  * A STATEMENT'S TEXT IS SPLIT ACROSS REPEATING ELEMENTS. `<text>` is
@@ -469,10 +504,34 @@ interface BulkFile {
 }
 
 async function partitions(): Promise<BulkFile[]> {
+  /*
+   * A FAILURE HERE HAS TO NAME ITSELF, because it is the first request a run
+   * makes and the one nobody is watching. Unwrapped, a network-level throw
+   * surfaces as "The socket connection was closed unexpectedly" with no host,
+   * no route and no hint — which is what a run started from a browser and
+   * checked an hour later would have to be diagnosed from.
+   *
+   * The status split follows this repo's own probing convention: 401 means the
+   * route exists and the key is wrong, so it is a credential problem and not a
+   * broken endpoint.
+   */
   const response = await fetch(`${ODP}/products/${PRODUCT}`, {
     headers: { "X-API-KEY": usptoKey, accept: "application/json" },
     signal: AbortSignal.timeout(60_000),
+  }).catch((error: unknown) => {
+    throw new Error(
+      `could not reach ${ODP} — ${error instanceof Error ? error.message : "unknown"}. ` +
+        `The host is api.uspto.gov over HTTPS; nothing else in this run needs it.`,
+    );
   });
+
+  if (response.status === 401) {
+    // Never the key itself, and not even its length: an error line ends up in a
+    // CI log, a screenshot and a paste.
+    throw new Error(
+      `product listing: HTTP 401 — the route exists, so USPTO_ODP_API_KEY is missing or wrong.`,
+    );
+  }
   if (!response.ok) throw new Error(`product listing: HTTP ${String(response.status)}`);
 
   const body = (await response.json()) as {
@@ -531,8 +590,32 @@ export function selectPartitions<T extends { fileName: string }>(
 
 /* ---------- writing ---------- */
 
+/**
+ * What a dry run measures instead of writing.
+ *
+ * The scope had to ESTIMATE bytes-per-row by extrapolating from a table with
+ * six columns to one with twenty, and the whole point of a first partition is
+ * to replace that guess. This is the closest honest measurement available
+ * without a database: the size of the JSON actually sent.
+ *
+ * IT IS NOT POSTGRES STORAGE, and the report says so. A row on disk carries
+ * tuple headers and index entries and drops the key names JSON repeats on every
+ * row, so the two numbers differ in both directions. What this does give is the
+ * relative weight of the four tables and a real per-row payload, which is what
+ * the extrapolation actually lacked.
+ */
+const payload = new Map<string, { rows: number; bytes: number }>();
+
 async function upsert(table: string, rows: readonly unknown[]): Promise<void> {
-  if (dryRun || rows.length === 0) return;
+  if (rows.length === 0) return;
+
+  if (dryRun) {
+    const seen = payload.get(table) ?? { rows: 0, bytes: 0 };
+    seen.rows += rows.length;
+    seen.bytes += JSON.stringify(rows).length;
+    payload.set(table, seen);
+    return;
+  }
 
   const response = await fetch(`${supabaseUrl}/rest/v1/${table}?on_conflict=serial_number`, {
     method: "POST",
@@ -569,22 +652,45 @@ async function upsert(table: string, rows: readonly unknown[]): Promise<void> {
  * does not exist yet. Worth capturing in the same pass if that path is chosen,
  * and dead weight if it is not, and only the operator knows which.
  */
-const statementCategories = ((): readonly string[] => {
-  const raw = env("STATEMENTS").trim().toLowerCase();
+export function resolveStatements(
+  value: string,
+  warn: (message: string) => void = () => {},
+): readonly string[] {
+  const raw = value.trim().toLowerCase();
   if (raw === "all") return [];
   if (!raw) return DESCRIPTIVENESS_STATEMENTS;
   /*
-   * An unrecognised value falls back to the DEFAULT, never to an empty list —
-   * an empty list here means "store every category", so a typo would silently
-   * multiply the run's output rather than narrowing it. Same rule
-   * `PROP_VISION_ORDER` follows for the same reason.
+   * EVERY ASKED-FOR CATEGORY IS CHECKED AGAINST THE DTD'S OWN VOCABULARY, and
+   * an unrecognised one falls the whole setting back to the DEFAULT rather than
+   * being dropped. Two failure modes to avoid, and they pull in opposite
+   * directions: an empty list here means "store every category", so a typo must
+   * not widen the run; and a silently-ignored category means "banana" stores
+   * nothing at all, which surfaces later as a register in which nobody
+   * disclaims anything. Falling back loudly is the only honest third option.
    */
   const asked = raw
     .split(/[,\s]+/)
     .filter(Boolean)
-    .map((part) => part.slice(0, 2).toUpperCase());
-  return asked.length > 0 ? asked : DESCRIPTIVENESS_STATEMENTS;
-})();
+    .map((part) => part.toUpperCase());
+  const unknown = asked.filter(
+    (part) => !STATEMENT_CATEGORIES.includes(part as (typeof STATEMENT_CATEGORIES)[number]),
+  );
+  if (asked.length === 0 || unknown.length > 0) {
+    if (unknown.length > 0) {
+      warn(
+        `STATEMENTS: ${unknown.join(", ")} is not a USPTO statement category. ` +
+          `Using the default (${DESCRIPTIVENESS_STATEMENTS.join(", ")}). ` +
+          `Valid: ${STATEMENT_CATEGORIES.join(", ")}, or "all".`,
+      );
+    }
+    return DESCRIPTIVENESS_STATEMENTS;
+  }
+  return asked;
+}
+
+const statementCategories = resolveStatements(env("STATEMENTS"), (message) => {
+  console.error(message);
+});
 
 /** One record's worth of rows, across every table the run fills. */
 interface Batch {
@@ -804,6 +910,33 @@ async function main(): Promise<number> {
       `${String(disclaimingAll)} disclaiming a word (${dShare}%)\n` +
       `statements kept: ${statementCategories.length > 0 ? statementCategories.join(", ") : "every category"}`,
   );
+
+  if (dryRun && payload.size > 0) {
+    console.log("\nPayload per table (JSON bytes on the wire, NOT Postgres storage):");
+    for (const [table, { rows, bytes }] of payload) {
+      const per = rows > 0 ? Math.round(bytes / rows) : 0;
+      console.log(
+        `  ${table.padEnd(22)} ${String(rows).padStart(9)} rows  ${String(per).padStart(5)} B/row  ` +
+          `${(bytes / 1e6).toFixed(1)} MB`,
+      );
+    }
+    /*
+     * The figure the scope could not compute. 12,691,941 is USPTO's own count
+     * of case files, so a per-row payload from a real partition extrapolates to
+     * a real order of magnitude — which is all anyone needs before deciding
+     * whether to size compute up.
+     */
+    const marks = payload.get("prop_marks");
+    if (marks && marks.rows > 0) {
+      const full = ((marks.bytes / marks.rows) * 12_691_941) / 1e9;
+      console.log(
+        `\n  Extrapolated across USPTO's 12,691,941 case files: ~${full.toFixed(1)} GB of ` +
+          `prop_marks payload.\n  Compare 273 B/row measured on prop_design_index, which is ` +
+          `stored size including its index.`,
+      );
+    }
+  }
+
   return 0;
 }
 
