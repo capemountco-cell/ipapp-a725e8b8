@@ -22,6 +22,7 @@
  */
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Panel } from "./primitives";
 import {
@@ -52,6 +53,7 @@ type ClassFilter = string | undefined;
 
 export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
   const [classFilter, setClassFilter] = useState<ClassFilter>(undefined);
+  const [deadOpen, setDeadOpen] = useState(false);
 
   const total = landscape.marks.length;
   const verdict = verdictLines(landscape);
@@ -69,7 +71,21 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
         : landscape.marks,
     [landscape.marks, classFilter],
   );
-  const shownLive = shown.filter((m) => m.status === "active" || m.status === "pending").length;
+  /*
+   * Live and dead are DIFFERENT QUESTIONS, so they are different sections.
+   * "Which rights could bite me" is answered by eleven rows; "what has been
+   * tried here before" is answered by thirty-six, and mixing them buried the
+   * first under the second.
+   */
+  const [live, dead] = useMemo(() => {
+    const alive: LandscapeMark[] = [];
+    const gone: LandscapeMark[] = [];
+    for (const mark of shown) {
+      (mark.status === "active" || mark.status === "pending" ? alive : gone).push(mark);
+    }
+    return [alive, gone] as const;
+  }, [shown]);
+  const shownLive = live.length;
 
   if (total === 0 && landscape.excluded === 0) return null;
 
@@ -156,11 +172,11 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
         </div>
       ) : null}
 
-      {/* ---------- the rows behind the number ---------- */}
+      {/* ---------- live marks, then the dead ones folded away ---------- */}
       {total > 0 ? (
-        <div>
+        <div className="space-y-3">
           {classFilter ? (
-            <p className="mb-2 text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Showing <span className="tabular-nums">{shown.length}</span> in class {classFilter} —{" "}
               <span className="font-medium text-foreground">
                 <span className="tabular-nums">{shownLive}</span> live
@@ -169,13 +185,70 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
             </p>
           ) : null}
 
-          <Panel className="p-0">
-            <ul className="divide-y divide-border">
-              {shown.map((mark) => (
-                <MarkRow key={mark.assetId} mark={mark} />
-              ))}
-            </ul>
-          </Panel>
+          {live.length > 0 ? (
+            <div>
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Live{" "}
+                <span className="tabular-nums font-normal text-muted-foreground">
+                  {live.length}
+                </span>
+              </h3>
+              <Panel className="p-0">
+                <ul className="divide-y divide-border">
+                  {live.map((mark) => (
+                    <MarkRow key={mark.assetId} mark={mark} />
+                  ))}
+                </ul>
+              </Panel>
+            </div>
+          ) : null}
+
+          {/*
+           * THE DEAD ONES FOLD AWAY. Measured on "altavista": 47 marks, 11
+           * live, 36 dead. Listed flat, the nine registered marks a reader has
+           * to weigh sat under thirty-six rows of "Cancelled — Section 8".
+           *
+           * Folded, not dropped: the count is on the button, so the section
+           * states its own denominator and nothing goes missing silently —
+           * which is the rule every other number on this screen obeys.
+           */}
+          {dead.length > 0 ? (
+            <div>
+              <button
+                type="button"
+                onClick={() => setDeadOpen((open) => !open)}
+                aria-expanded={deadOpen}
+                className="spring-snappy flex w-full items-center gap-2.5 rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-[border-color] hover:border-border-strong"
+              >
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                  Dead{" "}
+                  <span className="tabular-nums font-normal text-muted-foreground">
+                    {dead.length}
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {deadOpen ? "Hide" : "Show"}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "spring size-4 shrink-0 text-muted-foreground transition-transform",
+                    deadOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {deadOpen ? (
+                <Panel className="mt-2 p-0">
+                  <ul className="divide-y divide-border">
+                    {dead.map((mark) => (
+                      <MarkRow key={mark.assetId} mark={mark} />
+                    ))}
+                  </ul>
+                </Panel>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -278,35 +351,54 @@ function ClassChip({
 
 function MarkRow({ mark }: { mark: LandscapeMark }) {
   const bucket = BUCKETS.find((b) => b.key === mark.status);
+  const detail = [
+    mark.owner ?? "owner not recorded",
+    mark.niceClasses.length > 0 ? `class ${mark.niceClasses.join(", ")}` : "",
+    mark.filingYear ? `filed ${String(mark.filingYear)}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <li className="flex min-w-0 gap-2.5 px-4 py-3.5">
       <span aria-hidden className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", bucket?.dot)} />
-      <div className="min-w-0 flex-1 basis-40">
-        <Link
-          to="/asset/$assetId"
-          params={{ assetId: mark.assetId }}
-          className="text-[15px] font-medium text-foreground underline-offset-2 hover:underline"
-        >
-          {mark.text}
-        </Link>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {mark.owner ?? "owner not recorded"}
-          {mark.niceClasses.length > 0 ? ` · class ${mark.niceClasses.join(", ")}` : ""}
-          {mark.filingYear ? ` · filed ${String(mark.filingYear)}` : ""}
-        </p>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2.5">
+          <Link
+            to="/asset/$assetId"
+            params={{ assetId: mark.assetId }}
+            className="min-w-0 text-[15px] font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {mark.text}
+          </Link>
+          {/*
+           * Only the BUCKET goes in the right-hand column — one short word.
+           * The register's own wording used to live here in a 92px box and
+           * "Response after non-final action — Entered mediathreat letter"
+           * wrapped over the owner line and truncated mid-word. It now has its
+           * own line below and is free to wrap.
+           */}
+          <span
+            className={cn(
+              "shrink-0 text-[11px] font-medium",
+              mark.status === "active" && "text-positive",
+              mark.status === "pending" && "text-warning-foreground",
+              (mark.status === "inactive" || mark.status === "undetermined") &&
+                "text-muted-foreground",
+            )}
+          >
+            {bucket?.label}
+          </span>
+        </div>
+
+        <p className="mt-0.5 text-pretty text-xs leading-snug text-muted-foreground">{detail}</p>
+
+        {mark.nativeStatus ? (
+          <p className="mt-0.5 text-pretty text-[11px] leading-snug text-muted-foreground">
+            {mark.nativeStatus}
+          </p>
+        ) : null}
       </div>
-      {/*
-       * The register's own wording, not just the bucket. "Renewed Post Reg."
-       * and "Section 8 and 15 — Accepted" are both live and neither contains a
-       * word that says so; showing only "Registered" would hide which.
-       */}
-      <span
-        className="max-w-[92px] shrink-0 self-center text-right text-[11px] text-muted-foreground"
-        title={mark.nativeStatus}
-      >
-        {mark.nativeStatus ?? bucket?.label}
-      </span>
     </li>
   );
 }
