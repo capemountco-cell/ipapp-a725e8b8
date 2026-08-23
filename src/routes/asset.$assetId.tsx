@@ -20,6 +20,7 @@ import {
 } from "@/components/prop/asset-view";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { exactTime, relativeTime } from "@/services/display";
 import { statusEventTone } from "@/services/normalize";
 import { summarizeProvenance } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
@@ -106,16 +107,27 @@ function AssetPage() {
   const classes = [...(asset.niceClasses ?? []), ...(asset.cpcClasses ?? [])];
   const provenance = summarizeProvenance(sourceRecords);
 
+  /* One instant for the render. `profile` is a client query, so this branch is
+     never reached during SSR — the loading state above is what the server renders. */
+  const now = new Date();
+
   /*
    * Recorded detail as data, so present and absent fields can be separated.
    * `undefined` means the register published nothing for that field — which is
    * a different statement from a value, and gets said differently below.
    */
+  /*
+    TITLE, ASSET TYPE AND NORMALIZED STATUS ARE DELIBERATELY ABSENT.
+
+    All three were here and all three restated what the header says twelve
+    pixels above them: "Official title / mark" repeated the h1 verbatim, "Asset
+    type: Patent" repeated the eyebrow, and "Normalized status: pending"
+    repeated the chip — three of the first four rows of this list. Same rule the
+    profile header needed: a line earns its place by saying something the reader
+    has not just read.
+  */
   const detailFields: Array<{ label: string; value: string | undefined }> = [
-    { label: "Official title / mark", value: asset.title },
-    { label: "Asset type", value: asset.type === "trademark" ? "Trademark" : "Patent" },
     { label: "Jurisdiction", value: asset.jurisdiction },
-    { label: "Normalized status", value: statusLabel(asset.status) },
     { label: "Application number", value: asset.applicationNumber },
     { label: "Registration number", value: asset.registrationNumber },
     { label: "Publication / patent number", value: asset.publicationNumber },
@@ -152,7 +164,28 @@ function AssetPage() {
           <p className="label-eyebrow">
             {asset.type === "trademark" ? "Trademark record" : "Patent record"}
           </p>
-          <h1 className="display mt-1 text-2xl text-foreground sm:text-3xl">{asset.title}</h1>
+          {/*
+            A PATENT TITLE IS A SENTENCE, NOT A NAME, AND THIS SET IT LIKE A NAME.
+
+            "COMPUTING PLATFORM AND METHOD FOR PROVIDING INTEROPERABILITY
+            BETWEEN DISTINCT PAYMENT PLATFORMS" ran to five lines of display
+            serif — a whole phone screen before a single fact. § Design puts the
+            serif on TITLES because a serif in dense material reads as
+            decoration, and the reason it works for CAPITAL ONE OFFERS is that a
+            mark IS a name: three words, the thing itself. A specification title
+            is prose describing an invention, so it is set as prose.
+
+            One conditional rather than two components, so the pair cannot drift
+            — and the rule is about what a title IS, not about which route
+            renders it.
+          */}
+          {asset.type === "trademark" ? (
+            <h1 className="display mt-1 text-2xl text-foreground sm:text-3xl">{asset.title}</h1>
+          ) : (
+            <h1 className="mt-1 text-pretty text-lg font-semibold leading-snug tracking-tight text-foreground sm:text-xl">
+              {asset.title}
+            </h1>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <StatusPill status={asset.status} />
             {/*
@@ -394,7 +427,11 @@ function AssetPage() {
                       Owner as stated: “{record.nativeOwnerName}” · status “{record.nativeStatus}”
                     </p>
                     <p className="num mt-0.5 text-[11px] text-muted-foreground">
-                      Retrieved {new Date(record.retrievedAt).toLocaleString()}
+                      {/* Staleness, not seconds — the same figure the profile
+                          header gave up. Exact stamp on hover. */}
+                      <span title={exactTime(record.retrievedAt)}>
+                        Retrieved {relativeTime(record.retrievedAt, now)}
+                      </span>
                     </p>
                   </li>
                 );

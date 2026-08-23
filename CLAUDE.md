@@ -1254,6 +1254,26 @@ measurement.
 Only data completeness, ownership clarity and source confidence are acceptable
 scores, and only because their calculation is stated on screen.
 
+### A record page
+
+- **A PATENT TITLE IS A SENTENCE, NOT A NAME.** "Computing platform and method
+  for providing interoperability between distinct payment platforms" ran to five
+  lines of display serif — a whole phone screen before a single fact. § Design
+  puts the serif on TITLES because a serif in dense material reads as
+  decoration, and the reason it works for CAPITAL ONE OFFERS is that a mark IS a
+  name. A specification title is prose and is set as prose. One conditional, not
+  two components, and the rule is about what a title IS rather than which route
+  renders it.
+- **Recorded detail never restates the header.** "Official title / mark"
+  repeated the h1 verbatim, "Asset type: Patent" repeated the eyebrow and
+  "Normalized status: pending" repeated the chip — three of the first four rows.
+  Same rule as the profile header: a line earns its place by saying something
+  the reader has not just read.
+- **A long value takes the width.** Six CPC codes or a goods-and-services
+  recitation cannot live in a right-hand column; in the old two-column grid they
+  wrapped against a label that had scrolled out of sight. Short values stay on
+  one line with their label.
+
 ## Language
 
 Use: "recorded owner", "source confidence", "potential discrepancy",
@@ -1429,6 +1449,33 @@ to `total` exactly — and names the reasons. Three things hold it up:
   the summary, where a reader cannot miss them; in the list the step keeps a
   dashed marker and a neutral chip, and its reason takes the place of the result
   rather than sitting under a number that does not exist.
+
+**`/saved` AND THE LANDING SHOW THE SAME THREE LISTS, FROM THE SAME
+COMPONENTS.** They were built twice, so every defect corrected on the landing
+stayed on `/saved`: rows labelled by the typed QUERY (so "Pixate" appeared twice
+and opened two unrelated companies), absolute dates in TWO formats one list
+above the other (`toLocaleDateString()` for jobs, `at.slice(0, 10)` for
+searches), and one white pill for a saved profile, a search and a job alike.
+`research-lists.tsx` is the single copy — § One logo runner, not two, arriving
+from a new direction. A screen chooses WHICH lists to show and how many rows; it
+does not get its own opinion about what a row says.
+
+- **A saved card gives the NAME the full width.** Three action buttons in a
+  `flex-wrap` row beside it took the width and left the entity a ~90px column:
+  "GoDaddy / Media Temple / Inc." on three lines over a five-line meta ribbon.
+  The actions drop to their own row underneath. § Design names that trap twice
+  and it is still the one that keeps landing.
+- **One date on a saved card, not two.** "saved 8/22/2026 · last verified
+  8/22/2026" printed the same day twice on almost every card, and of the two
+  only staleness is a fact a reader acts on.
+- **A job row says what it COVERED, not when it ran.** `jobCoverage` again —
+  from a finished job a date is the one fact nobody needs. A job whose steps
+  were never hydrated reports nothing rather than "0 ran".
+- **A stored job has no steps until `/research/$id` hydrates it.**
+  `createResearchJob` writes `steps: []`, so the resume card rendered "0 of 0
+  steps" beside an empty track for any job created and never opened. A count of
+  nothing is not a measurement; the card claims one only when there is
+  something to count.
 
 **A finished step is not struck through.** It was, so the eye would land on what
 was outstanding — but strikethrough reads as CANCELLED, not as done, and on a

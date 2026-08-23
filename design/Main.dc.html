@@ -41,339 +41,363 @@
             border: 1px solid #e1dfdc;
             border-radius: 12px;
           }
-          .step {
-            position: relative;
-            padding-left: 28px;
-          }
-          .mark {
-            position: absolute;
-            left: 0;
-            top: 1px;
-            width: 19px;
-            height: 19px;
-            border-radius: 999px;
-            border: 1px solid;
-            background: #f7f6f3;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            line-height: 1;
-          }
-          .label {
-            font-size: 13px;
-            color: #67645f;
-          }
-          .result {
-            margin-top: 2px;
-            font-size: 13px;
-            font-weight: 500;
+          .h2 {
+            margin: 0 0 2px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
             color: #171613;
           }
-          .detail {
-            margin-top: 2px;
-            font-size: 11px;
-            line-height: 1.45;
-            color: #8a8781;
+          .hint {
+            margin: 0 0 10px;
+            font-size: 12px;
+            color: #67645f;
+          }
+          .btn {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid #ceccc7;
+            background: #fff;
+            color: #171613;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+          }
+          .row {
+            border-top: 1px solid #e1dfdc;
+            padding: 10px 2px;
           }
         </style>
       </helmet>
 
       <!--
-        THE SCREEN SAID "100%" AND "8 OF 8 SETTLED" ABOUT A JOB THAT NEVER
-        SEARCHED THE INTERNATIONAL REGISTERS.
+        /saved IS THE HOME PAGE'S LOWER HALF, UNFIXED — and that is the finding,
+        not a coincidence. Every defect corrected on the landing three commits
+        ago is still sitting here, because the two screens were built twice
+        instead of once:
 
-        `stepProgress` counts `not-checked` as settled, and `international` is
-        ALWAYS not-checked — no WIPO, EUIPO or UKIPO adapter is configured. So
-        this is not an edge case: every completed job in prop today reports
-        100%. On a deployment with no patent key it reports 100% having searched
-        six of eight. That is the not-checked rule (§ Live sources, 6) being
-        broken by the summary that sits ON TOP of the steps that state it
-        correctly.
+          · rows labelled by what was TYPED, so "Pixate" appears twice and
+            opens two different companies;
+          · absolute dates in a right-hand column — and in TWO formats, since
+            jobs use `toLocaleDateString()` (8/22/2026) and searches use
+            `at.slice(0, 10)` (2026-08-23), one above the other;
+          · three stacked lists of identical white pills with nothing to
+            separate a saved profile from a search from a job.
 
-        So the percentage goes. Once a job resolves the headline is the split —
-        what RAN and what was NOT CHECKED — which is countable, reconciles to
-        the list below it, and cannot say 100% about work that did not happen.
-        The bar goes too: at 100% it is decoration, and its real job (the
-        travelling band, see Running) belongs to the in-flight state.
+        So the redesign is mostly DELETION: the same `groupByDay`,
+        `relativeTime` and displayName-leading rules the landing already uses,
+        applied from shared components so the pair cannot drift again.
 
-        The strikethrough goes as well. A struck-through label reads as
-        CANCELLED, not as done — and on a finished job every label is struck, so
-        the whole activity list reads as deleted. The check already says done;
-        weight says which step is live.
-
-        And the result leads the row. "8 trademark records retrieved" is the
-        fact; "Querying the USPTO trademark register…" describes work that has
-        already happened, so it drops to the third line rather than sitting
-        above the number.
+        THE SAVED CARD IS THE ONE GENUINELY BROKEN LAYOUT. Three buttons in a
+        `flex-wrap` row took the width and left the entity name a ~90px column:
+        "GoDaddy / Media Temple / Inc." on three lines with a five-line meta
+        ribbon under it. It is § Design's own trap — a flex item that may shrink
+        to zero will do that rather than force its sibling to wrap.
       -->
-      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 32px">
-        <div style="font-size: 13px; color: #3755b1; margin-bottom: 14px">← New search</div>
-
-        <div
-          style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px"
-        >
-          <div style="min-width: 0">
-            <div class="eyebrow">Research job</div>
-            <h1 class="display" style="margin: 4px 0 0; font-size: 26px; color: #171613">
-              GoDaddy Media Temple Inc.
-            </h1>
-          </div>
-          <span
-            style="
-              flex-shrink: 0;
-              margin-top: 18px;
-              display: inline-flex;
-              align-items: center;
-              border-radius: 999px;
-              border: 1px solid rgba(53, 234, 82, 0.5);
-              background: rgba(53, 234, 82, 0.15);
-              padding: 2px 8px;
-              font-size: 10px;
-              font-weight: 600;
-              letter-spacing: 0.08em;
-              text-transform: uppercase;
-              color: #067128;
-            "
-            >Live records</span
-          >
-        </div>
-
-        <!-- relative, not "started 8:57:25 PM" — same rule as the profile header -->
-        <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #67645f">
-          Query “Media Temple” · single legal entity · started 2 minutes ago
+      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 36px">
+        <h1 class="display" style="margin: 0; font-size: 26px; color: #171613">Saved research</h1>
+        <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: #67645f">
+          A pointer, not a copy — every profile is re-retrieved when you open it, so nothing here
+          goes stale. Stored in this browser.
         </p>
 
         <!--
-          THE RESULT CARD. No percentage, no bar: the job is over, so what is
-          left to say is what it covered.
+          The four-bullet coverage slab pushed everything below the fold on a
+          phone. One line, and the detail expands — the `CoverageNote` pattern
+          the landing already uses. Nothing is lost; it stops being the first
+          thing between a reader and their own saved work.
         -->
-        <div class="card" style="margin-top: 18px; padding: 16px">
-          <div style="display: flex; align-items: flex-start; gap: 10px">
-            <span
-              style="
-                flex-shrink: 0;
-                margin-top: 1px;
-                width: 20px;
-                height: 20px;
-                border-radius: 999px;
-                background: rgba(240, 204, 0, 0.22);
-                border: 1px solid rgba(240, 204, 0, 0.6);
-                color: #725700;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 12px;
-                font-weight: 700;
-                line-height: 1;
-              "
-              >–</span
+        <details style="margin-top: 14px">
+          <summary style="font-size: 12px; color: #67645f; cursor: pointer">
+            US trademarks and patents, live from USPTO.
+            <span style="color: #3755b1; text-decoration: underline; text-underline-offset: 3px"
+              >What is covered</span
             >
-            <div style="min-width: 0">
-              <!--
-                "with gaps", and a DASH rather than an exclamation mark: nothing
-                failed. The sources that ran returned valid records; the one
-                that did not was never configured. `!` reads as an error, and a
-                coverage disclosure dressed as an alarm is the opposite mistake
-                to hiding it. The dash is the glyph the not-checked step marker
-                carries, so summary and list speak one language.
-              -->
-              <p style="margin: 0; font-size: 15px; font-weight: 600; color: #171613">
-                Retrieval finished with gaps
-              </p>
-              <!--
-                The split, and it reconciles to the list below exactly:
-                7 ran + 1 not checked = 8 steps. A reader can count it.
-              -->
-              <p class="num" style="margin: 4px 0 0; font-size: 13px; color: #67645f">
-                <span style="color: #171613; font-weight: 500">7 steps ran</span> ·
-                <span style="color: #725700; font-weight: 500">1 not checked</span>
-              </p>
-              <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #67645f">
-                International registers were not searched — no WIPO, EUIPO or UKIPO adapter is
-                configured. That is a gap in coverage, not a finding of nothing.
-              </p>
+          </summary>
+        </details>
+
+        <!-- ============ SAVED PROFILES ============ -->
+        <section style="margin-top: 26px">
+          <h2 class="h2">Saved profiles</h2>
+          <p class="hint">Pinned for a quick re-query.</p>
+
+          <div class="card" style="overflow: hidden">
+            <!--
+              THE NAME GETS THE FULL WIDTH. It is the only thing on the card a
+              reader scans for, and it was the one thing squeezed. The actions
+              drop to their own row underneath, where three of them fit a 390px
+              screen without competing with it.
+            -->
+            <div style="padding: 14px">
+              <div
+                style="
+                  display: flex;
+                  align-items: flex-start;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <div style="min-width: 0">
+                  <div
+                    style="
+                      font-size: 15px;
+                      font-weight: 600;
+                      color: #171613;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                      white-space: nowrap;
+                    "
+                  >
+                    GoDaddy Media Temple Inc.
+                  </div>
+                  <!--
+                    ONE date, not two. "saved 8/22/2026 · last verified
+                    8/22/2026" printed the same day twice on almost every card,
+                    and of the two only staleness is a fact a reader acts on.
+                  -->
+                  <div class="num" style="margin-top: 3px; font-size: 12px; color: #67645f">
+                    Verified 22 hours ago
+                  </div>
+                </div>
+                <div style="flex-shrink: 0; text-align: right">
+                  <div class="num" style="font-size: 18px; font-weight: 600; color: #171613">9</div>
+                  <div style="font-size: 11px; color: #67645f">records</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 12px; display: flex; gap: 8px">
+                <button class="btn" style="flex: 1">Refresh</button>
+                <button class="btn" style="flex: 1">Export CSV</button>
+                <button class="btn" style="width: 40px; padding: 0">⋯</button>
+              </div>
+            </div>
+
+            <div style="border-top: 1px solid #e1dfdc; padding: 14px">
+              <div
+                style="
+                  display: flex;
+                  align-items: flex-start;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <div style="min-width: 0">
+                  <div
+                    style="
+                      font-size: 15px;
+                      font-weight: 600;
+                      color: #171613;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                      white-space: nowrap;
+                    "
+                  >
+                    StumbleUpon, Inc.
+                  </div>
+                  <div class="num" style="margin-top: 3px; font-size: 12px; color: #67645f">
+                    Verified 2 days ago
+                  </div>
+                </div>
+                <div style="flex-shrink: 0; text-align: right">
+                  <div class="num" style="font-size: 18px; font-weight: 600; color: #171613">7</div>
+                  <div style="font-size: 11px; color: #67645f">records</div>
+                </div>
+              </div>
+              <div style="margin-top: 12px; display: flex; gap: 8px">
+                <button class="btn" style="flex: 1">Refresh</button>
+                <button class="btn" style="flex: 1">Export CSV</button>
+                <button class="btn" style="width: 40px; padding: 0">⋯</button>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div style="margin-top: 14px; display: flex; gap: 8px">
-            <button
-              style="
-                flex: 1;
-                height: 38px;
-                border: none;
-                border-radius: 8px;
-                background: #3755b1;
-                color: #fff;
-                font-size: 13px;
-                font-weight: 500;
-                font-family: inherit;
-              "
-            >
-              View IP profile
-            </button>
-            <button
-              style="
-                flex: 1;
-                height: 38px;
-                border: 1px solid #ceccc7;
-                border-radius: 8px;
-                background: #fff;
-                color: #171613;
-                font-size: 13px;
-                font-weight: 500;
-                font-family: inherit;
-              "
-            >
-              Search again
-            </button>
-          </div>
-        </div>
+        <!-- ============ RESEARCH JOBS ============ -->
+        <section style="margin-top: 26px">
+          <h2 class="h2">Research jobs</h2>
+          <p class="hint">Leave and resume any job.</p>
 
-        <!-- ACTIVITY -->
-        <div class="card" style="margin-top: 16px; padding: 16px">
-          <h2
+          <!--
+            A DATE WAS THE ONLY THING A JOB ROW SAID, and it is the one fact
+            nobody needs: what a reader wants to know is whether the job is
+            still going, whether it stopped, and what it covered. `jobCoverage`
+            already computes that for the research screen — the same split, in
+            one line, and the unfinished one leads because it is the only row
+            here that is asking for anything.
+          -->
+          <div class="eyebrow" style="padding: 6px 0 2px">Unfinished</div>
+          <div
             style="
-              margin: 0 0 2px;
-              font-size: 14px;
-              font-weight: 600;
-              letter-spacing: -0.01em;
-              color: #171613;
+              border: 1px solid rgba(55, 85, 177, 0.3);
+              background: #eaeffb;
+              border-radius: 12px;
+              padding: 12px 14px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
             "
           >
-            Activity
-          </h2>
-          <p style="margin: 0 0 14px; font-size: 12px; color: #67645f">
-            Every step, in execution order.
-          </p>
-
-          <div style="position: relative">
-            <span
-              style="
-                position: absolute;
-                left: 9px;
-                top: 8px;
-                bottom: 8px;
-                width: 1px;
-                background: #e1dfdc;
-              "
-            ></span>
-
-            <div style="position: relative; display: flex; flex-direction: column; gap: 16px">
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Resolving entity aliases</div>
-                <div class="result num">2 owner spellings collapsed onto one recorded owner</div>
-                <div class="detail">
-                  Collapsing owner-name spellings recorded across the registers
-                </div>
+            <div style="min-width: 0">
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: #171613;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                "
+              >
+                What’s in your wallet
               </div>
-
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Searching trademark records</div>
-                <div class="result num">8 trademark records retrieved</div>
-                <div class="detail">
-                  Querying the USPTO trademark register for every matched owner string
-                </div>
-              </div>
-
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Searching patent records</div>
-                <div class="result num">2 patent application records retrieved</div>
-                <div class="detail">Querying granted patents and published applications</div>
-              </div>
-
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Reviewing recorded assignments</div>
-                <div class="result num">5 recorded assignments matched to these records</div>
-                <div class="detail">Reading assignment reels for chain-of-title changes</div>
-              </div>
-
-              <!--
-                THE ONE THAT DID NOT RUN. Dashed ring, and the reason takes the
-                place of the result rather than sitting under a number that does
-                not exist. Its chip stays neutral: a coverage gap is an honesty
-                disclosure, and § Research jobs is explicit that dressing one as
-                an alarm is the opposite mistake. It is stated loudly ONCE, in
-                the card above.
-              -->
-              <div class="step">
-                <span
-                  class="mark"
-                  style="border-style: dashed; border-color: #ceccc7; color: #8a8781"
-                  >—</span
-                >
-                <div
-                  style="
-                    display: flex;
-                    align-items: flex-start;
-                    justify-content: space-between;
-                    gap: 8px;
-                  "
-                >
-                  <div class="label" style="color: #171613">Checking international records</div>
-                  <span
-                    style="
-                      flex-shrink: 0;
-                      border-radius: 999px;
-                      border: 1px solid #e1dfdc;
-                      background: #f0efeb;
-                      padding: 1px 8px;
-                      font-size: 11px;
-                      font-weight: 500;
-                      color: #67645f;
-                    "
-                    >Not checked</span
-                  >
-                </div>
-                <div class="detail" style="margin-top: 4px; color: #67645f">
-                  No live WIPO, EUIPO or UKIPO adapter is configured, so cross-border counterparts
-                  were not searched.
-                </div>
-              </div>
-
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Normalizing recorded owner names</div>
-                <div class="result num">10 records normalized onto canonical values</div>
-                <div class="detail">
-                  Collapsing owner-string and status variants onto canonical values
-                </div>
-              </div>
-
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Checking source discrepancies</div>
-                <div class="result num">No conflicting assertions between sources</div>
-                <div class="detail">Comparing what each register asserts about the same right</div>
-              </div>
-
-              <div class="step">
-                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
-                  >✓</span
-                >
-                <div class="label">Calculating portfolio metrics</div>
-                <div class="result num">10 canonical assets · 1 recorded owner</div>
-                <div class="detail">Deriving asset, owner, jurisdiction and clarity totals</div>
+              <div class="num" style="margin-top: 2px; font-size: 11px; color: #263f92">
+                Started 22 hours ago
               </div>
             </div>
+            <span style="font-size: 13px; font-weight: 600; color: #3755b1; white-space: nowrap"
+              >Resume →</span
+            >
           </div>
-        </div>
+
+          <div class="eyebrow" style="padding: 14px 0 2px">Today</div>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <li class="row">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <span
+                  style="
+                    min-width: 0;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  >Capital One Financial Corporation</span
+                >
+                <span
+                  class="num"
+                  style="flex-shrink: 0; font-size: 11px; color: #67645f; white-space: nowrap"
+                  >7 ran · 1 skipped</span
+                >
+              </div>
+            </li>
+            <li class="row">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <span
+                  style="
+                    min-width: 0;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  >Media Temple, Inc.</span
+                >
+                <span
+                  class="num"
+                  style="flex-shrink: 0; font-size: 11px; color: #67645f; white-space: nowrap"
+                  >7 ran · 1 skipped</span
+                >
+              </div>
+            </li>
+            <li class="row" style="border-bottom: 1px solid #e1dfdc">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <span
+                  style="
+                    min-width: 0;
+                    font-size: 14px;
+                    color: #171613;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  >Pixate, Inc.</span
+                >
+                <span
+                  class="num"
+                  style="flex-shrink: 0; font-size: 11px; color: #67645f; white-space: nowrap"
+                  >7 ran · 1 skipped</span
+                >
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ============ RECENT SEARCHES ============ -->
+        <section style="margin-top: 26px">
+          <h2 class="h2">Recent research</h2>
+          <p class="hint">Eight companies, on this device.</p>
+
+          <!--
+            Identical to the landing, from the SAME component. The two lists
+            answered the same question with different rules — this one still
+            printed the typed query and a raw `2026-08-23`, so it showed
+            "Pixate" twice, opening two unrelated companies, directly under a
+            corrected copy of itself on the home page.
+          -->
+          <div class="eyebrow" style="padding: 6px 0 2px">Today</div>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <li class="row">
+              <div style="font-size: 14px; color: #171613">Media Temple, Inc.</div>
+              <div style="margin-top: 2px; font-size: 12px; color: #67645f">
+                searched “Media Temple”
+              </div>
+            </li>
+            <li class="row">
+              <div style="font-size: 14px; color: #171613">Pixate, Inc.</div>
+              <div style="margin-top: 2px; font-size: 12px; color: #67645f">searched “Pixate”</div>
+            </li>
+            <li class="row">
+              <div style="font-size: 14px; color: #171613">Pixatel Systems, Inc.</div>
+              <div style="margin-top: 2px; font-size: 12px; color: #67645f">searched “Pixate”</div>
+            </li>
+          </ul>
+
+          <div class="eyebrow" style="padding: 14px 0 2px">Earlier</div>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <li class="row" style="border-bottom: 1px solid #e1dfdc">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <span style="min-width: 0; font-size: 14px; color: #171613"
+                  >Halcyon Tech, Inc.</span
+                >
+                <span class="num" style="flex-shrink: 0; font-size: 11px; color: #67645f"
+                  >Aug 21</span
+                >
+              </div>
+            </li>
+          </ul>
+        </section>
       </div>
     </x-dc>
   </body>

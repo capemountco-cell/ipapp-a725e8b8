@@ -4,6 +4,11 @@ import { useCallback, useRef, useState } from "react";
 import { AdvancedSearch, SearchOutcome } from "@/components/prop/AdvancedSearch";
 import { AppShell } from "@/components/prop/AppShell";
 import { ArticlePick } from "@/components/prop/ArticlePick";
+import {
+  OpenJobCard,
+  RecentResearchList,
+  SavedProfileList,
+} from "@/components/prop/research-lists";
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
@@ -868,7 +873,11 @@ function Home() {
           </section>
         ) : null}
 
-        {openJob ? <OpenJobCard job={openJob} now={now} /> : null}
+        {openJob ? (
+          <section className="mt-8">
+            <OpenJobCard job={openJob} now={now} />
+          </section>
+        ) : null}
 
         {/*
           On a first visit both lists are empty, and two headings explaining
@@ -904,48 +913,7 @@ function Home() {
               */
               <p className="text-sm text-muted-foreground">Nothing researched yet.</p>
             ) : (
-              groupByDay(recent, now).map(([bucket, entries]) => (
-                <div key={bucket}>
-                  <div className="label-eyebrow pt-2 pb-1">{DAY_BUCKET_LABEL[bucket]}</div>
-                  <ul>
-                    {entries.map((entry) => (
-                      <li key={entry.entityId} className="border-t border-border last:border-b">
-                        <Link
-                          to="/profile/$entityId"
-                          params={{ entityId: entry.entityId }}
-                          className="spring flex items-baseline justify-between gap-3 py-2.5 transition-[color,opacity] hover:text-primary"
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm text-foreground">
-                              {entry.displayName ?? entry.query}
-                            </span>
-                            {/*
-                              Only when the two differ. Where someone typed the
-                              company's own name this line is the row repeating
-                              itself, which is the mistake the header made.
-                            */}
-                            {entry.displayName && entry.displayName !== entry.query ? (
-                              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                                searched “{entry.query}”
-                              </span>
-                            ) : null}
-                          </span>
-                          {/*
-                            Past yesterday a heading stops locating anything, so
-                            the date comes back — on the row, as one short
-                            figure rather than a column of eight identical ones.
-                          */}
-                          {bucket === "earlier" ? (
-                            <span className="num shrink-0 text-[11px] text-muted-foreground">
-                              {shortDate(entry.at, now)}
-                            </span>
-                          ) : null}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
+              <RecentResearchList recent={recent} now={now} />
             )}
           </section>
 
@@ -968,32 +936,7 @@ function Home() {
                 Save a profile to pin it here for quick refreshes.
               </p>
             ) : (
-              <ul className="overflow-hidden rounded-xl border border-border bg-card">
-                {saved.slice(0, 4).map((entry) => (
-                  <li key={entry.entityId} className="border-t border-border first:border-t-0">
-                    <Link
-                      to="/profile/$entityId"
-                      params={{ entityId: entry.entityId }}
-                      className="spring flex items-center justify-between gap-3 px-3.5 py-3 transition-[background-color] hover:bg-muted/60"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm text-foreground">
-                          {entry.displayName}
-                        </span>
-                        <span className="num mt-0.5 block text-[11px] text-muted-foreground">
-                          Verified {relativeTime(entry.lastCheckedAt, now)}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-right">
-                        <span className="num block text-base font-semibold text-foreground">
-                          {entry.assetCount}
-                        </span>
-                        <span className="block text-[11px] text-muted-foreground">records</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <SavedProfileList saved={saved.slice(0, 4)} now={now} />
             )}
           </section>
         </div>
@@ -1010,99 +953,5 @@ function Home() {
         ) : null}
       </div>
     </AppShell>
-  );
-}
-
-/**
- * The unfinished job — the only urgent thing on this page, and the only block
- * that keeps the accent card.
- *
- * It carries a real progress figure because it HAS one: every `ResearchStep`
- * records its own state, so "3 of 5 steps" is counted rather than interpolated.
- * That is the same rule `ResearchProgress` follows for the bar it refuses to
- * put a percentage on — a figure prop displays is one prop measured.
- *
- * `needs-attention` is not `running`, and the card says which. The old one read
- * "Resume research" for both, so a job that had STOPPED presented as a job
- * still going.
- */
-function OpenJobCard({ job, now }: { job: ResearchJob; now: Date }) {
-  const done = job.steps.filter((s) => s.state === "complete").length;
-  const stalled = job.state === "needs-attention";
-
-  return (
-    <section className="mt-8">
-      <Link
-        to="/research/$researchId"
-        params={{ researchId: job.id }}
-        className={cn(
-          "spring block rounded-xl border p-4 transition-[background-color,border-color]",
-          stalled
-            ? "border-warning/40 bg-warning/8 hover:border-warning/60"
-            : "border-primary/30 bg-accent hover:border-primary/50",
-        )}
-      >
-        <div className="flex items-baseline justify-between gap-3">
-          <span
-            className={cn(
-              "label-eyebrow",
-              stalled ? "text-warning-foreground" : "text-accent-foreground",
-            )}
-          >
-            {stalled ? "Research needs attention" : "Unfinished research"}
-          </span>
-          <span
-            className={cn(
-              "num shrink-0 text-[11px]",
-              stalled ? "text-warning-foreground" : "text-accent-foreground",
-            )}
-          >
-            {relativeTime(job.createdAt, now)}
-          </span>
-        </div>
-
-        <div className="mt-1.5 flex items-center justify-between gap-3">
-          <span className="min-w-0 truncate text-[15px] font-semibold text-foreground">
-            {job.query}
-          </span>
-          <span
-            className={cn(
-              "shrink-0 text-[13px] font-semibold",
-              stalled ? "text-warning-foreground" : "text-primary",
-            )}
-          >
-            {stalled ? "Review →" : "Resume →"}
-          </span>
-        </div>
-
-        <div className="mt-3 flex items-center gap-2">
-          <div className="flex min-w-0 flex-1 gap-1" aria-hidden>
-            {job.steps.map((step) => (
-              <span
-                key={step.id}
-                className={cn(
-                  "spring h-1 flex-1 rounded-full transition-[background-color]",
-                  step.state === "complete"
-                    ? stalled
-                      ? "bg-warning"
-                      : "bg-primary"
-                    : step.state === "failed"
-                      ? "bg-warning/60"
-                      : "bg-primary/20",
-                )}
-              />
-            ))}
-          </div>
-          <span
-            className={cn(
-              "num shrink-0 text-[11px]",
-              stalled ? "text-warning-foreground" : "text-accent-foreground",
-            )}
-          >
-            {done} of {job.steps.length} steps
-          </span>
-        </div>
-      </Link>
-    </section>
   );
 }
