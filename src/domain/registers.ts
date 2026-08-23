@@ -46,5 +46,25 @@ export const REGISTERS: Register[] = [
   },
 ];
 
+/**
+ * Where a person checks ONE mark, by its application serial number.
+ *
+ * Here rather than inline because there were already two spellings of this URL
+ * in the codebase — `caseType=SERIAL_NO` on every source record `markbase.ts`
+ * builds, and `caseSearchType=US_APPLICATION&caseType=DEFAULT` in the design
+ * panel. Both resolve, which is exactly why a third would have gone unnoticed.
+ * The record spelling wins: it is the one already attached to retrieved rows.
+ *
+ * Returns nothing without a serial. TSDR takes a serial and no other handle —
+ * a registration number will not open a record here (§ The universal input) —
+ * so a row prop holds no serial for gets no link rather than a guessed one.
+ */
+export function trademarkRecordUrl(serialNumber: string | undefined): string | undefined {
+  const serial = serialNumber?.replace(/\D/g, "");
+  return serial
+    ? `https://tsdr.uspto.gov/#caseNumber=${serial}&caseType=SERIAL_NO&searchType=statusSearch`
+    : undefined;
+}
+
 export const getRegister = (id: RegisterId): Register | undefined =>
   REGISTERS.find((r) => r.id === id);
