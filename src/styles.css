@@ -365,6 +365,37 @@ input[type="date"]::-webkit-date-and-time-value {
   }
 }
 
+/*
+ * A FOCUS RING IS ONE TREATMENT, AND IT TAKES THE CONTROL'S OWN SHAPE.
+ *
+ * The vendored primitives all draw focus the same way — `ring-1` in `--ring`,
+ * no offset — so anything written by hand and given nothing falls back to the
+ * BROWSER's outline instead: near-black, about 2px, drawn to the UA's rules
+ * rather than to prop's. That is not a missing indicator, which is why it went
+ * unnoticed; it is a SECOND indicator, and the landing page ended up showing
+ * three at once. The account button drew prop's accent ring, the four example
+ * chips and the advanced-search toggle drew Chromium's black outline, and the
+ * search field drew the accent ring again — one screen, one gesture, three
+ * different answers to "where am I".
+ *
+ * § Design settles the colour: `--ring` takes the accent's INK value, because
+ * an indicator needs 3:1 against its surroundings and the silver a control is
+ * made of is 1.2:1 on a white card. This utility settles the rest, so the next
+ * hand-written control inherits the decision instead of re-making it.
+ *
+ * A ring is a BOX-SHADOW, which is what makes it follow the element's own
+ * `border-radius` — and that is the other half of what this fixes. The account
+ * button was `rounded-lg` wrapped around a `rounded-full` avatar, so its ring
+ * drew a rounded SQUARE around a circle, outside the avatar's own pale border:
+ * three concentric edges on one 36px control and no two the same shape. The
+ * ring was never wrong about where focus was. It was wrong about what shape
+ * the thing it was pointing at is, and a ring cannot know that — only the
+ * element carrying the radius can.
+ */
+@utility focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
 @utility label-eyebrow {
   font-size: 0.6875rem;
   line-height: 1rem;

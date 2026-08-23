@@ -240,7 +240,14 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="advanced-search"
-        className="spring-snappy rounded-sm text-xs font-medium link"
+        /*
+          The one control here that needs the OFFSET, and it needs it because
+          it has no padding of its own. A ring is drawn on the element's edge,
+          and this element's edge is the text — so without an offset the rule
+          runs straight through the "A" and the "h". The chips clear their own
+          ring on `px-3 py-1`; an inline link has nothing to clear it with.
+        */
+        className="focus-ring spring-snappy rounded-sm text-xs font-medium link focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {open ? "Hide advanced search" : "Advanced search"}
       </button>
@@ -273,7 +280,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                   onClick={() => setMode(option.value)}
                   aria-pressed={mode === option.value}
                   className={cn(
-                    "spring-snappy rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-95",
+                    "focus-ring spring-snappy rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-95",
                     mode === option.value
                       ? "border-primary/40 bg-accent text-primary"
                       : "border-border bg-card text-muted-foreground hover:text-foreground",
