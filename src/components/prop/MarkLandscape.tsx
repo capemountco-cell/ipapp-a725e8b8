@@ -34,16 +34,32 @@ import {
 import type { StatusBucket } from "@/domain/types";
 import { trademarkRecordUrl } from "@/domain/registers";
 
-/** The buckets in the order a reader weighs them: living rights first. */
+/**
+ * The buckets in the order a reader weighs them: living rights first.
+ *
+ * DEAD IS BLACK, NOT GREY, and undetermined takes the grey. Measured on
+ * "Pixate" the whole landscape is four dead marks, so the divided bar was 100%
+ * `border-strong` — a bar so pale it read as an EMPTY track, on a panel whose
+ * entire finding is that four marks exist. Grey said "nothing here" about the
+ * one bucket that had everything in it.
+ *
+ * The ladder now tracks certainty rather than importance: black is a settled
+ * fact, grey is one prop could not resolve. That keeps the rule the dashed
+ * `StatusPill` border already states — "we could not tell" must not look like
+ * "dead" — and widens the gap between them rather than narrowing it.
+ *
+ * `foreground` inverts to near-white in dark mode, which is the correct
+ * analogue: the strongest swatch the surface has, at either end.
+ */
 const BUCKETS: { key: StatusBucket; label: string; bar: string; dot: string }[] = [
   { key: "active", label: "Registered", bar: "bg-positive", dot: "bg-positive" },
   { key: "pending", label: "Pending", bar: "bg-warning", dot: "bg-warning" },
-  { key: "inactive", label: "Dead", bar: "bg-border-strong", dot: "bg-muted-foreground" },
+  { key: "inactive", label: "Dead", bar: "bg-foreground", dot: "bg-foreground" },
   {
     key: "undetermined",
     label: "Undetermined",
-    bar: "bg-muted-foreground/40",
-    dot: "bg-border-strong",
+    bar: "bg-muted-foreground",
+    dot: "bg-muted-foreground",
   },
 ];
 
@@ -221,7 +237,7 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
                 aria-expanded={deadOpen}
                 className="spring-snappy flex w-full items-center gap-2.5 rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-[border-color] hover:border-border-strong"
               >
-                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
                 <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
                   Dead{" "}
                   <span className="tabular-nums font-normal text-muted-foreground">
@@ -454,8 +470,8 @@ function MarkRow({ mark }: { mark: LandscapeMark }) {
               "flex shrink-0 items-center gap-1.5 text-[11px] font-medium",
               mark.status === "active" && "text-positive-foreground",
               mark.status === "pending" && "text-warning-foreground",
-              (mark.status === "inactive" || mark.status === "undetermined") &&
-                "text-muted-foreground",
+              mark.status === "inactive" && "text-foreground",
+              mark.status === "undetermined" && "text-muted-foreground",
             )}
           >
             <span
@@ -464,8 +480,8 @@ function MarkRow({ mark }: { mark: LandscapeMark }) {
                 "size-1.5 shrink-0 rounded-full",
                 mark.status === "active" && "bg-positive",
                 mark.status === "pending" && "bg-warning",
-                mark.status === "inactive" && "bg-muted-foreground",
-                mark.status === "undetermined" && "bg-border-strong",
+                mark.status === "inactive" && "bg-foreground",
+                mark.status === "undetermined" && "bg-muted-foreground",
               )}
             />
             {bucket?.label}

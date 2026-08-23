@@ -183,10 +183,16 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
         */
         bucket === "active" && "border-positive/55 bg-positive/18 text-positive-foreground",
         bucket === "pending" && "border-warning/60 bg-warning/22 text-warning-foreground",
-        bucket === "inactive" && "border-border bg-muted text-muted-foreground",
-        // Dashed, not grey: "we could not tell" must not look like "dead".
+        /*
+          Dead is BLACK. It has no hue to carry, so the text is the swatch —
+          and a settled terminal state is a definite fact, which is what the
+          strongest value on the surface says. Grey said "nothing here".
+        */
+        bucket === "inactive" && "border-border bg-muted text-foreground",
+        // Dashed AND muted: "we could not tell" must not look like "dead".
+        // Black now means dead, so undetermined takes the weight it left.
         bucket === "undetermined" &&
-          "border-dashed border-border-strong bg-surface text-foreground",
+          "border-dashed border-border-strong bg-surface text-muted-foreground",
         className,
       )}
       title={
@@ -201,8 +207,8 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
           "size-1.5 rounded-full",
           bucket === "active" && "bg-positive",
           bucket === "pending" && "bg-warning",
-          bucket === "inactive" && "bg-muted-foreground",
-          bucket === "undetermined" && "bg-border-strong",
+          bucket === "inactive" && "bg-foreground",
+          bucket === "undetermined" && "bg-muted-foreground",
         )}
       />
       {status === "unknown" ? "status undetermined" : status}
