@@ -1366,6 +1366,17 @@ needs 4.5:1 — so no single value can be both. Measured on the shipped tokens:
 text 6.8:1 (yellow) and 6.1:1 (green) on card white; 6.1:1 and 5.5:1 on their own
 chip fills; every dark-mode pairing above 11:1.
 
+**An OUTSTANDING thing is yellow; a FAILED thing is red; indigo stays a link.**
+The unfinished-research card was the app's indigo — the colour prop uses for a
+primary action everywhere else — so on a panel whose whole point is "you left
+something half-done" it read as decoration rather than as a state, and a reader
+scanning `/saved` took it for a heading. Worse, `needs-attention` was the yellow
+one, which put the LESS urgent of the two in the louder colour. The ladder is
+now the one `ResearchOutcome` already used: warning for a gap or a hold,
+destructive for something that actually failed. A failed step's pip is red in
+either tone, and an unfilled pip is a neutral rather than a lighter shade of the
+card's own hue, which on a 20% wash of that hue was invisible.
+
 Two consequences to keep:
 
 - **Text uses `-foreground`; only fills and swatches use the bare token.** A

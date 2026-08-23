@@ -42,6 +42,34 @@ export function OpenJobCard({
   const done = job.steps.filter((s) => s.state === "complete").length;
 
   /*
+    AN UNFINISHED JOB IS OUTSTANDING, NOT IN PROGRESS — SO IT IS YELLOW.
+
+    This card was the app's indigo, which is the colour prop uses for a LINK and
+    a primary action everywhere else. On a card whose whole point is "you left
+    something half-done", that read as decoration rather than as a state: a
+    reader scanning /saved saw a blue panel and took it for a heading.
+
+    The ladder now matches `ResearchOutcome`, which already had it: warning for
+    a gap or a hold, destructive for something that actually failed. So
+    `needs-attention` escalates off yellow rather than sharing it — the two
+    states were previously yellow and blue, which put the LESS urgent one in the
+    louder colour.
+
+    Only the tone changes; both cards keep the same anatomy.
+  */
+  const tone = stalled
+    ? {
+        card: "border-destructive/40 bg-destructive/10 hover:border-destructive/60",
+        text: "text-destructive",
+        done: "bg-destructive",
+      }
+    : {
+        card: "border-warning/50 bg-warning/20 hover:border-warning/70",
+        text: "text-warning-foreground",
+        done: "bg-warning",
+      };
+
+  /*
     A STORED JOB HAS NO STEPS UNTIL THE RESEARCH ROUTE HYDRATES IT.
     `createResearchJob` writes `steps: []`, and `hydrateJob` runs on
     `/research/$id` alone — so a job created and never opened reached this card
@@ -57,27 +85,15 @@ export function OpenJobCard({
       params={{ researchId: job.id }}
       className={cn(
         "spring block rounded-xl border p-4 transition-[background-color,border-color]",
-        stalled
-          ? "border-warning/40 bg-warning/8 hover:border-warning/60"
-          : "border-primary/30 bg-accent hover:border-primary/50",
+        tone.card,
         className,
       )}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span
-          className={cn(
-            "label-eyebrow",
-            stalled ? "text-warning-foreground" : "text-accent-foreground",
-          )}
-        >
+        <span className={cn("label-eyebrow", tone.text)}>
           {stalled ? "Research needs attention" : "Unfinished research"}
         </span>
-        <span
-          className={cn(
-            "num shrink-0 text-[11px]",
-            stalled ? "text-warning-foreground" : "text-accent-foreground",
-          )}
-        >
+        <span className={cn("num shrink-0 text-[11px]", tone.text)}>
           {relativeTime(job.createdAt, now)}
         </span>
       </div>
@@ -86,12 +102,7 @@ export function OpenJobCard({
         <span className="min-w-0 truncate text-[15px] font-semibold text-foreground">
           {job.query}
         </span>
-        <span
-          className={cn(
-            "shrink-0 text-[13px] font-semibold",
-            stalled ? "text-warning-foreground" : "text-primary",
-          )}
-        >
+        <span className={cn("shrink-0 text-[13px] font-semibold", tone.text)}>
           {stalled ? "Review →" : "Resume →"}
         </span>
       </div>
@@ -105,22 +116,21 @@ export function OpenJobCard({
                 className={cn(
                   "spring h-1 flex-1 rounded-full transition-[background-color]",
                   step.state === "complete"
-                    ? stalled
-                      ? "bg-warning"
-                      : "bg-primary"
-                    : step.state === "failed"
-                      ? "bg-warning/60"
-                      : "bg-primary/20",
+                    ? tone.done
+                    : /*
+                        A failed step is red in EITHER tone — it is a failure
+                        whatever the card around it says. The empty track is a
+                        neutral rather than a lighter shade of the tone, which
+                        on a 20% wash of the same hue was almost invisible.
+                      */
+                      step.state === "failed"
+                      ? "bg-destructive"
+                      : "bg-foreground/15",
                 )}
               />
             ))}
           </div>
-          <span
-            className={cn(
-              "num shrink-0 text-[11px]",
-              stalled ? "text-warning-foreground" : "text-accent-foreground",
-            )}
-          >
+          <span className={cn("num shrink-0 text-[11px]", tone.text)}>
             {done} of {job.steps.length} steps
           </span>
         </div>
