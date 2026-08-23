@@ -1737,6 +1737,26 @@ does not get its own opinion about what a row says.
 - **A job row says what it COVERED, not when it ran.** `jobCoverage` again —
   from a finished job a date is the one fact nobody needs. A job whose steps
   were never hydrated reports nothing rather than "0 ran".
+- **AN UNFINISHED JOB IS A YELLOW MARKER ON A WHITE CARD, not a yellow card.**
+  It was `bg-warning/20` across the whole panel, and six abandoned searches
+  stack up in ordinary use — a column of solid yellow blocks with the entity
+  names lost inside them. A state that shouts at that volume stops being a
+  state and becomes the page. Worse, the wash was TRANSLUCENT, which is what
+  broke the right-hand side: the "Clear" panel a swipe reveals sits behind the
+  card, so at 20% it showed through at rest and every row printed "Clear"
+  between its timestamp and its Resume link. An opaque `bg-card` fixes both —
+  the state moves to a 3px rail and the eyebrow, and nothing behind can bleed.
+- **A swipe needs an ENDING, and this one had none.** The card carried
+  `transition-[background-color,border-color]` and nothing else, so `translateX`
+  was never animated: it tracked the finger correctly and then TELEPORTED back
+  to zero on release. Three more defects sat with it — `touch-action` was on
+  the wrapper rather than on the element receiving the pointer, so the browser
+  could steal the gesture mid-drag; `onPointerUp` read the travel distance out
+  of its closure rather than a ref, so a fast flick decided on a stale value and
+  sprang back when it should have cleared; and past the threshold the card ran
+  on unresisted. `swipeOffset` is the curve, pulled out so it is checkable —
+  the DRAWN distance resists, the REAL one decides, and tying dismissal to the
+  drawn value would let a feel tweak silently move what counts as a swipe.
 - **Unfinished jobs STACK, and clearing is two gestures.** A job is created the
   moment a candidate is picked and only settles when its page is opened, so
   abandoned searches accumulate. `OpenJobList` shows them all with one centred
