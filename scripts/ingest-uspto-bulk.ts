@@ -1,7 +1,25 @@
 /**
- * Fills `prop_design_index` from USPTO's own bulk data.
+ * Fills `prop_marks` and `prop_design_index` from USPTO's own bulk data.
  *
- * WHY THIS REPLACES THE MARKBASE INGEST. The design index is the retrieval half
+ * IT KEEPS EVERY RECORD NOW, NOT ONE IN FIVE. The original run existed to build
+ * a design-code index, so it dropped any mark with no design classification —
+ * correct for that table and exactly wrong for the question the product asks
+ * most often. "How many US marks read this term?" cannot be answered from the
+ * fifth of the register that happens to carry a picture.
+ *
+ * So the spine came first and the index became a projection of it. Three things
+ * fall out, in order of how much they matter:
+ *
+ * 1. An EXACT term count. `matchTerm` is a phrase rule over whole words and has
+ *    always run in TypeScript over whatever a fuzzy third-party page-walk
+ *    handed it — an index whose `total_hits` saturates at exactly 1000. Over
+ *    `prop_marks` the candidate set is the whole register.
+ * 2. The DESCRIPTIVENESS signal. `<supplemental-register-in>` and
+ *    `<section-2f-in>` are USPTO recording that a mark was found merely
+ *    descriptive. A fact prop can count, never a judgement prop makes.
+ * 3. Quota. Owner search, mark search and serial lookup stop being metered.
+ *
+ * WHY THIS REPLACED THE MARKBASE INGEST. The design index is the retrieval half
  * of the logo search, and retrieval is what decides whether an answer is
  * possible at all — a model can only rank marks it was handed. Built through
  * the trademark index it was hopeless arithmetic: ten rows a page, a thousand
@@ -31,6 +49,13 @@
  * 4. **`design-searches` is optional and usually absent.** Roughly one mark in
  *    twenty carries codes in the newest partition. That is a property of the
  *    register, not a failed parse, so the run reports both numbers.
+ * 5. **`<status-code>` IS NOT UNIQUE WITHIN A RECORD.** It appears once in
+ *    `<case-file-header>` and again in every `<classification>`, in two
+ *    unrelated vocabularies. Scanning the whole record for the first match
+ *    reads correctly only because USPTO happens to emit the header first, so
+ *    every header field here is taken from the header BLOCK. Reading a class
+ *    status as a mark status would report a live registration as something
+ *    else, which is the failure § Live sources rule 7 exists to prevent.
  *
  * HOW TO RUN IT.
  *
@@ -46,9 +71,16 @@
  *     DRY_RUN=1             parse and count, write nothing
  *
  * The service role bypasses row level security, which is exactly why ingestion
- * uses it and why nothing else may. `prop_design_index` has a read policy and
- * NO write policy by design: a visitor who could insert here could put anything
- * into what the product presents as the register.
+ * uses it and why nothing else may. `prop_marks` and `prop_design_index` both
+ * have a read policy and NO write policy by design: a visitor who could insert
+ * there could put anything into what the product presents as the register.
+ *
+ * BOTH TABLES ARE WRITTEN DURING THE OVERLAP, and that is deliberate rather
+ * than transitional debt. The logo search is the one flow where retrieval
+ * decides whether an answer exists at all, and pointing it at an empty
+ * `prop_marks` would surface as "nothing resembles your logo" — a confident
+ * finding from a search that never ran. The design index goes away once the
+ * spine is populated and verified, in its own change.
  *
  * RESUMABLE, because a full run is long. Every partition is upserted on
  * `serial_number`, so re-running one costs time and changes nothing else — and
@@ -83,6 +115,30 @@ const dryRun = env("DRY_RUN") === "1";
 
 /* ---------- the record shape ---------- */
 
+/**
+ * One row of the register spine — see `0011_prop_marks.sql` for what each
+ * column is for and why the register flags are the load-bearing part.
+ */
+export interface MarkRow {
+  serial_number: string;
+  word_mark: string | null;
+  owner_name: string | null;
+  status_code: string | null;
+  registration_number: string | null;
+  filing_date: string | null;
+  registration_date: string | null;
+  abandonment_date: string | null;
+  mark_drawing_code: string | null;
+  nice_classes: string[];
+  design_codes: string[];
+  supplemental_register: boolean;
+  supplemental_register_amended: boolean;
+  principal_register_amended: boolean;
+  section_2f: boolean;
+  section_2f_in_part: boolean;
+}
+
+/** The narrower row `prop_design_index` takes, derived from the one above. */
 export interface IndexRow {
   serial_number: string;
   word_mark: string | null;
@@ -95,23 +151,78 @@ export interface IndexRow {
 /* ---------- streaming parse ---------- */
 
 /**
- * Pulls design-classified marks out of one case-file element's raw XML.
+ * The header block, which is where every scalar about the mark itself lives.
+ *
+ * SCOPING TO IT IS NOT TIDINESS. `<status-code>` appears inside
+ * `<case-file-header>` AND inside every `<classification>`, with completely
+ * different vocabularies — 800 means "registered" on the header and 6 means
+ * something else entirely on a class. `<status-date>` collides the same way.
+ * Scanning the whole record for the first match happens to work only because
+ * USPTO emits the header first, which is a property of the file's current
+ * ordering and not of its schema. Reading a class status as a mark status
+ * would misreport whether a right is alive, which is the one thing § Live
+ * sources rule 7 exists to prevent.
+ */
+const header = (xml: string): string =>
+  /<case-file-header>([\s\S]*?)<\/case-file-header>/.exec(xml)?.[1] ?? "";
+
+/**
+ * A USPTO boolean, read by VALUE rather than by presence.
+ *
+ * The file writes these flags as a single character and emits the element even
+ * when the answer is no, so treating presence as truth would mark every record
+ * as sitting on the Supplemental Register. Strict on purpose: anything that is
+ * not an affirmative token is false, because a wrongly-set descriptiveness flag
+ * is a claim about somebody's mark that the register never made.
+ */
+export function flag(block: string, element: string): boolean {
+  const raw = new RegExp(`<${element}>([^<]*)</${element}>`).exec(block)?.[1]?.trim();
+  return raw === "T" || raw === "t" || raw === "1" || raw === "Y" || raw === "true";
+}
+
+/**
+ * `YYYYMMDD` to an ISO date, or null.
+ *
+ * USPTO writes an absent date as `00000000` rather than omitting the element,
+ * and Postgres rejects that outright — so without this the first record with an
+ * unregistered mark fails the whole batch. A zero month or day is the same
+ * thing said differently and is refused for the same reason.
+ */
+export function usptoDate(value: string | undefined): string | null {
+  const digits = (value ?? "").trim();
+  if (!/^\d{8}$/.test(digits)) return null;
+  const [year, month, day] = [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)];
+  if (year === "0000" || month === "00" || day === "00") return null;
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Reads one case-file element's raw XML into a spine row.
  *
  * Deliberately a string scan over ONE record rather than a DOM parse of the
  * file: the file does not fit in memory, and a record does. The caller splits
  * the stream on `</case-file>`, which the format guarantees is unique per
  * record — there is no nesting of case files.
+ *
+ * RETURNS A ROW FOR EVERY RECORD NOW, where it used to return one only for the
+ * ~20% carrying design codes. That filter was correct while the only consumer
+ * was a design-code index and is wrong for a table whose entire purpose is to
+ * be able to say how many marks read a term. `designRow` below reapplies it for
+ * the consumer that still wants it.
  */
-export function parseCaseFile(xml: string): IndexRow | undefined {
-  const codes = [...xml.matchAll(/<code>([^<]+)<\/code>/g)]
-    .map((m) => (m[1] ?? "").trim())
-    .filter((code) => /^\d{6}$/.test(code));
-  // No design classification is the ordinary case and not a failure. The
-  // caller counts these so a run can report the ratio it actually saw.
-  if (codes.length === 0) return undefined;
-
+export function parseCaseFile(xml: string): MarkRow | undefined {
+  // The index is keyed on it. A row without one cannot be upserted and cannot
+  // be linked back to the register.
   const serial = /<serial-number>(\d+)<\/serial-number>/.exec(xml)?.[1];
   if (!serial) return undefined;
+
+  const head = header(xml);
+
+  const codes = [...xml.matchAll(/<code>([^<]+)<\/code>/g)]
+    .map((m) => (m[1] ?? "").trim())
+    // A code is always six digits. Anything else is a parse landing in the
+    // wrong element, and an invented code is worse than a missing one.
+    .filter((code) => /^\d{6}$/.test(code));
 
   const classes = [...xml.matchAll(/<international-code>(\d{3})<\/international-code>/g)].map(
     (m) => m[1] ?? "",
@@ -119,13 +230,46 @@ export function parseCaseFile(xml: string): IndexRow | undefined {
 
   return {
     serial_number: serial,
-    word_mark: text(/<mark-identification>([^<]*)<\/mark-identification>/.exec(xml)?.[1]),
+    word_mark: text(/<mark-identification>([^<]*)<\/mark-identification>/.exec(head)?.[1]),
     // The FIRST recorded owner. The chain of title is a different question and
     // this table answers "what does this mark look like", not "who owns it".
     owner_name: text(/<party-name>([^<]*)<\/party-name>/.exec(xml)?.[1]),
-    status: text(/<status-code>(\d+)<\/status-code>/.exec(xml)?.[1]),
+    status_code: text(/<status-code>(\d+)<\/status-code>/.exec(head)?.[1]),
+    // Outside the header: USPTO puts the registration number on the case file
+    // itself, beside the serial.
+    registration_number: text(/<registration-number>(\d+)<\/registration-number>/.exec(xml)?.[1]),
+    filing_date: usptoDate(/<filing-date>(\d+)<\/filing-date>/.exec(head)?.[1]),
+    registration_date: usptoDate(/<registration-date>(\d+)<\/registration-date>/.exec(head)?.[1]),
+    abandonment_date: usptoDate(/<abandonment-date>(\d+)<\/abandonment-date>/.exec(head)?.[1]),
+    mark_drawing_code: text(/<mark-drawing-code>([^<]*)<\/mark-drawing-code>/.exec(head)?.[1]),
     nice_classes: [...new Set(classes)].sort(),
-    codes: [...new Set(codes)].sort(),
+    design_codes: [...new Set(codes)].sort(),
+    supplemental_register: flag(head, "supplemental-register-in"),
+    supplemental_register_amended: flag(head, "supplemental-register-amended-in"),
+    principal_register_amended: flag(head, "principal-register-amended-in"),
+    section_2f: flag(head, "section-2f-in"),
+    section_2f_in_part: flag(head, "section-2f-in-part-in"),
+  };
+}
+
+/**
+ * The design-index row, or nothing when the mark carries no design codes.
+ *
+ * Kept so `prop_design_index` goes on being filled while `prop_marks` is
+ * populated and verified — the logo search is the one flow where retrieval
+ * quality decides whether an answer is possible at all, and pointing it at an
+ * empty table would fail as "nothing resembles your logo", which is the worst
+ * sentence this product could produce. It goes away at cutover.
+ */
+export function designRow(row: MarkRow): IndexRow | undefined {
+  if (row.design_codes.length === 0) return undefined;
+  return {
+    serial_number: row.serial_number,
+    word_mark: row.word_mark,
+    owner_name: row.owner_name,
+    status: row.status_code,
+    nice_classes: row.nice_classes,
+    codes: row.design_codes,
   };
 }
 
@@ -204,6 +348,18 @@ async function partitions(): Promise<BulkFile[]> {
     .sort((a, b) => a.fileName.localeCompare(b.fileName));
 }
 
+/**
+ * The annual edition a partition belongs to, from its own file name.
+ *
+ * Stamped onto every row so a stored mark says which snapshot it came from.
+ * `prop_marks` holds the union of every run that ever touched it, exactly as
+ * the design index does, so without this a table refreshed in parts would
+ * report one date for records read months apart.
+ */
+export function editionOf(fileName: string): string {
+  return /-(\d{8})-\d+\.zip$/.exec(fileName)?.[1] ?? "unknown";
+}
+
 /** Which partitions this run should touch. */
 export function selectPartitions<T extends { fileName: string }>(
   all: readonly T[],
@@ -228,34 +384,62 @@ export function selectPartitions<T extends { fileName: string }>(
 
 /* ---------- writing ---------- */
 
-async function upsert(rows: IndexRow[]): Promise<void> {
+async function upsert(table: string, rows: readonly unknown[]): Promise<void> {
   if (dryRun || rows.length === 0) return;
 
-  const response = await fetch(
-    `${supabaseUrl}/rest/v1/prop_design_index?on_conflict=serial_number`,
-    {
-      method: "POST",
-      headers: {
-        apikey: serviceRole,
-        Authorization: `Bearer ${serviceRole}`,
-        "content-type": "application/json",
-        // `merge-duplicates` makes this an upsert; `return=minimal` stops
-        // Postgres shipping every inserted row back, which on a 2,000-row batch
-        // is the difference between a fast run and a slow one.
-        Prefer: "resolution=merge-duplicates,return=minimal",
-      },
-      body: JSON.stringify(rows),
-      signal: AbortSignal.timeout(120_000),
+  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?on_conflict=serial_number`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRole,
+      Authorization: `Bearer ${serviceRole}`,
+      "content-type": "application/json",
+      // `merge-duplicates` makes this an upsert; `return=minimal` stops
+      // Postgres shipping every inserted row back, which on a 2,000-row batch
+      // is the difference between a fast run and a slow one.
+      Prefer: "resolution=merge-duplicates,return=minimal",
     },
-  );
+    body: JSON.stringify(rows),
+    signal: AbortSignal.timeout(120_000),
+  });
 
   if (!response.ok) {
     // Body, not just status: a constraint violation names the column, and that
     // is the whole diagnosis. No credential appears in a PostgREST error.
     throw new Error(
-      `upsert HTTP ${String(response.status)}: ${(await response.text()).slice(0, 300)}`,
+      `${table} upsert HTTP ${String(response.status)}: ${(await response.text()).slice(0, 300)}`,
     );
   }
+}
+
+/**
+ * Both tables, from one parse.
+ *
+ * `prop_marks` takes every record; `prop_design_index` takes the fifth of them
+ * that carry design codes, so the logo search keeps its index for as long as
+ * the overlap lasts. Two requests per batch rather than one is the price of not
+ * having a window where that search retrieves from neither table.
+ *
+ * The spine goes FIRST. If the second write fails the batch throws and the
+ * partition is reported as failed, and it is better for the design index to be
+ * the one missing rows: it is re-derivable from the spine, and the spine is not
+ * re-derivable from it.
+ */
+async function writeBatch(marks: MarkRow[], edition: string): Promise<void> {
+  if (marks.length === 0) return;
+
+  await upsert(
+    "prop_marks",
+    // Stamped per batch rather than defaulted in the database, so a row says
+    // which snapshot it came from and not merely when a row happened to land.
+    marks.map((row) => ({
+      ...row,
+      source_edition: edition,
+      retrieved_at: new Date().toISOString(),
+    })),
+  );
+
+  const design = marks.map(designRow).filter((row): row is IndexRow => row !== undefined);
+  await upsert("prop_design_index", design);
 }
 
 /**
@@ -335,6 +519,7 @@ async function main(): Promise<number> {
 
   let seenAll = 0;
   let keptAll = 0;
+  let classifiedAll = 0;
 
   for (const [position, file] of chosen.entries()) {
     const local = `${WORK}/${file.fileName}`;
@@ -347,26 +532,42 @@ async function main(): Promise<number> {
 
       let seen = 0;
       let kept = 0;
-      let batch: IndexRow[] = [];
+      let classified = 0;
+      let batch: MarkRow[] = [];
+      const edition = editionOf(file.fileName);
 
       for await (const xml of records(local)) {
         seen += 1;
         const row = parseCaseFile(xml);
+        // Only a record with no serial number gets here now. It cannot be
+        // keyed, so it cannot be stored, and it is counted by omission.
         if (!row) continue;
 
         batch.push(row);
         kept += 1;
+        if (row.design_codes.length > 0) classified += 1;
         if (batch.length >= BATCH) {
-          await upsert(batch);
+          await writeBatch(batch, edition);
           batch = [];
         }
       }
-      await upsert(batch);
+      await writeBatch(batch, edition);
 
       seenAll += seen;
       keptAll += kept;
-      const share = seen > 0 ? ((kept / seen) * 100).toFixed(1) : "0.0";
-      console.log(`${label}  ${String(seen)} marks, ${String(kept)} design-classified (${share}%)`);
+      classifiedAll += classified;
+      /*
+       * Three numbers, because they answer three different questions and a
+       * single one hides two of them: how many records the partition held, how
+       * many were storable, and what share carried design codes. That last is a
+       * property of the REGISTER — about one mark in five — so a run reports it
+       * rather than treating the other four fifths as a parse failure.
+       */
+      const share = kept > 0 ? ((classified / kept) * 100).toFixed(1) : "0.0";
+      console.log(
+        `${label}  ${String(seen)} records, ${String(kept)} stored, ` +
+          `${String(classified)} design-classified (${share}%)`,
+      );
     } catch (error) {
       // Named and skipped, never silent. A partition that did not load is a
       // hole in the index, and a hole reported as coverage is the one thing
@@ -381,8 +582,11 @@ async function main(): Promise<number> {
 
   await refreshCoverage();
 
-  const share = seenAll > 0 ? ((keptAll / seenAll) * 100).toFixed(1) : "0.0";
-  console.log(`\n${String(seenAll)} marks read, ${String(keptAll)} design-classified (${share}%)`);
+  const share = keptAll > 0 ? ((classifiedAll / keptAll) * 100).toFixed(1) : "0.0";
+  console.log(
+    `\n${String(seenAll)} records read, ${String(keptAll)} stored, ` +
+      `${String(classifiedAll)} design-classified (${share}%)`,
+  );
   return 0;
 }
 
