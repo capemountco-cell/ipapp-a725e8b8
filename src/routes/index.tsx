@@ -27,6 +27,7 @@ import {
   useMarkSuggestions,
   useSourceStatus,
 } from "@/hooks/use-ip-data";
+import { usePullToSearch } from "@/hooks/use-pull-to-search";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
 import { DROP_ACCEPT, readDroppedFiles, type FileIntent } from "@/services/file-intent";
@@ -166,6 +167,7 @@ function Home() {
   const [suggestOpen, setSuggestOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const comboRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   /*
     Pointing at anything outside the box closes the list — the intention the
@@ -314,6 +316,18 @@ function Home() {
   }
 
   const searching = submitted !== undefined || dropped !== undefined;
+
+  /*
+    Pull down at the top to reach the box. `autoFocus` below covers the desktop
+    and does nothing on iOS, which will not raise a keyboard without a gesture —
+    so on the device where the reach is actually awkward, this is the only thing
+    that works. A shortcut, never the affordance: the box is still right there.
+
+    Switched off once a search is running: the box has moved to the top of a
+    page of results by then, and a keyboard arriving over them is an
+    interruption rather than a shortcut.
+  */
+  const pull = usePullToSearch(searchRef, !searching);
   const showResults = entityQuery !== "" && !isFetching && candidates !== undefined;
   const { lead, rest } = partitionCandidates(candidates ?? []);
   const showSuggestions = suggestEnabled && query.trim().length >= 2 && suggestions.length > 0;
@@ -365,12 +379,37 @@ function Home() {
           up, where a landing that fills the window is the point.
         */}
         <div
-          className={
+          className={cn(
+            // `relative` so the pull hint below anchors here rather than
+            // escaping to the viewport.
+            "relative",
             searching
               ? "flex flex-col gap-4 border-b border-border pb-5"
-              : "flex min-h-[44vh] flex-col items-center justify-center gap-5 text-center sm:min-h-[56vh] sm:gap-6"
-          }
+              : "flex min-h-[44vh] flex-col items-center justify-center gap-5 text-center sm:min-h-[56vh] sm:gap-6",
+          )}
         >
+          {/*
+            THE HINT ONLY EXISTS WHILE THE GESTURE IS HAPPENING, so it costs
+            nothing at rest and still makes an invisible shortcut discoverable —
+            which is the difference between a gesture people use and one only
+            its author knows about. `aria-hidden` because the real control is the
+            labelled input below it; a screen reader announcing a touch-only
+            affordance would be describing something its user cannot perform.
+
+            Opacity tracks the finger rather than transitioning, so this is
+            direct manipulation and not an animation — nothing for reduced
+            motion to suppress.
+          */}
+          {pull.progress > 0 ? (
+            <p
+              aria-hidden
+              className="num absolute inset-x-0 top-0 text-center text-[11px] text-muted-foreground"
+              style={{ opacity: Math.min(1, pull.progress * 1.6) }}
+            >
+              {pull.progress >= 1 ? "Release to search" : "Pull to search"}
+            </p>
+          ) : null}
+
           {searching ? null : (
             <div>
               <Wordmark className="text-5xl sm:text-6xl" />
@@ -402,6 +441,7 @@ function Home() {
                   larger text sizes so any residual cut ends in an ellipsis.
                 */}
                 <Input
+                  ref={searchRef}
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
