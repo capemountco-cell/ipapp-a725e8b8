@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ImageUp, Search as SearchIcon } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AdvancedSearch, SearchOutcome } from "@/components/prop/AdvancedSearch";
 import { AppShell } from "@/components/prop/AppShell";
 import { ArticlePick } from "@/components/prop/ArticlePick";
 import {
-  OpenJobCard,
+  OpenJobList,
   RecentResearchList,
   SavedProfileList,
 } from "@/components/prop/research-lists";
@@ -40,7 +40,7 @@ import {
   suggestable,
   type SearchIntent,
 } from "@/services/search-intent";
-import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
+import { listJobs, listRecent, listSaved, pushRecent, removeJobs } from "@/services/store";
 
 export const Route = createFileRoute("/")({
   /*
@@ -165,6 +165,28 @@ function Home() {
   const [showAllCandidates, setShowAllCandidates] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const comboRef = useRef<HTMLDivElement>(null);
+
+  /*
+    Pointing at anything outside the box closes the list — the intention the
+    blur handler was standing in for, without catching the keyboard's dismiss
+    key on the way past.
+
+    `pointerdown` rather than `click`: on a touch screen a click arrives after
+    the scroll/tap sequence resolves, so a list that closed on `click` stayed up
+    through a whole flick of the page underneath it.
+  */
+  useEffect(() => {
+    if (!suggestOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const node = comboRef.current;
+      if (node && event.target instanceof Node && !node.contains(event.target)) {
+        setSuggestOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [suggestOpen]);
 
   /*
    * What prop makes of the text as it is typed.
@@ -223,7 +245,7 @@ function Home() {
   const recent = useStoreSnapshot(listRecent, []);
   const saved = useStoreSnapshot(listSaved, []);
   const jobs = useStoreSnapshot(listJobs, []);
-  const openJob = jobs.find((j) => j.state !== "done");
+  const openJobs = jobs.filter((j) => j.state !== "done");
 
   /*
     One instant for the whole render, so two rows on the same screen cannot
@@ -363,7 +385,7 @@ function Home() {
             }}
             role="search"
           >
-            <div className="relative">
+            <div className="relative" ref={comboRef}>
               <label>
                 <span className="sr-only">
                   Search a company, person, trademark, patent, product, web address or serial number
@@ -383,11 +405,23 @@ function Home() {
                     setSuggestOpen(true);
                   }}
                   onFocus={() => setSuggestOpen(true)}
-                  // A blur that lands on a suggestion must not close the list
-                  // before the click registers. `onMouseDown` on the option
-                  // fires first, so a short deferral is enough and does not
-                  // need a click-outside listener.
-                  onBlur={() => window.setTimeout(() => setSuggestOpen(false), 120)}
+                  /*
+                    NO `onBlur` HANDLER, AND THAT IS THE FIX.
+
+                    It used to close the list 120ms after the input lost focus,
+                    which meant the iOS keyboard's own dismiss key closed it —
+                    and dismissing the keyboard is exactly what someone does to
+                    SEE a list the keyboard is covering. The gesture for reading
+                    the suggestions destroyed them.
+
+                    Closing is now tied to an intention: picking a suggestion,
+                    pressing Escape, or pointing at something else on the page.
+                    A blur is not one of those; it happens for reasons that have
+                    nothing to do with wanting the list gone.
+                  */
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setSuggestOpen(false);
+                  }}
                   // Pasting a screenshot is the same request as dropping one.
                   onPaste={(e) => {
                     if (e.clipboardData.files.length > 0) {
@@ -466,7 +500,13 @@ function Home() {
                         type="button"
                         role="option"
                         aria-selected={false}
-                        onMouseDown={() => runSearch(suggestion.owner)}
+                        /*
+                          `onClick`, not `onMouseDown`. Mouse-down was chosen to
+                          beat the blur handler that used to close this list;
+                          with that gone, click is the right event — it is the
+                          one a touch screen and a keyboard both produce.
+                        */
+                        onClick={() => runSearch(suggestion.owner)}
                         className="spring-snappy block w-full px-4 py-2 text-left transition-colors hover:bg-accent/50"
                       >
                         <span className="flex items-baseline justify-between gap-3">
@@ -863,11 +903,13 @@ function Home() {
           </section>
         ) : null}
 
-        {openJob ? (
-          <section className="mt-8">
-            <OpenJobCard job={openJob} now={now} />
-          </section>
-        ) : null}
+        <OpenJobList
+          className="mt-8"
+          jobs={openJobs}
+          now={now}
+          onDismiss={(id) => removeJobs([id])}
+          onClearAll={() => removeJobs(openJobs.map((j) => j.id))}
+        />
 
         {/*
           On a first visit both lists are empty, and two headings explaining

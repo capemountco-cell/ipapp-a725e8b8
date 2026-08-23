@@ -70,6 +70,22 @@ export function putJob(job: ResearchJob) {
   return job;
 }
 
+/**
+ * Forgets one research job, or several.
+ *
+ * A job is a POINTER, not data: the profile behind it is re-retrieved from the
+ * registers whenever it is opened, so clearing one discards a resume link and
+ * nothing else. That is why this needs no confirmation step — there is nothing
+ * here to lose that a search will not rebuild.
+ */
+export function removeJobs(ids: readonly string[]) {
+  const drop = new Set(ids);
+  write(
+    KEYS.jobs,
+    listJobs().filter((job) => !drop.has(job.id)),
+  );
+}
+
 /* ---------- saved profiles ---------- */
 
 export const listSaved = () => read<SavedProfile[]>(KEYS.saved, []);

@@ -4,7 +4,7 @@ import { AppShell } from "@/components/prop/AppShell";
 import { EmptyState, SectionHeading } from "@/components/prop/primitives";
 import {
   JobHistoryList,
-  OpenJobCard,
+  OpenJobList,
   RecentResearchList,
   SavedProfileList,
 } from "@/components/prop/research-lists";
@@ -13,7 +13,7 @@ import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-
 import { useSavedProfiles } from "@/hooks/use-saved-profiles";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
-import { listJobs, listRecent } from "@/services/store";
+import { listJobs, listRecent, removeJobs } from "@/services/store";
 
 export const Route = createFileRoute("/saved")({
   head: () => ({
@@ -53,8 +53,8 @@ function SavedPage() {
     undifferentiated list, so the only job a reader could act on sat wherever
     its date happened to put it.
   */
-  const openJob = jobs.find((j) => j.state !== "done");
-  const finished = jobs.filter((j) => j !== openJob);
+  const openJobs = jobs.filter((j) => j.state !== "done");
+  const finished = jobs.filter((j) => j.state === "done");
 
   async function handleRefresh(entityId: string, displayName: string) {
     await refresh(entityId);
@@ -91,7 +91,13 @@ function SavedPage() {
         The unfinished job leads, because it is the only row on this page asking
         for anything. Same card as the landing, from the same component.
       */}
-      {openJob ? <OpenJobCard job={openJob} now={now} className="mt-6" /> : null}
+      <OpenJobList
+        className="mt-6"
+        jobs={openJobs}
+        now={now}
+        onDismiss={(id) => removeJobs([id])}
+        onClearAll={() => removeJobs(openJobs.map((j) => j.id))}
+      />
 
       <section className="mt-6">
         <SectionHeading title="Saved profiles" />

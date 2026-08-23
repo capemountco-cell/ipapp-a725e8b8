@@ -16,6 +16,8 @@
  * it may not have its own opinion about what a row says.
  */
 import { Link } from "@tanstack/react-router";
+import { X } from "lucide-react";
+import { useRef, useState } from "react";
 import type { RecentSearch, ResearchJob, SavedProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
@@ -33,11 +35,15 @@ export function OpenJobCard({
   job,
   now,
   className,
+  onDismiss,
 }: {
   job: ResearchJob;
   now: Date;
   className?: string;
+  /** Given, the card can be swiped away and carries a dismiss button. */
+  onDismiss?: ((id: string) => void) | undefined;
 }) {
+  const swipe = useSwipeToDismiss(onDismiss ? () => onDismiss(job.id) : undefined);
   const stalled = job.state === "needs-attention";
   const done = job.steps.filter((s) => s.state === "complete").length;
 
@@ -80,62 +86,247 @@ export function OpenJobCard({
   const measured = job.steps.length > 0;
 
   return (
-    <Link
-      to="/research/$researchId"
-      params={{ researchId: job.id }}
-      className={cn(
-        "spring block rounded-xl border p-4 transition-[background-color,border-color]",
-        tone.card,
-        className,
-      )}
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <span className={cn("label-eyebrow", tone.text)}>
-          {stalled ? "Research needs attention" : "Unfinished research"}
-        </span>
-        <span className={cn("num shrink-0 text-[11px]", tone.text)}>
-          {relativeTime(job.createdAt, now)}
-        </span>
-      </div>
-
-      <div className="mt-1.5 flex items-center justify-between gap-3">
-        <span className="min-w-0 truncate text-[15px] font-semibold text-foreground">
-          {job.query}
-        </span>
-        <span className={cn("shrink-0 text-[13px] font-semibold", tone.text)}>
-          {stalled ? "Review →" : "Resume →"}
-        </span>
-      </div>
-
-      {measured ? (
-        <div className="mt-3 flex items-center gap-2">
-          <div className="flex min-w-0 flex-1 gap-1" aria-hidden>
-            {job.steps.map((step) => (
-              <span
-                key={step.id}
-                className={cn(
-                  "spring h-1 flex-1 rounded-full transition-[background-color]",
-                  step.state === "complete"
-                    ? tone.done
-                    : /*
-                        A failed step is red in EITHER tone — it is a failure
-                        whatever the card around it says. The empty track is a
-                        neutral rather than a lighter shade of the tone, which
-                        on a 20% wash of the same hue was almost invisible.
-                      */
-                      step.state === "failed"
-                      ? "bg-destructive"
-                      : "bg-foreground/15",
-                )}
-              />
-            ))}
-          </div>
-          <span className={cn("num shrink-0 text-[11px]", tone.text)}>
-            {done} of {job.steps.length} steps
-          </span>
+    <div className={cn("relative", className)} {...swipe.container}>
+      {/*
+        Revealed as the card slides. Without something underneath, a swipe reads
+        as the card coming loose rather than as an action with a consequence.
+      */}
+      {onDismiss ? (
+        <div
+          aria-hidden
+          className="absolute inset-0 flex items-center justify-end rounded-xl bg-muted pr-5 text-xs font-medium text-muted-foreground"
+        >
+          Clear
         </div>
       ) : null}
-    </Link>
+
+      {/*
+        THE CARD IS A DIV AND "RESUME" IS THE ANCHOR, stretched over it.
+
+        The whole card used to be the `<Link>`, which left nowhere valid to put
+        a dismiss button: nesting a button inside an anchor is invalid, so it
+        had to be positioned over the card from outside — and then it did not
+        travel with the swipe, so a half-open card had its ✕ sitting on the
+        "Clear" panel behind it. In flow it also stops colliding with the
+        timestamp it was overlapping.
+
+        Same stretched-link pattern the landscape rows use: one link per card in
+        the accessibility tree, and the ✕ on `z-10` beside it.
+      */}
+      <div
+        {...swipe.target}
+        className={cn(
+          "spring relative block rounded-xl border p-4 transition-[background-color,border-color]",
+          tone.card,
+        )}
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <span className={cn("label-eyebrow min-w-0 truncate", tone.text)}>
+            {stalled ? "Research needs attention" : "Unfinished research"}
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className={cn("num text-[11px]", tone.text)}>
+              {relativeTime(job.createdAt, now)}
+            </span>
+            {/*
+              A SWIPE ALONE IS NOT AN AFFORDANCE. It is invisible, unavailable to
+              a keyboard and to a screen reader, and absent from a desktop
+              pointer entirely. The button is the real control; the swipe is the
+              shortcut for people who already expect one.
+            */}
+            {onDismiss ? (
+              <button
+                type="button"
+                aria-label={`Clear ${job.query}`}
+                onClick={() => onDismiss(job.id)}
+                className={cn(
+                  "spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full transition-[background-color] hover:bg-foreground/10",
+                  tone.text,
+                )}
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : null}
+          </span>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-3">
+          <span className="min-w-0 truncate text-[15px] font-semibold text-foreground">
+            {job.query}
+          </span>
+          <Link
+            to="/research/$researchId"
+            params={{ researchId: job.id }}
+            className={cn(
+              "shrink-0 text-[13px] font-semibold after:absolute after:inset-0",
+              tone.text,
+            )}
+          >
+            {stalled ? "Review →" : "Resume →"}
+          </Link>
+        </div>
+
+        {measured ? (
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 gap-1" aria-hidden>
+              {job.steps.map((step) => (
+                <span
+                  key={step.id}
+                  className={cn(
+                    "spring h-1 flex-1 rounded-full transition-[background-color]",
+                    step.state === "complete"
+                      ? tone.done
+                      : /*
+                          A failed step is red in EITHER tone — it is a failure
+                          whatever the card around it says. The empty track is a
+                          neutral rather than a lighter shade of the tone, which
+                          on a 20% wash of the same hue was almost invisible.
+                        */
+                        step.state === "failed"
+                        ? "bg-destructive"
+                        : "bg-foreground/15",
+                  )}
+                />
+              ))}
+            </div>
+            <span className={cn("num shrink-0 text-[11px]", tone.text)}>
+              {done} of {job.steps.length} steps
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Swipe LEFT to clear, on a pointer that can do it.
+ *
+ * Pointer events rather than touch events, so a trackpad drag behaves the same
+ * as a thumb. `setPointerCapture` is what keeps the gesture alive when the
+ * finger leaves the card, which is exactly what a fast swipe does.
+ *
+ * VERTICAL WINS UNTIL PROVEN OTHERWISE. The first few pixels decide: a gesture
+ * that is more vertical than horizontal is a page scroll and this releases it,
+ * because a card that hijacks a scroll makes a list feel broken in a way that
+ * is hard to attribute.
+ *
+ * A drag that does not pass the threshold springs back rather than staying
+ * ajar, and a drag never becomes a navigation — `onClick` is suppressed after
+ * any real movement, so a swipe cannot open the job it was clearing.
+ */
+const SWIPE_THRESHOLD = 72;
+
+function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
+  const [dx, setDx] = useState(0);
+  const start = useRef<{ x: number; y: number; live: boolean } | null>(null);
+  const moved = useRef(false);
+
+  if (!onDismiss) return { container: {}, target: {} } as const;
+
+  return {
+    container: { className: "relative touch-pan-y" },
+    target: {
+      style: dx ? { transform: `translateX(${String(dx)}px)` } : undefined,
+      onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        start.current = { x: event.clientX, y: event.clientY, live: false };
+        moved.current = false;
+      },
+      onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
+        const from = start.current;
+        if (!from) return;
+        const deltaX = event.clientX - from.x;
+        const deltaY = event.clientY - from.y;
+
+        if (!from.live) {
+          if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return;
+          // Decided once, on the first meaningful movement, and never revisited
+          // — a gesture that flips mid-drag is worse than one that commits.
+          if (Math.abs(deltaY) > Math.abs(deltaX)) {
+            start.current = null;
+            return;
+          }
+          from.live = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+
+        moved.current = true;
+        // Left only. Dragging right does nothing, so the card cannot be pulled
+        // off the side of the screen that has no action behind it.
+        setDx(Math.min(0, deltaX));
+      },
+      onPointerUp: () => {
+        const past = dx <= -SWIPE_THRESHOLD;
+        start.current = null;
+        setDx(0);
+        if (past) onDismiss();
+      },
+      onPointerCancel: () => {
+        start.current = null;
+        setDx(0);
+      },
+      onClick: (event: React.MouseEvent) => {
+        // A swipe that ended on the card must not also open it.
+        if (moved.current) {
+          event.preventDefault();
+          moved.current = false;
+        }
+      },
+    },
+  } as const;
+}
+
+/**
+ * Every unfinished job, with one control that clears the lot.
+ *
+ * ONE CARD BECAME A STACK because they accumulate: a job is created the moment
+ * a candidate is picked and only settles when its page is opened, so a few
+ * abandoned searches leave a column of banners nobody wants to dismiss one at a
+ * time. The clear-all sits ABOVE them, centred, and states the count — it is the
+ * control a reader is looking for when the stack is what they noticed.
+ *
+ * It appears only when there is more than one. With a single card the per-card
+ * dismiss is already the shortest path, and a second control for the same act
+ * is noise.
+ */
+export function OpenJobList({
+  jobs,
+  now,
+  onDismiss,
+  onClearAll,
+  className,
+}: {
+  jobs: readonly ResearchJob[];
+  now: Date;
+  onDismiss: (id: string) => void;
+  onClearAll: () => void;
+  className?: string;
+}) {
+  if (jobs.length === 0) return null;
+
+  return (
+    <section className={cn("space-y-2", className)}>
+      {jobs.length > 1 ? (
+        <div className="flex items-center justify-center gap-2 pb-0.5">
+          <span className="num text-xs text-muted-foreground">{jobs.length} unfinished</span>
+          <span aria-hidden className="text-xs text-border-strong">
+            ·
+          </span>
+          <button
+            type="button"
+            onClick={onClearAll}
+            className="spring-snappy rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            Clear all
+          </button>
+        </div>
+      ) : null}
+
+      {jobs.map((job) => (
+        <OpenJobCard key={job.id} job={job} now={now} onDismiss={onDismiss} />
+      ))}
+    </section>
   );
 }
 
