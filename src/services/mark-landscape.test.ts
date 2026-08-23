@@ -95,6 +95,91 @@ describe("matchTerm", () => {
     expect(matchTerm("", "Pixate")).toBeUndefined();
     expect(matchTerm("PIXATE", "")).toBeUndefined();
   });
+
+  it("allows the term's LAST word to be cut short, and only the last", () => {
+    // PIXA is PIXATE truncated; the register really does hold spellings like it.
+    expect(matchTerm("PIXA", "Pixate")).toBe("prefix");
+    expect(matchTerm("MEDIA TEMPL", "Media Temple")).toBe("prefix");
+    // MEDIA alone is not MEDIA TEMPLE — it drops a whole word of the phrase.
+    expect(matchTerm("MEDIA", "Media Temple")).toBeUndefined();
+    expect(matchTerm("PIX", "Pixate")).toBe("prefix");
+    expect(matchTerm("PI", "Pixate")).toBeUndefined();
+  });
+});
+
+/*
+ * A MULTI-WORD TERM IS A PHRASE, AND THE OLD RULE READ IT WORD BY WORD.
+ *
+ * "the term begins with one of the mark's words" was the truncation allowance,
+ * and correct while a term was one word. For "Hey you never know" it made `hey`
+ * a prefix of the term, so every mark containing HEY counted — the screen read
+ * "120 US marks read this name. 57 are live."
+ *
+ * Every string below is a `word_mark` from the live index for that query, in
+ * the order Markbase returned it. The two that count were at the top of page
+ * one the whole time.
+ */
+describe("matchTerm on a multi-word term", () => {
+  const TERM = "Hey you never know";
+
+  it("counts the marks that actually read the phrase", () => {
+    // Both are NEW YORK STATE LOTTERY marks, and both were being buried.
+    expect(matchTerm("HEY, YOU NEVER KNOW", TERM)).toBe("exact");
+    expect(matchTerm("HEY YOU NEVER KNOW", TERM)).toBe("exact");
+    expect(matchTerm("HEY, YOU NEVER KNOW!", TERM)).toBe("exact");
+    // Inside a longer mark, and growing past the end of the phrase.
+    expect(matchTerm("HEY YOU NEVER KNOW ABOUT LOVE", TERM)).toBe("contains");
+    expect(matchTerm("HEY YOU NEVER KNOWING", TERM)).toBe("prefix");
+  });
+
+  it("REFUSES a mark that merely shares the opening word", () => {
+    for (const text of [
+      "HEY CAVIAR",
+      "HEY SNAXY",
+      "HEY BUDDY",
+      "HEY CHAMP",
+      "HEY HEY ELOTE",
+      "HEY! YOU LIKE BARBECUE SAUCE?",
+      "HEY",
+      "HEY ALL YOU COOL CATS AND KITTENS",
+      "HEY GIRL YOU CAN",
+      "HEY DOC YOU ROCK!",
+      "HEY BABY YOU'RE HOT",
+    ]) {
+      expect(matchTerm(text, TERM), text).toBeUndefined();
+    }
+  });
+
+  it("REFUSES a mark that shares more than one opening word but not the phrase", () => {
+    /*
+      The line the `MIN`-on-the-last-word bound draws. HEY YOU is a real mark
+      and a real near-miss, but it is not HEY YOU NEVER KNOW — counting it
+      would make the allowance mean "shares an opening" rather than "the final
+      word is cut short".
+    */
+    for (const text of [
+      "HEY YOU",
+      "HEY YOU!",
+      "HEY YOU DOWNER",
+      "HEY YOU, LOVE",
+      "HEY YOU GIFT BOX",
+      "HEY YOU, YOU'VE GOT IT ALL",
+      "HEY YOU IT'S ME",
+      "OH HEY YOU",
+    ]) {
+      expect(matchTerm(text, TERM), text).toBeUndefined();
+    }
+  });
+
+  it("ignores the register's punctuation and spacing, not its words", () => {
+    // A domain cannot hold an apostrophe, so `buc-ees.com` derives "buc ees"
+    // and the register writes BUC-EE'S. They spell the same thing.
+    expect(matchTerm("BUC-EE'S", "buc ees")).toBe("exact");
+    expect(matchTerm("BUC-EE'S TRAVEL CENTER", "buc ees")).toBe("contains");
+    // Not a substring search: word boundaries still decide where a run starts.
+    expect(matchTerm("MEDIA TEMPLATE", "Media Temple")).toBeUndefined();
+    expect(matchTerm("SHEY YOU NEVER KNOW", TERM)).toBeUndefined();
+  });
 });
 
 describe("buildLandscape", () => {

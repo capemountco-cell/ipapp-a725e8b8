@@ -107,12 +107,40 @@ const fold = (value: string): string =>
     .trim();
 
 /**
+ * The shortest run of a term still treated as the term, truncated.
+ *
+ * PIXA is PIXATE cut short and the register really does hold spellings like
+ * that, so the allowance is worth having. It applies to the LAST word only:
+ * everything before it must be there in full.
+ */
+const MIN = 3;
+
+/**
  * Whether a mark's text answers to the term, and how.
  *
- * THE RULE, STATED SO IT CAN BE ARGUED WITH. A mark counts when one of its
- * words IS the term, or begins with it, or the term begins with one of its
- * words. PIXATE, PIXATE FREESTYLE, PIXATEL and PIXATELL all count; PIRATE,
- * PILATES and PIATEK do not.
+ * THE RULE, STATED SO IT CAN BE ARGUED WITH. A term is a PHRASE. A mark counts
+ * when a run of its words spells the term — punctuation and spacing ignored —
+ * with two allowances at the ends: the run may continue past the term
+ * (PIXATEL from PIXATE, HEY YOU NEVER KNOWING from HEY YOU NEVER KNOW), and
+ * the term's FINAL word may be cut short by anything that leaves at least
+ * three characters (PIXA, MEDIA TEMPL). Every word before the last must be
+ * present in full.
+ *
+ * IT USED TO MATCH WORD BY WORD, AND FOR A MULTI-WORD TERM THAT WAS A DISASTER.
+ * The old rule counted a mark when "the term begins with one of its words" —
+ * intended as the truncation allowance above, and correct while a term was one
+ * word. Searching "Hey you never know" made `hey` a prefix of the term, so
+ * EVERY mark containing the word HEY counted: HEY CAVIAR, HEY SNAXY, HEY BUDDY,
+ * HEY CHAMP, HEY! YOU LIKE BARBECUE SAUCE?. Measured live, the screen read
+ * "120 US marks read this name. 57 are live." The true answer is two — both
+ * NEW YORK STATE LOTTERY marks reading HEY, YOU NEVER KNOW, both cancelled —
+ * and they were sitting at the top of page one the whole time.
+ *
+ * That is this module's own founding failure arriving from a new direction: a
+ * sentence on screen making a claim about the register that the register does
+ * not support. `MIN` bounding the LAST word is what keeps the allowance from
+ * becoming "shares an opening": HEY YOU is not HEY YOU NEVER KNOW, and it is
+ * reported as a near-miss rather than counted.
  *
  * It is deliberately a STRING rule and not a similarity model. Whether PIRATE
  * is confusable with PIXATE is a legal judgement on evidence prop does not
@@ -122,23 +150,48 @@ const fold = (value: string): string =>
  * are reported as excluded, so a reader who wants to weigh them can.
  */
 export function matchTerm(text: string, term: string): TermMatch | undefined {
-  const needle = fold(term);
-  const hay = fold(text);
-  if (!needle || !hay) return undefined;
+  const termWords = fold(term).split(" ").filter(Boolean);
+  const words = fold(text).split(" ").filter(Boolean);
+  if (termWords.length === 0 || words.length === 0) return undefined;
 
-  if (hay === needle) return "exact";
+  /*
+    Compared without the spaces, so the register's punctuation cannot decide
+    the answer: "BUC-EE'S" folds to three words and `buc-ees.com` derives two,
+    and both spell `bucees`. Word BOUNDARIES are still respected — a run is
+    built out of whole words — so this is not a substring search.
+  */
+  const needle = termWords.join("");
+  const lastWord = termWords[termWords.length - 1] ?? "";
+  const shortest = Math.max(MIN, needle.length - lastWord.length + MIN);
 
-  const words = hay.split(" ");
-  if (words.includes(needle)) return "contains";
+  const RANK: Record<TermMatch, number> = { exact: 0, contains: 1, prefix: 2 };
+  let best: TermMatch | undefined;
+  const keep = (match: TermMatch) => {
+    if (!best || RANK[match] < RANK[best]) best = match;
+  };
 
-  // A word growing out of the term — PIXATEL from PIXATE — or the term growing
-  // out of a word. Both are the same neighbourhood; neither is a claim about
-  // confusability.
-  const MIN = 3;
-  if (needle.length >= MIN && words.some((word) => word.startsWith(needle))) return "prefix";
-  if (words.some((word) => word.length >= MIN && needle.startsWith(word))) return "prefix";
+  for (let i = 0; i < words.length; i += 1) {
+    let run = "";
+    let end = i;
+    while (end < words.length && run.length < needle.length) {
+      run += words[end];
+      end += 1;
+    }
 
-  return undefined;
+    if (run === needle) {
+      // Spans the whole text, or sits inside a longer mark.
+      keep(i === 0 && end === words.length ? "exact" : "contains");
+    } else if (run.length > needle.length) {
+      if (needle.length >= MIN && run.startsWith(needle)) keep("prefix");
+    } else if (run.length >= shortest && needle.startsWith(run)) {
+      // Ran out of words before spelling the term: the final word is cut short.
+      keep("prefix");
+    }
+
+    if (best === "exact") break;
+  }
+
+  return best;
 }
 
 /**
@@ -186,6 +239,7 @@ export function buildLandscape(
 ): MarkLandscape {
   const marks: LandscapeMark[] = [];
   const nearMisses: LandscapeMark[] = [];
+  const matchOf = new Map<string, TermMatch>();
   let excluded = 0;
 
   const status = { ...EMPTY_STATUS };
@@ -220,6 +274,7 @@ export function buildLandscape(
     }
 
     marks.push(row);
+    matchOf.set(asset.id, match);
 
     status[asset.statusBucket] += 1;
     byMatch[match] += 1;
@@ -234,12 +289,18 @@ export function buildLandscape(
     }
   }
 
-  // Strongest match first, then live before dead, then newest — the order a
-  // reader weighing a name would put them in themselves.
+  /*
+    Strongest match first, then live before dead, then newest — the order a
+    reader weighing a name would put them in themselves.
+
+    The match is carried from the loop above rather than recomputed inside the
+    comparator, which called `matchTerm` twice per comparison — O(n log n)
+    string walks to re-derive a value the row already produced once.
+  */
   const WEIGHT: Record<TermMatch, number> = { exact: 0, contains: 1, prefix: 2 };
   marks.sort(
     (a, b) =>
-      WEIGHT[matchTerm(a.text, term) ?? "prefix"] - WEIGHT[matchTerm(b.text, term) ?? "prefix"] ||
+      WEIGHT[matchOf.get(a.assetId) ?? "prefix"] - WEIGHT[matchOf.get(b.assetId) ?? "prefix"] ||
       LIVE_ORDER[a.status] - LIVE_ORDER[b.status] ||
       (b.filingYear ?? 0) - (a.filingYear ?? 0) ||
       a.text.localeCompare(b.text),
@@ -276,8 +337,20 @@ export function buildLandscape(
 export function verdictLines(landscape: MarkLandscape): { count: string; live: string } {
   const { marks, live } = landscape;
 
+  /*
+    "Nothing was found in the index" was the second line here, and a strict
+    phrase rule makes it a lie a reader can see through: the index usually DID
+    return marks, they simply do not read the term, and twelve of them are
+    listed further down the same screen. It now says what actually happened.
+  */
   if (marks.length === 0) {
-    return { count: "No US mark reads this name.", live: "Nothing was found in the index." };
+    return {
+      count: "No US mark reads this name.",
+      live:
+        landscape.excluded > 0
+          ? `The index returned ${String(landscape.excluded)} near${landscape.excluded === 1 ? "-miss" : "-misses"}, uncounted.`
+          : "Nothing was returned for it.",
+    };
   }
 
   const plural = marks.length === 1 ? "mark reads" : "marks read";
@@ -305,7 +378,17 @@ export function describeLandscape(landscape: MarkLandscape): string {
   const { marks, live, excluded, term } = landscape;
 
   if (marks.length === 0) {
-    return `No US mark reading “${term}” was found in the index. That is a search result, not a finding that the name is free: unregistered and common-law rights do not appear here.`;
+    /*
+      The excluded count belongs here too. A screen that says "no mark reads
+      this name" above a list of twelve marks owes the reader the sentence
+      explaining why those twelve are not the answer — otherwise the list looks
+      like the count contradicting itself.
+    */
+    const fuzzy =
+      excluded > 0
+        ? ` The index returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} for the query — its search is fuzzy — but ${excluded === 1 ? "its text does" : "their text does"} not read “${term}”, so prop does not count ${excluded === 1 ? "it" : "them"}.`
+        : "";
+    return `No US mark reading “${term}” was found in the index.${fuzzy} That is a search result, not a finding that the name is free: unregistered and common-law rights do not appear here.`;
   }
 
   const counted = `${String(marks.length)} US mark${marks.length === 1 ? "" : "s"} reading “${term}”`;
