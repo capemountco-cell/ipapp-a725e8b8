@@ -600,7 +600,7 @@ function Home() {
                   type="button"
                   onClick={() => runSearch(example.query)}
                   title={example.note}
-                  className="spring-snappy rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-[color,border-color,transform] hover:border-border-strong hover:text-foreground active:scale-95"
+                  className="focus-ring spring-snappy rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-[color,border-color,transform] hover:border-border-strong hover:text-foreground active:scale-95"
                 >
                   {example.query}
                 </button>

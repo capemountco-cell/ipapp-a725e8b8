@@ -113,11 +113,30 @@ function AccountMenu({ onDark = false }: { onDark?: boolean }) {
         <button
           type="button"
           aria-label="Account and navigation"
+          /*
+            THE RADIUS BELONGS TO THE VARIANT, BECAUSE THE TWO VARIANTS ARE NOT
+            THE SAME SHAPE — and a ring follows the radius of whatever it is
+            drawn on, not the radius of what that thing contains.
+
+            On the sidebar this button is a padded ROW with a text label beside
+            the avatar, so `rounded-lg` describes it exactly. On the masthead
+            there is no padding and no label: the button's box IS the avatar,
+            36px square, and `rounded-lg` therefore drew a rounded SQUARE ring
+            around a circle, outside the avatar's own pale border. Three
+            concentric edges, no two the same shape, on the one control that
+            sits alone at the top of the landing page.
+
+            The ring also drops to the `ring-1` with no offset that every
+            vendored control here uses. At `ring-2 ring-offset-2` it read as a
+            heavy dark bezel rather than as an indicator — 4px of chrome around
+            a 36px control, which is what made the mismatch impossible to miss
+            once it was there and easy to mistake for a border.
+          */
           className={cn(
-            "flex w-full items-center gap-2.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+            "focus-ring flex w-full items-center gap-2.5 transition-colors",
             onDark
-              ? "px-2 py-1.5 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-muted focus-visible:ring-offset-sidebar"
-              : "w-auto hover:opacity-80 focus-visible:ring-ring focus-visible:ring-offset-background",
+              ? "rounded-lg px-2 py-1.5 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-muted"
+              : "w-auto rounded-full hover:opacity-80",
           )}
         >
           <Avatar className={cn("size-9 shrink-0", onDark ? "" : "border border-border")}>
