@@ -203,6 +203,25 @@ PIRATE'S BOOTY. Nothing of theirs matches "Pixate".
   number here. Classes deliberately do NOT — a mark filed in three classes is
   one mark in each — and the screen says so.
 
+**The answer leads, and near-misses are not a footnote.** The first version
+stacked five sections at identical weight and pushed the figure a reader acts
+on off the bottom of a phone, with the excluded marks reduced to a grey list of
+bare words. Two rules came out of that:
+
+- **`verdictLines` is the headline** — "4 US marks read this name. None of them
+  are live." Composed in the pure module beside the arithmetic, and it never
+  says available, free, safe, clear or taken; `describeLandscape` carries the
+  caveat that keeps "no live mark" distinct from "the name is free".
+- **`nearMisses` carries RECORDS, not names.** For "Pixate" the index also
+  returns PIRATE MIKE'S, which is registered and live — the single most
+  decision-relevant row on the screen, and it was 11px grey text. They are
+  shown with their status, live ones first, still uncounted and still labelled
+  as what the index returned rather than what prop matched.
+- **The class filter narrows the LIST, never the verdict.** "Is this name
+  taken" is a question about the whole register; "how crowded is my class" is
+  the next one down, and answering the second in the headline would overstate
+  how clear the name is.
+
 **It shows both, and does not guess.** The landscape renders above entity
 resolution rather than instead of it: a term can legitimately be a mark and a
 company, and prop is not required to decide which was meant.
