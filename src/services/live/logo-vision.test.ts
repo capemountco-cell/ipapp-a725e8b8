@@ -178,7 +178,9 @@ describe("saying why an image could not be read", () => {
   });
 
   it("reads a success as a success and a failure as a failure", () => {
-    expect(isReadingResult({ reading: {} as never, elements: [], codes: [] })).toBe(true);
+    expect(
+      isReadingResult({ reading: {} as never, elements: [], codes: [], codeWeights: [] }),
+    ).toBe(true);
     expect(isReadingResult(failure())).toBe(false);
   });
 });

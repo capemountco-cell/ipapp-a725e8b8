@@ -133,10 +133,35 @@ export const isDesignIndexConfigured = isAccountsConfigured;
  */
 export async function findByDesignCodes(
   codes: readonly string[],
-  options: { classes?: readonly string[]; limit?: number } = {},
+  options: {
+    classes?: readonly string[];
+    limit?: number;
+    /**
+     * How much of the picture each code accounts for, aligned with `codes`.
+     *
+     * Omit and every code counts the same, which is what the index did before
+     * and is wrong for the same reason everywhere: a term the manual answers
+     * with six codes then outvotes the subject of the mark three to one.
+     */
+    weights?: readonly number[];
+  } = {},
 ): Promise<IndexSearchResult> {
   const client = await ensureClient();
-  const wanted = [...new Set(codes.map(undot).filter((code) => code.length === 6))];
+
+  /*
+   * Deduplicated with weights kept, which is why this is a loop rather than a
+   * `new Set(...)`. Two elements can reach the same code, and their shares are
+   * meant to add — dropping the duplicate silently discards the second
+   * observation's evidence.
+   */
+  const mass = new Map<string, number>();
+  codes.forEach((raw, index) => {
+    const code = undot(raw);
+    if (code.length !== 6) return;
+    mass.set(code, (mass.get(code) ?? 0) + (options.weights?.[index] ?? 1));
+  });
+
+  const wanted = [...mass.keys()];
   if (!client || wanted.length === 0) return EMPTY;
 
   const classes = (options.classes ?? []).filter(Boolean);
@@ -151,8 +176,15 @@ export async function findByDesignCodes(
    */
   const { data, error } = await client.rpc("prop_match_design_codes", {
     p_codes: wanted,
+    p_weights: wanted.map((code) => mass.get(code) ?? 1),
     p_classes: classes.length > 0 ? classes : null,
-    p_limit: Math.min(options.limit ?? 200, 500),
+    /*
+     * 500, the function's own ceiling. It was 200, and the correct answer was
+     * repeatedly just outside it — Apple Inc.'s exactly-coded marks came back
+     * 494th for a picture of an apple. The pool is ranked before it is cut, so
+     * a deeper cut costs one larger response and nothing else.
+     */
+    p_limit: Math.min(options.limit ?? 500, 500),
   });
 
   if (error || !data) {

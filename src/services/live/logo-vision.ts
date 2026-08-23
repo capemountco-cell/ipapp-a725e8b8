@@ -309,6 +309,22 @@ export interface LogoReadingResult {
   elements: ResolvedElement[];
   /** Those codes, most corroborated first. Dotted. */
   codes: string[];
+  /**
+   * How much of the picture each code accounts for, positionally aligned with
+   * `codes`.
+   *
+   * Parallel rather than a list of pairs because `codes` is what every screen
+   * already displays and what the index is queried with; adding a second array
+   * leaves both untouched. `weighCodes` produces them together, so the two are
+   * only ever built in one place.
+   *
+   * Without these the query is a flat set and a term's influence grows with how
+   * many codes USPTO's manual happens to list for the word — a fact about the
+   * manual, not the mark. Measured on a red apple bearing a white cross: two
+   * thirds of the query was about the leaf, and Apple Inc.'s own exactly-coded
+   * marks ranked 494th.
+   */
+  codeWeights: number[];
 }
 
 /**

@@ -482,7 +482,7 @@ export const readLogo = createServerFn({ method: "POST" })
 
       const { readLogo: read } = await import("./logo-vision.server");
       const { resolveElements } = await import("./design-manual.server");
-      const { codesFrom } = await import("./design-manual");
+      const { weighCodes } = await import("./design-manual");
       const { expandShapeFamily } = await import("./design-codes");
 
       const { reading, attempts } = await read({
@@ -505,7 +505,13 @@ export const readLogo = createServerFn({ method: "POST" })
        * trapezoid and then score it as a bare category match, which is the same
        * mark ranked as if prop had never looked for it.
        */
-      return { reading, elements, codes: expandShapeFamily(codesFrom(elements)) };
+      const weighted = expandShapeFamily(weighCodes(elements));
+      return {
+        reading,
+        elements,
+        codes: weighted.map(({ code }) => code),
+        codeWeights: weighted.map(({ weight }) => weight),
+      };
     } catch (error) {
       console.error("logo reading failed", error);
       return { unreadable: "error", attempts: [] };
