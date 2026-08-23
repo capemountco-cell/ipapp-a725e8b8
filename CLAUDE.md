@@ -1054,6 +1054,52 @@ OLDEST `retrieved_at` — oldest, because a copy is only as current as its
 stalest part, the same rule the design index follows per class. An empty
 `prop_marks` means "not checked", never "not registered".
 
+#### Owners and statements
+
+`prop_mark_owners` and `prop_mark_statements`, from the SAME records. USPTO's
+DTD settles what a probe was going to have to: `<case-file-owners>` and
+`<case-file-statements>` are CHILDREN of the case file, not separate products —
+they are inside the very record the ingest already streams and splits on. The
+expensive thing in this pipeline is the run, and it is the same run whether it
+extracts one nested element or three, so landing these separately would have
+paid a 60 GB cost three times for data that was in hand on the first.
+
+- **OWNERSHIP IS A CHAIN, NOT A FIELD.** `party_type` walks it: 10 is the
+  original applicant, 11–19 new owners before publication, 20 the owner at
+  publication, 21–29 after it, 30 the original registrant, 40+ after
+  registration. So the CURRENT owner is the highest party type on a serial —
+  a `distinct on`, not a filter — and `prop_mark_current_owners` is the one
+  place that definition lives. Every link is kept rather than only the last,
+  because invariant 3 says deduplication never discards provenance, and because
+  an assignment count and an ownership conflict are derived from the chain
+  rather than asserted.
+- **A DISCLAIMER IS THE MOST DECISION-RELEVANT FACT THE REGISTER HOLDS ABOUT A
+  TERM.** `type_code` is six positions where the first TWO are the category:
+  `D1` is the predetermined text — "No claim is made to the exclusive right to
+  use ___, apart from the mark as shown" — `D0` is the same concession in the
+  applicant's own words, `TF` is a section 2(f) limitation, `GS` is goods and
+  services. The index is on `left(type_code, 2)` because every query asks about
+  the category and never about positions 3–6.
+- **A STATEMENT'S TEXT IS SPLIT ACROSS REPEATING ELEMENTS.** `<text>` is a
+  40-position field occurring "zero or more times" — the overflow of a
+  fixed-width record — so one disclaimer arrives as several elements that must
+  be joined. Taking the first truncates the sentence mid-word, and a
+  half-quoted disclaimer is worse than none: it reads as the register having
+  said less than it did.
+- **Which categories are stored is a RUNTIME choice.** `STATEMENTS` defaults to
+  `D0,D1,TF`, a thin slice. `STATEMENTS=all` also takes goods-and-services,
+  which is the bulk by volume and whose only consumer is an SEO corpus that does
+  not exist yet — worth capturing in the same pass if that path is chosen and
+  dead weight if it is not, and only the operator knows which. An unrecognised
+  value falls back to the default rather than to an empty list, because an empty
+  list means "every category" and a typo must not multiply the run's output.
+- **`prop_mark_extras_coverage()` counts `disclaiming_marks` directly**, because
+  that is the figure a landscape sentence rests on and it should not be derived
+  on a screen.
+
+prop never decides that a term is descriptive — § Out of scope forbids it. It
+counts how often the register already said so.
+
 ### The design index
 
 `prop_design_index` in Supabase: one row per mark, codes in a `text[]` with a

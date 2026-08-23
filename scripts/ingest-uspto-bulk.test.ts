@@ -10,11 +10,14 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  DESCRIPTIVENESS_STATEMENTS,
   decodeEntities,
   designRow,
   editionOf,
   flag,
   parseCaseFile,
+  parseOwners,
+  parseStatements,
   selectPartitions,
   usptoDate,
 } from "./ingest-uspto-bulk";
@@ -225,6 +228,206 @@ describe("parseCaseFile", () => {
     // A design-only mark has no wording. `null` says that; "" would render as
     // a mark whose name is blank.
     expect(row?.word_mark).toBeNull();
+  });
+});
+
+describe("parseOwners", () => {
+  /** A mark that changed hands: applicant, owner at publication, assignee. */
+  const CHAIN = `
+    <case-file-owners>
+      <case-file-owner>
+        <entry-number>1</entry-number>
+        <party-type>10</party-type>
+        <party-name>Original Applicant LLC</party-name>
+        <legal-entity-type-code>03</legal-entity-type-code>
+        <city>Austin</city>
+        <state>TX</state>
+        <country>US</country>
+      </case-file-owner>
+      <case-file-owner>
+        <entry-number>1</entry-number>
+        <party-type>20</party-type>
+        <party-name>Owner At Publication Inc.</party-name>
+      </case-file-owner>
+      <case-file-owner>
+        <entry-number>1</entry-number>
+        <party-type>40</party-type>
+        <party-name>Assignee After Registration Corp</party-name>
+      </case-file-owner>
+    </case-file-owners>`;
+
+  it("keeps EVERY link in the chain, not only the last", () => {
+    /*
+     * § Domain invariant 3: deduplication never discards provenance. The chain
+     * is also what makes an assignment count and an ownership conflict
+     * derivable rather than asserted, which invariant 7 requires.
+     */
+    const rows = parseOwners(CHAIN, "12345678");
+    expect(rows).toHaveLength(3);
+    expect(rows.map((r) => r.party_type)).toEqual(["10", "20", "40"]);
+  });
+
+  it("reads the address fields the register records", () => {
+    const first = parseOwners(CHAIN, "12345678")[0];
+    expect(first).toMatchObject({
+      serial_number: "12345678",
+      party_type: "10",
+      entry_number: "1",
+      name: "Original Applicant LLC",
+      legal_entity_type_code: "03",
+      city: "Austin",
+      state: "TX",
+      country: "US",
+    });
+  });
+
+  it("leaves absent fields null rather than empty", () => {
+    const last = parseOwners(CHAIN, "12345678")[2];
+    expect(last?.city).toBeNull();
+    expect(last?.legal_entity_type_code).toBeNull();
+  });
+
+  it("keys on position when the record carries no entry number", () => {
+    /*
+     * Both halves of the key are optional in the DTD, and a row with neither is
+     * still a real owner the register recorded. Falling back to the element's
+     * own position keeps it storable, and the fallback is stable across runs so
+     * a re-run upserts rather than duplicating.
+     */
+    const rows = parseOwners(
+      `<case-file-owners>
+         <case-file-owner><party-name>No Key Co</party-name></case-file-owner>
+       </case-file-owners>`,
+      "1",
+    );
+    expect(rows[0]?.entry_number).toBe("p0");
+    expect(rows[0]?.party_type).toBe("");
+  });
+
+  it("drops a repeated key rather than failing the whole batch", () => {
+    // A primary-key collision inside one request rejects all two thousand rows
+    // with it, so a malformed record would cost a partition rather than itself.
+    const rows = parseOwners(
+      `<case-file-owners>
+         <case-file-owner><entry-number>1</entry-number><party-type>10</party-type>
+           <party-name>First</party-name></case-file-owner>
+         <case-file-owner><entry-number>1</entry-number><party-type>10</party-type>
+           <party-name>Duplicate</party-name></case-file-owner>
+       </case-file-owners>`,
+      "1",
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.name).toBe("First");
+  });
+
+  it("returns nothing for a record with no owners block", () => {
+    expect(parseOwners(WORD_ONLY, "85320000")).toEqual([]);
+  });
+});
+
+describe("parseStatements", () => {
+  it("JOINS a statement split across repeating text elements", () => {
+    /*
+     * THE TRAP THAT WOULD HAVE TRUNCATED EVERY DISCLAIMER. `<text>` is
+     * documented as a 40-position field occurring "zero or more times" — it is
+     * the overflow of a fixed-width record, so one statement arrives as several
+     * elements. Taking the first would cut the sentence mid-word, and a
+     * half-quoted disclaimer is worse than none: it reads as the register
+     * having said less than it did.
+     */
+    const rows = parseStatements(
+      `<case-file-statements>
+         <case-file-statement>
+           <type-code>D10000</type-code>
+           <text>No claim is made to the exclusive right</text>
+           <text> to use ROBOTAXI apart from the mark</text>
+           <text> as shown.</text>
+         </case-file-statement>
+       </case-file-statements>`,
+      "98765432",
+      DESCRIPTIVENESS_STATEMENTS,
+    );
+
+    expect(rows[0]?.statement_text).toBe(
+      "No claim is made to the exclusive right to use ROBOTAXI apart from the mark as shown.",
+    );
+  });
+
+  it("filters by the CATEGORY, which is the first two positions", () => {
+    // Positions 3-6 vary per statement and are not what anyone filters on.
+    const xml = `<case-file-statements>
+        <case-file-statement><type-code>D10000</type-code><text>disclaimer</text></case-file-statement>
+        <case-file-statement><type-code>GS0181</type-code><text>goods</text></case-file-statement>
+        <case-file-statement><type-code>TF0000</type-code><text>2f limit</text></case-file-statement>
+      </case-file-statements>`;
+
+    const kept = parseStatements(xml, "1", DESCRIPTIVENESS_STATEMENTS);
+    expect(kept.map((r) => r.type_code)).toEqual(["D10000", "TF0000"]);
+  });
+
+  it("takes every category when the filter is empty", () => {
+    // `STATEMENTS=all` — the one run that also captures goods and services.
+    const rows = parseStatements(
+      `<case-file-statements>
+         <case-file-statement><type-code>GS0181</type-code><text>goods</text></case-file-statement>
+       </case-file-statements>`,
+      "1",
+      [],
+    );
+    expect(rows).toHaveLength(1);
+  });
+
+  it("numbers statements sharing a type code, so the second is not lost", () => {
+    /*
+     * A mark can disclaim more than one word. Without an ordinal both rows key
+     * on the same pair and the second overwrites the first on upsert — a
+     * silent loss of exactly the fact this table exists to hold.
+     */
+    const rows = parseStatements(
+      `<case-file-statements>
+         <case-file-statement><type-code>D00000</type-code><text>first</text></case-file-statement>
+         <case-file-statement><type-code>D00000</type-code><text>second</text></case-file-statement>
+       </case-file-statements>`,
+      "1",
+      DESCRIPTIVENESS_STATEMENTS,
+    );
+
+    expect(rows.map((r) => r.ordinal)).toEqual([0, 1]);
+    expect(rows.map((r) => r.statement_text)).toEqual(["first", "second"]);
+  });
+
+  it("decodes entities, so an owner's own wording survives", () => {
+    const rows = parseStatements(
+      `<case-file-statements>
+         <case-file-statement><type-code>D00000</type-code>
+           <text>BEN &amp; JERRY&apos;S</text></case-file-statement>
+       </case-file-statements>`,
+      "1",
+      DESCRIPTIVENESS_STATEMENTS,
+    );
+    expect(rows[0]?.statement_text).toBe("BEN & JERRY'S");
+  });
+
+  it("skips a statement with no type code, which cannot be keyed", () => {
+    const rows = parseStatements(
+      `<case-file-statements>
+         <case-file-statement><text>orphan</text></case-file-statement>
+       </case-file-statements>`,
+      "1",
+      DESCRIPTIVENESS_STATEMENTS,
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("reads an empty statement as absent rather than as an empty string", () => {
+    const rows = parseStatements(
+      `<case-file-statements>
+         <case-file-statement><type-code>D00000</type-code></case-file-statement>
+       </case-file-statements>`,
+      "1",
+      DESCRIPTIVENESS_STATEMENTS,
+    );
+    expect(rows[0]?.statement_text).toBeNull();
   });
 });
 

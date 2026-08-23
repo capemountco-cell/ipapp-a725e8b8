@@ -1,5 +1,14 @@
 /**
- * Fills `prop_marks` and `prop_design_index` from USPTO's own bulk data.
+ * Fills the local copy of the US trademark register from USPTO's own bulk data:
+ * `prop_marks`, `prop_mark_owners`, `prop_mark_statements` and, until cutover,
+ * `prop_design_index`.
+ *
+ * ALL FOUR COME OUT OF ONE PASS, and that is the point rather than a
+ * convenience. `<case-file-owners>` and `<case-file-statements>` are CHILDREN
+ * of the case file — nested inside the very record this script already splits
+ * on — so the expensive thing here, 60 GB of XML over many hours, is the same
+ * run whether it extracts one element or three. Landing them separately would
+ * pay that cost three times for data that was in hand on the first.
  *
  * IT KEEPS EVERY RECORD NOW, NOT ONE IN FIVE. The original run existed to build
  * a design-code index, so it dropped any mark with no design classification —
@@ -69,6 +78,8 @@
  *     PARTITIONS=45,46,47   only these partitions, in this order
  *     FROM=40 TO=60         a range instead
  *     DRY_RUN=1             parse and count, write nothing
+ *     STATEMENTS=all        store every statement category, not only the
+ *                           descriptiveness slice (D0, D1, TF)
  *
  * The service role bypasses row level security, which is exactly why ingestion
  * uses it and why nothing else may. `prop_marks` and `prop_design_index` both
@@ -136,6 +147,26 @@ export interface MarkRow {
   principal_register_amended: boolean;
   section_2f: boolean;
   section_2f_in_part: boolean;
+}
+
+/** One recorded owner, at one point in a mark's chain of title. */
+export interface OwnerRow {
+  serial_number: string;
+  party_type: string;
+  entry_number: string;
+  name: string | null;
+  legal_entity_type_code: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+}
+
+/** One case-file statement — a disclaimer, a 2(f) limitation, a recitation. */
+export interface StatementRow {
+  serial_number: string;
+  type_code: string;
+  ordinal: number;
+  statement_text: string | null;
 }
 
 /** The narrower row `prop_design_index` takes, derived from the one above. */
@@ -250,6 +281,122 @@ export function parseCaseFile(xml: string): MarkRow | undefined {
     section_2f: flag(head, "section-2f-in"),
     section_2f_in_part: flag(head, "section-2f-in-part-in"),
   };
+}
+
+/**
+ * Every recorded owner on one case file, in the order USPTO wrote them.
+ *
+ * OWNERSHIP HERE IS A CHAIN, NOT A FIELD. `party-type` walks it: 10 is the
+ * original applicant, 11-19 are new owners before publication, 20 is the owner
+ * at publication, 21-29 after it, 30 the original registrant, 40+ after
+ * registration. So the CURRENT owner is the highest party type on a serial,
+ * which is a `distinct on` and not a filter — `prop_mark_current_owners` is
+ * where that definition lives, so no caller re-derives it.
+ *
+ * Every link is kept rather than only the last, because § Domain invariant 3
+ * says deduplication never discards provenance, and because an assignment count
+ * and an ownership conflict are both derived from the chain rather than
+ * asserted.
+ */
+export function parseOwners(xml: string, serial: string): OwnerRow[] {
+  const block = /<case-file-owners>([\s\S]*?)<\/case-file-owners>/.exec(xml)?.[1] ?? "";
+  const rows: OwnerRow[] = [];
+  const seen = new Set<string>();
+
+  for (const [index, match] of [
+    ...block.matchAll(/<case-file-owner>([\s\S]*?)<\/case-file-owner>/g),
+  ].entries()) {
+    const owner = match[1] ?? "";
+    const partyType = text(/<party-type>([^<]*)<\/party-type>/.exec(owner)?.[1]) ?? "";
+    /*
+     * Both halves of the key can be absent, and the row is still a real owner.
+     * Falling back to the element's own position keeps it storable rather than
+     * dropping a name the register does record — and the fallback is stable
+     * across runs, so a re-run upserts rather than duplicating.
+     */
+    const entry =
+      text(/<entry-number>([^<]*)<\/entry-number>/.exec(owner)?.[1]) ?? `p${String(index)}`;
+    const key = `${partyType}/${entry}`;
+    // A malformed record repeating one key would otherwise fail the whole
+    // batch on a primary-key conflict within a single request.
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    rows.push({
+      serial_number: serial,
+      party_type: partyType,
+      entry_number: entry,
+      name: text(/<party-name>([^<]*)<\/party-name>/.exec(owner)?.[1]),
+      legal_entity_type_code: text(
+        /<legal-entity-type-code>([^<]*)<\/legal-entity-type-code>/.exec(owner)?.[1],
+      ),
+      city: text(/<city>([^<]*)<\/city>/.exec(owner)?.[1]),
+      state: text(/<state>([^<]*)<\/state>/.exec(owner)?.[1]),
+      country: text(/<country>([^<]*)<\/country>/.exec(owner)?.[1]),
+    });
+  }
+
+  return rows;
+}
+
+/**
+ * The statement categories worth storing, by the first two positions of the
+ * six-character type code. USPTO's DTD defines the vocabulary; these are the
+ * three that say something about descriptiveness.
+ */
+export const DESCRIPTIVENESS_STATEMENTS = ["D0", "D1", "TF"] as const;
+
+/**
+ * Case-file statements, filtered to the categories asked for.
+ *
+ * A STATEMENT'S TEXT IS SPLIT ACROSS REPEATING ELEMENTS. `<text>` is
+ * documented as a 40-position field occurring "zero or more times" — it is the
+ * overflow of a fixed-width record, so one disclaimer arrives as several
+ * elements that have to be joined back together. Taking the first would
+ * truncate "No claim is made to the exclusive right to use ROBOTAXI apart from
+ * the mark as shown" mid-sentence, and a half-quoted disclaimer is worse than
+ * none: it reads as the register having said less than it did.
+ *
+ * `ordinal` is position among statements sharing a category, because a mark can
+ * carry more than one disclaimer and the second would otherwise overwrite the
+ * first on upsert.
+ */
+export function parseStatements(
+  xml: string,
+  serial: string,
+  categories: readonly string[],
+): StatementRow[] {
+  const block = /<case-file-statements>([\s\S]*?)<\/case-file-statements>/.exec(xml)?.[1] ?? "";
+  const rows: StatementRow[] = [];
+  const counts = new Map<string, number>();
+
+  for (const match of block.matchAll(/<case-file-statement>([\s\S]*?)<\/case-file-statement>/g)) {
+    const statement = match[1] ?? "";
+    const typeCode = text(/<type-code>([^<]*)<\/type-code>/.exec(statement)?.[1]);
+    if (!typeCode) continue;
+
+    // An empty list means every category — the runtime choice that lets one run
+    // capture goods-and-services too without a second pass over 60 GB.
+    const category = typeCode.slice(0, 2);
+    if (categories.length > 0 && !categories.includes(category)) continue;
+
+    const joined = [...statement.matchAll(/<text>([^<]*)<\/text>/g)]
+      .map((part) => part[1] ?? "")
+      .join("")
+      .trim();
+
+    const ordinal = counts.get(typeCode) ?? 0;
+    counts.set(typeCode, ordinal + 1);
+
+    rows.push({
+      serial_number: serial,
+      type_code: typeCode,
+      ordinal,
+      statement_text: joined ? decodeEntities(joined) : null,
+    });
+  }
+
+  return rows;
 }
 
 /**
@@ -412,33 +559,78 @@ async function upsert(table: string, rows: readonly unknown[]): Promise<void> {
 }
 
 /**
- * Both tables, from one parse.
+ * Which statement categories this run stores.
+ *
+ * A RUNTIME CHOICE, NOT A SCHEMA ONE, because the trade-off is a judgement
+ * about what a deployment wants rather than a fact about the data. The default
+ * is the three descriptiveness codes, which are a thin slice. `STATEMENTS=all`
+ * takes every category including goods-and-services — the bulk of the
+ * register's statements by volume, whose only consumer is an SEO corpus that
+ * does not exist yet. Worth capturing in the same pass if that path is chosen,
+ * and dead weight if it is not, and only the operator knows which.
+ */
+const statementCategories = ((): readonly string[] => {
+  const raw = env("STATEMENTS").trim().toLowerCase();
+  if (raw === "all") return [];
+  if (!raw) return DESCRIPTIVENESS_STATEMENTS;
+  /*
+   * An unrecognised value falls back to the DEFAULT, never to an empty list —
+   * an empty list here means "store every category", so a typo would silently
+   * multiply the run's output rather than narrowing it. Same rule
+   * `PROP_VISION_ORDER` follows for the same reason.
+   */
+  const asked = raw
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map((part) => part.slice(0, 2).toUpperCase());
+  return asked.length > 0 ? asked : DESCRIPTIVENESS_STATEMENTS;
+})();
+
+/** One record's worth of rows, across every table the run fills. */
+interface Batch {
+  marks: MarkRow[];
+  owners: OwnerRow[];
+  statements: StatementRow[];
+}
+
+const emptyBatch = (): Batch => ({ marks: [], owners: [], statements: [] });
+
+/**
+ * All four tables, from one parse.
  *
  * `prop_marks` takes every record; `prop_design_index` takes the fifth of them
  * that carry design codes, so the logo search keeps its index for as long as
- * the overlap lasts. Two requests per batch rather than one is the price of not
- * having a window where that search retrieves from neither table.
+ * the overlap lasts. Owners and statements come out of the same record, which
+ * is the whole reason they are here rather than behind a second run over 60 GB.
  *
- * The spine goes FIRST. If the second write fails the batch throws and the
- * partition is reported as failed, and it is better for the design index to be
- * the one missing rows: it is re-derivable from the spine, and the spine is not
- * re-derivable from it.
+ * THE SPINE GOES FIRST, and the order is not arbitrary. If a later write fails
+ * the batch throws and the partition is reported failed — and it is better for
+ * the dependent tables to be the ones missing rows. Owners, statements and the
+ * design index are all re-derivable from a re-run of a partition; a mark absent
+ * from the spine is a hole nothing else can fill, and a hole reported as
+ * coverage is the one thing these tables must never do.
  */
-async function writeBatch(marks: MarkRow[], edition: string): Promise<void> {
-  if (marks.length === 0) return;
+async function writeBatch(batch: Batch, edition: string): Promise<void> {
+  if (batch.marks.length === 0) return;
+
+  // Stamped per batch rather than defaulted in the database, so a row says
+  // which snapshot it came from and not merely when a row happened to land.
+  const at = new Date().toISOString();
 
   await upsert(
     "prop_marks",
-    // Stamped per batch rather than defaulted in the database, so a row says
-    // which snapshot it came from and not merely when a row happened to land.
-    marks.map((row) => ({
-      ...row,
-      source_edition: edition,
-      retrieved_at: new Date().toISOString(),
-    })),
+    batch.marks.map((row) => ({ ...row, source_edition: edition, retrieved_at: at })),
+  );
+  await upsert(
+    "prop_mark_owners",
+    batch.owners.map((row) => ({ ...row, retrieved_at: at })),
+  );
+  await upsert(
+    "prop_mark_statements",
+    batch.statements.map((row) => ({ ...row, retrieved_at: at })),
   );
 
-  const design = marks.map(designRow).filter((row): row is IndexRow => row !== undefined);
+  const design = batch.marks.map(designRow).filter((row): row is IndexRow => row !== undefined);
   await upsert("prop_design_index", design);
 }
 
@@ -520,6 +712,8 @@ async function main(): Promise<number> {
   let seenAll = 0;
   let keptAll = 0;
   let classifiedAll = 0;
+  let disclaimingAll = 0;
+  let ownersAll = 0;
 
   for (const [position, file] of chosen.entries()) {
     const local = `${WORK}/${file.fileName}`;
@@ -533,7 +727,9 @@ async function main(): Promise<number> {
       let seen = 0;
       let kept = 0;
       let classified = 0;
-      let batch: MarkRow[] = [];
+      let disclaiming = 0;
+      let owners = 0;
+      let batch = emptyBatch();
       const edition = editionOf(file.fileName);
 
       for await (const xml of records(local)) {
@@ -543,12 +739,21 @@ async function main(): Promise<number> {
         // keyed, so it cannot be stored, and it is counted by omission.
         if (!row) continue;
 
-        batch.push(row);
+        const ownerRows = parseOwners(xml, row.serial_number);
+        const statementRows = parseStatements(xml, row.serial_number, statementCategories);
+
+        batch.marks.push(row);
+        batch.owners.push(...ownerRows);
+        batch.statements.push(...statementRows);
+
         kept += 1;
+        owners += ownerRows.length;
         if (row.design_codes.length > 0) classified += 1;
-        if (batch.length >= BATCH) {
+        if (statementRows.some((s) => s.type_code.startsWith("D"))) disclaiming += 1;
+
+        if (batch.marks.length >= BATCH) {
           await writeBatch(batch, edition);
-          batch = [];
+          batch = emptyBatch();
         }
       }
       await writeBatch(batch, edition);
@@ -556,17 +761,25 @@ async function main(): Promise<number> {
       seenAll += seen;
       keptAll += kept;
       classifiedAll += classified;
+      disclaimingAll += disclaiming;
+      ownersAll += owners;
       /*
-       * Three numbers, because they answer three different questions and a
-       * single one hides two of them: how many records the partition held, how
-       * many were storable, and what share carried design codes. That last is a
-       * property of the REGISTER — about one mark in five — so a run reports it
-       * rather than treating the other four fifths as a parse failure.
+       * FIVE NUMBERS, BECAUSE THEY ANSWER FIVE DIFFERENT QUESTIONS and a single
+       * one hides four of them: how many records the partition held, how many
+       * were storable, how many owner links came with them, what share carried
+       * design codes, and what share disclaims a word.
+       *
+       * The last two are properties of the REGISTER rather than of this parse —
+       * about one mark in five carries design codes — so a run reports them
+       * instead of treating the remainder as a failure. The disclaimer share is
+       * the figure the scope could not estimate and a run is meant to settle.
        */
       const share = kept > 0 ? ((classified / kept) * 100).toFixed(1) : "0.0";
+      const dShare = kept > 0 ? ((disclaiming / kept) * 100).toFixed(1) : "0.0";
       console.log(
         `${label}  ${String(seen)} records, ${String(kept)} stored, ` +
-          `${String(classified)} design-classified (${share}%)`,
+          `${String(owners)} owner links, ${String(classified)} design-classified (${share}%), ` +
+          `${String(disclaiming)} disclaiming (${dShare}%)`,
       );
     } catch (error) {
       // Named and skipped, never silent. A partition that did not load is a
@@ -583,9 +796,13 @@ async function main(): Promise<number> {
   await refreshCoverage();
 
   const share = keptAll > 0 ? ((classifiedAll / keptAll) * 100).toFixed(1) : "0.0";
+  const dShare = keptAll > 0 ? ((disclaimingAll / keptAll) * 100).toFixed(1) : "0.0";
   console.log(
     `\n${String(seenAll)} records read, ${String(keptAll)} stored, ` +
-      `${String(classifiedAll)} design-classified (${share}%)`,
+      `${String(ownersAll)} owner links\n` +
+      `${String(classifiedAll)} design-classified (${share}%), ` +
+      `${String(disclaimingAll)} disclaiming a word (${dShare}%)\n` +
+      `statements kept: ${statementCategories.length > 0 ? statementCategories.join(", ") : "every category"}`,
   );
   return 0;
 }
