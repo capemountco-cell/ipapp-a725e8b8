@@ -1,0 +1,286 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              -apple-system,
+              "Segoe UI",
+              Helvetica,
+              Arial,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+          }
+          .display {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+            font-weight: 400;
+            letter-spacing: -0.015em;
+          }
+          .eyebrow {
+            font-size: 11px;
+            line-height: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #67645f;
+            font-weight: 500;
+          }
+          .card {
+            background: #fff;
+            border: 1px solid #e1dfdc;
+            border-radius: 12px;
+          }
+          .step {
+            position: relative;
+            padding-left: 28px;
+          }
+          .mark {
+            position: absolute;
+            left: 0;
+            top: 1px;
+            width: 19px;
+            height: 19px;
+            border-radius: 999px;
+            border: 1px solid;
+            background: #f7f6f3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            line-height: 1;
+          }
+          .label {
+            font-size: 13px;
+            color: #67645f;
+          }
+          .result {
+            margin-top: 2px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #171613;
+          }
+          .detail {
+            margin-top: 2px;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #8a8781;
+          }
+          @keyframes band {
+            0% {
+              transform: translateX(-110%);
+            }
+            100% {
+              transform: translateX(410%);
+            }
+          }
+        </style>
+      </helmet>
+
+      <!--
+        WHILE IT RUNS, NOTHING CHANGES — AND THAT IS DELIBERATE.
+
+        The elapsed clock and the travelling band are already the right answer
+        and the reasoning is written into `ResearchProgress.tsx`: the whole job
+        is ONE server request that reports no milestones, so a percentage here
+        would be a number nobody measured. The band says "the request is open",
+        the clock says how long, and both are true. Do not put a percentage back.
+
+        What DOES change is the step rows, and only in the two ways that also
+        apply when the job is over: the running label carries weight instead of
+        the finished ones carrying a strikethrough, and a finished step leads
+        with its result rather than with a sentence describing work it has
+        already done.
+
+        A step that has not started shows its detail and no result, because it
+        has none — which is the same rule, not an exception to it.
+      -->
+      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 32px">
+        <div style="font-size: 13px; color: #3755b1; margin-bottom: 14px">← New search</div>
+
+        <div class="eyebrow">Research job</div>
+        <h1 class="display" style="margin: 4px 0 0; font-size: 26px; color: #171613">
+          GoDaddy Media Temple Inc.
+        </h1>
+        <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #67645f">
+          Query “Media Temple” · single legal entity · started moments ago
+        </p>
+
+        <div class="card" style="margin-top: 18px; padding: 16px">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 12px;
+            "
+          >
+            <div style="min-width: 0">
+              <p style="margin: 0; font-size: 15px; font-weight: 600; color: #171613">
+                Researching…
+              </p>
+              <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #67645f">
+                Retrieval runs on the server, against the registers directly.
+              </p>
+            </div>
+            <div style="flex-shrink: 0; text-align: right">
+              <div class="num" style="font-size: 24px; font-weight: 600; color: #67645f">0:07</div>
+              <div style="font-size: 11px; color: #67645f">elapsed</div>
+            </div>
+          </div>
+
+          <!-- indeterminate: a band that travels, never a percentage -->
+          <div
+            style="
+              position: relative;
+              margin-top: 14px;
+              height: 6px;
+              width: 100%;
+              overflow: hidden;
+              border-radius: 999px;
+              background: rgba(55, 85, 177, 0.15);
+            "
+          >
+            <span
+              style="
+                position: absolute;
+                inset: 0 auto 0 0;
+                width: 25%;
+                animation: band 1.6s linear infinite;
+                background: linear-gradient(
+                  90deg,
+                  rgba(55, 85, 177, 0),
+                  #3755b1,
+                  rgba(55, 85, 177, 0)
+                );
+                border-radius: 999px;
+              "
+            ></span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px; padding: 16px">
+          <h2
+            style="
+              margin: 0 0 2px;
+              font-size: 14px;
+              font-weight: 600;
+              letter-spacing: -0.01em;
+              color: #171613;
+            "
+          >
+            Activity
+          </h2>
+          <p style="margin: 0 0 14px; font-size: 12px; color: #67645f">
+            Every step, in execution order.
+          </p>
+
+          <div style="position: relative">
+            <span
+              style="
+                position: absolute;
+                left: 9px;
+                top: 8px;
+                bottom: 8px;
+                width: 1px;
+                background: #e1dfdc;
+              "
+            ></span>
+
+            <div style="position: relative; display: flex; flex-direction: column; gap: 16px">
+              <div class="step">
+                <span class="mark" style="border-color: rgba(53, 234, 82, 0.5); color: #067128"
+                  >✓</span
+                >
+                <div class="label">Resolving entity aliases</div>
+                <div class="result num">2 owner spellings collapsed onto one recorded owner</div>
+                <div class="detail">
+                  Collapsing owner-name spellings recorded across the registers
+                </div>
+              </div>
+
+              <!-- the live one is the only row carrying weight -->
+              <div class="step">
+                <span class="mark" style="border-color: rgba(55, 85, 177, 0.5); color: #3755b1">
+                  <span
+                    style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"
+                  ></span>
+                </span>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 8px;
+                  "
+                >
+                  <div style="font-size: 13px; font-weight: 600; color: #171613">
+                    Searching trademark records
+                  </div>
+                  <span
+                    style="
+                      flex-shrink: 0;
+                      border-radius: 999px;
+                      border: 1px solid rgba(55, 85, 177, 0.4);
+                      background: #eaeffb;
+                      padding: 1px 8px;
+                      font-size: 11px;
+                      font-weight: 500;
+                      color: #263f92;
+                    "
+                    >Running</span
+                  >
+                </div>
+                <div class="detail" style="color: #67645f">
+                  Querying the USPTO trademark register for every matched owner string
+                </div>
+              </div>
+
+              <div class="step" style="opacity: 0.65">
+                <span class="mark" style="border-color: #e1dfdc; color: #ceccc7">
+                  <span
+                    style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"
+                  ></span>
+                </span>
+                <div class="label">Searching patent records</div>
+                <div class="detail">Querying granted patents and published applications</div>
+              </div>
+
+              <div class="step" style="opacity: 0.65">
+                <span class="mark" style="border-color: #e1dfdc; color: #ceccc7">
+                  <span
+                    style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"
+                  ></span>
+                </span>
+                <div class="label">Reviewing recorded assignments</div>
+                <div class="detail">Reading assignment reels for chain-of-title changes</div>
+              </div>
+
+              <div class="step" style="opacity: 0.65">
+                <span class="mark" style="border-color: #e1dfdc; color: #ceccc7">
+                  <span
+                    style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"
+                  ></span>
+                </span>
+                <div class="label">Checking international records</div>
+                <div class="detail">
+                  WIPO, EUIPO and UKIPO enrichment for cross-border counterparts
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+  </body>
+</html>

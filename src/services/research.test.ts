@@ -13,7 +13,7 @@ import {
   fixtureProfile,
   fixtureTrademarkRecords,
 } from "./live/__fixtures__/profiles";
-import { hydrateJob, progressPct } from "./research";
+import { hydrateJob, jobCoverage, stepProgress } from "./research";
 
 const job = (): ResearchJob => ({
   id: "r-test",
@@ -79,9 +79,37 @@ describe("research jobs", () => {
     expect(stepById(withCoverage, "reconcile").resultSummary).toBe("No source discrepancies found");
   });
 
-  it("reaches 100% when settled, despite the unchecked step", () => {
+  /*
+    THE BUG THIS REPLACED. `stepProgress` counts a `not-checked` step as
+    settled — correctly, since the job will never wait on it again — so a
+    finished job was 8 of 8 and the panel printed 100%. `international` is
+    ALWAYS not-checked, so EVERY completed job in prop claimed 100% having never
+    searched a whole family of registers.
+
+    `stepProgress` keeps its meaning; the headline stopped using it.
+  */
+  it("counts an unchecked step as settled, which is why it cannot be the headline", () => {
     expect(settled.state).toBe("done");
-    expect(progressPct(settled)).toBe(100);
+    expect(stepProgress(settled)).toEqual({ settled: 8, total: 8 });
+    expect(stepById(settled, "international").state).toBe("not-checked");
+  });
+
+  it("splits a finished job into what ran and what was never checked", () => {
+    const coverage = jobCoverage(settled);
+    expect(coverage.notChecked).toBeGreaterThan(0);
+    // The split reconciles exactly, like every other headline number in prop —
+    // a reader can count the markers in the list underneath against it.
+    expect(coverage.ran + coverage.notChecked + coverage.failed).toBe(coverage.total);
+    // Never a bare count: the reason is what makes the gap actionable.
+    expect(coverage.notCheckedReasons).toHaveLength(coverage.notChecked);
+    expect(coverage.notCheckedReasons.join(" ")).toMatch(/WIPO|EUIPO|UKIPO/);
+  });
+
+  it("never counts an unchecked source as one that ran", () => {
+    const coverage = jobCoverage(settled);
+    const notChecked = settled.steps.filter((s) => s.state === "not-checked").length;
+    expect(coverage.ran).toBe(coverage.total - notChecked - coverage.failed);
+    expect(coverage.ran).toBeLessThan(coverage.total);
   });
 
   it("shows retrieval in flight while the request is pending", () => {
@@ -90,7 +118,7 @@ describe("research jobs", () => {
     expect(stepById(running, "uspto-patents").state).toBe("running");
     // An unreachable source is settled from the start — never "pending".
     expect(stepById(running, "international").state).toBe("not-checked");
-    expect(progressPct(running)).toBeLessThan(100);
+    expect(stepProgress(running).settled).toBeLessThan(stepProgress(running).total);
   });
 
   it("states an empty result as an empty result, not as missing data", () => {

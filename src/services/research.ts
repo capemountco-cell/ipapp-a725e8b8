@@ -187,8 +187,49 @@ export function stepProgress(job: ResearchJob): { settled: number; total: number
   return { settled, total: SPEC.length };
 }
 
-export function progressPct(job: ResearchJob): number {
-  const { settled, total } = stepProgress(job);
-  const running = job.steps.some((s) => s.state === "running") ? 0.5 : 0;
-  return Math.min(100, Math.round(((settled + running) / total) * 100));
+/**
+ * WHAT A FINISHED JOB ACTUALLY COVERED — and why this is not `stepProgress`.
+ *
+ * `settled` answers "is the job still waiting?", which is the right question
+ * WHILE it runs and the wrong one once it has stopped. A `not-checked` step is
+ * settled — it is never going to change — so a finished job always reported
+ * `8 of 8` and `100%`. That is not a rounding problem: `international` is
+ * ALWAYS not-checked, because no WIPO, EUIPO or UKIPO adapter is configured, so
+ * EVERY completed job in prop claimed 100% having never searched a whole family
+ * of registers. With no patent credential it claimed 100% having searched six.
+ *
+ * That is § Live sources rule 6 broken by the summary sitting on top of the
+ * steps that state it correctly — each one carries its own "Not checked" chip
+ * and its own reason, and the headline above them erased the distinction.
+ *
+ * So a resolved job is reported as a SPLIT rather than a percentage. `ran` and
+ * `notChecked` and `failed` sum to `total` exactly, which makes the sentence
+ * countable against the list underneath — the same reconciliation rule every
+ * other headline number in prop follows. A percentage cannot be made honest
+ * here by adjusting what it counts: any single figure has to fold "we searched
+ * it" and "we could not" into one number, and that is the fold that misleads.
+ */
+export interface JobCoverage {
+  /** Steps that produced a real answer, complete or partial. */
+  ran: number;
+  /** Steps that did not run at all. Never a zero result — an absent one. */
+  notChecked: number;
+  failed: number;
+  total: number;
+  /** The reasons, in step order, for anything not checked. */
+  notCheckedReasons: string[];
+}
+
+export function jobCoverage(job: ResearchJob): JobCoverage {
+  const count = (...states: JobStepState[]) =>
+    job.steps.filter((s) => states.includes(s.state)).length;
+  return {
+    ran: count("complete", "partial"),
+    notChecked: count("not-checked"),
+    failed: count("failed"),
+    total: SPEC.length,
+    notCheckedReasons: job.steps
+      .filter((s) => s.state === "not-checked")
+      .map((s) => s.resultSummary ?? s.detail),
+  };
 }
