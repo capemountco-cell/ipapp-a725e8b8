@@ -3,6 +3,7 @@ import { ImageUp, Search as SearchIcon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { AdvancedSearch, SearchOutcome } from "@/components/prop/AdvancedSearch";
 import { AppShell } from "@/components/prop/AppShell";
+import { ArticlePick } from "@/components/prop/ArticlePick";
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
@@ -16,6 +17,7 @@ import {
   useAdvancedSearch,
   useCandidateSets,
   useCandidates,
+  useArticleSubject,
   useMarkLandscape,
   useMarkSuggestions,
   useSourceStatus,
@@ -24,7 +26,15 @@ import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
 import { DROP_ACCEPT, readDroppedFiles, type FileIntent } from "@/services/file-intent";
 import { createResearchJob } from "@/services/research";
-import { readIntent, suggestable, type SearchIntent } from "@/services/search-intent";
+import { readArticleUrl } from "@/services/article-intent";
+import {
+  companyFromDomain,
+  pathFrom,
+  readIntent,
+  registrableDomain,
+  suggestable,
+  type SearchIntent,
+} from "@/services/search-intent";
 import { listJobs, listRecent, listSaved, pushRecent } from "@/services/store";
 
 export const Route = createFileRoute("/")({
@@ -171,6 +181,29 @@ function Home() {
   // would combine unrelated entities, which prop never does on its own.
   const listTerms = submitted?.kind === "list" ? submitted.terms : NO_TERMS;
   const listResults = useCandidateSets(listTerms);
+
+  /*
+   * An ARTICLE address: re-read here so the candidates and their repetition
+   * counts are available to rank, and so the URL the model sees is the one the
+   * reader actually pasted rather than something reassembled from the intent.
+   *
+   * The candidates come from `search-intent` deterministically and are already
+   * on screen; this only decides their order, and only after submit — the
+   * reading under the box updates on every keystroke and a network call cannot.
+   */
+  const articleUrl = submitted?.kind === "article" ? submitted.raw.trim() : "";
+  const articleDomain = articleUrl ? registrableDomain(articleUrl) : undefined;
+  const articlePublisher = articleDomain ? companyFromDomain(articleDomain) : undefined;
+  const article =
+    articleUrl && articlePublisher
+      ? readArticleUrl(pathFrom(articleUrl), articlePublisher)
+      : undefined;
+  const articleCandidates = article ? [...article.candidates, article.publisher] : NO_TERMS;
+  const { data: articleSubject, isPending: articlePending } = useArticleSubject(
+    articleUrl,
+    articleCandidates,
+    article?.repeated ?? NO_TERMS,
+  );
 
   // A serial number is a record, not an entity — so it is looked up directly.
   const serialSearch = useAdvancedSearch();
@@ -564,6 +597,26 @@ function Home() {
               That lookup did not complete. Nothing was retrieved — a gap, not a result.
             </p>
           ) : null
+        ) : null}
+
+        {/* ---------- an article address: which name did they mean? ---------- */}
+
+        {submitted?.kind === "article" && article ? (
+          <ArticlePick
+            reading={submitted.reading}
+            publisher={article.publisher}
+            outcome={articleSubject}
+            isPending={articlePending && articleCandidates.length > 1}
+            onPick={(term) =>
+              start({
+                kind: "entity",
+                query: term,
+                terms: [term],
+                reading: `Searching the register for “${term}”, from the address you pasted.`,
+                raw: submitted.raw,
+              })
+            }
+          />
         ) : null}
 
         {/* ---------- something prop read but will not search ---------- */}

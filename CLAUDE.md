@@ -44,6 +44,7 @@ src/domain/
 src/services/
   ports.ts          Typed integration interfaces. Every external source enters here.
   search-intent.ts  What a TYPED input is: name, URL, serial, list. Pure, no model.
+  article-intent.ts A news URL's candidate names, from its PATH. Pure, never fetches.
   file-intent.ts    What a DROPPED file is, from its bytes. Expands a ZIP.
   normalize.ts      Status / owner-name / jurisdiction / identifier normalization.
   canonicalize.ts   Source records -> canonical assets. Dedup + derived conflicts.
@@ -74,6 +75,7 @@ src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   live-candidates.ts        Merges patent + trademark owners onto one entity.
   mark-holders.ts/.server   Who the register records as holding a NAMED brand.
   portfolio-reading.ts/.server A model's reading of a portfolio. Words, no score.
+  article-subject.ts/.server Ranks a news URL's names. Chooses only from them.
   source-status.ts          Server functions. Returns booleans, never a credential.
   __fixtures__/             Responses captured off the live APIs, used by tests.
 
@@ -131,6 +133,15 @@ What each kind does, and the rules behind the awkward ones:
 - **`url`** — the registrable domain names a company; prop searches for that.
   `buc-ees.com` → `buc ees` → Buc-ee's, Ltd. Hyphens become spaces because a
   domain cannot hold one and a company name usually does.
+- **`article`** — the address points at ONE STORY, so the domain is the wrong
+  answer. Pasting a TechCrunch link made prop announce "Searching the register
+  for `techcrunch`, the company the domain names" for a piece about **Fizz**
+  suing Instacart and Partiful over the FIZZ mark: the publisher is the one
+  company on that page nobody was asking about. prop already held this rule in
+  two other places — `PLATFORMS` refuses an Instagram profile for the same
+  reason, and the logo funnel states outright that a name written in the page
+  beats a domain in the address bar. The typed-URL path never learned it. See
+  § An article address, below.
 - **`serial`** (7–8 digits) — looked up as a record, not resolved as an entity.
 - **`registration`** — prop says it CANNOT open one and why. Verified against the
   index: `/trademark/{n}` resolves an APPLICATION serial only, and no `/search`
@@ -150,6 +161,52 @@ What each kind does, and the rules behind the awkward ones:
   containing "https" — sitting on top of the sentence explaining the problem.
   `suggestable()` is the guard, and it tests the SCHEME too, because an address
   mid-typing has no domain for `readIntent` to see yet.
+
+### An article address
+
+`article-intent.ts` reads the path; `article-subject.ts` ranks what it found.
+This is the ONE place the deterministic rule above bends, and it bends in the
+direction the rule already points: reading the address stays a regex, and only
+"which of these names is the story about" reaches a model.
+
+- **The PATH proves it, not a list of publications.** `techcrunch.com` is a
+  company; `techcrunch.com/2025/05/08/<twelve words>/` is an article. A date
+  segment or a long hyphenated slug is a regex, so no registry of news sites has
+  to be maintained and every publication nobody has thought of yet is covered.
+  `/about-us` is two words and stays below the bar.
+- **The address is READ, NEVER FETCHED.** Retrieving the page would be scraping,
+  which § Out of scope forbids. Everything derived is therefore a claim about
+  the URL and never about the article.
+- **prop extracts CANDIDATES and refuses to choose.** Measured on that URL the
+  two obvious deterministic rules disagree: most-repeated picks `fizz`, which is
+  right, and first-non-stopword picks `social`, which is not. A heuristic that
+  is right on the example it was written for and wrong on the next one is worse
+  than no guess, so the screen offers the names and the reader picks. The
+  publisher is offered too, last — a piece on a publication's own site really
+  might be about that publication.
+- **The model RANKS and cannot invent.** `selectSubject` validates every answer
+  back against the extracted candidates, so a name that was never in the address
+  cannot reach a register search however confidently it was produced —
+  structurally the same guard as `selectCodes`. The prompt also forbids
+  answering from memory of the story, for the same reason the logo prompt
+  forbids naming the brand: a model that recognises the subject stops reading
+  the evidence. Candidates the model omits are appended rather than dropped — a
+  ranking may reorder the options and never remove one.
+- **The noise list will never be complete, and that is survivable.** Filtering
+  headline filler is a lexicon and a lexicon always misses a word — but because
+  this module does not choose, a word it fails to drop is one extra chip the
+  ranking puts last, not a wrong company searched. Do not grow the list against
+  examples. The half worth defending is prop's OWN subject vocabulary
+  (`trademark`, `infringement`, `sues`): an article reaching this product is
+  usually about a lawsuit, so those words are nearly guaranteed to appear and
+  nearly guaranteed not to be the brand.
+- **It runs on SUBMIT, never while typing**, because the reading under the box
+  updates on every keystroke and a network call cannot. `staleTime: Infinity` —
+  the address is the entire input, so re-asking bills twice for one answer.
+- **A declining vendor loses the ranking, not the answer.** `fallbackSubject`
+  orders by repetition and the screen SAYS it is prop's own order. Without that
+  sentence the fallback looks exactly like a model's ranking, which is a
+  confidence prop did not earn.
 
 **A dropped ZIP is a request for many searches, not one search of a ZIP.** That
 is the whole reason someone packs twenty logos into an archive. Expansion is

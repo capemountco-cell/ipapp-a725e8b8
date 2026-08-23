@@ -12,6 +12,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { DesignSearchResult, MarkSuggestion } from "@/services/live/markbase";
 import type { LandscapeResult } from "@/services/mark-landscape";
+import type { ArticleSubjectOutcome } from "@/services/live/article-subject";
 import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
@@ -23,6 +24,7 @@ import {
   getLiveProfile,
   getSourceStatus,
   runAdvancedSearch,
+  rankArticleSubject,
   searchLiveCandidates,
   searchMarkLandscape,
   searchSimilarMarks,
@@ -173,6 +175,36 @@ export function useMarkLandscape(term: string) {
     queryFn: () => searchMarkLandscape({ data: term }),
     enabled: term.trim().length >= 2,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * Which of a pasted article address's names the piece is likely about.
+ *
+ * The one metered call the search box makes, so `enabled` is the whole shape of
+ * this hook: it fires only once an ARTICLE address has actually been submitted
+ * and produced more than one candidate. `staleTime: Infinity` because a URL's
+ * ranking cannot change — the address is the entire input, and re-asking would
+ * bill twice for a question with one answer.
+ *
+ * Failure is not an error state here. The handler falls back to prop's own
+ * deterministic order and flags `degraded`, so the screen always has names to
+ * offer and only ever loses the ranking.
+ */
+export function useArticleSubject(
+  url: string,
+  candidates: readonly string[],
+  repeated: readonly string[],
+) {
+  return useQuery<ArticleSubjectOutcome>({
+    queryKey: ["article-subject", url],
+    queryFn: () =>
+      rankArticleSubject({
+        data: { url, candidates: [...candidates], repeated: [...repeated] },
+      }),
+    enabled: url.trim().length > 0 && candidates.length > 1,
+    staleTime: Infinity,
+    retry: false,
   });
 }
 
