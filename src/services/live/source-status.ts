@@ -15,6 +15,7 @@ import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./mark
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
 import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
 import type { MarkHolding, MarkQuestion } from "./mark-holders";
+import type { LandscapeResult } from "../mark-landscape";
 import { PROVIDER_LABEL } from "./vision";
 
 /**
@@ -190,6 +191,32 @@ export const searchLiveCandidates = createServerFn({ method: "GET" })
     } catch (error) {
       console.error("live candidate search failed", error);
       return [];
+    }
+  });
+
+/**
+ * Every mark reading a term, with its status — the answer to "is this name
+ * taken?" as register data rather than as a list of companies.
+ *
+ * Typing a brand used to resolve it as a COMPANY, which for "Pixate" produced
+ * eighteen owners including Pirate Mike's and Captain Sundae, each captioned
+ * "appears on US register records matching Pixate". They own PIRATE'S BOOTY.
+ * The index's search is fuzzy and prop was reporting its tail as matches; see
+ * `mark-landscape.ts` for the rule that fixed the sentence, and
+ * `mark-landscape.server.ts` for why the walk stops on relevance.
+ */
+export const searchMarkLandscape = createServerFn({ method: "GET" })
+  .inputValidator((term: string) => term)
+  .handler(async ({ data: term }): Promise<LandscapeResult | null> => {
+    try {
+      const { searchMarkLandscape: search } = await import("./mark-landscape.server");
+      return (await search(term)) ?? null;
+    } catch (error) {
+      // Null is "prop could not look", which the screen states as such. An
+      // empty landscape would read as "nothing is registered", which is the
+      // most misleading thing this particular screen could say.
+      console.error("mark landscape search failed", error);
+      return null;
     }
   });
 

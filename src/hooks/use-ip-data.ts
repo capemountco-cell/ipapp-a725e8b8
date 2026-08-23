@@ -11,6 +11,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { DesignSearchResult, MarkSuggestion } from "@/services/live/markbase";
+import type { LandscapeResult } from "@/services/mark-landscape";
 import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
@@ -23,6 +24,7 @@ import {
   getSourceStatus,
   runAdvancedSearch,
   searchLiveCandidates,
+  searchMarkLandscape,
   searchSimilarMarks,
   suggestMarkNames,
 } from "@/services/live/source-status";
@@ -149,6 +151,27 @@ export function useSimilarMarks(mark: string) {
     queryKey: ["similar-marks", mark],
     queryFn: () => searchSimilarMarks({ data: mark }),
     enabled: mark.trim().length >= 2,
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Every mark reading a term, with its status.
+ *
+ * The answer to "is this name taken?", which entity resolution was never
+ * shaped to give: it resolves a term to COMPANIES, and for a brand word the
+ * companies are mostly the fuzzy tail of the index's search. This runs beside
+ * it rather than instead of it — a term can legitimately be both a mark and a
+ * company, and prop does not have to guess which was meant.
+ *
+ * `staleTime` is short because a status can change the day a registration
+ * issues, and this is the number a reader would act on.
+ */
+export function useMarkLandscape(term: string) {
+  return useQuery<LandscapeResult | null>({
+    queryKey: ["mark-landscape", term],
+    queryFn: () => searchMarkLandscape({ data: term }),
+    enabled: term.trim().length >= 2,
     staleTime: 60_000,
   });
 }

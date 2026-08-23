@@ -7,6 +7,7 @@ import { partitionCandidates, restLabel } from "@/components/prop/candidate-view
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
 import { CoverageNote, Panel, SectionHeading, Wordmark } from "@/components/prop/primitives";
+import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate } from "@/domain/types";
@@ -15,6 +16,7 @@ import {
   useAdvancedSearch,
   useCandidateSets,
   useCandidates,
+  useMarkLandscape,
   useMarkSuggestions,
   useSourceStatus,
 } from "@/hooks/use-ip-data";
@@ -162,6 +164,7 @@ function Home() {
   const entityQuery =
     submitted && (submitted.kind === "entity" || submitted.kind === "url") ? submitted.query : "";
   const { data: candidates, isFetching } = useCandidates(entityQuery);
+  const { data: landscape } = useMarkLandscape(entityQuery);
 
   // A comma list is several searches, each keeping its own result. Merging them
   // would combine unrelated entities, which prop never does on its own.
@@ -688,6 +691,20 @@ function Home() {
           <p className="mt-8 text-sm text-muted-foreground" role="status">
             Resolving “{entityQuery}”…
           </p>
+        ) : null}
+
+        {/*
+          THE MARKS COME FIRST, and the ordering is the point. Somebody typing a
+          brand is usually asking whether the name is taken, not which company
+          to open — and entity resolution answers the second question with a
+          list whose tail is the index's fuzzy near-misses. Both are shown,
+          because a term can legitimately be both a mark and a company and prop
+          does not have to guess which was meant.
+        */}
+        {landscape ? (
+          <section className="mt-8">
+            <MarkLandscape landscape={landscape} />
+          </section>
         ) : null}
 
         {showResults ? (
