@@ -48,6 +48,7 @@ src/services/
   normalize.ts      Status / owner-name / jurisdiction / identifier normalization.
   canonicalize.ts   Source records -> canonical assets. Dedup + derived conflicts.
   quantify.ts       Pure selectors. The ONLY place headline numbers are produced.
+  mark-landscape.ts Every mark reading a TERM, with its status. Pure.
   research.ts       Research-job engine, driven by the real request lifecycle.
   registration.ts   Trademark preparation helpers (class hints, packet, gaps).
   export.ts         CSV / JSON export. Origin is stamped per record.
@@ -166,6 +167,52 @@ one. There were two hooks for a while and they drifted immediately — compariso
 depth, allowance handling and empty-result wording all had to be right in both,
 and only one was tested. `LogoRun` and `LogoResults` are shared by `/` and
 `/register` for the same reason.
+
+## Searching a term, not a company
+
+**A brand word is usually a question about the MARK, and prop answered about
+the COMPANY.** Typing "Pixate" produced "Which entity should prop research?"
+and twenty candidates — Pixate, Inc., Pixatel Systems, and eighteen more
+including Pirate Mike's, Captain Sundae and AMPLIFY SNACK BRANDS, each
+captioned "appears on US register records matching Pixate". Somebody weighing
+up a name wants the marks: how many read it, how many are still live, which
+classes they sit in.
+
+**THE CAPTION WAS ALSO FALSE, and that is the more serious half.** Markbase's
+`/search?q=` is a FUZZY match ranked by closeness. Measured live for "pixate":
+PIXATE, PIXATE FREESTYLE, PIXATEL, PIXATELL — then PIRATE, PILATES, PIATEK,
+PILATEA, and by page three every row is a pirate-themed snack brand, with
+`total_hits` still reporting 1000, the saturation value. Captain Sundae owns
+PIRATE'S BOOTY. Nothing of theirs matches "Pixate".
+
+`mark-landscape.ts` fixes the sentence. Four rules are load-bearing:
+
+- **`matchTerm` is a STRING rule and states itself.** A mark counts when one of
+  its words IS the term, begins with it, or the term begins with it. PIXATEL
+  and PIXATELL count; PIRATE and PILATES do not. Whether PIRATE is confusable
+  with PIXATE is a legal judgement on evidence prop does not hold, and folding
+  phonetic neighbours into a count would publish that judgement as a number.
+- **What was excluded is REPORTED, with examples.** An unexplained gap between
+  "the index returned thirty" and "prop counted four" is the same silence this
+  codebase keeps meeting from new directions.
+- **The walk stops on RELEVANCE, not on emptiness.** `searchPage` is exposed as
+  a page so the landscape can stop at the first page producing no match; the
+  fuzzy tail runs on for as long as you keep asking, and walking it would spend
+  the month's quota collecting noise. `truncated` says when the cap bound.
+- **Status buckets sum to the mark count exactly**, like every other headline
+  number here. Classes deliberately do NOT — a mark filed in three classes is
+  one mark in each — and the screen says so.
+
+**It shows both, and does not guess.** The landscape renders above entity
+resolution rather than instead of it: a term can legitimately be a mark and a
+company, and prop is not required to decide which was meant.
+
+**It is not a clearance opinion and must never become one.** It counts what the
+register records and shows every row behind every number. The measured answer
+for "Pixate" is four marks, all dead — and prop says exactly that and stops.
+"No live mark" is not "the name is free": unregistered and common-law rights
+never appear in this index, and `describeLandscape` is where that sentence
+lives.
 
 ## Domain invariants
 

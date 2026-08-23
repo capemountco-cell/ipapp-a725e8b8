@@ -578,6 +578,35 @@ export async function searchMarkRecords(
 }
 
 /**
+ * One page of a text search, raw.
+ *
+ * Exposed as a page rather than a walk because the caller decides when to stop
+ * on RELEVANCE — `/search?q=` is fuzzy and ranked by closeness, so a landscape
+ * walks only while pages keep producing marks that answer to the term. A helper
+ * that walked to exhaustion would spend the month's quota on a tail of
+ * near-miss words.
+ *
+ * Goes through `markbasePage`, so an intermittent `200 {"hits": []}` is
+ * confirmed before it is believed to be the end.
+ */
+export async function searchPage(
+  query: string,
+  page: number,
+  signal?: AbortSignal | undefined,
+): Promise<MarkbaseRecord[]> {
+  const term = query.trim();
+  if (term.length < 2 || page < 1) return [];
+
+  const response = await markbasePage<MarkbaseSearchResponse>(
+    "/search",
+    { q: term, page: String(page), limit: String(TRADEMARK_LIMITS.pageSize) },
+    signal,
+  ).catch(() => undefined);
+
+  return response?.hits ?? [];
+}
+
+/**
  * Raw index rows for one Nice class, paged.
  *
  * Shares the page-size discovery and empty-page confirmation every loop here
