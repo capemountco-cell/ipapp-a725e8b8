@@ -273,6 +273,26 @@ export function SegmentedControl<T extends string>({
   );
 }
 
+/**
+ * A short fact about the subject of the page.
+ *
+ * Quiet by design — a chip carries a jurisdiction or an alias, not a status.
+ * `SourceBadge` and the status chips are the loud ones and keep their own
+ * colour; this is the neutral shape the rest of them are variations on.
+ */
+export function Chip({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex max-w-full items-center truncate rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function SectionHeading({
   title,
   hint,
@@ -280,8 +300,14 @@ export function SectionHeading({
   as: Tag = "h2",
 }: {
   title: string;
-  hint?: string;
-  action?: ReactNode;
+  /*
+    Explicitly `| undefined`, as the domain types are: under
+    `exactOptionalPropertyTypes` a caller computing a conditional hint has to
+    spread it in rather than pass `undefined`, and that is noise in JSX for a
+    prop whose absence and emptiness mean the same thing.
+  */
+  hint?: string | undefined;
+  action?: ReactNode | undefined;
   as?: "h2" | "h3";
 }) {
   return (

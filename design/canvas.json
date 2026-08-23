@@ -5,32 +5,62 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1180,
-      "title": "Live leads, dead collapses"
+      "h": 1010,
+      "title": "Home · who you reached, not what you typed"
+    },
+    {
+      "file": "Profile.dc.html",
+      "x": 490,
+      "y": 0,
+      "w": 390,
+      "h": 560,
+      "title": "Profile header · phone"
+    },
+    {
+      "file": "ProfileWide.dc.html",
+      "x": 490,
+      "y": 680,
+      "w": 960,
+      "h": 330,
+      "title": "Profile header · desktop"
     }
   ],
   "annotations": [
     {
-      "id": "brief",
-      "x": 470,
+      "id": "recent",
+      "x": 1540,
       "y": 0,
       "w": 400,
-      "text": "You only care about registered and pending — so those lead and are complete, and the 36 dead marks collapse to one line.\n\nMeasured on \"altavista\": 47 marks, 11 live, 36 dead. The shipped screen listed all 47 in one flat run, so the nine registered marks were buried under thirty-six rows of \"Cancelled — Section 8\".\n\nNothing is hidden — the dead count is stated and the rows are one tap away."
+      "text": "The two \"Pixate\" rows and the two \"Halcyon\" rows in your screenshot were never duplicates.\n\npushRecent already de-duplicates by entityId, so two rows can only be two DIFFERENT companies. The list was labelling each row with what you TYPED instead of who you REACHED — and two rows reading \"Pixate\" that open two different profiles is the least useful thing it could say.\n\nSo the entity leads and the query drops underneath, only when it differs. Eight rows that looked like five now read as eight distinct companies."
     },
     {
-      "id": "rowbug",
-      "x": 470,
+      "id": "dates",
+      "x": 1540,
       "y": 300,
       "w": 400,
-      "text": "Your screenshot caught a real bug I shipped.\n\n\"ALTAVISTA  Response after non-final action — Entered mediathreat l...\"\n\nI put the register's own status wording in a 92px right-hand column. Long USPTO statuses wrapped over the owner line and truncated mid-word.\n\nNow: the short bucket goes right (Registered / Pending), and the register's wording gets its own line and wraps freely."
+      "text": "Eight rows carrying \"2026-08-23\" and \"2026-08-22\" in a right-hand column read as a column of noise.\n\nDay headings carry it instead — Today / Yesterday / Earlier — so the rows lose the column entirely and the company name gets the full 390px. Past yesterday the date comes back on the row, where it is one short figure rather than eight."
     },
     {
-      "id": "order",
-      "x": 470,
-      "y": 620,
+      "id": "weight",
+      "x": 1540,
+      "y": 600,
       "w": 400,
-      "text": "The class and owner breakdowns moved BELOW the marks.\n\nThey were above, so on a phone you scrolled past ten rows of bars before reaching a single mark."
+      "text": "Three sections at one visual weight became a hierarchy.\n\nThe unfinished job is the only URGENT thing on the page, so it keeps the accent card and gains real progress — step counts are measured, unlike a bar creeping on a timer.\n\nHistory is ephemeral, so it is a bare list.\n\nSaved profiles are the one durable object, so they get the card. On a warm ground a white card is separation enough."
+    },
+    {
+      "id": "header",
+      "x": 1540,
+      "y": 940,
+      "w": 400,
+      "text": "The header said the name twice: \"GoDaddy Media Temple Inc.\" as the title, then \"Canonical / legal name: GoDaddy Media Temple Inc.\" underneath. That line only carries information when the canonical name DIFFERS, so it renders only then. Its jurisdiction survives as a chip.\n\n\"Media Temple, Inc. (legal) · MEDIA TEMPLE, INC. (legal)\" is one alias in two casings. normalizeOwnerName already collapses those — invariant 5 says that is where collapsing belongs.\n\n\"8/22/2026, 9:05:58 PM\" claimed a precision no verification has. Relative, exact stamp on hover."
+    },
+    {
+      "id": "actions",
+      "x": 1540,
+      "y": 1300,
+      "w": 400,
+      "text": "Four near-equal buttons wrapped onto their own row and crowded a phone.\n\nSave and Refresh are what a reader does to a profile. Share, CSV, JSON and Print are four spellings of one verb — taking it away — so they fold behind one control.\n\nOne architecture at both widths: only the LABEL changes, \"Share & export\" from sm up and \"⋯\" on a phone. Two different menus would be two things to keep right, and this codebase has already paid for one duplicated pair of those."
     }
   ],
-  "launch": { "view": "focused", "file": "Main.dc.html" }
+  "launch": { "view": "canvas" }
 }

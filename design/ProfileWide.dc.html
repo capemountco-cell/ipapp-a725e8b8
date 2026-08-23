@@ -1,0 +1,177 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              -apple-system,
+              "Segoe UI",
+              Helvetica,
+              Arial,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+          }
+          .display {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+            font-weight: 400;
+            letter-spacing: -0.015em;
+          }
+          .chip {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            border: 1px solid #e1dfdc;
+            background: #f0efeb;
+            padding: 2px 8px;
+            font-size: 11px;
+            color: #67645f;
+          }
+        </style>
+      </helmet>
+
+      <!--
+        ONE INFORMATION ARCHITECTURE AT BOTH WIDTHS, not two.
+
+        The third control could hold its own label here, and only the label
+        changes: "Share & export" from `sm` up, "⋯" on a phone. Giving desktop
+        four buttons and the phone three would be two different menus to keep
+        right, and this codebase has already paid for one duplicated pair of
+        those (§ One logo runner, not two).
+
+        Everything else follows the phone artboard: the canonical-name line
+        renders only when it differs from the title, aliases collapse on their
+        normalized key, and the verification time is relative with the exact
+        stamp on hover.
+      -->
+      <div style="background: #f7f6f3; min-height: 100%; padding: 20px 28px">
+        <div style="font-size: 13px; color: #3755b1; margin-bottom: 14px">← New search</div>
+
+        <div
+          style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px"
+        >
+          <div style="min-width: 0; flex: 1">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+              <h1 class="display" style="margin: 0; font-size: 30px; color: #171613">
+                GoDaddy Media Temple Inc.
+              </h1>
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  border-radius: 999px;
+                  border: 1px solid rgba(27, 122, 102, 0.3);
+                  background: rgba(27, 122, 102, 0.08);
+                  padding: 2px 8px;
+                  font-size: 10px;
+                  font-weight: 600;
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                  color: #1b7a66;
+                "
+                >Live records</span
+              >
+            </div>
+
+            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px">
+              <span class="chip">United States</span>
+              <span class="chip">Also “Media Temple, Inc.”</span>
+            </div>
+
+            <p class="num" style="margin: 10px 0 0; font-size: 12px; color: #67645f">
+              Verified 18 hours ago
+              <span style="color: #ceccc7">·</span>
+              <span style="color: #3755b1">Refresh</span>
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 8px; white-space: nowrap">
+            <button
+              style="
+                height: 36px;
+                padding: 0 14px;
+                border: none;
+                border-radius: 8px;
+                background: #3755b1;
+                color: #ffffff;
+                font-size: 13px;
+                font-weight: 500;
+                font-family: inherit;
+              "
+            >
+              Save profile
+            </button>
+            <button
+              style="
+                height: 36px;
+                padding: 0 14px;
+                border: 1px solid #ceccc7;
+                border-radius: 8px;
+                background: #ffffff;
+                color: #171613;
+                font-size: 13px;
+                font-weight: 500;
+                font-family: inherit;
+              "
+            >
+              Refresh
+            </button>
+            <button
+              style="
+                height: 36px;
+                padding: 0 14px;
+                border: 1px solid #ceccc7;
+                border-radius: 8px;
+                background: #ffffff;
+                color: #171613;
+                font-size: 13px;
+                font-weight: 500;
+                font-family: inherit;
+              "
+            >
+              Share &amp; export ▾
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="
+            margin-top: 20px;
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 999px;
+            background: #f0efeb;
+            border: 1px solid #e1dfdc;
+          "
+        >
+          <span
+            style="
+              border-radius: 999px;
+              background: #ffffff;
+              padding: 5px 16px;
+              font-size: 13px;
+              font-weight: 500;
+              color: #171613;
+              box-shadow: 0 1px 2px rgba(23, 22, 19, 0.06);
+            "
+            >Overview</span
+          >
+          <span style="padding: 5px 16px; font-size: 13px; color: #67645f"
+            >Records <span class="num">10</span></span
+          >
+        </div>
+      </div>
+    </x-dc>
+  </body>
+</html>
