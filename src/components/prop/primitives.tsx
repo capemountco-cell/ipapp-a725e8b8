@@ -488,6 +488,54 @@ export function BackLink({ to, label }: { to: string; label: string }) {
 }
 
 /** Shared loading treatment: a labelled skeleton, never a bare spinner. */
+/**
+ * A request is open. One bar, one sentence, and NO percentage.
+ *
+ * INDETERMINATE IS NOT A LIMITATION HERE, IT IS THE ONLY HONEST SHAPE. Every
+ * request this covers is a single server round-trip that reports no milestones:
+ * entity resolution, a serial lookup, an address ranking. There is no
+ * intermediate figure to show, and a bar creeping upward on a timer would be a
+ * number nobody measured — which is the one thing this product does not do.
+ * `ResearchProgress` had to learn that the hard way; see its docblock.
+ *
+ * Omitting `aria-valuenow` is what marks a progressbar indeterminate to
+ * assistive technology, so the announcement matches the picture.
+ *
+ * The band's reduced-motion resting state is in `styles.css`: the global rule
+ * collapses an animation to one 0.001ms pass rather than removing it, which
+ * would park a travelling band off the end of a track that then looks empty.
+ */
+export function ProgressBand({ label, className }: { label: string; className?: string }) {
+  return (
+    <div
+      className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-primary/15", className)}
+      role="progressbar"
+      aria-label={label}
+    >
+      <span aria-hidden className="indeterminate-band absolute inset-y-0 left-0 w-1/3">
+        <span className="block h-full w-full rounded-full bg-gradient-to-r from-primary/0 via-primary to-primary/0" />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The band with the sentence that says what is being waited on.
+ *
+ * For the places that have no heading of their own — a bare "Resolving
+ * “Instagram”…" on the search page, where the line was the entire feedback that
+ * anything was happening at all. `ResearchProgress` uses `ProgressBand` alone,
+ * because its panel already carries a heading and an elapsed clock.
+ */
+export function PendingBar({ label, className }: { label: string; className?: string }) {
+  return (
+    <div className={cn("space-y-2", className)} role="status" aria-live="polite">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <ProgressBand label={label} />
+    </div>
+  );
+}
+
 export function LoadingState({ label }: { label: string }) {
   return (
     <div className="space-y-4" role="status" aria-live="polite">

@@ -36,7 +36,7 @@ import type { ResearchJob } from "@/domain/types";
 import { formatElapsed, useElapsed } from "@/hooks/use-elapsed";
 import { cn } from "@/lib/utils";
 import { jobCoverage } from "@/services/research";
-import { Panel } from "./primitives";
+import { Panel, ProgressBand } from "./primitives";
 
 export function ResearchProgress({
   job,
@@ -73,17 +73,12 @@ export function ResearchProgress({
           </div>
         </div>
 
-        <div
-          className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-primary/15"
-          role="progressbar"
-          aria-label="Research progress"
-          // Omitting `aria-valuenow` is what marks a progressbar indeterminate
-          // to assistive technology — the same claim the visual makes.
-        >
-          <span aria-hidden className="indeterminate-band absolute inset-y-0 left-0 w-1/3">
-            <span className="block h-full w-full rounded-full bg-gradient-to-r from-primary/0 via-primary to-primary/0" />
-          </span>
-        </div>
+        {/*
+          The same bar every other open request in prop shows. It was a second
+          copy of this markup until the search box needed one too — and a
+          duplicated pair of anything in this codebase drifts immediately.
+        */}
+        <ProgressBand className="mt-3" label="Retrieving from the registers" />
       </Panel>
     );
   }
