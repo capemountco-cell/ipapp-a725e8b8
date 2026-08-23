@@ -1397,6 +1397,25 @@ Two consequences to keep:
   the swatch dot with muted-weight text, which is what `StatusPill` and
   `asset-view` already do.
 
+**A DEAD THING IS BLACK, and undetermined takes the grey.** Dead's bar segment
+was `border-strong` — **1.39:1 against the `muted` track it sits in**, which is
+below the 3:1 a graphical object needs to be seen at all. So the "Pixate"
+landscape (four marks, all dead) rendered a bar that was 100% full and looked
+EMPTY, on a panel whose entire finding is that those four marks exist. Grey said
+"nothing here" about the one bucket holding everything; `foreground` is 15.7:1
+on the same track.
+
+The ladder now tracks CERTAINTY rather than importance: black is a settled fact,
+grey is a status prop could not resolve. That WIDENS the gap the dashed
+`StatusPill` border already asserts — "we could not tell" must not look like
+"dead" — rather than narrowing it, and it survives dark mode, where `foreground`
+inverts to near-white: the strongest swatch the surface has, at either end.
+
+Dead has no hue, so it is the one tone where the TEXT is also the swatch and
+takes `foreground` (18.1:1 on card) rather than a dimmed variant. The legend's
+own labels stay uniformly muted regardless — a key is not a status, and singling
+one entry out would make the key say something its dots already say better.
+
 Support 320px through large desktop. Semantic headings, labelled form controls,
 visible focus, keyboard navigation, and loading / empty / error / completion
 states everywhere. Reduced motion is honoured globally in `styles.css`.
