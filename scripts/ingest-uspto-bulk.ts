@@ -355,29 +355,40 @@ export const DESCRIPTIVENESS_STATEMENTS = ["D0", "D1", "TF"] as const;
  * was a typo", it reads as "no mark in the register disclaims anything". That
  * is this codebase's recurring failure, arriving through a config value: a
  * request that never really ran, presented as a finding.
+ *
+ * THE DOCUMENTATION'S LIST IS INCOMPLETE, WHICH IS WHY THIS IS A WARNING AND
+ * NOT A REFUSAL. USPTO's daily-XML DTD defines the codes above; the ANNUAL file
+ * emits two it does not mention — `DS`, on 41,651 statements in partition 45,
+ * and `TL` on 548. A whitelist alone would have rejected the very setting
+ * needed to capture them. So the SHAPE is enforced (exactly two alphanumerics,
+ * which "banana" fails) and an unrecognised-but-well-formed code is accepted
+ * with a note, because the register has already proved it knows codes this list
+ * does not.
  */
 export const STATEMENT_CATEGORIES = [
-  "AF",
   "A0",
+  "AF",
   "B0",
   "CC",
   "CD",
   "CS",
   "CU",
-  "DM",
   "D0",
   "D1",
+  "DM",
+  "DS",
   "FN",
   "GS",
   "IN",
   "LS",
   "MD",
   "MK",
-  "NR",
   "N0",
+  "NR",
   "OR",
   "PM",
   "TF",
+  "TL",
   "TR",
 ] as const;
 
@@ -459,15 +470,34 @@ export function parseStatements(
 export function surveyStatements(xml: string): {
   hasBlock: boolean;
   elements: number;
-  categories: string[];
+  entries: { category: string; text: string }[];
 } {
   const block = /<case-file-statements>([\s\S]*?)<\/case-file-statements>/.exec(xml)?.[1];
   const elements = [...xml.matchAll(/<case-file-statement>/g)].length;
-  const categories = [...xml.matchAll(/<type-code>([^<]*)<\/type-code>/g)]
-    .map((m) => (m[1] ?? "").trim().slice(0, 2).toUpperCase())
-    .filter(Boolean);
 
-  return { hasBlock: block !== undefined, elements, categories };
+  /*
+    THE TEXT COMES WITH THE CODE, because the code alone was not enough. The
+    first survey established that partition 45 contains no `D0` and no `D1` —
+    the two disclaimer codes USPTO's daily-XML documentation defines — and does
+    contain 41,651 statements under `DS`, which that documentation does not
+    mention at all. A code with no text beside it can only raise that question;
+    a sample answers it.
+  */
+  const entries = [
+    ...(block ?? "").matchAll(/<case-file-statement>([\s\S]*?)<\/case-file-statement>/g),
+  ]
+    .map((match) => {
+      const statement = match[1] ?? "";
+      const code = /<type-code>([^<]*)<\/type-code>/.exec(statement)?.[1]?.trim() ?? "";
+      const text = [...statement.matchAll(/<text>([^<]*)<\/text>/g)]
+        .map((part) => part[1] ?? "")
+        .join("")
+        .trim();
+      return { category: code.slice(0, 2).toUpperCase(), text };
+    })
+    .filter((entry) => entry.category !== "");
+
+  return { hasBlock: block !== undefined, elements, entries };
 }
 
 /**
@@ -708,18 +738,37 @@ export function resolveStatements(
     .split(/[,\s]+/)
     .filter(Boolean)
     .map((part) => part.toUpperCase());
-  const unknown = asked.filter(
-    (part) => !STATEMENT_CATEGORIES.includes(part as (typeof STATEMENT_CATEGORIES)[number]),
-  );
-  if (asked.length === 0 || unknown.length > 0) {
-    if (unknown.length > 0) {
+
+  /*
+    SHAPE FIRST, VOCABULARY SECOND, and they get different treatment. A category
+    is exactly two alphanumerics; "BANANA" is not one, and rejecting on shape is
+    what stops a typo silently becoming the category "BA" and storing nothing.
+    A well-formed code the list has not heard of is a different thing entirely —
+    the annual file emits `DS` and `TL`, which USPTO's own daily-XML DTD never
+    mentions, so refusing those would be trusting the documentation over the
+    data. It is accepted, and said out loud.
+  */
+  const malformed = asked.filter((part) => !/^[A-Z0-9]{2}$/.test(part));
+  if (asked.length === 0 || malformed.length > 0) {
+    if (malformed.length > 0) {
       warn(
-        `STATEMENTS: ${unknown.join(", ")} is not a USPTO statement category. ` +
-          `Using the default (${DESCRIPTIVENESS_STATEMENTS.join(", ")}). ` +
-          `Valid: ${STATEMENT_CATEGORIES.join(", ")}, or "all".`,
+        `STATEMENTS: ${malformed.join(", ")} is not a statement category — they are two ` +
+          `characters. Using the default (${DESCRIPTIVENESS_STATEMENTS.join(", ")}). ` +
+          `Documented: ${STATEMENT_CATEGORIES.join(", ")}, or "all".`,
       );
     }
     return DESCRIPTIVENESS_STATEMENTS;
+  }
+
+  const undocumented = asked.filter(
+    (part) => !STATEMENT_CATEGORIES.includes(part as (typeof STATEMENT_CATEGORIES)[number]),
+  );
+  if (undocumented.length > 0) {
+    warn(
+      `STATEMENTS: ${undocumented.join(", ")} is not in USPTO's documented list, and is being ` +
+        `used anyway — the annual file emits codes the DTD does not name. Check the survey a ` +
+        `dry run prints to see whether it appears at all.`,
+    );
   }
   return asked;
 }
@@ -860,6 +909,7 @@ async function main(): Promise<number> {
   let blocksSeen = 0;
   let elementsSeen = 0;
   const categoriesSeen = new Map<string, number>();
+  const samplesSeen = new Map<string, string>();
 
   for (const [position, file] of chosen.entries()) {
     const local = `${WORK}/${file.fileName}`;
@@ -903,8 +953,13 @@ async function main(): Promise<number> {
           const survey = surveyStatements(xml);
           if (survey.hasBlock) blocksSeen += 1;
           elementsSeen += survey.elements;
-          for (const category of survey.categories) {
-            categoriesSeen.set(category, (categoriesSeen.get(category) ?? 0) + 1);
+          for (const entry of survey.entries) {
+            categoriesSeen.set(entry.category, (categoriesSeen.get(entry.category) ?? 0) + 1);
+            // The FIRST non-empty text per category, kept once. A sample is what
+            // turns an undocumented code into a known one.
+            if (entry.text && !samplesSeen.has(entry.category)) {
+              samplesSeen.set(entry.category, entry.text);
+            }
           }
         }
 
@@ -981,11 +1036,16 @@ async function main(): Promise<number> {
       );
     } else {
       const ranked = [...categoriesSeen].sort((a, b) => b[1] - a[1]);
-      console.log("  Categories present, commonest first:");
+      console.log("  Categories present, commonest first, with the first text seen:");
       for (const [category, count] of ranked) {
         const kept = statementCategories.length === 0 || statementCategories.includes(category);
+        const known = STATEMENT_CATEGORIES.includes(
+          category as (typeof STATEMENT_CATEGORIES)[number],
+        );
+        const sample = (samplesSeen.get(category) ?? "").replace(/\s+/g, " ").slice(0, 96);
         console.log(
-          `    ${category}  ${String(count).padStart(8)}  ${kept ? "stored" : "not stored"}`,
+          `    ${category}  ${String(count).padStart(8)}  ${(kept ? "stored" : "not stored").padEnd(10)}` +
+            `${known ? "" : "UNDOCUMENTED  "}${sample}`,
         );
       }
     }
