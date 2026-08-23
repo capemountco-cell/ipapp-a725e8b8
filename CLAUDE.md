@@ -29,8 +29,9 @@ a human reviews and files; it never files anything.
 `bun run scripts/check-deployment.ts` asks the DEPLOYED app which sources its
 server can reach — see § Checking a deployment. Needs a `bun run build` first.
 
-`bun run scripts/ingest-uspto-bulk.ts` fills the design index from USPTO's bulk
-data — see § Where the rows come from.
+`bun run scripts/ingest-uspto-bulk.ts` fills the register spine and the design
+index from USPTO's bulk data — see § The register spine and § Where the rows
+come from.
 
 Before finishing any change: `bun run format && bun run lint && bun run typecheck && bun run test && bun run build`.
 
@@ -1001,6 +1002,58 @@ checkable against the records on the same page; a number nobody defined is not.
 Valuation, legal risk, registrability and any score remain out of scope, and the
 prompt forbids all of them by name.
 
+### The register spine
+
+`prop_marks` in Supabase: **one row per US serial number**, from the same bulk
+ingest, with the service-role key. `0011_prop_marks.sql` is the schema and
+carries the reasoning per column.
+
+**It exists because the design index answered one question and prop asks
+several.** That table keeps the ~20% of the register carrying design codes,
+which is correct for "which marks look like this" and wrong for every other
+question — most of all the one the landscape asks. "How many US marks read this
+term?" cannot be answered from a fifth of the register, and until now it was not
+being answered from the register at all: it walked a third-party fuzzy search
+whose `total_hits` saturates at exactly 1000, so prop could state what it counted
+and where it stopped but never a true total.
+
+Three things it unblocks, in order of how much they matter:
+
+- **An EXACT term count.** `matchTerm` is a phrase rule over whole words and has
+  always run in TypeScript over whatever retrieval handed it. The candidate set
+  is now the whole register. `mark_squashed` is a GENERATED column holding the
+  mark's letters and digits with everything else removed — `BUC-EE'S` becomes
+  `bucees` — with a `pg_trgm` GIN index over it, so an unanchored
+  `LIKE '%needle%'` is an index lookup rather than a scan of twelve million
+  rows. That predicate is a deliberate SUPERSET of `matchTerm`: it also matches
+  mid-word, and the pure module rejects those. Retrieval over-fetches, the rule
+  decides — the same division the design search already uses.
+- **The descriptiveness signal.** `supplemental_register`, `section_2f` and the
+  three flags beside them are USPTO recording that a mark was found merely
+  descriptive. A mark sits on the Supplemental Register BECAUSE it was refused
+  the Principal one. prop counts those; it never decides that a term is
+  descriptive, which § Out of scope forbids outright.
+- **Quota.** Owner search, mark search and serial lookup stop being metered.
+
+**A row here is a CACHE, and it is the first thing in prop that ever was.**
+Everything else the product displays was retrieved from a register during that
+request. `source_edition` and `retrieved_at` are on every row so a screen can
+date the claim and offer a live re-check; § Live sources rule 4 has been waiting
+for exactly this.
+
+**It does not replace `prop_design_index` yet.** Both are written on the same
+pass, deliberately: the logo search is the one flow where retrieval decides
+whether an answer is possible at all, and pointing it at an unpopulated table
+would surface as "nothing resembles your logo" — a confident finding from a
+search that never ran. Cutover is its own change, after the spine is populated
+and verified.
+
+**A read path must state its denominator before it states a count.**
+`prop_marks_coverage()` returns the row count, the editions present and the
+OLDEST `retrieved_at` — oldest, because a copy is only as current as its
+stalest part, the same rule the design index follows per class. An empty
+`prop_marks` means "not checked", never "not registered".
+
 ### The design index
 
 `prop_design_index` in Supabase: one row per mark, codes in a `text[]` with a
@@ -1068,7 +1121,7 @@ serial number, status code, classification numbers and DESIGN SEARCH CODES. No
 new vendor, no new credential: the same `USPTO_ODP_API_KEY` the patent adapter
 already uses opens it.
 
-Four things about that data, each established by running it:
+Five things about that data, each established by running it:
 
 - **The XML is ~110× its zip and must never be written to disk.** One 5.9 MB
   archive expands to 659 MB, so the set is over a terabyte unpacked. The script
@@ -1085,11 +1138,29 @@ Four things about that data, each established by running it:
   155,000 records in partition 45. That is a property of the register, so the
   run reports both numbers rather than treating the other four fifths as a
   parse failure.
+- **`<status-code>` IS NOT UNIQUE WITHIN A RECORD**, and neither are the dates.
+  It appears once in `<case-file-header>` and again in every
+  `<classification>`, in two unrelated vocabularies: 800 is "registered" on the
+  header, 6 is a class status. A scan of the whole record for the first match
+  reads correctly only because USPTO happens to emit the header first — a
+  property of the file's current ordering, not of its schema. Every header
+  field is therefore taken from the header BLOCK, and the test reverses the
+  element order on purpose. Reading a class status as a mark status reports a
+  live registration as something else, which is what § Live sources rule 7
+  exists to prevent.
+
+Two things about the parse that are not obvious from the DTD. **A USPTO boolean
+is read by VALUE, never by presence** — the file emits `<section-2f-in>F</…>`
+rather than omitting the element, so a presence check would mark all twelve
+million records as having been refused the Principal Register. And **an absent
+date is `00000000`, not a missing element**, which Postgres rejects outright, so
+one unregistered mark would otherwise fail a whole batch of two thousand.
 
 `prop_refresh_design_coverage()` recomputes the coverage table FROM THE INDEX
 afterwards, never from a run's own tally — the index is the union of every run,
 so a three-partition pass would otherwise report a class holding two hundred
-marks when it holds forty thousand.
+marks when it holds forty thousand. `prop_marks_coverage()` does the same job
+for the spine and for the same reason.
 
 ### Supabase
 
