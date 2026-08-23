@@ -26,6 +26,19 @@ type NavItem = {
   to: "/" | "/saved" | "/register";
   label: string;
   icon: LucideIcon;
+  /**
+   * Present but not yet reachable from the nav.
+   *
+   * The ROUTE stays — `/register` still builds, still renders, and is still
+   * linked from the flows that hand off to it. Only the way in from the menu is
+   * closed, which is what makes this a deliberate hold rather than a removal:
+   * deleting the entry would lose the fact that the flow exists at all, and
+   * nothing in the app would say it is coming.
+   *
+   * A disabled row with no explanation reads as broken instead of as
+   * forthcoming, so the label carries "Soon" wherever it renders.
+   */
+  soon?: boolean;
 };
 
 const navGroups: ReadonlyArray<{ label: string; items: readonly NavItem[] }> = [
@@ -38,7 +51,13 @@ const navGroups: ReadonlyArray<{ label: string; items: readonly NavItem[] }> = [
   },
   {
     label: "Prepare",
-    items: [{ to: "/register", label: "Register a mark", icon: FilePlus2 }],
+    /*
+      "Protect your brand" rather than "Register a mark": the flow prepares an
+      application a human reviews and files, and § Product keeps that secondary
+      to research. Naming the OUTCOME rather than the filing step also stops the
+      label promising an action prop does not perform — it never files anything.
+    */
+    items: [{ to: "/register", label: "Protect your brand", icon: FilePlus2, soon: true }],
   },
 ];
 
@@ -119,11 +138,24 @@ function AccountMenu({ onDark = false }: { onDark?: boolean }) {
         whatever width the viewport allowed rather than its own content.
       */}
       <DropdownMenuContent align="end" side="bottom" sideOffset={8} className="w-56">
-        {nav.map((item) => (
-          <DropdownMenuItem key={item.to} asChild>
-            <Link to={item.to}>{item.label}</Link>
-          </DropdownMenuItem>
-        ))}
+        {nav.map((item) =>
+          item.soon ? (
+            /*
+              `disabled` rather than a Link that goes nowhere: Radix stops the
+              selection, sets `aria-disabled` and removes it from the keyboard
+              order, so the row is inert to a pointer and to a screen reader
+              alike. A styled-but-clickable item would still navigate.
+            */
+            <DropdownMenuItem key={item.to} disabled className="justify-between">
+              {item.label}
+              <span className="text-[11px] text-muted-foreground">Soon</span>
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem key={item.to} asChild>
+              <Link to={item.to}>{item.label}</Link>
+            </DropdownMenuItem>
+          ),
+        )}
         <DropdownMenuSeparator />
         <AccountItem />
       </DropdownMenuContent>
@@ -208,17 +240,35 @@ export function AppShell({
                   <ul className="space-y-0.5">
                     {group.items.map((item) => (
                       <li key={item.to}>
-                        <Link
-                          to={item.to}
-                          activeOptions={{ exact: item.to === "/" }}
-                          className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                          activeProps={{
-                            className: "bg-sidebar-accent text-sidebar-foreground font-medium",
-                          }}
-                        >
-                          <item.icon className="size-4 shrink-0" aria-hidden />
-                          {item.label}
-                        </Link>
+                        {item.soon ? (
+                          /*
+                            Not a Link at all. Disabling a link's appearance
+                            leaves it navigable by keyboard and by a middle
+                            click; a span is inert by construction, and
+                            `aria-disabled` says so rather than leaving the row
+                            silently unexplained.
+                          */
+                          <span
+                            aria-disabled="true"
+                            className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-sidebar-muted opacity-55"
+                          >
+                            <item.icon className="size-4 shrink-0" aria-hidden />
+                            <span className="min-w-0 truncate">{item.label}</span>
+                            <span className="ml-auto shrink-0 text-[11px]">Soon</span>
+                          </span>
+                        ) : (
+                          <Link
+                            to={item.to}
+                            activeOptions={{ exact: item.to === "/" }}
+                            className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                            activeProps={{
+                              className: "bg-sidebar-accent text-sidebar-foreground font-medium",
+                            }}
+                          >
+                            <item.icon className="size-4 shrink-0" aria-hidden />
+                            {item.label}
+                          </Link>
+                        )}
                       </li>
                     ))}
                   </ul>
