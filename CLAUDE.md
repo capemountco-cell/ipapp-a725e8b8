@@ -1179,6 +1179,34 @@ Two layout traps this codebase has already hit twice — see
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
 
+### Design canvases
+
+`/design` produces a canvas of `.dc.html` artboards under `design/`, published
+as an Artifact the reader can edit and export.
+
+**`Main` IS THE SPEC, NOT A MOCKUP. BUILD IT INTO THE APP, ALWAYS, IN THE SAME
+SESSION — do not wait to be asked.** A design that stops at a picture is a
+second source of truth that starts drifting from the app immediately, and the
+gap between "here is what it should look like" and "here is what it does" is
+work somebody has to do later with less context than you have now.
+
+The other artboards are for the DECISION, not for building: alternates on a
+named axis, and states that stress-test the layout (the crowded case, the empty
+case). Build one only when it is chosen, and say which you would ship and why.
+
+Two things a canvas never overrides. The domain rules still govern — a design
+depicting a score, a verdict or a number that does not reconcile is wrong, not
+a brief. And the app's real tokens win over anything drawn: lift resolved
+values out of `styles.css` and the existing components rather than eyeballing
+them, and pair `spring` / `spring-snappy` with an explicit `transition-[…]`,
+because those utilities set timing and duration only and animate nothing on
+their own.
+
+The `.dc.html` artboards and `canvas.json` are tracked source. The seeded page
+is gitignored — it carries the whole canvas editor inline at ~2.3 MB, is
+regenerated from the artboards on every change, and goes stale as soon as
+anyone edits the design in the browser.
+
 ### Motion
 
 Two spring curves in `styles.css`, sampled from an actual damped-harmonic
