@@ -1757,6 +1757,21 @@ does not get its own opinion about what a row says.
   on unresisted. `swipeOffset` is the curve, pulled out so it is checkable —
   the DRAWN distance resists, the REAL one decides, and tying dismissal to the
   drawn value would let a feel tweak silently move what counts as a swipe.
+- **TWO UNFINISHED JOBS ON THE SAME ENTITY ARE ONE JOB.** `createResearchJob`
+  minted a fresh random id every call and `putJob` de-duplicates on that id, so
+  nothing ever collapsed them: researching Pixate, going back, researching
+  Pixate again left two cards identical in every particular — same name, same
+  timestamp, same destination — and clearing one did nothing about the other.
+  It now returns the job already open on that entity. `createdAt` is
+  deliberately NOT refreshed: it is what the card reports as "unfinished for 15
+  hours", and re-searching does not make the task newer. A `done` job is
+  history and never blocks a new one. De-duplication is on the ENTITY, never on
+  the query — "Pixate" reaches about twenty companies, and collapsing on the
+  typed word would merge unrelated businesses, which invariant 8 forbids.
+- **A job row is labelled by who was REACHED**, like every other list here.
+  `ResearchJob.displayName` is optional so stored jobs keep working, and the
+  query drops underneath only when the two differ — printing "searched Pixate"
+  under "Pixate" is one fact said twice.
 - **Unfinished jobs STACK, and clearing is two gestures.** A job is created the
   moment a candidate is picked and only settles when its page is opened, so
   abandoned searches accumulate. `OpenJobList` shows them all with one centred
