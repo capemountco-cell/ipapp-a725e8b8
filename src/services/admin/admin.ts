@@ -14,6 +14,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { DEFAULT_SETTINGS, type SiteSettings } from "./settings";
+import { NOT_RECORDED, periodFor, storableTerm, type OperatorEngagement } from "./events";
 
 export interface AdminStatus {
   /** True only for a session this server sealed. */
@@ -126,5 +127,57 @@ export const setSiteSetting = createServerFn({ method: "POST" })
     } catch (error) {
       console.error("site setting write failed", error);
       return "failed";
+    }
+  });
+
+/**
+ * Records one search. PUBLIC, and the only public thing about this module.
+ *
+ * It lives here rather than beside the search because the table is the
+ * operator's: `admin.ts` is where the session-gated READ of the same rows is,
+ * and splitting the pair across two modules is how the writer and the reader
+ * drift about what a `kind` means.
+ *
+ * IT CANNOT FAIL A SEARCH. The handler swallows everything and always resolves
+ * — a visitor is mid-search when this runs, and an events table prop keeps for
+ * its own benefit must never become a reason their search did not work. The
+ * caller does not await it either; see `runSearch` on the landing page.
+ */
+export const recordSearchEvent = createServerFn({ method: "POST" })
+  .inputValidator((input: { kind: string; term: string }) => input)
+  .handler(async ({ data }): Promise<true> => {
+    try {
+      const { recordEvent } = await import("./events.server");
+      await recordEvent(data.kind, storableTerm(data.kind, data.term));
+    } catch (error) {
+      console.error("event record failed", error);
+    }
+    return true;
+  });
+
+/**
+ * The engagement half of the operator panel, for a signed-in operator only.
+ *
+ * The session is checked HERE, before anything that can read is imported —
+ * `events.server.ts` checks no credential of its own, so this is the only thing
+ * standing between a visitor and the aggregate of everything everyone searched.
+ *
+ * A denied or failed call returns `NOT_RECORDED` rather than an empty overview,
+ * so the panel says "could not be read" instead of printing zeros. Same
+ * distinction the whole product turns on: a source that was not searched is
+ * not-checked, never 0.
+ */
+export const getEngagement = createServerFn({ method: "GET" })
+  .inputValidator((period: string) => period)
+  .handler(async ({ data: period }): Promise<OperatorEngagement> => {
+    try {
+      const { isAdminSignedIn } = await import("./session.server");
+      if (!(await isAdminSignedIn())) return { ...NOT_RECORDED };
+
+      const { loadEngagement } = await import("./events.server");
+      return await loadEngagement(periodFor(period).hours);
+    } catch (error) {
+      console.error("engagement read failed", error);
+      return { ...NOT_RECORDED };
     }
   });
