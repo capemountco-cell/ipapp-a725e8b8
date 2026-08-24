@@ -149,7 +149,9 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
     screen reaches the live records without retyping anything.
 
     Drawn to the RIGHT of the address, hard against the margin: it is the thing
-    a camera hunts for, and an edge is easier to find than a middle.
+    a camera hunts for, and an edge is easier to find than a middle. Its SIZE
+    is a module-count decision rather than a corner-sized one — see `RHYTHM.qr`,
+    where the arithmetic lives.
   */
   const qr = encode(card.qrValue, { border: 1, ecc: "M" });
   const size = RHYTHM.qr;

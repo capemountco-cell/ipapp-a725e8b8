@@ -7,7 +7,8 @@
  * header — so it is asserted rather than trusted.
  */
 import { describe, expect, it } from "vitest";
-import { buildShareCard, layoutShareCard, takenOn, wrapLines } from "./card";
+import { encode } from "uqr";
+import { buildShareCard, CARD, layoutShareCard, RHYTHM, takenOn, wrapLines } from "./card";
 import type { LandscapeResult } from "@/services/mark-landscape";
 
 const NOW = new Date("2026-08-24T21:05:00Z");
@@ -188,5 +189,43 @@ describe("layoutShareCard", () => {
     expect(layoutShareCard(buildShareCard(empty, "x", NOW), measure).height).toBeGreaterThanOrEqual(
       660,
     );
+  });
+});
+
+/**
+ * THE CODE IS SIZED BY ITS MODULES, AND THAT IS WHAT THIS PINS.
+ *
+ * A QR shrinks well until it does not: below roughly four pixels a module, a
+ * 1200px card downscaled to the ~400px a message thread shows stops decoding —
+ * measured, not assumed, and measured on the size this shipped at first. The
+ * failure is silent and lands exactly where the code was put to help: a
+ * picture forwarded, screenshotted, or photographed off somebody's screen,
+ * where the typed address is the first thing to become unusable.
+ *
+ * So the rule is about the MODULE rather than the box, and a later tidy that
+ * shrinks the corner to reclaim card height has to fail here first.
+ */
+describe("the QR is sized by its modules", () => {
+  /* A short code on a short host, and a longer host — the two ends of what a
+     deployment mints. Both encode to more modules than the address has
+     characters, which is why eyeballing the box is the wrong measure. */
+  const urls = ["https://ip.kazaa.cc/s/fyqmqp", "https://prop.example.com/s/abcdef"];
+
+  it("keeps a module at four pixels or more, whatever the address encodes to", () => {
+    for (const url of urls) {
+      const modules = encode(url, { border: 1, ecc: "M" }).size;
+      expect(RHYTHM.qr / modules).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("sits inside the footer band, which is what the band is tall for", () => {
+    expect(RHYTHM.footer).toBeGreaterThan(RHYTHM.qr);
+    /* Snug, not floating: the band is the whitespace around the wordmark and
+       the address, so padding it out is padding them apart. */
+    expect(RHYTHM.footer - RHYTHM.qr).toBeLessThanOrEqual(48);
+  });
+
+  it("leaves the address room beside it rather than crowding the margin", () => {
+    expect(CARD.width - CARD.pad * 2 - RHYTHM.qr).toBeGreaterThan(600);
   });
 });

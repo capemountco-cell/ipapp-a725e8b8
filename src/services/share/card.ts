@@ -184,9 +184,21 @@ const RHYTHM = {
   /*
     Tall enough for the QR, which is the tallest thing in the band. The
     wordmark and the address centre against it.
+
+    THE CODE IS SIZED BY ITS MODULES, NOT BY THE CORNER IT SITS IN. At 92px it
+    was the right shape and the wrong scale: this URL encodes to 31 modules, so
+    each one was 2.97px — about a third of the weight of every other mark on
+    the card, and the first thing to disappear when a 1200px picture is
+    forwarded as a 400px thumbnail. That is the exact case the code exists for,
+    since a camera cannot tap a link. At 136 a module is 4.4px, which sits with
+    the wordmark's stem rather than an order below it.
+
+    It stops there rather than going further because the band grows with it and
+    the whitespace around the wordmark and the address is the band. Drawn at
+    160 the code owns the footer; at 136 it reads as the third item in it.
   */
-  footer: 108,
-  qr: 92,
+  footer: 164,
+  qr: 136,
 } as const;
 
 export function layoutShareCard(
