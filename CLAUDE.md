@@ -57,6 +57,9 @@ src/services/
   display.ts        Presentation-only formatting. Pure; `now` is an argument.
   store.ts          localStorage persistence boundary (saved, shares, jobs).
   share/links.ts    Short share codes. A code maps to a RELATIVE PATH, never a URL.
+  account/identity.ts A username IS the identity. No email is ever collected.
+  account/client.ts   The Supabase browser client, and whether one is possible.
+  account/pin-vault.ts A PIN seals the session on THIS device. It reaches no server.
 
 src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   credentials.server.ts     The ONLY module that reads a secret.
@@ -1699,6 +1702,90 @@ again by accident — but a token already sitting in somebody's browser is a lin
 that did work for them, and breaking it would regress the one case the old
 design served.
 
+### Accounts: a username, a password and a PIN
+
+**NO EMAIL ADDRESS IS COLLECTED, SHOWN OR SENT, ANYWHERE.** The whole surface is
+a username, a password, and an optional per-device PIN. `identity.ts` is the
+pure rules, `account.ts` the four operations, `pin-vault.ts` the sealed session.
+
+- **Supabase Auth has no username-only provider**, so an address is DERIVED:
+  `capemount` → `capemount@prop.internal`. Sign-in computes the same string
+  sign-up did, locally. The usual workaround is a username→address lookup table,
+  and that table has to be readable by an anonymous request — you need it BEFORE
+  you are signed in — which makes every username in the system public. Deriving
+  removes the table and the exposure with it, and Supabase still owns password
+  hashing, rate limiting and sessions: the parts worth never hand-rolling.
+- **`.internal`, not `.invalid`.** `.invalid` is the more obvious RFC 2606
+  choice and was the first attempt: Supabase's own validator rejects it with
+  `email_address_invalid`, so every signup failed. `.internal` is reserved by
+  ICANN, will never be delegated, and passes validation — verified live.
+- **"Confirm email" must be OFF on the project, and signup DETECTS it.** With it
+  on, Supabase creates the user, tries to mail a confirmation link to an address
+  that can never receive one, and returns no session — so nobody can ever finish
+  signing up, and it looks like success. `signUp` checks for a user with no
+  session and says exactly that.
+- **There is no password reset, and the screen says so BEFORE the password is
+  chosen.** Nothing can be mailed to somebody whose address prop does not hold.
+  That is a real consequence of collecting no email and belongs above the fold,
+  not in a support page after the fact.
+- **The PIN never leaves the device and reaches no server.** It seals the
+  REFRESH TOKEN in `localStorage` (`pin-vault.ts`); unlocking decrypts that and
+  exchanges it for a live session. So there is no PIN anywhere to disclose and
+  no endpoint to attack — only that blob, in that browser. It is six digits, and
+  `isWeakPin` refuses repeated digits and straight runs: not theatre standing in
+  for a rate limit, but because whoever is holding the phone tries `000000`
+  first.
+- **A wrong PIN and a tampered vault are indistinguishable by construction**, so
+  the message never says which. A refresh token Supabase REJECTS drops the vault
+  — that session can never work again — but a request that did not COMPLETE must
+  not, or a phone in a lift destroys a good PIN.
+
+Verified against the live project through prop's own derivation: signup issues a
+session (so confirmation is off), a duplicate answers `User already registered`,
+a wrong password answers `Invalid login credentials`, the refresh-token exchange
+behind a PIN unlock succeeds, a saved profile round-trips under RLS, and an
+anonymous key reading `prop_saved_profiles` is refused outright.
+
+#### Why accounts were dark, and the rule that keeps them lit
+
+**THE ACCOUNT LAYER REPORTED ITSELF UNCONFIGURED ON A DEPLOYMENT THAT HAD IT.**
+`/account` printed "Accounts are not configured here" and the menu toasted the
+same sentence — from `isAccountsConfigured()`, which reads BUILD-TIME `VITE_`
+values only. Lovable supplies configuration as RUNTIME secrets, so those are
+empty in the bundle on a project that is configured and working. `ensureClient`
+already existed to solve exactly this for the logo allowance and the design
+index; the account layer was deliberately left synchronous "for the dormant
+account layer", and stayed dormant because of it.
+
+That is this codebase's oldest failure arriving at the last feature that had not
+met it: **a request that never ran, presented as a finding** — here as a
+sentence telling somebody the product does not have accounts.
+
+- **`configuredState()` has FOUR states and only one is "no".** `checking` (the
+  server has not answered — claim nothing, render a `PendingBar`), `ready`,
+  `absent` (asked, and this deployment genuinely has none), `unreachable`
+  (asked, and the request did not complete — offered a retry, never printed as
+  `absent`). `client.test.ts` pins the distinction.
+- **Concurrent callers share ONE request.** `runtimeConfig` is set only when the
+  answer ARRIVES, so every caller starting before then asked again — the account
+  page alone fired three identical lookups on mount. The in-flight PROMISE is
+  what has to be shared, not the result.
+- **A FAILURE HAS TO SAY SOMETHING, AND THIS ONE SAID NOTHING AT ALL.**
+  supabase-js REJECTS on a transport fault, and the rejection escaped
+  `submit()`'s floated promise: no toast, no message, the button simply
+  re-enabled. On a login form that reads as the password being silently wrong.
+  Observed, not theorised — a browser that could not reach the project produced
+  exactly that. `attempt()` catches it; `readableError` also matches the
+  transport wording supabase-js returns as `{ error }` rather than throwing,
+  because the generic fallback blames the user's input for the network.
+  **"Load failed" is in that list because it is Safari's wording**, and this
+  product is used on a phone.
+- **`saved-profiles.ts` documents that it never throws, and now does not.** The
+  header promised `undefined`/`false` so a caller falls back to local storage;
+  that held for a Supabase `{ error }` and not for a transport fault. A pinned
+  profile is a convenience — losing the sync must never become an error on a
+  screen nobody asked about.
+
 ### The logo-search allowance
 
 `prop_logo_searches`, claimed before anything is spent. Every other search in
@@ -1709,8 +1796,9 @@ to offer.
 **No login, for the duration of the beta.** Nothing else in prop requires one,
 and an account bounds the wrong thing anyway: it limits each PERSON, when what
 needs bounding is the TOTAL. So the ceiling is GLOBAL — a rolling 24-hour cap
-across everyone — which needs no identity to enforce. The account plumbing stays
-in place, dormant, for when the beta ends.
+across everyone — which needs no identity to enforce. Accounts EXIST now (see
+§ Accounts) and this ceiling still does not consult one: signing in is for
+keeping saved research across devices, never for buying an allowance.
 
 **NOTHING LIMITS A VISITOR, and nothing on screen mentions a limit.** A soft
 per-browser cap of five sat under the global one as courtesy; it was reached in
@@ -1765,8 +1853,9 @@ screen that would otherwise imply coverage says so instead. `ports.ts` defines
 the interfaces; `README.md § Integrations` records what each one needs. Do not
 add API keys to client code and do not add scraping.
 
-Also deferred: a production database and authentication. A server-side share
-store was on this list and is now built — see § Sharing a result.
+Also deferred: a production database. A server-side share store and
+authentication were both on this list and are now built — see § Sharing a result
+and § Accounts.
 
 **Do not reintroduce seeded data.** If a screen looks empty, that is prop
 correctly reporting what the registers returned. Fix it by widening real

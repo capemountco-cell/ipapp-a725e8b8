@@ -3,7 +3,7 @@ import { Delete } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
-import { SegmentedControl, Wordmark } from "@/components/prop/primitives";
+import { PendingBar, SegmentedControl, Wordmark } from "@/components/prop/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAccount } from "@/hooks/use-account";
@@ -16,7 +16,7 @@ import {
   signUp,
   unlockWithPin,
 } from "@/services/account/account";
-import { isAccountsConfigured } from "@/services/account/client";
+
 import { PIN_LENGTH, isValidPin, isWeakPin } from "@/services/account/identity";
 import { cn } from "@/lib/utils";
 
@@ -112,7 +112,7 @@ function Keypad({
 
 function AccountPage() {
   const navigate = useNavigate();
-  const { account, loading } = useAccount();
+  const { account, loading, configured, recheck } = useAccount();
 
   const [mode, setMode] = useState<Mode>("login");
   const [username, setUsername] = useState("");
@@ -124,7 +124,52 @@ function AccountPage() {
   const [locked, setLocked] = useState<string | undefined>(undefined);
   useEffect(() => setLocked(hasPin() ? pinLockedUsername() : undefined), []);
 
-  if (!isAccountsConfigured()) {
+  /*
+    THE REFUSAL WAITS FOR AN ANSWER, and until this it never did.
+
+    `isAccountsConfigured()` reads build-time `VITE_` values, so on a host that
+    supplies configuration as runtime secrets it is false on a project that is
+    configured and working. This screen printed "Accounts are not configured
+    here" from it — synchronously, before anything had been asked — which is
+    § Live sources rule 6 broken at the one screen where being wrong tells
+    somebody the product simply does not have the feature.
+
+    Three outcomes now, and the middle one is the fix: say nothing while the
+    answer is outstanding, distinguish "this deployment has none" from "prop
+    could not find out", and offer the second a way to ask again.
+  */
+  if (configured === "checking") {
+    return (
+      <AppShell chrome="minimal">
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-4 text-center">
+          <Wordmark className="text-3xl" />
+          <PendingBar label="Checking whether accounts are available here…" />
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (configured === "unreachable") {
+    return (
+      <AppShell chrome="minimal">
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 text-center">
+          <Wordmark className="text-3xl" />
+          <h1 className="display text-xl text-foreground">
+            prop could not check whether accounts are available
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            That request did not complete, so this is a gap rather than an answer — accounts may
+            well be configured here. Search, research and profiles are unaffected.
+          </p>
+          <Button size="sm" variant="outline" className="mt-1" onClick={recheck}>
+            Try again
+          </Button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (configured === "absent") {
     return (
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 text-center">
@@ -139,9 +184,26 @@ function AccountPage() {
     );
   }
 
+  /*
+    ONE MORE WAIT, FOR A DIFFERENT QUESTION. `configured` says whether there is
+    an account service; `loading` says whether prop has read the session yet.
+    Rendering the sign-in form during the second is a form that appears and
+    then vanishes under somebody already signed in.
+  */
+  if (loading) {
+    return (
+      <AppShell chrome="minimal">
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-4 text-center">
+          <Wordmark className="text-3xl" />
+          <PendingBar label="Reading your session…" />
+        </div>
+      </AppShell>
+    );
+  }
+
   /* ---------- signed in ---------- */
 
-  if (!loading && account) {
+  if (account) {
     const armPin = async () => {
       if (!isValidPin(pin)) return;
       if (isWeakPin(pin)) {
@@ -235,6 +297,7 @@ function AccountPage() {
       <AppShell chrome="minimal">
         <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 pt-6 text-center">
           <Wordmark className="text-3xl" />
+          <h1 className="sr-only">Enter your PIN</h1>
           <p className="text-sm text-muted-foreground">
             Enter your PIN to unlock <span className="font-medium text-foreground">{locked}</span>.
           </p>
@@ -286,6 +349,15 @@ function AccountPage() {
       <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-6 pt-6">
         <div className="text-center">
           <Wordmark className="text-3xl" />
+          {/*
+            The heading is for the document, not the design: the wordmark is an
+            image of a name and the line under it is a sentence, so without this
+            the page had no h1 at all and a screen reader arrived at a form with
+            nothing naming it. § Design requires semantic headings everywhere.
+          */}
+          <h1 className="sr-only">
+            {mode === "login" ? "Log in to prop" : "Create a prop account"}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "login" ? "Sign in to reach your saved research." : "Create an account."}
           </p>
