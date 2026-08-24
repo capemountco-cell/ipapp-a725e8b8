@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; }
+    * { box-sizing: border-box; }
+    a { color: oklch(0.4 0.006 85); text-decoration-line: underline; text-decoration-color: color-mix(in oklab, oklch(0.4 0.006 85) 32%, transparent); text-underline-offset: 3px; }
+    a:hover { color: oklch(0.2 0.006 85); text-decoration-color: currentcolor; }
+    .eyebrow { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; color: oklch(0.505 0.009 85); margin: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+    .card { min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%); }
+    .serif { font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; }
+    dt { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; color: oklch(0.505 0.009 85); margin: 0; }
+    dd { margin: 4px 0 0; font-size: 14px; color: oklch(0.2 0.006 85); }
+  </style>
+</helmet>
+
+<div style="width: 390px; min-height: 1320px; display: flex; flex-direction: column; background: oklch(0.973 0.004 85); font-family: ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: oklch(0.2 0.006 85);">
+
+  <header style="display: flex; flex-shrink: 0; height: 56px; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid oklch(0.905 0.005 85);">
+    <span class="serif" style="font-size: 20px;">prop</span>
+    <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.505 0.009 85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    </span>
+  </header>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 24px;">
+
+    <!-- A RECIPIENT ARRIVES WITH NO CONTEXT. They did not run the search this
+         record came out of, so the page has to say what it is before it says
+         anything about the mark. -->
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+      <div style="min-width: 0;">
+        <p class="eyebrow">US trademark record</p>
+        <h1 class="serif" style="margin: 5px 0 0; font-size: 28px; line-height: 1.15; text-wrap: pretty;">BUC-EE'S</h1>
+      </div>
+      <!-- The share control travels WITH the record, so the person who was sent
+           it can pass it on without going hunting. 44px, icon-only: the label
+           is the icon everybody already knows. -->
+      <button type="button" aria-label="Share this record" style="display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 11px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); color: oklch(0.2 0.006 85); cursor: pointer;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+      </button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px;">
+      <span style="display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid oklch(0.82 0.24 145 / 55%); background: oklch(0.82 0.24 145 / 18%); padding: 2px 10px; font-size: 12px; font-weight: 500; color: oklch(0.48 0.14 147);">
+        <span style="width: 6px; height: 6px; border-radius: 9999px; background: oklch(0.82 0.24 145);"></span>registered
+      </span>
+      <span style="font-size: 12px; color: oklch(0.505 0.009 85);">Registered</span>
+    </div>
+
+    <p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: oklch(0.505 0.009 85);">
+      <a href="#">Buc-ee's, Ltd.</a> · serial <span class="num">98029846</span>
+    </p>
+
+    <section class="card" style="margin-top: 6px;">
+      <p style="margin: 0; font-size: 15px; font-weight: 600;">Recorded detail</p>
+      <p style="margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: oklch(0.505 0.009 85);">Values as they appear on the register records that describe this right.</p>
+      <dl style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 16px 0 0;">
+        <div style="min-width: 0;"><dt>Jurisdiction</dt><dd>United States</dd></div>
+        <div style="min-width: 0;"><dt>Application number</dt><dd class="num">98029846</dd></div>
+        <div style="min-width: 0;"><dt>Registration number</dt><dd class="num">7402118</dd></div>
+        <div style="min-width: 0;"><dt>Filing date</dt><dd class="num">2023-06-06</dd></div>
+        <div style="min-width: 0;"><dt>Registration date</dt><dd class="num">2024-07-02</dd></div>
+        <div style="min-width: 0;"><dt>Nice classes</dt><dd class="num">035</dd></div>
+      </dl>
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid oklch(0.905 0.005 85);">
+        <p class="eyebrow">Source-native status</p>
+        <p style="margin: 6px 0 0; font-size: 14px;">USPTO Trademark Register: Registered</p>
+        <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: oklch(0.505 0.009 85);">Normalized to <span style="font-weight: 500; color: oklch(0.2 0.006 85);">registered</span>. A terminal status reported by any register is never presented as active.</p>
+      </div>
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid oklch(0.905 0.005 85);">
+        <p class="eyebrow">Goods &amp; services</p>
+        <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.6;">Convenience store services; retail convenience stores featuring gasoline</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <p style="margin: 0; font-size: 15px; font-weight: 600;">Status history</p>
+      <p style="margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: oklch(0.505 0.009 85);">Dated milestones as the registers recorded them, oldest first.</p>
+      <ol style="position: relative; margin: 16px 0 0; padding: 0 0 0 24px; list-style: none; display: flex; flex-direction: column; gap: 16px;">
+        <li style="position: relative;">
+          <span style="position: absolute; left: -24px; top: 12px; width: 1px; height: 100%; background: oklch(0.905 0.005 85);"></span>
+          <span style="position: absolute; left: -26px; top: 4px; width: 8px; height: 8px; border-radius: 9999px; background: oklch(0.845 0.007 85); box-shadow: 0 0 0 4px oklch(0.973 0.004 85);"></span>
+          <p class="num" style="margin: 0; font-size: 11px; color: oklch(0.505 0.009 85);">2023-06-06</p>
+          <p style="margin: 2px 0 0; font-size: 14px; font-weight: 500;">APPLICATION FILED</p>
+          <p style="margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: oklch(0.505 0.009 85);">Application entered the United States register.</p>
+        </li>
+        <li style="position: relative;">
+          <span style="position: absolute; left: -26px; top: 4px; width: 8px; height: 8px; border-radius: 9999px; background: oklch(0.82 0.24 145); box-shadow: 0 0 0 4px oklch(0.973 0.004 85);"></span>
+          <p class="num" style="margin: 0; font-size: 11px; color: oklch(0.505 0.009 85);">2024-07-02</p>
+          <p style="margin: 2px 0 0; font-size: 14px; font-weight: 500; color: oklch(0.48 0.14 147);">REGISTERED</p>
+          <p style="margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: oklch(0.505 0.009 85);">Mark entered on the register.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- THE ONE THING A RECIPIENT CAN DO NEXT. They arrived at a single record;
+         the product's actual question is "who else reads this name". One
+         action, not a menu. -->
+    <a href="#" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; padding: 15px 16px; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; text-decoration: none; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%);">
+      <span style="min-width: 0;">
+        <span style="display: block; font-size: 14px; font-weight: 500; color: oklch(0.2 0.006 85);">Every US mark reading BUC-EE'S</span>
+        <span style="display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; color: oklch(0.505 0.009 85);">24 read this name, 18 of them live.</span>
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="oklch(0.505 0.009 85)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+
+    <p style="margin: 8px 0 0; font-size: 11px; line-height: 1.65; color: oklch(0.505 0.009 85);">US register record retrieved from a third-party index just now. Shows what is recorded — not whether a name can be registered, and not whether anything would be confused with anything else.</p>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

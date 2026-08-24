@@ -1,0 +1,51 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1320,
+      "title": "/mark/98029846 · what a recipient opens"
+    },
+    {
+      "file": "Share.dc.html",
+      "x": 490,
+      "y": 0,
+      "w": 390,
+      "h": 1180,
+      "title": "The share control, and its four outcomes"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "sharing-is-broken",
+      "x": 980,
+      "y": 0,
+      "w": 430,
+      "text": "SHARING DOES NOT CURRENTLY WORK, AND THE APP SAYS SO OUT LOUD.\n\n`createShare` writes a token to localStorage and `/share/$token` reads it back from localStorage. So a share link resolves ONLY in the browser that made it. The toast on the profile page admits it: \"the token is stored in this browser, so the link resolves on this device only.\"\n\nThat is not a link somebody can send anyone. § Deferred integrations lists a server-side share store as deferred — but prop now has Supabase and a `prop_` table pattern, so it is deferrable no longer.\n\nThe short link is the feature asked for; making sharing work at all is the thing underneath it."
+    },
+    {
+      "id": "why-a-page",
+      "x": 980,
+      "y": 500,
+      "w": 430,
+      "text": "A SHARED TRADEMARK NEEDS A PAGE, NOT A MODAL.\n\nThe record sheet is state on MarkLandscape — no URL, so there is literally nothing to share. The obvious fix is a `?mark=` param on the landing page, and it is the wrong one: it would drop a recipient into somebody else's search with a panel over it, and make them dismiss a sheet to reach a landscape they never asked for.\n\n/mark/$serial is possible now where it was not before. `getMarkRecord(serial)` — added with the record sheet — resolves a mark from the serial alone, no owner, no portfolio, no canonical id. That is exactly what a shared link carries.\n\nIt renders the SAME RecordedDetail and StatusHistory the sheet and /asset/$assetId use. Three surfaces, one copy."
+    },
+    {
+      "id": "open-redirect",
+      "x": 980,
+      "y": 1000,
+      "w": 430,
+      "text": "THE ONE SECURITY RULE FOR A SHORT-LINK TABLE.\n\nA code resolves to a RELATIVE PATH and the database enforces it: starts with a single `/`, no `//`, no scheme, length-capped. Anyone can create a share — there is no login — so the create function has to treat every argument as hostile.\n\nWithout that check `/s/abc` could redirect to any site on the internet, from prop's own domain, with prop's own name in the link. That is an open redirect, and it is the classic way a link shortener becomes a phishing tool.\n\nSame shape as prop_record_event: anon may CREATE through a validating security-definer function, and may not touch the table."
+    },
+    {
+      "id": "one-tap",
+      "x": 980,
+      "y": 1500,
+      "w": 430,
+      "text": "\"ONE TAP\" MEANS THE OS SHEET, NOT A DIALOG PROP DRAWS.\n\nnavigator.share() opens the native share sheet — Messages, Mail, AirDrop, whatever the phone has — and that is genuinely one tap from the record. Building a custom share dialog on top of it would be a second tap to reach the first.\n\nSo prop's only job is to have the short link READY before that sheet opens, which is why the link is created on tap rather than in advance: a code minted for every record somebody merely looked at is a table full of links nobody sent.\n\nDesktop has no share sheet, so it falls to the clipboard with the link shown in the toast. Four outcomes, because the clipboard can be refused too."
+    }
+  ],
+  "launch": { "view": "canvas" }
+}
