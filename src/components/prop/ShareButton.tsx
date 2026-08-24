@@ -96,9 +96,7 @@ export function ShareButton({
     let file: File | undefined;
     if (landscape) {
       try {
-        const blob = await shareCardBlob(
-          buildShareCard(landscape, url.replace(/^https?:\/\//, ""), new Date()),
-        );
+        const blob = await shareCardBlob(buildShareCard(landscape, url, new Date()));
         if (blob)
           file = new File([blob], `${slug(landscape.term)}-on-the-us-register.png`, {
             type: "image/png",

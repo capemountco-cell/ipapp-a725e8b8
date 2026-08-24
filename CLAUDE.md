@@ -1817,11 +1817,24 @@ anyone who wants the records behind the number.
   above the footer on a one-line caveat, and the caveat is the part that varies
   most: it gains a whole sentence whenever the index returned near-misses. A
   card sized to its own content is tight in both cases.
-- **The verdict sizes itself.** It was a fixed 84px and "60 US marks have this
-  name." is wider than the card at that size, so the headline wrapped to three
-  lines with "name." stranded alone — a rendering fault rather than a long
-  sentence. It steps down to a floor of 56px and WRAPS there rather than
-  clipping.
+- **ONE LINE IF IT FITS, TWO IF IT DOES NOT, AND NEVER A BROKEN SENTENCE.** The
+  verdict is two sentences and reads as one: "120 US marks have this name. 46
+  are live." A fixed 84px could not hold even the first half, so the headline
+  wrapped to three lines with "name." stranded alone. Both shapes are tried in
+  order — one line is preferred and gets its own lower floor (48px), because
+  fitting the whole verdict is worth some size but not unboundedly; below it the
+  two sentences take a line each at their own floor (56px), and only there does
+  anything wrap. It wraps rather than clipping: a verdict prop cannot fit is one
+  it should still show whole.
+- **THE ADDRESS CARRIES A QR, AND IT IS THE ADDRESS RATHER THAN A DECORATION.**
+  A picture is forwarded, screenshotted and photographed off somebody's screen,
+  and at each of those the typed link is the first thing to stop working — a
+  camera cannot tap it. The code holds the same short URL the text does, hard
+  against the right margin because that is where a camera hunts. The two are
+  read by different things, so they carry different strings: the text drops the
+  scheme nobody needs to see, the code keeps it, because a camera handed a bare
+  string has nothing to open. `uqr` encodes it — zero dependencies, and it
+  returns a matrix rather than an SVG, which is what a canvas wants.
 - **Drawn in the browser, on the tap.** The figures are already on screen, so
   rendering them reaches no network and spends nothing — and it works with the
   whole app offline. Minted on tap for the same reason the short code is: a PNG

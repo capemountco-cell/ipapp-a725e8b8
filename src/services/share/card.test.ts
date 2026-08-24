@@ -41,9 +41,20 @@ describe("buildShareCard", () => {
    * satisfies.
    */
   it("carries the day it was taken and where the records stay live", () => {
-    const card = buildShareCard(landscape(), "ip.kazaa.cc/s/fyqmqp", NOW);
+    const card = buildShareCard(landscape(), "https://ip.kazaa.cc/s/fyqmqp", NOW);
     expect(card.taken).toBe("US register · 24 Aug 2026");
     expect(card.address).toBe("ip.kazaa.cc/s/fyqmqp");
+  });
+
+  /*
+   * THE TEXT AND THE CODE ARE READ BY DIFFERENT THINGS. The address drops the
+   * scheme nobody needs to look at; the QR keeps it, because a camera handed a
+   * bare string has nothing to open.
+   */
+  it("shows the address without a scheme and encodes it with one", () => {
+    const card = buildShareCard(landscape(), "https://ip.kazaa.cc/s/fyqmqp", NOW);
+    expect(card.address).not.toMatch(/^https?:/);
+    expect(card.qrValue).toBe("https://ip.kazaa.cc/s/fyqmqp");
   });
 
   it("invents no figure the panel does not show", () => {
@@ -112,13 +123,30 @@ describe("layoutShareCard", () => {
   const card = (over: Partial<LandscapeResult> = {}) =>
     buildShareCard(landscape(over), "ip.kazaa.cc/s/x", NOW);
 
-  it("shrinks the verdict until it fits on one line each", () => {
+  /*
+   * ONE LINE IS THE PREFERRED SHAPE. "120 US marks have this name. 46 are
+   * live." reads as one sentence-pair and a fixed 84px could not hold even the
+   * first half of it, so the headline used to wrap to three lines with "name."
+   * stranded alone.
+   */
+  it("puts the whole verdict on one line when it can, and sizes to fit", () => {
     const layout = layoutShareCard(card(), measure);
-    expect(layout.verdict).toHaveLength(2);
-    expect(layout.verdictSize).toBeLessThan(84);
-    for (const line of layout.verdict) {
-      expect(measure(line, layout.verdictSize)).toBeLessThanOrEqual(1200 - 144);
-    }
+    expect(layout.verdict).toHaveLength(1);
+    expect(layout.verdict[0]).toBe("120 US marks have this name. 46 are live.");
+    expect(measure(layout.verdict[0]!, layout.verdictSize)).toBeLessThanOrEqual(1200 - 144);
+  });
+
+  /*
+   * BUT NOT AT ANY SIZE. Fitting the whole verdict on one line is worth giving
+   * up some size for and not unboundedly — past the floor the two sentences
+   * take a line each, which reads better than a headline nobody can see in a
+   * thread thumbnail.
+   */
+  it("falls back to a line each rather than shrinking without limit", () => {
+    const verbose = card({ excluded: 42, marks: [], live: 0 });
+    const layout = layoutShareCard(verbose, measure);
+    expect(layout.verdict.length).toBeGreaterThan(1);
+    expect(layout.verdictSize).toBeGreaterThanOrEqual(48);
   });
 
   /*
