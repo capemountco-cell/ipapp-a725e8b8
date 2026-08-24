@@ -17,7 +17,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { RecentSearch, ResearchJob, SavedProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
@@ -424,19 +424,20 @@ export function RecentResearchList({
           <div className="label-eyebrow pt-2 pb-1">{DAY_BUCKET_LABEL[bucket]}</div>
           <ul>
             {entries.map((entry) => (
-              <li key={entry.entityId} className="border-t border-border last:border-b">
-                <Link
-                  to="/profile/$entityId"
-                  params={{ entityId: entry.entityId }}
-                  /*
-                    `hover:text-primary` here was a no-op the whole time: both
-                    children set their own colour, so nothing inherited it. Now
-                    that the accent is a value rather than a hue there is
-                    nothing to inherit anyway, so the row underlines the NAME —
-                    the same affordance a mark row in the landscape uses.
-                  */
-                  className="spring group flex items-baseline justify-between gap-3 py-2.5"
-                >
+              <li
+                key={entry.entityId ?? entry.query}
+                className="border-t border-border last:border-b"
+              >
+                {/*
+                  TWO DESTINATIONS, because a row records two different things.
+
+                  A search that reached a company opens that profile. One that
+                  did not — a term, a serial, a pasted article — re-runs itself
+                  through `?q=`, which is the honest destination because it is
+                  all there was. Sending both to `/profile/$entityId` is what
+                  used to make the second kind unrecordable in the first place.
+                */}
+                <RecentRow entry={entry}>
                   <span className="min-w-0">
                     <span className="block truncate text-sm text-foreground underline-offset-2 group-hover:underline">
                       {entry.displayName ?? entry.query}
@@ -453,13 +454,35 @@ export function RecentResearchList({
                       {shortDate(entry.at, now)}
                     </span>
                   ) : null}
-                </Link>
+                </RecentRow>
               </li>
             ))}
           </ul>
         </div>
       ))}
     </>
+  );
+}
+
+/**
+ * One recent row's link, which is not always the same kind of link.
+ *
+ * `hover:text-primary` on these was a no-op the whole time: both children set
+ * their own colour, so nothing inherited it. Now that the accent is a value
+ * rather than a hue there is nothing to inherit anyway, so the row underlines
+ * the NAME — the same affordance a mark row in the landscape uses.
+ */
+function RecentRow({ entry, children }: { entry: RecentSearch; children: ReactNode }) {
+  const className = "spring group flex items-baseline justify-between gap-3 py-2.5";
+
+  return entry.entityId ? (
+    <Link to="/profile/$entityId" params={{ entityId: entry.entityId }} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <Link to="/" search={{ q: entry.query }} className={className}>
+      {children}
+    </Link>
   );
 }
 

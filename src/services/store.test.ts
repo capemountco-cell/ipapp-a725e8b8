@@ -1,0 +1,147 @@
+/**
+ * Guards the recent-search history.
+ *
+ * IT WAS "RECENT COMPANIES" WEARING THE WORD "SEARCHES". `pushRecent` was
+ * called from one place — picking a company out of the candidate list — and
+ * `entityId` was required, so a term search, a serial lookup and a pasted
+ * article left nothing behind. Somebody who had searched a dozen names and
+ * opened one profile saw a history of one row.
+ *
+ * The de-duplication is the part that has to survive both ways: keying on the
+ * QUERY alone is a bug this list already fixed once ("Pixate" reaches about
+ * twenty companies, so one row stood for two unrelated profiles), and keying on
+ * the ENTITY alone is what made a term search unrecordable.
+ */
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { listRecent, pushRecent } from "./store";
+
+/*
+ * A hand-rolled `window`, rather than a DOM environment.
+ *
+ * `vitest.config.ts` runs on `node` deliberately — the domain and service tests
+ * do not need a document, and keeping it that way is what makes `bun run test`
+ * fast. `store.ts` is the app's one browser boundary and touches exactly two
+ * things, so stubbing those two costs less than a jsdom dependency for every
+ * other test in the suite.
+ */
+const store = new Map<string, string>();
+vi.stubGlobal("window", {
+  localStorage: {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+    clear: () => store.clear(),
+  },
+  // `write` announces itself so `useStoreSnapshot` re-reads. Nothing listens here.
+  dispatchEvent: () => true,
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined,
+});
+
+const at = (iso: string) => ({ at: iso });
+
+beforeEach(() => {
+  store.clear();
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("pushRecent", () => {
+  it("keeps a search that never reached a company", () => {
+    pushRecent({ query: "orkut", ...at("2026-08-24T10:00:00.000Z") });
+
+    expect(listRecent()).toHaveLength(1);
+    expect(listRecent()[0]?.query).toBe("orkut");
+    expect(listRecent()[0]?.entityId).toBeUndefined();
+  });
+
+  it("keeps two different companies apart", () => {
+    // The original bug: "Pixate" reaches about twenty companies, and a
+    // query-keyed history showed one row opening two unrelated profiles.
+    pushRecent({
+      query: "pixate",
+      entityId: "usp:a",
+      displayName: "Pixate, Inc.",
+      ...at("2026-08-24T10:00:00.000Z"),
+    });
+    pushRecent({
+      query: "pixate",
+      entityId: "usp:b",
+      displayName: "Pixatel Systems",
+      ...at("2026-08-24T10:01:00.000Z"),
+    });
+
+    expect(listRecent()).toHaveLength(2);
+  });
+
+  it("collapses one search repeated", () => {
+    pushRecent({ query: "orkut", ...at("2026-08-24T10:00:00.000Z") });
+    pushRecent({ query: "  Orkut ", ...at("2026-08-24T10:05:00.000Z") });
+
+    // Trimmed and case-folded: the same thing typed twice is one row.
+    expect(listRecent()).toHaveLength(1);
+    expect(listRecent()[0]?.at).toBe("2026-08-24T10:05:00.000Z");
+  });
+
+  it("replaces the term row when the same search reaches a company", () => {
+    // One journey is one row. "orkut" sitting above "Okutake, Stacey" is the
+    // same search twice, and the entity row is the further of the two.
+    pushRecent({ query: "orkut", ...at("2026-08-24T10:00:00.000Z") });
+    pushRecent({
+      query: "orkut",
+      entityId: "usp:okutake",
+      displayName: "Okutake, Stacey",
+      ...at("2026-08-24T10:01:00.000Z"),
+    });
+
+    expect(listRecent()).toHaveLength(1);
+    expect(listRecent()[0]?.displayName).toBe("Okutake, Stacey");
+    // And the row still says how it was found.
+    expect(listRecent()[0]?.query).toBe("orkut");
+  });
+
+  it("keeps the query that FOUND an entity across a refresh", () => {
+    // A profile refresh has no idea what was typed to get there, so it pushes
+    // the entity's own name. Without the merge, "searched Media Temple" — the
+    // one thing distinguishing it from the other Media Temple on the register —
+    // is lost to a re-query that changed nothing about how it was found.
+    pushRecent({
+      query: "media temple",
+      entityId: "usp:mt",
+      displayName: "Media Temple, Inc.",
+      ...at("2026-08-24T10:00:00.000Z"),
+    });
+    pushRecent({
+      query: "Media Temple, Inc.",
+      entityId: "usp:mt",
+      displayName: "Media Temple, Inc.",
+      ...at("2026-08-24T11:00:00.000Z"),
+    });
+
+    expect(listRecent()).toHaveLength(1);
+    expect(listRecent()[0]?.query).toBe("media temple");
+  });
+
+  it("stores what was typed, not what prop made of it", () => {
+    // `buc-ees.com` searches the register for "buc ees". A row storing the
+    // derived term would say "buc ees" about a search nobody typed those words
+    // into — and `?q=buc ees` would re-run as an ordinary name search rather
+    // than as the URL reading that produced it.
+    pushRecent({ query: "buc-ees.com", ...at("2026-08-24T10:00:00.000Z") });
+    expect(listRecent()[0]?.query).toBe("buc-ees.com");
+  });
+
+  it("keeps the list short, newest first", () => {
+    for (let i = 0; i < 12; i += 1) {
+      pushRecent({
+        query: `term-${String(i)}`,
+        ...at(`2026-08-24T10:${String(i).padStart(2, "0")}:00.000Z`),
+      });
+    }
+
+    const recent = listRecent();
+    expect(recent).toHaveLength(8);
+    expect(recent[0]?.query).toBe("term-11");
+  });
+});
