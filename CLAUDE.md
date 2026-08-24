@@ -1855,25 +1855,31 @@ anyone who wants the records behind the number.
   string has nothing to open. `uqr` encodes it — zero dependencies, and it
   returns a matrix rather than an SVG, which is what a canvas wants.
 - **AND IT IS SIZED BY ITS MODULES, NOT BY THE CORNER IT SITS IN.** A short
-  share URL encodes to 31 modules, so `RHYTHM.qr` is a CEILING of 31 x 4px and
-  the painter takes the largest WHOLE number of pixels per module that fits.
-  Both halves are measured with a decoder, off the rendered card downscaled as
-  a thread shows it. **The module has to be integral**: 124px, where 31 modules
-  divide exactly into 4px, survives a 400px thumbnail, and 132px on a
-  fractional grid does NOT — the rounding anti-aliases every module edge into
-  grey and costs more than the pixels it buys. The y-position is rounded for
-  the same reason, since centring in the band lands on a half pixel whenever
-  the two differ by an odd number. **And four is the floor**: a 3px module is
-  already unreliable at 600px. That is the case the code exists for — a camera
-  cannot tap a link — so a size that survives only the full-resolution copy is
-  a QR that works everywhere it was not needed. It goes no further than 124
-  because the band grows with it and the whitespace around the wordmark and the
-  address IS the band: at 136 the code starts to outweigh both and decodes no
-  better. A longer address drops to a 3px module rather than overflowing the
-  box — degraded, and visibly so. Lowering the error correction was tried and
-  is WORSE: `ecc: "L"` buys 27 modules instead of 31 and stops decoding at
-  600px, because at this scale module size dominates redundancy.
-  `card.test.ts` pins the floored module across a short host and a long one.
+  share URL encodes to 31 modules, so `RHYTHM.qr` is a CEILING of 31 x 3px = 93
+  and the painter takes the largest WHOLE number of pixels per module that fits.
+  **The module has to be integral, and the y-position rounded**: a fractional
+  grid anti-aliases every module edge into grey, and centring in the band lands
+  on a half pixel whenever the two differ by an odd number.
+- **THE FLOOR WAS FOUR PIXELS, AND FOUR WAS MEASURING THE WRONG THING.** A
+  4.39px module on a fractional grid stopped decoding once the card was
+  downscaled, and the conclusion drawn was that the code needed to be BIGGER —
+  so the box went to 124 and the code became 3.3x the height of the wordmark
+  beside it, the heaviest object on a card whose subject is a sentence. The
+  fault was the grid, not the size. With the module integral and the position
+  rounded, **3px decodes everything 4px did** — measured three times over with
+  a decoder, at full size, at a 600px downscale and at the 400px a thread
+  thumbnail shows. So 93 is 25% narrower and 44% less area than the 124 it
+  replaces at no cost a decoder can see, and a measurement that says "make it
+  bigger" is worth re-running against the thing it is actually blaming.
+- **Two is the real floor and it sits below this one.** A 2px module scans
+  nowhere, which would make the code decoration — and the rule above says it is
+  the address or it does not belong on the card. A longer address drops to 2px
+  rather than overflowing the box; every host a deployment realistically mints
+  stays at 31 modules (v3 holds 42 bytes, so a 25-character host still fits),
+  and `card.test.ts` pins the floored module across a short host and a long one.
+  Lowering the error correction was tried and is WORSE: `ecc: "L"` buys 27
+  modules instead of 31 and stops decoding at 600px, because at this scale
+  module size dominates redundancy.
 - **Drawn in the browser, on the tap.** The figures are already on screen, so
   rendering them reaches no network and spends nothing — and it works with the
   whole app offline. Minted on tap for the same reason the short code is: a PNG
