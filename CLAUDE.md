@@ -404,9 +404,15 @@ Scale-gated batch POST and would pay a rejected request before every sheet.
   mount thirty portals, overlays and focus traps to have at most one open. The
   open mark is state on `MarkLandscape`, and it is kept while the sheet closes
   so the panel is not emptied mid-slide.
-- **TSDR stays one tap away**, on every outcome including the failed ones, where
-  it is the only thing prop can still offer. Moving the reading in-app is not a
-  reason to hide the authoritative copy.
+- **It does not link out to TSDR**, and that is a decision rather than an
+  oversight. The sheet carried an "Open on USPTO TSDR" button on every outcome,
+  on the argument that the authoritative copy should stay one tap away — but the
+  whole point of the sheet is that the reading happens HERE, and a button
+  offering to leave sits oddly under a record somebody opened in order to stay.
+  The register is still NAMED in the outcome copy, so a reader who wants to
+  verify a row knows where the authoritative copy is and that it takes the same
+  serial. The footer holds one centred control, because a lone button pinned
+  right reads as the leftover of a pair rather than as the way out.
 - **`RecordDetail.tsx` is the single copy.** The sheet and `/asset/$assetId`
   render the same `RecordedDetail` and `StatusHistory` off the same `IpAsset` —
   § One logo runner, not two, arriving from a new direction.
