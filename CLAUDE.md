@@ -1878,9 +1878,29 @@ anyone who wants the records behind the number.
   rendering them reaches no network and spends nothing — and it works with the
   whole app offline. Minted on tap for the same reason the short code is: a PNG
   for every result somebody merely looked at is work nobody asked for.
-- **`canShare({ files })` is the only honest test.** A platform that cannot
-  attach a file rejects the WHOLE share rather than dropping the attachment, so
-  offering the image blind would break sharing on every desktop.
+- **`canShare({ files })` is the test, AND IT HAS TO BE ASKED ABOUT THE OBJECT
+  ACTUALLY SHARED.** A platform that cannot attach a file rejects the WHOLE
+  share rather than dropping the attachment, so offering the image blind would
+  break sharing on every desktop. But prop asked about `{ files }` and then
+  shared `{ title, text, url, files }` — a different object — so a platform
+  that takes a file BUT NOT ALONGSIDE A URL passed the test and then silently
+  dropped the attachment. Observed on an iPhone: the sheet opened on the link,
+  with no image in it, from a card that had drawn correctly, and the whole
+  feature looked unbuilt.
+- **A SHARE CARRYING A PICTURE DOES NOT ALSO CARRY A `url`.** Sending both asks
+  the sheet to choose and iOS chooses the link, which is the one outcome the
+  picture exists to prevent. Nothing is lost, and that is not a consolation —
+  it is why the card is built the way it is: the address is printed across the
+  footer and encoded in the QR beside it, so the link travels INSIDE the image
+  and the `url` field was a second copy costing the first. `payload.ts` holds
+  the rule, pure, with the platform's answer passed IN so it can be asserted
+  without a share sheet; `payload.test.ts` requires the `url` key to be absent
+  rather than merely undefined, because a key present and empty is still a key
+  the sheet can prefer.
+- **A PICTURE THAT WAS ASKED FOR AND NEVER DREW IS SAID OUT LOUD.** Falling
+  through to the link silently leaves somebody unable to tell whether prop chose
+  that or whether the card broke. The share still happens — the link has never
+  needed anything to work — and the toast says which of the two it was.
 
 **FIVE OUTCOMES, AND NONE OF THEM IS A DEAD END.** Native sheet with the picture
 attached · native sheet with the link alone · the picture saved to the device ·
