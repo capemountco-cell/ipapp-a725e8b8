@@ -99,3 +99,35 @@ describe("the landing page's wordmark", () => {
     expect(handler.slice(0, handler.indexOf("\n  }"))).toContain("search: {}");
   });
 });
+
+/**
+ * ONE WORDMARK ON SCREEN AT A TIME, on an interior route too.
+ *
+ * `AppShell chrome="minimal"` prints the wordmark in its masthead, so a route
+ * that ALSO prints one in its own column shows the same fact twice, eight
+ * pixels apart. `/account` did it on all four of its states — the landing
+ * page's duplicate-wordmark bug arriving somewhere new.
+ *
+ * The masthead is also the way back from an interior route, so it is the copy
+ * that stays and the page-level one that goes. `home="none"` is only for a page
+ * whose HERO is the wordmark, which is the landing page and nothing else.
+ */
+describe("interior routes under the minimal masthead", () => {
+  const minimalRoutes = ["src/routes/account.tsx"];
+
+  it.each(minimalRoutes)("%s does not print a second wordmark", (rel) => {
+    const source = read(rel);
+    expect(source).toContain('chrome="minimal"');
+    expect(source, "the masthead already carries it — see this file's note").not.toContain(
+      "<Wordmark",
+    );
+  });
+
+  it("every state of /account names itself with a heading", () => {
+    const source = read("src/routes/account.tsx");
+    // One h1 per branch: checking, unreachable, absent, reading the session,
+    // signed in, and the login/sign-up form itself.
+    const headings = source.match(/<h1/g) ?? [];
+    expect(headings.length).toBeGreaterThanOrEqual(6);
+  });
+});

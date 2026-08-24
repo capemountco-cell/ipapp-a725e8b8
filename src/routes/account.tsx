@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Delete } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
-import { PendingBar, SegmentedControl, Wordmark } from "@/components/prop/primitives";
+import { PendingBar, SegmentedControl } from "@/components/prop/primitives";
+import { PinDots, PinPad } from "@/components/prop/PinPad";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAccount } from "@/hooks/use-account";
@@ -17,7 +18,7 @@ import {
   unlockWithPin,
 } from "@/services/account/account";
 
-import { PIN_LENGTH, isValidPin, isWeakPin } from "@/services/account/identity";
+import { PASSWORD_MIN, PIN_LENGTH, isValidPin, isWeakPin } from "@/services/account/identity";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
@@ -37,76 +38,54 @@ export const Route = createFileRoute("/account")({
 type Mode = "login" | "signup";
 
 /**
- * The numeric keypad from the reference.
+ * A password field that can be READ BACK.
  *
- * Rendered as real buttons rather than a numeric text input: an `inputMode`
- * hint only *asks* for a numeric keyboard, and on desktop gives nothing at all,
- * so the keypad is the only way the control looks the same everywhere.
+ * There is no reset here, so a password typed wrong on a phone keyboard is an
+ * account somebody has locked themselves out of before they ever reached it.
+ * The eye is not a convenience on this form; it is the only correction the
+ * design leaves available.
+ *
+ * `aria-pressed` rather than a changing label, so a screen reader hears the
+ * state of one control instead of two controls that swap places.
  */
-function Keypad({
+function PasswordField({
   value,
   onChange,
-  disabled,
+  placeholder,
+  autoComplete,
 }: {
   value: string;
   onChange: (next: string) => void;
-  disabled?: boolean;
+  placeholder: string;
+  autoComplete: string;
 }) {
-  const press = (digit: string) => {
-    if (value.length < PIN_LENGTH) onChange(value + digit);
-  };
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
 
   return (
-    <div className="w-full max-w-xs">
-      <div
-        className="mb-5 flex items-center justify-center gap-3"
-        role="status"
-        aria-label={`${value.length} of ${PIN_LENGTH} digits entered`}
+    <label className="relative block">
+      <span className="sr-only">{placeholder}</span>
+      <Input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        type={shown ? "text" : "password"}
+        autoComplete={autoComplete}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        className="h-14 rounded-full pl-5 pr-14 text-base"
+      />
+      <button
+        type="button"
+        onClick={() => setShown((on) => !on)}
+        aria-label={`Show ${placeholder.toLowerCase()}`}
+        aria-pressed={shown}
+        className="focus-ring absolute inset-y-0 right-1 flex w-12 items-center justify-center rounded-full text-muted-foreground"
       >
-        {Array.from({ length: PIN_LENGTH }, (_, i) => (
-          <span
-            key={i}
-            aria-hidden
-            className={cn(
-              "size-2.5 rounded-full transition-colors",
-              i < value.length ? "bg-foreground" : "bg-border-strong",
-            )}
-          />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-3 gap-2.5">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
-          <button
-            key={digit}
-            type="button"
-            disabled={disabled}
-            onClick={() => press(digit)}
-            className="rounded-xl border border-border bg-card py-3.5 text-lg font-medium text-foreground shadow-panel transition-colors hover:bg-secondary disabled:opacity-50"
-          >
-            {digit}
-          </button>
-        ))}
-        <span aria-hidden />
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => press("0")}
-          className="rounded-xl border border-border bg-card py-3.5 text-lg font-medium text-foreground shadow-panel transition-colors hover:bg-secondary disabled:opacity-50"
-        >
-          0
-        </button>
-        <button
-          type="button"
-          disabled={disabled || value.length === 0}
-          onClick={() => onChange(value.slice(0, -1))}
-          aria-label="Delete last digit"
-          className="flex items-center justify-center rounded-xl border border-border bg-card py-3.5 text-foreground shadow-panel transition-colors hover:bg-secondary disabled:opacity-50"
-        >
-          <Delete className="size-5" aria-hidden />
-        </button>
-      </div>
-    </div>
+        <Icon className="size-5" aria-hidden />
+      </button>
+    </label>
   );
 }
 
@@ -117,6 +96,7 @@ function AccountPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -142,7 +122,7 @@ function AccountPage() {
     return (
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-4 text-center">
-          <Wordmark className="text-3xl" />
+          <h1 className="sr-only">Account</h1>
           <PendingBar label="Checking whether accounts are available here…" />
         </div>
       </AppShell>
@@ -153,7 +133,6 @@ function AccountPage() {
     return (
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 text-center">
-          <Wordmark className="text-3xl" />
           <h1 className="display text-xl text-foreground">
             prop could not check whether accounts are available
           </h1>
@@ -173,7 +152,6 @@ function AccountPage() {
     return (
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 text-center">
-          <Wordmark className="text-3xl" />
           <h1 className="display text-xl text-foreground">Accounts are not configured here</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             This deployment has no account service attached, so saved research stays in this
@@ -194,7 +172,7 @@ function AccountPage() {
     return (
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-4 text-center">
-          <Wordmark className="text-3xl" />
+          <h1 className="sr-only">Account</h1>
           <PendingBar label="Reading your session…" />
         </div>
       </AppShell>
@@ -244,10 +222,11 @@ function AccountPage() {
             </p>
 
             {locked ? null : (
-              <div className="mt-4 flex flex-col items-center">
-                <Keypad value={pin} onChange={setPin} disabled={busy} />
+              <div className="mt-4">
+                <PinDots value={pin} length={PIN_LENGTH} className="mb-4" />
+                <PinPad value={pin} length={PIN_LENGTH} onChange={setPin} disabled={busy} />
                 <Button
-                  className="mt-5 w-full max-w-xs"
+                  className="mt-5 h-12 w-full rounded-full"
                   disabled={!isValidPin(pin) || busy}
                   onClick={() => void armPin()}
                 >
@@ -274,67 +253,60 @@ function AccountPage() {
     );
   }
 
-  /* ---------- PIN unlock ---------- */
+  /* ---------- one screen: log in, unlock, or sign up ---------- */
 
-  if (locked) {
-    const tryUnlock = async (candidate: string) => {
-      setBusy(true);
-      const result = await unlockWithPin(candidate);
-      setBusy(false);
-      setPin("");
-      if (result.ok) {
-        toast.success(`Welcome back, ${result.account.username}`);
-        void navigate({ to: "/saved" });
-      } else {
-        toast.error(result.message);
-        // A rejected refresh token clears the vault, so re-read rather than
-        // leaving the user on a lock screen that can no longer open.
-        setLocked(hasPin() ? pinLockedUsername() : undefined);
-      }
-    };
+  /*
+    THE PIN LIVES ON THE LOGIN SCREEN, NOT ON ONE OF ITS OWN.
 
-    return (
-      <AppShell chrome="minimal">
-        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 pt-6 text-center">
-          <Wordmark className="text-3xl" />
-          <h1 className="sr-only">Enter your PIN</h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your PIN to unlock <span className="font-medium text-foreground">{locked}</span>.
-          </p>
+    It used to be a separate route-level branch that REPLACED the password
+    form, with a "use a password instead" link to get back. Two screens for one
+    question — how do you want to get in — and the second one hid the answer
+    most people would give on a device they had not used before.
 
-          <Keypad
-            value={pin}
-            onChange={(next) => {
-              setPin(next);
-              if (next.length === PIN_LENGTH) void tryUnlock(next);
-            }}
-            disabled={busy}
-          />
+    They are the same screen now: username, password, and the pad underneath
+    when this device actually has a sealed session to open. The password path
+    submits on the button, the PIN path submits on its final digit, and neither
+    one hides the other.
 
-          <button
-            type="button"
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            onClick={() => {
-              setLocked(undefined);
-              setPin("");
-            }}
-          >
-            Use a password instead
-          </button>
-        </div>
-      </AppShell>
-    );
-  }
+    THE PAD APPEARS ONLY WHEN IT CAN DO SOMETHING. A PIN here unseals a refresh
+    token stored in THIS browser — on a fresh device there is nothing to
+    unseal — so rendering the pad unconditionally would be a control that
+    cannot work, which is the same failure as a search that never ran.
+  */
+  const canUnlock = mode === "login" && locked !== undefined;
 
-  /* ---------- username + password ---------- */
+  const tryUnlock = async (candidate: string) => {
+    setBusy(true);
+    const result = await unlockWithPin(candidate);
+    setBusy(false);
+    setPin("");
+    if (result.ok) {
+      toast.success(`Welcome back, ${result.account.username}`);
+      void navigate({ to: "/saved" });
+      return;
+    }
+    toast.error(result.message);
+    // A rejected refresh token clears the vault, so re-read rather than leaving
+    // a pad on screen that can no longer open anything.
+    setLocked(hasPin() ? pinLockedUsername() : undefined);
+  };
+
+  const mismatch = mode === "signup" && confirm.length > 0 && confirm !== password;
+  const canSubmit =
+    !busy &&
+    username.trim().length > 0 &&
+    password.length > 0 &&
+    (mode === "login" || (password.length >= PASSWORD_MIN && confirm === password));
 
   const submit = async () => {
+    if (!canSubmit) return;
     setBusy(true);
     const result =
       mode === "login" ? await signIn(username, password) : await signUp(username, password);
     setBusy(false);
     if (result.ok) {
       setPassword("");
+      setConfirm("");
       toast.success(
         mode === "login" ? `Welcome back, ${result.account.username}` : "Account created",
       );
@@ -346,36 +318,47 @@ function AccountPage() {
 
   return (
     <AppShell chrome="minimal">
-      <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-6 pt-6">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-6 pt-8">
+        {/*
+          NO WORDMARK HERE, AND THE MASTHEAD IS WHY. This screen printed one at
+          the top of the column with `AppShell`'s own eight pixels above it —
+          the same fact twice, which is the landing page's duplicate-wordmark
+          bug arriving on an interior route. The masthead is also the way back,
+          so it is the copy that has to stay.
+
+          The heading takes its place and is VISIBLE rather than screen-reader
+          only: without a wordmark the column needs an anchor, and this page had
+          no h1 at all until now — a screen reader arrived at a form with
+          nothing naming it.
+        */}
         <div className="text-center">
-          <Wordmark className="text-3xl" />
-          {/*
-            The heading is for the document, not the design: the wordmark is an
-            image of a name and the line under it is a sentence, so without this
-            the page had no h1 at all and a screen reader arrived at a form with
-            nothing naming it. § Design requires semantic headings everywhere.
-          */}
-          <h1 className="sr-only">
-            {mode === "login" ? "Log in to prop" : "Create a prop account"}
+          <h1 className="display text-2xl text-foreground">
+            {mode === "login" ? "Log in" : "Create an account"}
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {mode === "login" ? "Sign in to reach your saved research." : "Create an account."}
+          <p className="mt-1.5 text-[15px] text-muted-foreground">
+            {mode === "login"
+              ? "Reach your saved research on any device."
+              : "Just a username and a password."}
           </p>
         </div>
 
         <SegmentedControl
-          label="Sign in or create an account"
+          fill
+          label="Log in or create an account"
           value={mode}
-          onChange={(next) => setMode(next)}
+          onChange={(next) => {
+            setMode(next);
+            setConfirm("");
+            setPin("");
+          }}
           options={[
             { value: "login", label: "Log in" },
             { value: "signup", label: "Sign up" },
           ]}
-          className="w-full max-w-xs justify-center"
         />
 
         <form
-          className="flex w-full flex-col gap-3"
+          className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -391,40 +374,80 @@ function AccountPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="h-12 rounded-full px-5"
+              className="h-14 rounded-full px-5 text-base"
             />
           </label>
 
-          <label className="block">
-            <span className="sr-only">Password</span>
-            <Input
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              type="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              className="h-12 rounded-full px-5"
-            />
-          </label>
+          <PasswordField
+            value={password}
+            onChange={setPassword}
+            placeholder="Password"
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+          />
+
+          {mode === "signup" ? (
+            <>
+              {/*
+                REPEAT IT, BECAUSE THERE IS NOWHERE TO GO IF IT IS WRONG. Every
+                other product can fall back to a reset mail; prop holds no
+                address, so a password mistyped once on a phone keyboard is an
+                account locked before anyone ever reaches it. The confirmation
+                is not friction here — it is the only check that exists.
+              */}
+              <PasswordField
+                value={confirm}
+                onChange={setConfirm}
+                placeholder="Repeat password"
+                autoComplete="new-password"
+              />
+              <p
+                className={cn(
+                  "px-1 text-xs leading-relaxed",
+                  mismatch ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                {mismatch
+                  ? "Those two do not match."
+                  : `At least ${String(PASSWORD_MIN)} characters. There is no reset email, so pick something you will remember.`}
+              </p>
+            </>
+          ) : null}
+
+          {canUnlock ? (
+            <div className="mt-1">
+              <p className="text-center text-xs text-muted-foreground">
+                Or enter the PIN for <span className="font-medium text-foreground">{locked}</span>{" "}
+                on this device.
+              </p>
+              <PinDots value={pin} length={PIN_LENGTH} className="mt-3.5" />
+              <PinPad
+                className="mt-5"
+                value={pin}
+                length={PIN_LENGTH}
+                onChange={(next) => {
+                  setPin(next);
+                  if (next.length === PIN_LENGTH) void tryUnlock(next);
+                }}
+                disabled={busy}
+              />
+            </div>
+          ) : null}
 
           <Button
             type="submit"
-            className="h-12 w-full rounded-full"
-            disabled={busy || !username.trim() || !password}
+            className="mt-2 h-14 w-full rounded-full text-[15px]"
+            disabled={!canSubmit}
           >
-            {mode === "login" ? "Log in" : "Create account"}
+            {mode === "login" ? "Log in" : "Continue"}
           </Button>
         </form>
 
-        {/*
-          Said plainly rather than buried: prop asks for no email, so there is
-          no reset link to send. That is a real consequence of the design and
-          the user has to know it before choosing a password, not after.
-        */}
-        <p className="max-w-xs text-center text-xs leading-relaxed text-muted-foreground">
-          prop asks for no email address, so nothing can be sent to you — and a forgotten password
-          cannot be reset. Keep it somewhere safe.
-        </p>
+        {mode === "login" ? (
+          <p className="px-1 text-center text-xs leading-relaxed text-muted-foreground">
+            prop asks for no email address, so nothing can be sent to you — and a forgotten password
+            cannot be reset.
+          </p>
+        ) : null}
       </div>
     </AppShell>
   );
