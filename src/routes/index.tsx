@@ -54,7 +54,30 @@ export const Route = createFileRoute("/")({
    * Read defensively — a hand-edited URL is user input, not a contract.
    */
   validateSearch: (search: Record<string, unknown>): { q?: string } => {
-    const q = typeof search["q"] === "string" ? search["q"].trim() : "";
+    /*
+      COERCED, NOT TYPE-GUARDED, AND THAT IS THE FIX.
+
+      The router JSON-parses each search value, so `/?q=98029846` arrives as the
+      NUMBER 98029846 — and a guard of `typeof === "string"` is exactly what let
+      it through as one: it made `q` a value this function never returns, so
+      every consumer downstream still received the number and `readIntent` threw
+      on `input.trim`. The whole route rendered nothing.
+
+      A SERIAL NUMBER IS THE CASE THAT BREAKS, which is what makes it worth a
+      comment. `?q=` is what makes a search shareable, a serial is one of the
+      four things the universal input takes, and the landing page's own example
+      chip is `98029846` — so the shared link for one of prop's headline inputs
+      was the one that died. `?q=007` survived only because JSON cannot parse a
+      leading zero, which is the kind of accident that hides a bug for a while.
+
+      Coerced from primitives only: an object or an array in `q` is not a query
+      somebody typed, and `String({})` would search for "[object Object]".
+    */
+    const raw = search["q"];
+    const q =
+      typeof raw === "string" || typeof raw === "number" || typeof raw === "boolean"
+        ? String(raw).trim()
+        : "";
     return q ? { q } : {};
   },
   head: () => ({
@@ -258,6 +281,25 @@ function Home() {
   */
   const now = new Date();
 
+  /*
+    The serial lookup, in one place because TWO paths reach it and only one of
+    them used to.
+
+    A serial is a record, not an entity, so it is a MUTATION rather than a
+    query — it runs when someone asks, not whenever a component mounts. That is
+    right for a typed search and it is what broke a shared link: the initial
+    state above sets `submitted` straight from `?q=` without going through
+    `start()`, so a `/?q=98029846` link printed "Read as a USPTO serial number.
+    Opening that record directly." over an empty page and opened nothing. The
+    comment on that initial state states the rule — "a link that carries a query
+    runs it" — and the serial branch was the one case that did not.
+
+    An entity `?q=` never had the problem because candidate resolution is a
+    QUERY and runs itself off `submitted`.
+  */
+  const runSerialLookup = (serial: string) =>
+    serialSearch.mutate({ query: serial, mode: "serials", filters: {}, perMark: 10 });
+
   function start(intent: SearchIntent) {
     setSubmitted(intent);
     setDropped(undefined);
@@ -266,15 +308,26 @@ function Home() {
     setShowAllCandidates(false);
     setSuggestOpen(false);
 
-    if (intent.kind === "serial") {
-      serialSearch.mutate({
-        query: intent.query,
-        mode: "serials",
-        filters: {},
-        perMark: 10,
-      });
-    }
+    if (intent.kind === "serial") runSerialLookup(intent.query);
   }
+
+  /*
+    Fires the lookup a `?q=` serial arrived with, ONCE.
+
+    Guarded by a ref rather than by the mutation's own state: `start()` is the
+    other caller and a shared guard would let a normal submit and this effect
+    race on the first render. The ref is set whether or not anything ran, so a
+    later navigation that lands here cannot re-fire a search the reader did not
+    ask for.
+  */
+  const bootedSerial = useRef(false);
+  useEffect(() => {
+    if (bootedSerial.current) return;
+    bootedSerial.current = true;
+    if (submitted?.kind === "serial") runSerialLookup(submitted.query);
+    // Mount only: this stands in for the `start()` the initial state skipped.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function runSearch(value: string) {
     if (!value.trim()) return;

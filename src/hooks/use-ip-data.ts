@@ -16,12 +16,14 @@ import type { ArticleSubjectOutcome } from "@/services/live/article-subject";
 import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
+  MarkRecordResult,
   SourceStatus,
 } from "@/services/live/source-status";
 import {
   UNCONFIGURED_STATUS,
   findDesignMatches,
   getLiveProfile,
+  getMarkRecord,
   getSourceStatus,
   runAdvancedSearch,
   rankArticleSubject,
@@ -230,6 +232,34 @@ export function useDesignMatches(serial: string | undefined, enabled: boolean) {
     // One retry only. The pool walk is several requests already, and a reader
     // waiting on a panel is better served by "this did not run" than by a
     // spinner that keeps trying.
+    retry: 1,
+  });
+}
+
+/**
+ * One trademark record, by serial number — the record sheet's data.
+ *
+ * `enabled` carries the whole cost decision: a landscape can list dozens of
+ * marks and each one is a row nobody has asked about yet, so the request is
+ * made when a sheet OPENS and never on render. Fetching them up front would
+ * spend a metered index request per row to fill a sheet most readers never
+ * open.
+ *
+ * The result is cached by serial, so closing a sheet and reopening it — or
+ * opening the same mark from the near-miss list further down — is free. A
+ * register record is not a live figure; `staleTime` is long because a
+ * prosecution status does not move between two taps.
+ *
+ * `retry: 1` for the reason `useDesignMatches` gives: a reader looking at a
+ * sheet is better served by a stated gap than by a spinner that keeps trying,
+ * and the four-state outcome has a sentence ready for exactly that.
+ */
+export function useMarkRecord(serial: string | undefined, enabled: boolean) {
+  return useQuery<MarkRecordResult>({
+    queryKey: ["mark-record", serial ?? ""],
+    queryFn: () => getMarkRecord({ data: serial ?? "" }),
+    enabled: enabled && !!serial?.trim(),
+    staleTime: 10 * 60_000,
     retry: 1,
   });
 }

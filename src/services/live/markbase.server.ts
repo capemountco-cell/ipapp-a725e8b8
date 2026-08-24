@@ -535,6 +535,62 @@ export async function lookupSerials(
   };
 }
 
+/**
+ * ONE mark, by its serial number.
+ *
+ * Separate from `lookupSerials` rather than a list of one, because that
+ * function opens with `/trademark/batch` — a metered POST gated behind the
+ * Scale plan, so below it every single-serial lookup would pay a rejected
+ * request before doing the thing that works. A record sheet opens on a tap;
+ * doubling its requests to reuse a batch path it can never take is the wrong
+ * trade.
+ *
+ * THE OUTCOME IS FOUR-STATE, AND COLLAPSING IT WOULD BREAK RULE 6. "The index
+ * answered and holds nothing under this serial" and "the request did not
+ * complete" look identical from a caller that only gets `undefined` back, and
+ * presenting the second as the first is the not-checked-reported-as-zero
+ * failure § Live sources exists to prevent — here it would tell a reader a
+ * mark they are looking at does not exist. A 404 is the index ANSWERING;
+ * anything else is a gap.
+ *
+ * `unpresentable` is the fourth because `toTrademarkRecords` drops a row with
+ * no serial, mark text or owner, and a design-only mark legitimately has no
+ * word mark. That record EXISTS — prop simply has nothing to title it with,
+ * which is a different sentence from "no such mark" and gets said differently.
+ */
+export type SerialRecordLookup =
+  | { outcome: "found"; record: SourceRecord }
+  | { outcome: "absent" }
+  | { outcome: "unpresentable" }
+  | { outcome: "unavailable" };
+
+/** Namespaced like every other synthetic grouping here (`tm-batch`, `tm-landscape`). */
+export const TM_RECORD_ENTITY = "tm-record";
+
+export async function lookupSerial(
+  serial: string,
+  retrievedAt: string,
+  signal?: AbortSignal | undefined,
+): Promise<SerialRecordLookup> {
+  const id = serial.trim();
+  if (!id) return { outcome: "absent" };
+
+  let row: MarkbaseRecord;
+  try {
+    row = await markbase<MarkbaseRecord>(`/trademark/${encodeURIComponent(id)}`, {}, signal);
+  } catch (error) {
+    const status = (error as { status?: number }).status;
+    return status === 404 ? { outcome: "absent" } : { outcome: "unavailable" };
+  }
+
+  const { records } = toTrademarkRecords(
+    { hits: [row] },
+    { entityId: TM_RECORD_ENTITY, retrievedAt },
+  );
+  const record = records[0];
+  return record ? { outcome: "found", record } : { outcome: "unpresentable" };
+}
+
 /* ---------- design-code similarity ---------- */
 
 /**

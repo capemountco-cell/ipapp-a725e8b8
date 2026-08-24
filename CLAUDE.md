@@ -363,14 +363,73 @@ bare words. Two rules came out of that:
   record by prop's canonical id" — and a landscape's marks are canonicalized
   under the synthetic entity `tm-landscape`, which has no profile. So every mark
   in every landscape used to land on "Record not found", from a link that was
-  fifteen characters of wordmark wide. The CARD opens the register's own record
-  on TSDR (`trademarkRecordUrl`, and no link at all without a serial, since TSDR
-  takes no other handle); the OWNER opens `/?q=`, prop's entity resolution,
-  which is the same hand-off the logo funnel already makes rather than deciding
-  which company a string means. Stretched-link pattern — the wordmark is the
-  anchor and its `::after` covers the card, so the accessibility tree still sees
-  one link per row, and the owner sits on `z-10` because nesting anchors is
+  fifteen characters of wordmark wide. The CARD opens the record SHEET (§ The
+  record sheet); the OWNER opens `/?q=`, prop's entity resolution, which is the
+  same hand-off the logo funnel already makes rather than deciding which company
+  a string means. Stretched-target pattern — the wordmark is the control and its
+  `::after` covers the card, so the accessibility tree still sees one per row,
+  and the owner sits on `z-10` because nesting a control in an anchor is
   invalid.
+
+### The record sheet
+
+**A ROW OPENS A SHEET, NOT A NEW TAB, AND THE SERIAL IS WHY IT CAN.** The card
+used to open `tsdr.uspto.gov` — always resolves, authoritative, and the wrong
+gesture. Someone scanning twenty marks to answer "is this name taken" is
+comparing them against each other, and every look at a record cost them their
+place in the list, a browser chrome and a trip back. `RecordSheet` slides the
+record up over the landscape instead.
+
+`/asset/{id}` still cannot serve this, which is the constraint that shaped it —
+that route needs a `?from=` entity and these marks have no profile. The sheet is
+keyed on the SERIAL, the handle the index actually keys on, so it needs no
+owner, no portfolio and no canonical id. `lookupSerial` goes straight to
+`/trademark/{serial}` rather than through `lookupSerials`, which opens with the
+Scale-gated batch POST and would pay a rejected request before every sheet.
+
+- **THE OUTCOME IS FOUR-STATE.** `found` / `absent` / `unpresentable` /
+  `unavailable`, and three of them are not "no record". A 404 is the index
+  ANSWERING; anything else is the request not completing, and printing the
+  second as the first is rule 6 broken where it does the most damage — the sheet
+  opens FROM a list that just showed the reader that mark, so "no such record"
+  would contradict the screen behind it. `unpresentable` is the row
+  `toTrademarkRecords` drops for want of a word mark: a design-only mark is
+  registered as a picture, and that record EXISTS.
+- **The header renders from the ROW, the panels from the fetch.** The landscape
+  already retrieved the mark text, owner, status and classes; making them wait
+  on a second request would blank the sheet for a beat and show nothing that was
+  not already tapped. It also means a FAILED lookup still leaves a sheet stating
+  what the landscape knows, rather than an empty box.
+- **One sheet for the whole landscape, not one per row.** Thirty rows would
+  mount thirty portals, overlays and focus traps to have at most one open. The
+  open mark is state on `MarkLandscape`, and it is kept while the sheet closes
+  so the panel is not emptied mid-slide.
+- **TSDR stays one tap away**, on every outcome including the failed ones, where
+  it is the only thing prop can still offer. Moving the reading in-app is not a
+  reason to hide the authoritative copy.
+- **`RecordDetail.tsx` is the single copy.** The sheet and `/asset/$assetId`
+  render the same `RecordedDetail` and `StatusHistory` off the same `IpAsset` —
+  § One logo runner, not two, arriving from a new direction.
+- **A row with no serial opens nothing.** The index is keyed by serial and TSDR
+  takes no other handle, so there is neither a record to retrieve nor a link to
+  offer. Plain text, never an invented identifier.
+
+**A SHARED `?q=` LINK CARRIES A SERIAL, AND THAT CRASHED THE ROUTE.** The router
+JSON-parses search values, so `/?q=98029846` arrives as the NUMBER 98029846, and
+`validateSearch`'s `typeof === "string"` guard let it through as one rather than
+coercing it — `readIntent` then threw on `input.trim` and the landing page
+rendered nothing at all. `?q=007` survived only because JSON cannot parse a
+leading zero. A serial is one of the four things the universal input takes and
+`?q=` is what makes a search shareable, so the shared link for a headline input
+was the one that died. Fixed by coercing primitives.
+
+**And a `?q=` serial has to FIRE its own lookup.** A serial is a record, so it
+is a mutation rather than a query — right for a typed search, and the reason a
+link did nothing: the initial state sets `submitted` straight from `?q=` without
+going through `start()`, which is where the mutation lives. So the page printed
+"Opening that record directly" over an empty screen. `runSerialLookup` is the
+one copy and a mount-guard ref fires it. An entity `?q=` never had the problem,
+because candidate resolution is a query and runs itself.
 
 **It shows both, and does not guess.** The landscape renders above entity
 resolution rather than instead of it: a term can legitimately be a mark and a

@@ -404,6 +404,72 @@ export const runAdvancedSearch = createServerFn({ method: "POST" })
   });
 
 /**
+ * ONE trademark record, by serial number — what the record sheet renders.
+ *
+ * WHY THIS EXISTS AT ALL, because the obvious answer was tried and is wrong.
+ * `/asset/{id}` resolves a record out of its OWNER's profile: no register
+ * offers "fetch one record by prop's canonical id", so that route needs a
+ * `?from=` entity to resolve against. A landscape's marks are canonicalized
+ * under the synthetic entity `tm-landscape`, which has no profile — so every
+ * mark in every landscape used to land on "Record not found", and the fix at
+ * the time was to send the row to TSDR instead.
+ *
+ * A serial is the handle the index actually keys on, which is what makes this
+ * possible where the route was not: nothing here needs an owner, a portfolio
+ * or a canonical id. The record is retrieved by the same number the row
+ * already carries.
+ *
+ * The asset comes back through `canonicalize` rather than as a raw
+ * `SourceRecord`, so the sheet renders the same `IpAsset` shape the record
+ * page does and the two cannot drift about what a field means. `owners` and
+ * `assignments` are empty for the same reason they are in the advanced search:
+ * the index publishes an owner STRING on the record, and inventing an `Owner`
+ * to hang it on would assert a resolution prop has not made.
+ *
+ * THE OUTCOME IS CARRIED THROUGH, NEVER FLATTENED TO A NULLABLE ASSET. Four
+ * states reach the screen as four sentences — see `lookupSerial`. A failed
+ * retrieval presented as "no such record" would tell a reader that a mark
+ * listed on the screen behind the sheet does not exist.
+ */
+export interface MarkRecordResult {
+  outcome: "found" | "absent" | "unpresentable" | "unavailable";
+  serial: string;
+  asset?: IpAsset | undefined;
+  /** When the index was asked. Absent when it was never reached. */
+  retrievedAt?: string | undefined;
+}
+
+export const getMarkRecord = createServerFn({ method: "GET" })
+  .inputValidator((serial: string) => serial)
+  .handler(async ({ data: serial }): Promise<MarkRecordResult> => {
+    const id = serial.trim();
+    if (!id) return { outcome: "absent", serial: id };
+
+    const retrievedAt = new Date().toISOString();
+    try {
+      const { lookupSerial } = await import("./markbase.server");
+      const { canonicalize } = await import("../canonicalize");
+
+      const found = await lookupSerial(id, retrievedAt);
+      if (found.outcome !== "found") return { outcome: found.outcome, serial: id };
+
+      const { assets } = canonicalize({
+        sourceRecords: [found.record],
+        owners: [],
+        assignments: [],
+      });
+      const asset = assets[0];
+      return asset
+        ? { outcome: "found", serial: id, asset, retrievedAt }
+        : { outcome: "unpresentable", serial: id };
+    } catch (error) {
+      console.error("mark record lookup failed", error);
+      // A throw is the request not completing. It is never an empty register.
+      return { outcome: "unavailable", serial: id };
+    }
+  });
+
+/**
  * Marks resembling a proposed one, for the registration flow's preliminary
  * summary.
  *

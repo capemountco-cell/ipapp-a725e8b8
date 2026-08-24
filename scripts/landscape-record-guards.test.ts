@@ -1,0 +1,108 @@
+/**
+ * Guards where a mark landscape's rows go.
+ *
+ * A row has had three destinations and two of them were wrong, so the rule is
+ * worth pinning rather than remembering.
+ *
+ * It started as `/asset/{id}`, which resolves a record out of its owner's
+ * PROFILE — no register offers "fetch one record by prop's canonical id". A
+ * landscape's marks are canonicalized under the synthetic entity
+ * `tm-landscape`, which has no profile, so every mark in every landscape landed
+ * on "Record not found".
+ *
+ * The fix at the time was TSDR in a new tab: always resolves, authoritative,
+ * and the wrong gesture — someone scanning twenty marks to answer "is this name
+ * taken" is comparing them against each other, and every look cost them their
+ * place in the list and a trip through Safari.
+ *
+ * It is now a sheet keyed on the SERIAL, which is the handle the index actually
+ * keys on and needs no owner, portfolio or canonical id. TSDR stays reachable
+ * from inside the sheet, because it is still the authoritative copy.
+ *
+ * These are string assertions and prove only that the specific defences are in
+ * place, not that the sheet renders — the browser is where that was checked.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel: string) => readFileSync(path.join(root, rel), "utf8");
+
+describe("mark landscape record destinations", () => {
+  it("never sends a landscape row to /asset/{id}", () => {
+    // The dead end this file exists for. `tm-landscape` has no profile, so the
+    // route cannot resolve one of these marks however the link is written.
+    const source = read("src/components/prop/MarkLandscape.tsx");
+    expect(source, "a landscape mark cannot be resolved by /asset/{id}").not.toMatch(
+      /to=["'`]\/asset/,
+    );
+  });
+
+  it("opens the record in-app rather than in a new tab", () => {
+    const source = read("src/components/prop/MarkLandscape.tsx");
+    // The owner link is a router Link and stays; what must not come back is a
+    // row that leaves the app to show a record.
+    expect(source, "a row opens the sheet, not a new tab").not.toContain('target="_blank"');
+    expect(source).toContain("RecordSheet");
+  });
+
+  it("mounts exactly one sheet for the whole landscape", () => {
+    // One per row would mount a portal, an overlay and a focus trap for every
+    // one of thirty rows to have at most one open.
+    const source = read("src/components/prop/MarkLandscape.tsx");
+    expect(source.match(/<RecordSheet\b/g) ?? []).toHaveLength(1);
+  });
+
+  it("keeps TSDR reachable from inside the sheet", () => {
+    // Moving the reading in-app is not a reason to hide the authoritative copy,
+    // and on a failed lookup it is the only thing prop can still offer.
+    const source = read("src/components/prop/RecordSheet.tsx");
+    expect(source).toContain("trademarkRecordUrl");
+    expect(source).toMatch(/USPTO TSDR/);
+  });
+
+  it("says something different for each of the four lookup outcomes", () => {
+    // Three of them are not "no record". Collapsing them would tell a reader a
+    // mark listed on the screen behind the sheet does not exist.
+    const source = read("src/components/prop/RecordSheet.tsx");
+    for (const outcome of ["absent", "unpresentable", "unavailable"]) {
+      expect(source, `${outcome} needs its own sentence`).toContain(`${outcome}:`);
+    }
+  });
+
+  it("renders the same record components the record page does", () => {
+    // One copy. Two would drift, which this codebase has paid for twice.
+    const sheet = read("src/components/prop/RecordSheet.tsx");
+    const page = read("src/routes/asset.$assetId.tsx");
+    for (const source of [sheet, page]) {
+      expect(source).toContain("RecordedDetail");
+      expect(source).toContain("StatusHistory");
+    }
+  });
+});
+
+describe("a shared ?q= link", () => {
+  it("coerces a numeric q rather than type-guarding it away", () => {
+    // `/?q=98029846` arrives as the NUMBER 98029846 — the router JSON-parses
+    // search values — and a `typeof === "string"` guard let it reach
+    // `readIntent`, which threw on `input.trim` and rendered nothing at all.
+    // A serial is one of the four things the universal input takes, so the
+    // shared link for a headline input was the one that died.
+    const source = read("src/routes/index.tsx");
+    const validate = source.slice(source.indexOf("validateSearch:"), source.indexOf("head: () =>"));
+    expect(validate, "a numeric q must be coerced, not discarded").toContain(
+      'typeof raw === "number"',
+    );
+  });
+
+  it("runs the lookup a ?q= serial arrived with", () => {
+    // The initial state sets `submitted` without going through `start()`, and
+    // `start()` is where the serial mutation fires — so the link printed
+    // "Opening that record directly" over an empty page.
+    const source = read("src/routes/index.tsx");
+    expect(source).toContain("runSerialLookup");
+    expect(source).toContain("bootedSerial");
+  });
+});

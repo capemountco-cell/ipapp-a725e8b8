@@ -1,0 +1,219 @@
+/**
+ * What one register record says, and how it got there.
+ *
+ * ONE COPY, BECAUSE IT IS RENDERED IN TWO PLACES AND THEY MUST NOT DRIFT.
+ * `/asset/$assetId` is the full page; `RecordSheet` is the panel that slides up
+ * over a mark landscape. They answer the same question about the same
+ * `IpAsset`, and the codebase has already paid for this lesson twice — the two
+ * logo runners that drifted on comparison depth and allowance handling, and the
+ * two copies of the saved lists where every defect fixed on the landing page
+ * stayed on `/saved`.
+ *
+ * The split is deliberate at the PANEL boundary rather than the page one: a
+ * caller chooses which panels to show and supplies the surrounding chrome, and
+ * gets no opinion about what a row inside them says.
+ *
+ * Both take an `IpAsset` and nothing else that has to be resolved. That is what
+ * lets the sheet render a mark retrieved by serial alone, with no owning
+ * profile to look it up in.
+ */
+import type { IpAsset } from "@/domain/types";
+import { cn } from "@/lib/utils";
+import { statusEventTone } from "@/services/normalize";
+import { getRegister } from "@/domain/registers";
+import { KeyValue, Panel, SectionHeading } from "./primitives";
+import { EVENT_TONE_STYLE, statusLabel } from "./asset-view";
+
+/**
+ * Recorded detail as data, so present and absent fields can be separated.
+ * `undefined` means the register published nothing for that field — which is a
+ * different statement from a value, and gets said differently below.
+ *
+ * TITLE, ASSET TYPE AND NORMALIZED STATUS ARE DELIBERATELY ABSENT.
+ *
+ * All three were here and all three restated what the header says twelve pixels
+ * above them: "Official title / mark" repeated the h1 verbatim, "Asset type:
+ * Patent" repeated the eyebrow, and "Normalized status: pending" repeated the
+ * chip — three of the first four rows of this list. Same rule the profile
+ * header needed: a line earns its place by saying something the reader has not
+ * just read.
+ */
+function recordFields(
+  asset: IpAsset,
+  familyLabel?: string | undefined,
+): Array<{ label: string; value: string | undefined }> {
+  const classes = [...(asset.niceClasses ?? []), ...(asset.cpcClasses ?? [])];
+  return [
+    { label: "Jurisdiction", value: asset.jurisdiction },
+    { label: "Application number", value: asset.applicationNumber },
+    { label: "Registration number", value: asset.registrationNumber },
+    { label: "Publication / patent number", value: asset.publicationNumber },
+    { label: "Filing date", value: asset.filingDate },
+    {
+      label: asset.type === "patent" ? "Grant date" : "Registration date",
+      value: asset.registrationDate,
+    },
+    { label: "Priority date", value: asset.priorityDate },
+    {
+      label: asset.type === "trademark" ? "Nice classes" : "CPC classifications",
+      value: classes.length ? classes.join(", ") : undefined,
+    },
+    { label: "Patent family", value: familyLabel },
+  ];
+}
+
+export function RecordedDetail({
+  asset,
+  familyLabel,
+}: {
+  asset: IpAsset;
+  familyLabel?: string | undefined;
+}) {
+  const fields = recordFields(asset, familyLabel);
+  const recorded = fields.filter(
+    (field): field is { label: string; value: string } => !!field.value,
+  );
+  const absent = fields.filter((field) => !field.value);
+
+  return (
+    <Panel>
+      <SectionHeading
+        title="Recorded detail"
+        hint="Values as they appear on the register records that describe this right."
+      />
+      <dl className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+        {recorded.map((field) => (
+          <KeyValue key={field.label} label={field.label}>
+            {field.value}
+          </KeyValue>
+        ))}
+      </dl>
+
+      {/*
+        Absent fields, named but not laid out.
+        A register publishes what it publishes: the trademark index carries no
+        filing date, no priority date and no family, so a third of this grid was
+        em dashes — twelve boxes of which four held a value, which reads as a
+        broken page rather than as a fact about the record. Naming them keeps
+        the fact and drops the grid.
+      */}
+      {absent.length > 0 ? (
+        <details className="group mt-3 border-t border-border pt-3">
+          <summary className="focus-ring cursor-pointer list-none rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground">
+            <span className="num">{absent.length}</span> field
+            {absent.length === 1 ? "" : "s"} not published for this record{" "}
+            <span className="underline decoration-border underline-offset-4 group-open:hidden">
+              Show
+            </span>
+            <span className="hidden underline decoration-border underline-offset-4 group-open:inline">
+              Hide
+            </span>
+          </summary>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            {absent.map((field) => field.label).join(", ")}. Nothing was retrieved for{" "}
+            {absent.length === 1 ? "it" : "these"} — an absence in what the register exposes, not a
+            value of zero or none.
+          </p>
+        </details>
+      ) : null}
+
+      <div className="mt-3 border-t border-border pt-3">
+        <p className="label-eyebrow">Source-native status</p>
+        <ul className="mt-1.5 space-y-1">
+          {asset.nativeStatuses.map((native, index) => (
+            <li key={`${native.register}-${index}`} className="text-sm text-foreground">
+              <span className="text-muted-foreground">
+                {getRegister(native.register)?.label ?? native.register}:
+              </span>{" "}
+              {native.value}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          Normalized to{" "}
+          <span className="font-medium text-foreground">{statusLabel(asset.status)}</span>. A
+          terminal status reported by any register is never presented as active.
+        </p>
+      </div>
+
+      {asset.foreignPriority ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">Foreign priority claimed</p>
+          <p className="mt-1 text-sm text-foreground">
+            {asset.foreignPriority.jurisdiction} ·{" "}
+            <span className="num">{asset.foreignPriority.applicationNumber}</span> · filed{" "}
+            <span className="num">{asset.foreignPriority.filedOn}</span>
+          </p>
+        </div>
+      ) : null}
+
+      {asset.goodsAndServices ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">Goods &amp; services</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{asset.goodsAndServices}</p>
+        </div>
+      ) : null}
+
+      {asset.abstract ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">Abstract</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{asset.abstract}</p>
+        </div>
+      ) : null}
+    </Panel>
+  );
+}
+
+/**
+ * Directly under the recorded detail, because it is the same question
+ * continued: the detail says what this right IS, the history says how it got
+ * there. It used to sit in the fourth row beside the assignment chain, below
+ * three panels about provenance — so the one line that says when the right
+ * actually issued was the last thing on the page a reader reached.
+ */
+export function StatusHistory({ asset }: { asset: IpAsset }) {
+  return (
+    <Panel>
+      <SectionHeading
+        title="Status history"
+        hint="Dated milestones as the registers recorded them, oldest first."
+      />
+      {asset.statusEvents.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No dated events accompany this record.</p>
+      ) : (
+        <ol className="relative space-y-4 pl-6">
+          {asset.statusEvents.map((event) => {
+            const tone = EVENT_TONE_STYLE[statusEventTone(event)];
+            return (
+              <li key={event.id} className="relative">
+                {/*
+                  The rail segment belongs to the event BELOW it, so its colour
+                  is that event's — the line leading into a grant is green, the
+                  line leading into an abandonment is red. Drawn per item rather
+                  than as one full-height rule so the history reads as a
+                  sequence of transitions.
+                */}
+                <span
+                  aria-hidden
+                  className={cn("absolute -left-6 top-3 h-full w-px", tone.rail, "last:hidden")}
+                />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "spring-snappy absolute -left-[26px] top-1 size-2 rounded-full ring-4 transition-colors",
+                    tone.dot,
+                  )}
+                />
+                <p className="num text-[11px] text-muted-foreground">{event.at}</p>
+                <p className={cn("mt-0.5 text-sm font-medium", tone.label)}>{event.code}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {event.description}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Panel>
+  );
+}
