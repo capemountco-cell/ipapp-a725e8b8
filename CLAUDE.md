@@ -496,6 +496,34 @@ bare words. Two rules came out of that:
   `inline-block` spans sit together while they fit and take a line each when
   they do not, and a sentence too wide for the panel still wraps INSIDE its
   own box rather than overflowing it.
+- **THE DEAD MARKS FOLD AWAY, AND THE FOLD IS `CollapsiblePanel`.** Measured on
+  "altavista": 47 marks, 11 live, 36 dead, so listed flat the nine registered
+  marks a reader has to weigh sat under thirty-six rows of "Cancelled —
+  Section 8". The count stays on the header, so the section states its own
+  denominator and nothing goes missing silently.
+- **AND IT WAS A FOURTH COPY OF A DISCLOSURE, WHICH IS WHY IT LOOKED BROKEN
+  WHEN OPENED.** It was a bordered button with a SEPARATE `Panel` beneath it on
+  `mt-2`, so opening pushed a detached card into the page rather than growing
+  the one that was tapped — nothing tied the rows to the control that revealed
+  them, and on a phone the header scrolls out of view before the first row
+  arrives. `CollapsiblePanel` is one surface: the body lives INSIDE the panel
+  under a hairline. It also already solved everything the copy had lost — the
+  `0fr -> 1fr` fold that animates to a height nothing measured, `aria-controls`
+  tying header to body, `inert` keeping Tab out of a closed list, and a body
+  that stays mounted so a printed report carries it. § One logo runner, not
+  two, arriving from a new direction.
+- **`flush` is what let a ROW LIST live in it**, and it is a real distinction
+  rather than a style flag: a divided list cannot sit inside the panel's own
+  padding, because rules that stop short of both edges read as underlines. The
+  header keeps its padding, the body loses it, and the hairline between them is
+  what says the rows are inside this panel rather than beneath it.
+- **`meta` TAKES A FUNCTION, for the one thing a static string cannot say.**
+  The chevron already reports open state and on most panels that is enough —
+  but a disclosure sitting on top of thirty-seven rows is one somebody scrolls
+  back to, and by then the chevron is a 16px glyph they are hunting for rather
+  than a state they can read. "Show" / "Hide" beside it costs nothing and was
+  in the hand-rolled version; dropping it while fixing the attachment would
+  have traded one legibility problem for another.
 - **`nearMisses` carries RECORDS, not names.** For "Pixate" the index also
   returns PIRATE MIKE'S, which is registered and live — the single most
   decision-relevant row on the screen, and it was 11px grey text. They are
