@@ -22,9 +22,8 @@
  */
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Panel } from "./primitives";
+import { CollapsiblePanel, Panel } from "./primitives";
 import { RecordSheet } from "./RecordSheet";
 import { ShareButton } from "./ShareButton";
 import {
@@ -92,7 +91,6 @@ export function MarkLandscape({
   compact?: boolean;
 }) {
   const [classFilter, setClassFilter] = useState<ClassFilter>(undefined);
-  const [deadOpen, setDeadOpen] = useState(false);
 
   /*
     ONE SHEET FOR THE WHOLE LANDSCAPE, NOT ONE PER ROW.
@@ -326,46 +324,55 @@ export function MarkLandscape({
                * live, 36 dead. Listed flat, the nine registered marks a reader has
                * to weigh sat under thirty-six rows of "Cancelled — Section 8".
                *
-               * Folded, not dropped: the count is on the button, so the section
+               * Folded, not dropped: the count is on the header, so the section
                * states its own denominator and nothing goes missing silently —
                * which is the rule every other number on this screen obeys.
+               *
+               * AND IT IS `CollapsiblePanel`, WHICH IT SPENT ITS WHOLE LIFE NOT
+               * BEING. This was a bordered button with a SEPARATE panel below it
+               * on `mt-2`, so opening it pushed a detached card into the page
+               * rather than growing the one that was tapped — nothing tied the
+               * rows to the control that revealed them, and on a phone the header
+               * scrolls away before the first row arrives. The shared component
+               * is one surface: the rows appear INSIDE the panel, under a
+               * hairline, and the fold is animated rather than a hard swap.
+               *
+               * It also had none of what that component already solves — the
+               * `0fr -> 1fr` fold, `aria-controls` tying the header to the body,
+               * `inert` keeping Tab out of a closed list, and a body that stays
+               * mounted so a printed report carries it. Four copies of a
+               * disclosure was three too many; § One logo runner, not two,
+               * arriving from a new direction.
                */}
               {dead.length > 0 ? (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setDeadOpen((open) => !open)}
-                    aria-expanded={deadOpen}
-                    className="spring-snappy flex w-full items-center gap-2.5 rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-[border-color] hover:border-border-strong"
-                  >
-                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
-                    <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                      Dead{" "}
-                      <span className="tabular-nums font-normal text-muted-foreground">
-                        {dead.length}
+                <CollapsiblePanel
+                  headingLevel={3}
+                  flush
+                  defaultOpen={false}
+                  meta={(open) => (open ? "Hide" : "Show")}
+                  title={
+                    <span className="flex items-center gap-2.5">
+                      {/*
+                        The dot is the STATUS, not an ornament: black is dead, the
+                        same swatch the bar and the legend use. It is the one
+                        piece of the old header worth keeping.
+                      */}
+                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
+                      <span className="font-medium">
+                        Dead{" "}
+                        <span className="tabular-nums font-normal text-muted-foreground">
+                          {dead.length}
+                        </span>
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {deadOpen ? "Hide" : "Show"}
-                    </span>
-                    <ChevronDown
-                      className={cn(
-                        "spring size-4 shrink-0 text-muted-foreground transition-transform",
-                        deadOpen && "rotate-180",
-                      )}
-                    />
-                  </button>
-
-                  {deadOpen ? (
-                    <Panel className="mt-2 p-0">
-                      <ul className="divide-y divide-border">
-                        {dead.map((mark) => (
-                          <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
-                        ))}
-                      </ul>
-                    </Panel>
-                  ) : null}
-                </div>
+                  }
+                >
+                  <ul className="divide-y divide-border">
+                    {dead.map((mark) => (
+                      <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
+                    ))}
+                  </ul>
+                </CollapsiblePanel>
               ) : null}
             </div>
           ) : null}

@@ -422,13 +422,38 @@ export function CollapsiblePanel({
   defaultOpen = true,
   onOpenChange,
   className,
+  headingLevel = 2,
+  flush = false,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   hint?: string;
-  /** Shown on the closed header, so folding never hides what is inside. */
-  meta?: string | undefined;
+  /**
+   * Shown on the closed header, so folding never hides what is inside.
+   *
+   * A FUNCTION gets the open state, for the one thing a static string cannot
+   * say: whether the panel is open. The chevron already says it, and on most
+   * panels that is enough — but a disclosure sitting on top of thirty-seven
+   * rows is one somebody scrolls back to, and by then the chevron is a 16px
+   * glyph they are looking for rather than a state they can read.
+   */
+  meta?: ReactNode | ((open: boolean) => ReactNode) | undefined;
   defaultOpen?: boolean;
+  /**
+   * 2 by default. Set 3 where the panel sits beside sibling sections that are
+   * already `h3` — a disclosure is not a more important heading than the list
+   * next to it, and an h2 among h3s reads to a screen reader as a new section.
+   */
+  headingLevel?: 2 | 3;
+  /**
+   * THE BODY GOES EDGE TO EDGE, UNDER A HAIRLINE.
+   *
+   * A divided row list cannot live inside the panel's own padding — the rules
+   * between rows have to reach both edges or they read as underlines. The
+   * header keeps its padding, the body loses it, and the hairline between them
+   * is what says the rows are INSIDE this panel rather than beneath it.
+   */
+  flush?: boolean;
   /**
    * Fired on every toggle. Panels whose content costs a metered request use it
    * to fetch on first open — the body stays mounted while closed, so mounting
@@ -441,8 +466,10 @@ export function CollapsiblePanel({
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
 
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+
   return (
-    <Panel className={cn("print-keep", className)}>
+    <Panel className={cn("print-keep", flush && "overflow-hidden p-0", className)}>
       <button
         type="button"
         // Computed outside the updater deliberately: React invokes a state
@@ -454,14 +481,19 @@ export function CollapsiblePanel({
         }}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="flex w-full items-start justify-between gap-3 text-left"
+        className={cn(
+          "flex w-full items-start justify-between gap-3 text-left",
+          flush && "p-4 sm:p-5",
+        )}
       >
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
+          <Heading className="text-sm font-semibold tracking-tight text-foreground">
+            {title}
+          </Heading>
           {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
         </div>
         <span className="print-hidden flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-          {meta}
+          {typeof meta === "function" ? meta(open) : meta}
           <ChevronDown
             aria-hidden
             className={cn("spring-snappy size-4 transition-transform", open && "rotate-180")}
@@ -494,7 +526,7 @@ export function CollapsiblePanel({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="pt-3">{children}</div>
+          <div className={flush ? "border-t border-border" : "pt-3"}>{children}</div>
         </div>
       </div>
     </Panel>

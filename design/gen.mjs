@@ -108,13 +108,45 @@ writeFileSync(
   JSON.stringify(
     {
       artboards: [
-        { file: "Compact.dc.html", title: "Smaller still — 62px code", x: 0, y: 0, w: 1200, h: h(78) },
-        { file: "Current.dc.html", title: "Previous — 124px code", x: 1320, y: 0, w: 1200, h: h(140) },
+        {
+          file: "Compact.dc.html",
+          title: "Smaller still — 62px code",
+          x: 0,
+          y: 0,
+          w: 1200,
+          h: h(78),
+        },
+        {
+          file: "Current.dc.html",
+          title: "Previous — 124px code",
+          x: 1320,
+          y: 0,
+          w: 1200,
+          h: h(140),
+        },
       ],
       annotations: [
-        { id: "axis", x: 0, y: -260, w: 900, text: "SHIPPED: 93px, a 3px module.\n\nThe code is drawn on whole pixels per module — 31 modules for this address — so the only sizes available are 62 (2px), 93 (3px) and 124 (4px). These two are what 93 was weighed against; the card itself is in the app now, so it is not repeated here.\n\nThe finding that mattered: 124 existed because a 4.39px module on a FRACTIONAL grid failed to decode, and that was read as needing a bigger code. It needed a crisp one. At 3px, measured three times, it decodes at full size, at 600px and at the 400px a thread thumbnail shows — everything 4px did." },
-        { id: "compact", x: 0, y: 760, w: 380, text: "SMALLER STILL · 2px module\n\nMatched to the type: 1.6x the wordmark's height, the lightest the corner can look.\n\nRejected because it does not scan. At 2px a module survives neither a forward nor a photograph, so the code becomes decoration — and the footer's rule is that it is the address or it does not belong on the card." },
-        { id: "current", x: 1320, y: 760, w: 380, text: "PREVIOUS · 4px module\n\nSized for a case that turned out to be a rendering fault rather than a scale one.\n\n3.3x the wordmark's height and the heaviest object on a card whose subject is a sentence. It buys nothing a decoder can measure over 93." },
+        {
+          id: "axis",
+          x: 0,
+          y: -260,
+          w: 900,
+          text: "SHIPPED: 93px, a 3px module.\n\nThe code is drawn on whole pixels per module — 31 modules for this address — so the only sizes available are 62 (2px), 93 (3px) and 124 (4px). These two are what 93 was weighed against; the card itself is in the app now, so it is not repeated here.\n\nThe finding that mattered: 124 existed because a 4.39px module on a FRACTIONAL grid failed to decode, and that was read as needing a bigger code. It needed a crisp one. At 3px, measured three times, it decodes at full size, at 600px and at the 400px a thread thumbnail shows — everything 4px did.",
+        },
+        {
+          id: "compact",
+          x: 0,
+          y: 760,
+          w: 380,
+          text: "SMALLER STILL · 2px module\n\nMatched to the type: 1.6x the wordmark's height, the lightest the corner can look.\n\nRejected because it does not scan. At 2px a module survives neither a forward nor a photograph, so the code becomes decoration — and the footer's rule is that it is the address or it does not belong on the card.",
+        },
+        {
+          id: "current",
+          x: 1320,
+          y: 760,
+          w: 380,
+          text: "PREVIOUS · 4px module\n\nSized for a case that turned out to be a rendering fault rather than a scale one.\n\n3.3x the wordmark's height and the heaviest object on a card whose subject is a sentence. It buys nothing a decoder can measure over 93.",
+        },
       ],
       launch: { view: "canvas" },
     },
