@@ -301,6 +301,32 @@ rather than keeping a second opinion about what two strings mean.
 
 Three things it settles, each of which shipped wrong first.
 
+- **A HISTORY ROW IS WRITTEN FOR EVERY SEARCH, and for a long time it was
+  written for almost none of them.** `pushRecent` was called from exactly one
+  place — picking a company out of the candidate list — and `RecentSearch`
+  required an `entityId`, so "recent research" was really "recent COMPANIES": a
+  term search, a serial lookup and a pasted article all left nothing behind.
+  Somebody who had searched a dozen names and opened one profile saw a history
+  of one row, which reads as the feature being broken rather than as it meaning
+  something narrower than its heading. `start()` is now where it is recorded,
+  because that is every route into a search. `unsupported` is the one kind not
+  kept — prop has READ that address and refuses to search it, so the row would
+  link to a refusal.
+- **A row has TWO destinations, and its `entityId` decides which.** With one,
+  the row opens that profile. Without one, it re-runs itself through `?q=`,
+  which is the honest destination because it is all there was. Sending both to
+  `/profile/$entityId` is what made the second kind unrecordable to begin with.
+- **De-duplication is by the ENTITY where there is one, and by the QUERY where
+  there is not.** Keying on the query alone is a bug this list already fixed
+  once — "Pixate" reaches about twenty companies, so one row stood for two
+  unrelated profiles — and keying on the entity alone is what made a term search
+  unrecordable. A search that LATER reaches a company also clears the row it
+  left on the way through, so one journey is one row rather than "orkut" sitting
+  above "Okutake, Stacey".
+- **The row stores `raw`, not `query`** — what was typed, not what prop made of
+  it. `buc-ees.com` searches the register for "buc ees", so storing the derived
+  term would label a row with words nobody typed, and `?q=buc ees` would re-run
+  as an ordinary name search rather than as the URL reading that produced it.
 - **A history row is labelled with who was REACHED, not what was TYPED.**
   `pushRecent` de-duplicates on `entityId`, so two rows can only ever be two
   DIFFERENT companies — which is why a list labelled by query alone showed

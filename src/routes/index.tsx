@@ -349,6 +349,40 @@ function Home() {
     */
     void recordSearchEvent({ data: { kind: intent.kind, term: intent.query } }).catch(() => {});
 
+    /*
+      AND KEPT IN THIS BROWSER'S OWN HISTORY, which it was not.
+
+      `pushRecent` used to be called from exactly one place — picking a company
+      out of the candidate list — so "recent research" was really "recent
+      COMPANIES", and a term search, a serial lookup or a pasted article left
+      nothing behind at all. Somebody who had searched a dozen names and opened
+      one profile saw a history of one row, which reads as the feature being
+      broken rather than as it meaning something narrower than its heading.
+
+      `unsupported` is the one kind not kept: it is the branch prop takes when
+      it has READ an address and refuses to search it, so the row would link to
+      a refusal. The same reason the events table counts that kind and does not
+      store its term.
+
+      A row written here carries no `entityId`, so it re-runs the search. If the
+      same search later reaches a company, `pushRecent` replaces this row rather
+      than sitting above it.
+    */
+    /*
+      `raw`, NOT `query` — what was typed, not what prop made of it.
+
+      They differ for exactly the inputs a history most needs to be readable
+      for: `buc-ees.com` searches the register for "buc ees", so a row storing
+      `query` would say "buc ees" about a search nobody typed those words into.
+      `raw` also re-runs correctly, because `?q=buc-ees.com` reads as a URL
+      again and derives the same term — where `?q=buc ees` would be an ordinary
+      name search that happens to look similar.
+    */
+    const typed = intent.raw.trim();
+    if (intent.kind !== "unsupported" && typed) {
+      pushRecent({ query: typed, at: new Date().toISOString() });
+    }
+
     setSubmitted(intent);
     setDropped(undefined);
     // A new query gets a fresh fold. Leaving it open carries one search's
@@ -1077,7 +1111,7 @@ function Home() {
               title="Recent research"
               hint={
                 recent.length
-                  ? `${recent.length} ${recent.length === 1 ? "company" : "companies"}, on this device.`
+                  ? `${recent.length} ${recent.length === 1 ? "search" : "searches"}, on this device.`
                   : undefined
               }
             />

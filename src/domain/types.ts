@@ -477,20 +477,33 @@ export interface SavedProfile {
 }
 
 export interface RecentSearch {
-  /** What was typed into the box. */
+  /** What was typed into the box. Always present; it is the search itself. */
   query: string;
   /**
    * The entity that was actually reached.
    *
-   * `pushRecent` de-duplicates on `entityId`, so two rows can only ever be two
-   * DIFFERENT companies — which meant a history labelled by `query` alone
-   * showed "Pixate" twice, opening two unrelated profiles. The row leads with
-   * this and drops `query` underneath only when the two differ.
+   * `pushRecent` de-duplicates on the entity where there is one, so two such
+   * rows can only ever be two DIFFERENT companies — a history labelled by
+   * `query` alone showed "Pixate" twice, opening two unrelated profiles. The
+   * row leads with this and drops `query` underneath only when the two differ.
    *
    * Optional because entries written before it existed are still in browsers.
    */
   displayName?: string | undefined;
-  entityId: string;
+  /**
+   * OPTIONAL, AND THAT IS THE WHOLE FIX.
+   *
+   * It used to be required, which quietly made this "recent COMPANIES" rather
+   * than "recent searches": `pushRecent` was only ever called when somebody
+   * picked a candidate out of the resolution list, so a term search, a serial
+   * lookup and a pasted article all left nothing behind. A reader who had
+   * searched a dozen names and opened one profile saw a history of one row.
+   *
+   * Present means the search reached a company and the row opens its profile.
+   * Absent means it did not, and the row re-runs the search instead — which is
+   * the honest destination, because that is all there was.
+   */
+  entityId?: string | undefined;
   at: string;
   researchId?: string | undefined;
 }

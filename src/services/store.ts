@@ -107,20 +107,44 @@ export function unsaveProfile(entityId: string) {
 
 export const listRecent = () => read<RecentSearch[]>(KEYS.recent, []);
 
+/** Two rows are the same search when they reached the same place, or asked the same thing. */
+const recentKey = (entry: RecentSearch) =>
+  entry.entityId ?? `q:${entry.query.trim().toLowerCase()}`;
+
 /**
  * A refresh keeps the query that FOUND the entity.
  *
  * `handleRefresh` on a profile has no idea what was typed to get there, so it
- * pushes the entity's own name. De-duplication is by `entityId`, so without
- * this the refresh overwrites the original row and "searched Media Temple" —
- * the one thing that distinguishes it from the other Media Temple on the
- * register — is lost to a re-query that changed nothing about how it was found.
+ * pushes the entity's own name. De-duplication is by entity, so without this
+ * the refresh overwrites the original row and "searched Media Temple" — the one
+ * thing that distinguishes it from the other Media Temple on the register — is
+ * lost to a re-query that changed nothing about how it was found.
+ *
+ * DE-DUPLICATION IS BY THE ENTITY WHERE THERE IS ONE, AND BY THE QUERY WHERE
+ * THERE IS NOT. Keying on the query alone is the bug this list already had
+ * fixed once: "Pixate" reaches about twenty companies, so a query-keyed history
+ * showed one row for two unrelated profiles. Keying on the entity alone is what
+ * made a term search unrecordable at all.
+ *
+ * A search that LATER reaches a company also clears the row it left on the way
+ * through, so one journey is one row rather than "orkut" sitting above
+ * "Okutake, Stacey". The entity row wins because it is the further of the two,
+ * and it still carries the query underneath.
  */
 export function pushRecent(entry: RecentSearch) {
-  const previous = listRecent().find((r) => r.entityId === entry.entityId);
+  const key = recentKey(entry);
+  const previous = listRecent().find((r) => recentKey(r) === key);
   const merged: RecentSearch =
     previous && entry.query === entry.displayName ? { ...entry, query: previous.query } : entry;
-  const next = [merged, ...listRecent().filter((r) => r.entityId !== entry.entityId)].slice(0, 8);
+
+  const supersededQuery = entry.entityId ? `q:${entry.query.trim().toLowerCase()}` : undefined;
+  const next = [
+    merged,
+    ...listRecent().filter((r) => {
+      const other = recentKey(r);
+      return other !== key && other !== supersededQuery;
+    }),
+  ].slice(0, 8);
   write(KEYS.recent, next);
 }
 
