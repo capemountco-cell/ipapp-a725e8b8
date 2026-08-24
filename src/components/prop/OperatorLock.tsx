@@ -21,15 +21,15 @@
  */
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, Delete } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { PinDots, PinPad } from "./PinPad";
 import { Input } from "@/components/ui/input";
 import { adminSignIn } from "@/services/admin/admin";
 
 const PIN_LENGTH = 4;
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 export function OperatorLock() {
   const queryClient = useQueryClient();
@@ -132,21 +132,8 @@ export function OperatorLock() {
       </button>
       <h1 className="display mt-1 text-2xl text-foreground">Enter PIN</h1>
 
-      <div className="mt-6 flex justify-center gap-3.5" role="status" aria-live="polite">
-        <span className="sr-only">
-          {pin.length} of {PIN_LENGTH} digits entered
-        </span>
-        {Array.from({ length: PIN_LENGTH }, (_, index) => (
-          <span
-            key={index}
-            aria-hidden
-            className={cn(
-              "spring-snappy size-3 rounded-full transition-[background-color,transform]",
-              index < pin.length ? "scale-110 bg-primary" : "bg-input",
-            )}
-          />
-        ))}
-      </div>
+      <PinDots value={pin} length={PIN_LENGTH} className="mt-6" />
+
       <p className="mt-3.5 text-center text-xs text-muted-foreground">
         {signIn.isPending ? "Checking…" : "Four digits unlocks."}
       </p>
@@ -154,48 +141,12 @@ export function OperatorLock() {
       {/* The spacer is ABOVE the pad — see this file's header. */}
       <div className="min-h-3 flex-1" />
 
-      <div className="grid grid-cols-3 gap-3">
-        {KEYS.map((key) => (
-          <PinKey key={key} label={key} onPress={() => press(key)} disabled={signIn.isPending} />
-        ))}
-        <span />
-        <PinKey label="0" onPress={() => press("0")} disabled={signIn.isPending} />
-        <button
-          type="button"
-          aria-label="Delete"
-          disabled={signIn.isPending || pin.length === 0}
-          onClick={() => setPin(pin.slice(0, -1))}
-          className="focus-ring spring-snappy flex h-16 items-center justify-center rounded-xl text-muted-foreground transition-transform active:scale-95 disabled:opacity-40"
-        >
-          <Delete className="size-6" aria-hidden />
-        </button>
-      </div>
+      <PinPad value={pin} length={PIN_LENGTH} onChange={setPin} disabled={signIn.isPending} />
 
       <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
         One message for a wrong password and a wrong PIN alike — saying which half was right halves
         the work of guessing the pair.
       </p>
     </div>
-  );
-}
-
-function PinKey({
-  label,
-  onPress,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onPress}
-      disabled={disabled}
-      className="focus-ring spring-snappy num h-16 rounded-xl border border-border-strong bg-gradient-to-b from-control to-control-edge text-[22px] text-foreground shadow-control transition-[box-shadow,transform] active:scale-[0.97] active:shadow-none disabled:opacity-50"
-    >
-      {label}
-    </button>
   );
 }

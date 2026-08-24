@@ -93,6 +93,15 @@ export function usernameFromAddress(address: string): string | undefined {
   return name.length > 0 ? name : undefined;
 }
 
+/**
+ * The password rule, in ONE place.
+ *
+ * It was the literal `8` in the length check, the literal `8` in the message
+ * that explains the check, and would have been a third literal in the hint
+ * under the field. A rule stated three times is a rule that gets changed twice.
+ */
+export const PASSWORD_MIN = 8;
+
 export const PIN_LENGTH = 6;
 
 /** A PIN is exactly `PIN_LENGTH` digits. Nothing else is accepted. */

@@ -1746,6 +1746,43 @@ a wrong password answers `Invalid login credentials`, the refresh-token exchange
 behind a PIN unlock succeeds, a saved profile round-trips under RLS, and an
 anonymous key reading `prop_saved_profiles` is refused outright.
 
+#### The screen
+
+**ONE SCREEN, TWO WAYS IN.** Log in / Sign up as a full-width segmented control,
+a username, a password, and — when this device has a sealed session — the PIN
+pad underneath. The password path submits on the button, the PIN path submits on
+its final digit, and neither hides the other.
+
+- **The PIN used to be a screen of its own that REPLACED the password form**,
+  with a "use a password instead" link to get back. Two screens for one question
+  — how do you want to get in — and the second hid the answer most people would
+  give on a device they had not used before.
+- **The pad appears only when it can do something.** A PIN here unseals a
+  refresh token stored in THIS browser, so on a fresh device there is nothing to
+  unseal. Rendering it unconditionally would be a control that cannot work,
+  which is a request that never ran wearing a different hat. It is hidden on the
+  sign-up tab for the same reason.
+- **THE PASSWORD IS REPEATED ON SIGN-UP, AND CAN BE READ BACK.** Every other
+  product falls back to a reset mail; prop holds no address, so a password
+  mistyped once on a phone keyboard is an account locked before anyone reaches
+  it. The confirmation field and the eye toggle are not friction here — between
+  them they are the only correction the design leaves available. The rule
+  (`PASSWORD_MIN`) lives in `identity.ts`, because it was the literal `8` in the
+  check and the literal `8` in the message explaining the check.
+- **ONE PIN PAD, NOT TWO.** `PinPad.tsx` is used by `/account` and `/aaravos`.
+  They were separate and had already drifted — the operator's keys are 64px with
+  the raised-control bezel and a spring press, the account screen's were ~52px,
+  flat, with no press feedback — so § Design's rules about a pad were written for
+  one and simply absent from the other. The LENGTH is a prop, because four
+  digits for the operator and six for an account is the only difference either
+  actually needed.
+- **NO WORDMARK ON THE PAGE, because the masthead already prints one.** All four
+  states printed a second one eight pixels below it — the landing page's
+  duplicate-wordmark bug arriving on an interior route. Here the masthead is
+  also the way back, so it is the copy that stays and the heading takes the
+  page-level slot. `home="none"` is only for a page whose HERO is the wordmark,
+  which is the landing page and nothing else.
+
 #### Why accounts were dark, and the rule that keeps them lit
 
 **THE ACCOUNT LAYER REPORTED ITSELF UNCONFIGURED ON A DEPLOYMENT THAT HAD IT.**

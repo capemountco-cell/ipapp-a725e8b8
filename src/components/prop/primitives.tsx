@@ -283,19 +283,27 @@ export function SegmentedControl<T extends string>({
   onChange,
   label,
   className,
+  fill = false,
 }: {
   value: T;
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (value: T) => void;
   label: string;
   className?: string;
+  /**
+   * Each option takes an equal share of the full width, and the control grows
+   * to a thumb-sized 52px. For a control that IS the choice on the screen —
+   * log in or sign up — rather than a switch between views of something else.
+   */
+  fill?: boolean;
 }) {
   return (
     <div
       role="tablist"
       aria-label={label}
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-border bg-secondary p-1",
+        "items-center gap-1 rounded-full border border-border bg-secondary p-1",
+        fill ? "flex w-full" : "inline-flex",
         className,
       )}
     >
@@ -309,7 +317,8 @@ export function SegmentedControl<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "spring-snappy rounded-full px-3.5 py-1.5 text-sm transition-[color,background-color,box-shadow,transform] active:scale-[0.97]",
+              "spring-snappy rounded-full transition-[color,background-color,box-shadow,transform] active:scale-[0.97]",
+              fill ? "h-11 flex-1 text-[15px]" : "px-3.5 py-1.5 text-sm",
               selected
                 ? "bg-card font-medium text-foreground shadow-panel"
                 : "text-muted-foreground hover:text-foreground",

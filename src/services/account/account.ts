@@ -7,6 +7,7 @@
  */
 import { configuredState, ensureClient, isAccountsConfigured, resolveConfigured } from "./client";
 import {
+  PASSWORD_MIN,
   checkUsername,
   identityAddress,
   isValidPin,
@@ -103,7 +104,8 @@ export function readableError(raw: string): string {
   if (message.includes("invalid login credentials")) {
     return "That username and password do not match.";
   }
-  if (message.includes("password")) return "That password was rejected. Use at least 8 characters.";
+  if (message.includes("password"))
+    return `That password was rejected. Use at least ${String(PASSWORD_MIN)} characters.`;
   if (message.includes("rate limit") || message.includes("too many")) {
     return "Too many attempts. Wait a moment and try again.";
   }
@@ -116,7 +118,8 @@ export async function signUp(username: string, password: string): Promise<AuthRe
 
   const check = checkUsername(username);
   if (!check.ok) return failure(check.message);
-  if (password.length < 8) return failure("Use a password of at least 8 characters.");
+  if (password.length < PASSWORD_MIN)
+    return failure(`Use a password of at least ${String(PASSWORD_MIN)} characters.`);
 
   const result = await attempt(() =>
     client.auth.signUp({
