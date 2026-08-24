@@ -16,14 +16,14 @@ import { Panel, PendingBar, SectionHeading, Wordmark } from "@/components/prop/p
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Candidate, ResearchJob } from "@/domain/types";
+import type { Candidate, OpenSearch, ResearchJob } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import {
   useAdvancedSearch,
-  useCandidateSets,
   useCandidates,
   useArticleSubject,
   useMarkLandscape,
+  useMarkLandscapes,
   useMarkSuggestions,
   useSourceStatus,
 } from "@/hooks/use-ip-data";
@@ -42,7 +42,16 @@ import {
   suggestable,
   type SearchIntent,
 } from "@/services/search-intent";
-import { listJobs, listRecent, listSaved, pushRecent, removeJobs } from "@/services/store";
+import {
+  closeSearches,
+  listJobs,
+  listOpenSearches,
+  listRecent,
+  listSaved,
+  openSearch,
+  pushRecent,
+  removeJobs,
+} from "@/services/store";
 
 export const Route = createFileRoute("/")({
   /*
@@ -115,6 +124,7 @@ const EXAMPLES = [
 
 /** Stable identity, so an unused multi-term query never re-subscribes. */
 const NO_TERMS: string[] = [];
+const NO_CHECKS: OpenSearch[] = [];
 
 const strengthLabel: Record<Candidate["matchStrength"], string> = {
   high: "Strong match",
@@ -230,10 +240,19 @@ function Home() {
   const { data: candidates, isFetching } = useCandidates(entityQuery);
   const { data: landscape } = useMarkLandscape(entityQuery);
 
-  // A comma list is several searches, each keeping its own result. Merging them
-  // would combine unrelated entities, which prop never does on its own.
+  /*
+    A comma list is several searches, each keeping its own result. Merging them
+    would combine unrelated entities, which prop never does on its own.
+
+    EACH ONE IS A MARK SEARCH, NOT A COMPANY SEARCH. It ran owner resolution
+    per term and nothing else, so "icq, America online, aim" came back as three
+    lists of OWNERS. Nobody typing that is asking which corporation to open — they typed
+    brand words, lowercase, with no legal form, and the question written into
+    that input is whether those NAMES are taken. prop already held the rule for
+    a single term; the list branch never learned it.
+  */
   const listTerms = submitted?.kind === "list" ? submitted.terms : NO_TERMS;
-  const listResults = useCandidateSets(listTerms);
+  const listResults = useMarkLandscapes(listTerms);
 
   /*
    * An ARTICLE address: re-read here so the candidates and their repetition
@@ -272,6 +291,7 @@ function Home() {
   const saved = useStoreSnapshot(listSaved, []);
   const jobs = useStoreSnapshot(listJobs, []);
   const openJobs = jobs.filter((j) => j.state !== "done");
+  const openChecks = useStoreSnapshot(listOpenSearches, NO_CHECKS);
 
   /*
     One instant for the whole render, so two rows on the same screen cannot
@@ -383,6 +403,21 @@ function Home() {
       pushRecent({ query: typed, at: new Date().toISOString() });
     }
 
+    /*
+      A BULK CHECK IS A TO-DO LIST, so it gets an open card rather than only a
+      history row.
+
+      Eight brand names is eight answers and nobody reads eight in one sitting.
+      All it used to leave behind was a recent row reading the raw comma string
+      — no label, no count, nothing saying it stood for several searches — which
+      sat under a properly-labelled research job looking like the broken one.
+
+      Only a LIST. A single name is one answer on one screen and already
+      re-runnable from its history row; a card for every search anybody ever ran
+      is the column of yellow the job list was already redesigned to avoid.
+    */
+    if (intent.kind === "list") openSearch(typed, intent.terms);
+
     setSubmitted(intent);
     setDropped(undefined);
     // A new query gets a fresh fold. Leaving it open carries one search's
@@ -394,7 +429,16 @@ function Home() {
   }
 
   /*
-    Fires the lookup a `?q=` serial arrived with, ONCE.
+    EVERYTHING `start()` DOES THAT A `?q=` ARRIVAL SKIPPED, ONCE.
+
+    The initial state sets `submitted` straight from `?q=`, so a search that
+    arrives as a LINK never passes through `start()` — and `start()` is where
+    the side effects live. That has now cost the same bug twice: a `?q=` serial
+    printed "Opening that record directly" over an empty screen because the
+    lookup is a mutation nothing fired, and a `?q=` list left no open name check
+    because `openSearch` is called there too. A shared link to a bulk check is
+    exactly the link somebody sends themselves to finish later, so it was
+    missing on the one arrival that needed it most.
 
     Guarded by a ref rather than by the mutation's own state: `start()` is the
     other caller and a shared guard would let a normal submit and this effect
@@ -402,11 +446,13 @@ function Home() {
     later navigation that lands here cannot re-fire a search the reader did not
     ask for.
   */
-  const bootedSerial = useRef(false);
+  const booted = useRef(false);
   useEffect(() => {
-    if (bootedSerial.current) return;
-    bootedSerial.current = true;
-    if (submitted?.kind === "serial") runSerialLookup(submitted.query);
+    if (booted.current) return;
+    booted.current = true;
+    if (!submitted) return;
+    if (submitted.kind === "serial") runSerialLookup(submitted.query);
+    if (submitted.kind === "list") openSearch(submitted.raw.trim(), submitted.terms);
     // Mount only: this stands in for the `start()` the initial state skipped.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -911,55 +957,59 @@ function Home() {
         {submitted?.kind === "list" ? (
           <section className="mt-8 space-y-6">
             <SectionHeading
-              title={`${listTerms.length} separate searches`}
-              hint="Each term keeps its own result. prop never combines unrelated entities, so pick per term."
+              title={`${String(listTerms.length)} names checked against the register`}
+              hint="Each name keeps its own count. prop never adds them together — a mark reading one of these names says nothing about the others."
             />
             {listTerms.map((term, index) => {
               const result = listResults[index];
-              const found = result?.data ?? [];
-              const top = partitionCandidates(found).lead.slice(0, 2);
+              const found = result?.data ?? undefined;
               return (
                 <div key={term}>
-                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold text-foreground">{term}</p>
-                    <span className="num text-xs text-muted-foreground">
-                      {result?.isPending
-                        ? "resolving…"
-                        : result?.isError
-                          ? "could not be searched"
-                          : `${found.length} candidate${found.length === 1 ? "" : "s"}`}
-                    </span>
-                  </div>
-                  {result?.isError ? (
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      This one term failed while the others returned. Nothing was retrieved for it —
-                      that is a gap, not a finding about the register.
-                    </p>
-                  ) : !result?.isPending && found.length === 0 ? (
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      No owner matching “{term}” is recorded on a US patent or trademark.
-                    </p>
+                  {result?.isPending ? (
+                    <PendingBar label={`Counting marks reading “${term}”…`} />
+                  ) : result?.isError ? (
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{term}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        This one name failed while the others returned. Nothing was retrieved for it
+                        — that is a gap, not a finding about the register.
+                      </p>
+                    </div>
+                  ) : found ? (
+                    /*
+                      THE SAME COMPONENT THE SINGLE-TERM SEARCH USES. A bulk
+                      check that summarised its results differently would be a
+                      second opinion about what a landscape says, and this
+                      codebase has paid for that twice already.
+                    */
+                    <MarkLandscape landscape={found} compact />
                   ) : (
-                    <ul className="space-y-2">
-                      {top.map((candidate) => (
-                        <li key={candidate.entityId}>
-                          <CandidateCard
-                            candidate={candidate}
-                            onPick={(picked) => startResearch(picked, term)}
-                          />
-                        </li>
-                      ))}
-                    </ul>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{term}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        No US mark reading “{term}” was found in the index. That is a search result,
+                        not a finding that the name is free.
+                      </p>
+                    </div>
                   )}
-                  {found.length > top.length ? (
-                    <button
-                      type="button"
-                      onClick={() => runSearch(term)}
-                      className="mt-2 rounded-sm text-xs font-medium link"
-                    >
-                      {restLabel(found.length - top.length, term)} →
-                    </button>
-                  ) : null}
+
+                  {/*
+                    OWNER RESOLUTION IS OFFERED, NEVER RUN. A name can be a
+                    company as well as a mark and prop does not decide which was
+                    meant — but running eight owner searches nobody asked for to
+                    answer the question they did NOT type is the thing this
+                    branch was doing wrong. One tap opens the full search for
+                    that name, which shows both.
+                  */}
+                  <button
+                    type="button"
+                    onClick={() => runSearch(term)}
+                    className="link mt-2 rounded-sm text-xs font-medium"
+                  >
+                    {found && found.marks.length > 0
+                      ? `See all ${String(found.marks.length)} marks reading “${term}”, and the companies behind them →`
+                      : `Search “${term}” on its own →`}
+                  </button>
                 </div>
               );
             })}
@@ -1084,9 +1134,14 @@ function Home() {
         <OpenJobList
           className="mt-8"
           jobs={openJobs}
+          checks={openChecks}
           now={now}
           onDismiss={(id) => removeJobs([id])}
-          onClearAll={() => removeJobs(openJobs.map((j) => j.id))}
+          onDismissCheck={(id) => closeSearches([id])}
+          onClearAll={() => {
+            removeJobs(openJobs.map((j) => j.id));
+            closeSearches(openChecks.map((c) => c.id));
+          }}
         />
 
         {/*

@@ -5,12 +5,19 @@
  * database-backed implementation (server functions + Postgres) requires no UI
  * changes: the exported function signatures are the contract.
  */
-import type { RecentSearch, ResearchJob, SavedProfile, ShareLink } from "@/domain/types";
+import type {
+  OpenSearch,
+  RecentSearch,
+  ResearchJob,
+  SavedProfile,
+  ShareLink,
+} from "@/domain/types";
 
 const KEYS = {
   jobs: "prop.jobs.v1",
   saved: "prop.saved.v1",
   recent: "prop.recent.v1",
+  checks: "prop.checks.v1",
   shares: "prop.shares.v1",
   refreshed: "prop.refreshed.v1",
 } as const;
@@ -146,6 +153,58 @@ export function pushRecent(entry: RecentSearch) {
     }),
   ].slice(0, 8);
   write(KEYS.recent, next);
+}
+
+/* ---------- open name checks ---------- */
+
+export const listOpenSearches = () => read<OpenSearch[]>(KEYS.checks, []);
+
+/** The identity of a check: the same names, in any order or casing. */
+const checkKey = (terms: readonly string[]) =>
+  [...terms]
+    .map((term) => term.trim().toLowerCase())
+    .sort()
+    .join("\u0000");
+
+/**
+ * Opens a name check, or returns the one already open on those names.
+ *
+ * DE-DUPLICATED ON THE SET OF NAMES, NOT ON THE TYPED STRING. Re-running
+ * "icq, aim" after "aim, icq" is the same eight-name to-do list arrived at
+ * twice, and stacking two identical cards is the defect `createResearchJob`
+ * already fixed once for jobs.
+ *
+ * `createdAt` is NOT refreshed on a repeat, for the same reason a job's is not:
+ * it is what the card reports as "unfinished for two hours", and re-running a
+ * search does not make the task newer.
+ */
+export function openSearch(raw: string, terms: readonly string[]): OpenSearch | undefined {
+  // One name is not a to-do list — it is one answer on one screen, and a card
+  // for every search anybody ever ran is a column of yellow.
+  if (terms.length < 2) return undefined;
+
+  const key = checkKey(terms);
+  const existing = listOpenSearches().find((check) => checkKey(check.terms) === key);
+  if (existing) return existing;
+
+  const now = Date.now();
+  const check: OpenSearch = {
+    id: `c-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    raw,
+    terms: [...terms],
+    createdAt: new Date(now).toISOString(),
+  };
+  write(KEYS.checks, [check, ...listOpenSearches()].slice(0, 20));
+  return check;
+}
+
+/** Forgets one name check, or several. Nothing is lost that re-running will not rebuild. */
+export function closeSearches(ids: readonly string[]) {
+  const drop = new Set(ids);
+  write(
+    KEYS.checks,
+    listOpenSearches().filter((check) => !drop.has(check.id)),
+  );
 }
 
 /* ---------- share links (legacy, read-only) ---------- */

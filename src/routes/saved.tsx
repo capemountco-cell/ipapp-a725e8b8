@@ -13,7 +13,16 @@ import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-
 import { useSavedProfiles } from "@/hooks/use-saved-profiles";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
-import { listJobs, listRecent, removeJobs } from "@/services/store";
+import type { OpenSearch } from "@/domain/types";
+import {
+  closeSearches,
+  listJobs,
+  listOpenSearches,
+  listRecent,
+  removeJobs,
+} from "@/services/store";
+
+const NO_CHECKS: OpenSearch[] = [];
 
 export const Route = createFileRoute("/saved")({
   head: () => ({
@@ -54,6 +63,7 @@ function SavedPage() {
     its date happened to put it.
   */
   const openJobs = jobs.filter((j) => j.state !== "done");
+  const openChecks = useStoreSnapshot(listOpenSearches, NO_CHECKS);
   const finished = jobs.filter((j) => j.state === "done");
 
   async function handleRefresh(entityId: string, displayName: string) {
@@ -94,9 +104,14 @@ function SavedPage() {
       <OpenJobList
         className="mt-6"
         jobs={openJobs}
+        checks={openChecks}
         now={now}
         onDismiss={(id) => removeJobs([id])}
-        onClearAll={() => removeJobs(openJobs.map((j) => j.id))}
+        onDismissCheck={(id) => closeSearches([id])}
+        onClearAll={() => {
+          removeJobs(openJobs.map((j) => j.id));
+          closeSearches(openChecks.map((c) => c.id));
+        }}
       />
 
       <section className="mt-6">

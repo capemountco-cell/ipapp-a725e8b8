@@ -18,10 +18,13 @@
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import type { RecentSearch, ResearchJob, SavedProfile } from "@/domain/types";
+import type { OpenSearch, RecentSearch, ResearchJob, SavedProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
 import { jobCoverage } from "@/services/research";
+
+/** A stable empty list, so a default prop does not remount the section each render. */
+const NO_CHECKS: readonly OpenSearch[] = [];
 
 /**
  * The unfinished job. The only block on either screen that keeps the accent
@@ -350,6 +353,113 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
 }
 
 /**
+ * An open NAME CHECK — a multi-term search somebody has not finished with.
+ *
+ * WHY IT SITS BESIDE THE JOB CARD RATHER THAN INSIDE IT. A job researches one
+ * entity through a pipeline of register steps and reports how many of them
+ * settled; a name check has no entity, no steps and no profile, and its unit of
+ * progress is a NAME. Bending `ResearchJob` around that would put an empty
+ * `entityId` and a fake step list into a type whose whole value is that neither
+ * is ever empty.
+ *
+ * WHAT IT REPLACED. A bulk search left one row in recent research reading
+ * `Icq,America online, aim` — the raw string, no label, no count, and nothing
+ * saying it stood for three separate answers. It looked like a search that had
+ * gone wrong sitting under one that had gone right.
+ *
+ * Same shell as the job card on purpose: the yellow rail, the eyebrow, the
+ * swipe, the ✕ and the stretched Resume link. It is the same kind of thing to a
+ * reader — something they started and can come back to — so it must not be a
+ * second visual language for that.
+ */
+export function OpenSearchCard({
+  check,
+  now,
+  className,
+  onDismiss,
+}: {
+  check: OpenSearch;
+  now: Date;
+  className?: string;
+  onDismiss?: ((id: string) => void) | undefined;
+}) {
+  const swipe = useSwipeToDismiss(onDismiss ? () => onDismiss(check.id) : undefined);
+  const label = check.terms.join(", ");
+
+  return (
+    <div className={cn("relative", className)} {...swipe.container}>
+      {onDismiss ? (
+        <div className="absolute inset-y-0 right-0 flex w-24 items-center justify-center rounded-xl bg-secondary text-xs font-medium text-muted-foreground">
+          Clear
+        </div>
+      ) : null}
+
+      <div
+        {...swipe.target}
+        className={cn(
+          "relative block overflow-hidden rounded-xl border border-border bg-card p-4 pl-5 shadow-panel",
+          "transition-[border-color] hover:border-border-strong",
+          swipe.target.className,
+        )}
+      >
+        <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-warning" />
+
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="label-eyebrow min-w-0 truncate text-warning-foreground">
+            Unfinished name check
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className="num text-[11px] text-warning-foreground">
+              {relativeTime(check.createdAt, now)}
+            </span>
+            {onDismiss ? (
+              <button
+                type="button"
+                aria-label={`Clear the check on ${label}`}
+                onClick={() => onDismiss(check.id)}
+                className="spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full text-warning-foreground transition-[background-color] hover:bg-foreground/10"
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : null}
+          </span>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-3">
+          <span className="min-w-0">
+            {/*
+              THE NAMES ARE THE LABEL, because they are what was asked about.
+              A job is labelled by the company it reached; a check reached no
+              company and inventing one would be the exact substitution this
+              change exists to undo.
+            */}
+            <span className="block truncate text-[15px] font-semibold text-foreground">
+              {label}
+            </span>
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {check.terms.length} names checked against the register
+            </span>
+          </span>
+          {/*
+            RESUME RE-RUNS THE SEARCH rather than reopening a stored answer.
+            prop holds no copy of what the register returned, so a card claiming
+            to reopen one would go stale silently — the same reason a shared
+            search link carries `?q=` and not a snapshot.
+          */}
+          <Link
+            to="/"
+            search={{ q: check.raw }}
+            className="shrink-0 text-[13px] font-semibold text-warning-foreground after:absolute after:inset-0"
+          >
+            Resume →
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Every unfinished job, with one control that clears the lot.
  *
  * ONE CARD BECAME A STACK because they accumulate: a job is created the moment
@@ -364,24 +474,38 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
  */
 export function OpenJobList({
   jobs,
+  checks = NO_CHECKS,
   now,
   onDismiss,
+  onDismissCheck,
   onClearAll,
   className,
 }: {
   jobs: readonly ResearchJob[];
+  /**
+   * Open name checks, listed in the SAME region and under the same count.
+   *
+   * They are not jobs, but to a reader they are the same kind of thing —
+   * something started and not finished — and giving them their own heading and
+   * their own clear-all would be two controls for one act. The clear-all is the
+   * control somebody reaches for when the STACK is what they noticed, and the
+   * stack does not care which kind each card is.
+   */
+  checks?: readonly OpenSearch[];
   now: Date;
   onDismiss: (id: string) => void;
+  onDismissCheck?: ((id: string) => void) | undefined;
   onClearAll: () => void;
   className?: string;
 }) {
-  if (jobs.length === 0) return null;
+  const total = jobs.length + checks.length;
+  if (total === 0) return null;
 
   return (
     <section className={cn("space-y-2", className)}>
-      {jobs.length > 1 ? (
+      {total > 1 ? (
         <div className="flex items-center justify-center gap-2 pb-0.5">
-          <span className="num text-xs text-muted-foreground">{jobs.length} unfinished</span>
+          <span className="num text-xs text-muted-foreground">{total} unfinished</span>
           <span aria-hidden className="text-xs text-border-strong">
             ·
           </span>
@@ -394,6 +518,10 @@ export function OpenJobList({
           </button>
         </div>
       ) : null}
+
+      {checks.map((check) => (
+        <OpenSearchCard key={check.id} check={check} now={now} onDismiss={onDismissCheck} />
+      ))}
 
       {jobs.map((job) => (
         <OpenJobCard key={job.id} job={job} now={now} onDismiss={onDismiss} />

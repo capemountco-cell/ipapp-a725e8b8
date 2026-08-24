@@ -118,24 +118,6 @@ export function useCandidates(query: string) {
   });
 }
 
-/**
- * One resolution per term, for a comma-separated list.
- *
- * The queries share `useCandidates`' cache key, so a term already resolved on
- * its own is not fetched again — and each keeps its OWN result. Merging several
- * names into one candidate list would combine unrelated entities, which is the
- * thing prop never does on its own.
- */
-export function useCandidateSets(terms: string[]) {
-  return useQueries({
-    queries: terms.map((term) => ({
-      queryKey: ["candidates", term],
-      queryFn: () => searchLiveCandidates({ data: term }),
-      staleTime: 60_000,
-    })),
-  });
-}
-
 /** Re-queries the registers and stamps a new "last checked" time. */
 export function useRefreshProfile() {
   const queryClient = useQueryClient();
@@ -179,6 +161,36 @@ export function useMarkLandscape(term: string) {
     queryFn: () => searchMarkLandscape({ data: term }),
     enabled: term.trim().length >= 2,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * A landscape per term, for a comma list.
+ *
+ * WHY A LIST IS A MARK SEARCH AND NOT A COMPANY SEARCH. It used to run
+ * owner resolution and nothing else, so "icq, America online, aim" answered
+ * with owners — three lists of companies, most of them the fuzzy tail of the
+ * index's search. Nobody typing that is asking which corporation to open. They
+ * typed brand words, lowercase, with no legal form, and the question written in
+ * that input is whether those NAMES are taken.
+ *
+ * prop already held this rule for a single term — the landscape leads and
+ * entity resolution follows — and the list branch simply never learned it. Same
+ * shape as `useLogoBatch` and `research-lists`: a second path built beside the
+ * first and left behind by every fix the first one got.
+ *
+ * `useQueries` de-duplicates by key, so a term repeated in one list is fetched
+ * once and each term keeps its own result. They are never merged — combining
+ * unrelated marks under one count is the thing prop does not do.
+ */
+export function useMarkLandscapes(terms: string[]) {
+  return useQueries({
+    queries: terms.map((term) => ({
+      queryKey: ["mark-landscape", term],
+      queryFn: () => searchMarkLandscape({ data: term }),
+      enabled: term.trim().length >= 2,
+      staleTime: 60_000,
+    })),
   });
 }
 
