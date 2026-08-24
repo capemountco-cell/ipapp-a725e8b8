@@ -301,6 +301,38 @@ function Home() {
   const runSerialLookup = (serial: string) =>
     serialSearch.mutate({ query: serial, mode: "serials", filters: {}, perMark: 10 });
 
+  /**
+   * The wordmark: back to an empty search, with the box already focused.
+   *
+   * `focus()` FIRST, before any state change, and never in an effect. iOS
+   * refuses to focus an input and raise the keyboard outside a user gesture,
+   * and the activation window closes the moment the handler yields — which is
+   * exactly what `usePullToSearch` documents and why it calls `focus()`
+   * synchronously inside its own touch handler. A `<Link to="/">` cannot do
+   * this at all: the route does not remount when it navigates to itself, so
+   * the results stay on screen and nothing ever takes focus.
+   *
+   * The input is mounted on every state this page has, so focusing it before
+   * the clear cannot land on an element that is about to be replaced.
+   */
+  function goHome() {
+    searchRef.current?.focus();
+
+    setQuery("");
+    setSubmitted(undefined);
+    setDropped(undefined);
+    setSuggestOpen(false);
+    setShowAllCandidates(false);
+
+    /*
+      The URL goes back too. Clearing the state while `?q=buc-ees.com` stays in
+      the address bar leaves a link that reopens the search somebody just
+      dismissed — and `?q=` is what makes a search shareable, so a stale one is
+      a wrong answer to anybody it is sent to.
+    */
+    void navigate({ to: "/", search: {}, replace: true });
+  }
+
   function start(intent: SearchIntent) {
     /*
       RECORDED HERE, AND NOT AWAITED.
@@ -407,7 +439,7 @@ function Home() {
     // through `CoverageNote`, so the footer's disclosure is duplicated rather
     // than lost — see the trailing note below, which keeps it on screen once
     // results push the hero copy away.
-    <AppShell chrome="minimal">
+    <AppShell chrome="minimal" onHome={goHome}>
       {/*
         The whole column is the drop target, not just a zone inside it. Someone
         dragging a logo onto a page whose only visible control is a text box

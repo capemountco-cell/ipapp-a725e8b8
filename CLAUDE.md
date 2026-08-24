@@ -209,6 +209,26 @@ direction the rule already points: reading the address stays a regex, and only
   sentence the fallback looks exactly like a model's ranking, which is a
   confidence prop did not earn.
 
+**THE WORDMARK IN THE TOP LEFT IS THE WAY BACK TO AN EMPTY SEARCH, and the
+landing page had none.** The minimal masthead was `justify-end` with only the
+account menu in it, so the one screen whose whole job is a search box was the
+one screen with nothing where every other screen puts a way home — the sidebar
+on desktop, the header bar below `lg`. It only shows once results have pushed
+the hero away, which is exactly when it is needed and exactly when it was
+missing.
+
+**It is a HANDLER on the landing page and a LINK everywhere else** (`onHome` on
+`AppShell`). A `<Link to="/">` cannot do the job here: the route does not
+remount when it navigates to itself, so the search on screen survives the one
+control that means "start again". `goHome` clears the state, and clears `?q=`
+out of the URL too — leaving it there is a link that reopens the search somebody
+just dismissed, and `?q=` is what makes a search shareable.
+
+**`focus()` comes FIRST, before any state change, for the reason the pull
+gesture already documents**: iOS refuses to focus an input outside a user
+gesture and the activation window closes the moment the handler yields. A focus
+in an effect after the clear is a keyboard that never rises.
+
 **PULL DOWN AT THE TOP TO REACH THE BOX, because `autoFocus` does nothing on a
 phone.** iOS refuses to focus an input and raise the keyboard without a user
 gesture, so the box's `autoFocus` works on a desktop and is inert on the one
