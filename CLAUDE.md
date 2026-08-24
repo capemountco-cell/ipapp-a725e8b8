@@ -1723,6 +1723,23 @@ unavailable, so the FULL url is copied and the toast says it is full length. A
 share control that can leave somebody with nothing is worse than no share
 control, and the shortener failing must never take the share down with it.
 
+**THE CONTROL IS A QUIET GLYPH, NOT A RAISED ONE.** It shipped wearing § Design's
+BEZEL — `border-strong` over the top-lit `control` gradient with
+`shadow-control` — and that treatment means "this is the action on this
+surface". A submit button and a PIN key are that; a share affordance is not. On
+the landscape panel it put a 44px filled control against an 11px grey eyebrow,
+so the heaviest object on the card was the one thing nobody came to the page to
+press. The weight is the icon alone now: 16px at `muted-foreground`, in a 36px
+box that is a TAP TARGET rather than a shape anybody is meant to see, with the
+wash appearing only on hover and press. The profile header is the one exception
+and states why — there it is the middle of three actions between two outline
+buttons, where an unchromed icon reads as a control that failed to render.
+
+**`Share`, not `Share2`.** The three-node graph is the abstract
+share-to-a-network mark; the box-and-arrow is what every iPhone puts on the
+control that opens the sheet this button opens, and it is the lighter of the two
+at 16px.
+
 **THE LINK IS MINTED ON TAP, NOT IN ADVANCE.** A code created for every record
 somebody merely looked at is a table full of links nobody sent.
 
