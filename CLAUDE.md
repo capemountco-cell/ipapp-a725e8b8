@@ -56,6 +56,7 @@ src/services/
   export.ts         CSV / JSON export. Origin is stamped per record.
   display.ts        Presentation-only formatting. Pure; `now` is an argument.
   store.ts          localStorage persistence boundary (saved, shares, jobs).
+  share/links.ts    Short share codes. A code maps to a RELATIVE PATH, never a URL.
 
 src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   credentials.server.ts     The ONLY module that reads a secret.
@@ -104,6 +105,8 @@ File-based (TanStack Router). `src/routeTree.gen.ts` is generated — never edit
 | `research.$researchId.tsx` | `/research/$researchId` |
 | `profile.$entityId.tsx`    | `/profile/$entityId`    |
 | `asset.$assetId.tsx`       | `/asset/$assetId`       |
+| `mark.$serial.tsx`         | `/mark/$serial`         |
+| `s.$code.tsx`              | `/s/$code`              |
 | `saved.tsx`                | `/saved`                |
 | `share.$token.tsx`         | `/share/$token`         |
 | `register.tsx`             | `/register`             |
@@ -1596,6 +1599,106 @@ after the last publish reaches the preview immediately and the published app
 only on the next publish.** So "the secret is set" and "the live server has it"
 are different claims, and this is what tells them apart.
 
+### Sharing a result: `prop_shares`
+
+**SHARING DID NOT WORK, AND THE APP SAID SO OUT LOUD.** `createShare` wrote a
+token to `localStorage` and `/share/{token}` read it back from `localStorage`,
+so a link resolved only in the browser that created it — the toast under the
+button admitted it, and the empty state said "prop has no server-side share
+store yet". A link somebody cannot send to anybody is not a share link, and
+this is the one feature whose entire purpose is to leave the device.
+
+`0014_prop_shares.sql` is one row per short code: `code`, `path`, `created_at`.
+`src/services/share/links.ts` is the pure rules and the two server functions;
+`links.server.ts` makes the requests with the PUBLISHABLE key.
+
+- **A CODE MAPS TO A RELATIVE PATH INSIDE PROP, NEVER TO A URL, AND THAT RULE
+  IS THE WHOLE SECURITY OF THE FEATURE.** A shortener that will store
+  `https://` or `//evil.tld` turns prop's own domain into an OPEN REDIRECT — a
+  link wearing prop's name that lands somewhere else, which is exactly how a
+  shortener becomes a phishing tool. The rule is enforced in THREE places on
+  purpose: `isShareablePath`, so a bad path never leaves the client; inside
+  `prop_create_share`, because every caller is anonymous and every argument is
+  hostile; and as a table CHECK, because a constraint outlives whichever
+  function happens to be writing today. Every hostile shape was verified against
+  the live function — `https://`, `//`, `javascript:`, a backslash, a path with
+  no leading slash, empty, and over-long all return null.
+- **The path is re-checked on the way OUT.** The row was validated when it was
+  written, but the value read back is about to become a redirect, so
+  `resolveShareLink` tests it again rather than trusting it. It costs nothing
+  and closes the gap if a row ever arrives by a route that skipped the function.
+  A control character is rejected for the same reason a scheme is: a newline in
+  a redirect target is a header-splitting primitive, not a formatting choice.
+- **The alphabet drops `i`, `l`, `o` and `u`.** A short link gets read aloud and
+  typed from a photograph. Four characters that get misread cost more than the
+  handful of codes they remove.
+- **The same path always gets the same code.** Pressing Share twice on one
+  record hands out one link rather than accumulating rows that all resolve
+  identically — `on conflict (path) do update` returning the existing code.
+- **`anon` may CREATE and RESOLVE and may not SELECT the table.** Both are
+  `security definer` functions and the table has no policies at all, so the
+  functions are the only door. Listing every link everybody has ever made is
+  not something a browser key may do — and per § What people did, revoking from
+  `public` does NOT remove Supabase's direct grant to `anon`, so anything the
+  operator alone may call is revoked BY NAME.
+- **A code that resolves to nothing says so and offers a search.** Never a
+  redirect to the landing page: silently landing somebody on `/` after they
+  opened a link is prop pretending the link worked.
+
+**ONE TAP MEANS THE OS SHARE SHEET, NOT A DIALOG PROP DRAWS.**
+`navigator.share` opens Messages, Mail, AirDrop — whatever the phone has — and
+that is genuinely one tap from the record. A custom share dialog would be a
+second tap to reach the first, so there is not one. A cancelled share throws
+`AbortError`, which is somebody changing their mind rather than a failure: it is
+swallowed silently, because falling through to the clipboard after a deliberate
+cancel puts a link they chose not to send onto it.
+
+**FOUR OUTCOMES, AND NONE OF THEM IS A DEAD END.** Native sheet · clipboard ·
+clipboard refused, so the link is shown selectable in a toast · shortening
+unavailable, so the FULL url is copied and the toast says it is full length. A
+share control that can leave somebody with nothing is worse than no share
+control, and the shortener failing must never take the share down with it.
+
+**THE LINK IS MINTED ON TAP, NOT IN ADVANCE.** A code created for every record
+somebody merely looked at is a table full of links nobody sent.
+
+#### `/mark/$serial`
+
+**A SHARED RECORD NEEDS A PAGE, NOT A MODAL.** The record sheet is state on
+`MarkLandscape` — no URL, so there was literally nothing to share. The obvious
+fix is a `?mark=` parameter on the landing page and it is the wrong one: it
+drops a recipient into somebody else's search with a panel over it, and makes
+them dismiss a sheet to reach a landscape they never asked for.
+
+This route is possible now where it was not before. `/asset/{id}` resolves a
+record out of its owner's PROFILE and a landscape mark has none — the dead end
+the sheet was built to work around. `getMarkRecord` resolves a mark from the
+SERIAL alone: no owner, no portfolio, no canonical id. A serial is exactly what
+a shared link can carry. It renders the same `RecordedDetail` and
+`StatusHistory` as the sheet and `/asset/$assetId` — three surfaces, one copy.
+
+**The title carries the SERIAL and cannot carry the mark.** This is the one page
+built to arrive as a pasted link, so its title is what a recipient sees in a
+message preview before the page draws; a static "Trademark record" makes every
+shared record look like the same link. The mark's words would be the better
+label and are not available at head time — the record is retrieved in the
+browser — and naming it anyway would be asserting a value prop has not read.
+
+#### Where the control lives
+
+Four surfaces, one component, and each shares the thing on screen rather than a
+snapshot of it: the record sheet and `/mark/$serial` share `/mark/{serial}`, the
+landscape shares `/?q={term}`, and a profile shares `/profile/{id}`. A shared
+search RE-RUNS against the register — which is the honest destination, because
+prop holds no stored copy of what a search returned and a link claiming to be
+one would go stale silently.
+
+**The old `/share/$token` route stays; `createShare` is gone.** Nothing mints a
+device-local token any more, so a second broken sharing path cannot be wired up
+again by accident — but a token already sitting in somebody's browser is a link
+that did work for them, and breaking it would regress the one case the old
+design served.
+
 ### The logo-search allowance
 
 `prop_logo_searches`, claimed before anything is spent. Every other search in
@@ -1662,8 +1765,8 @@ screen that would otherwise imply coverage says so instead. `ports.ts` defines
 the interfaces; `README.md § Integrations` records what each one needs. Do not
 add API keys to client code and do not add scraping.
 
-Also deferred: a server-side share store (tokens live in the browser that
-created them), a production database, and authentication.
+Also deferred: a production database and authentication. A server-side share
+store was on this list and is now built — see § Sharing a result.
 
 **Do not reintroduce seeded data.** If a screen looks empty, that is prop
 correctly reporting what the registers returned. Fix it by widening real

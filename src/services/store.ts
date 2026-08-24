@@ -148,46 +148,25 @@ export function pushRecent(entry: RecentSearch) {
   write(KEYS.recent, next);
 }
 
-/* ---------- share links ---------- */
-
-export const listShares = () => read<ShareLink[]>(KEYS.shares, []);
-export const getShare = (token: string) => listShares().find((s) => s.token === token);
+/* ---------- share links (legacy, read-only) ---------- */
 
 /**
- * An opaque token.
+ * NOTHING MINTS ONE OF THESE ANY MORE, and that is the point of leaving the
+ * readers behind.
  *
- * The old form embedded the entity id — `/share/usp:instagram-0hy3s0` — which
- * put the researched company, and prop's internal id namespace, in a URL whose
- * whole purpose is to be pasted somewhere. A share link is passed to someone
- * who is meant to open it, not read it, and the recipient learns the entity
- * from the page.
+ * A token here was written to `localStorage` and read back from `localStorage`,
+ * so a `/share/{token}` link resolved only in the browser that created it — a
+ * link somebody could not send to anybody. Sharing is now a short code in
+ * `prop_shares` pointing at a relative path (`src/services/share/links.ts`),
+ * which works on the device it arrives on.
  *
- * `crypto.randomUUID` where it exists, which is everywhere prop runs; the
- * fallback keeps this working under a test runner or an old browser rather than
- * throwing at the moment a user presses Share.
+ * The minting function is GONE so a second, broken sharing path cannot be wired
+ * up again by accident. The readers stay because a token already in somebody's
+ * browser is a link that already worked for them, and breaking it would be a
+ * regression for the one case the old design did serve.
  */
-function shareToken(): string {
-  const uuid =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
-  return uuid.replace(/-/g, "");
-}
-
-export function createShare(entityId: string, scope: ShareLink["scope"] = "overview"): ShareLink {
-  // Reused rather than reissued: pressing Share twice on one profile should
-  // hand out the same link, not accumulate tokens that all resolve identically.
-  const existing = listShares().find((s) => s.entityId === entityId && s.scope === scope);
-  if (existing) return existing;
-  const link: ShareLink = {
-    token: shareToken(),
-    entityId,
-    scope,
-    createdAt: new Date().toISOString(),
-  };
-  write(KEYS.shares, [link, ...listShares()]);
-  return link;
-}
+export const listShares = () => read<ShareLink[]>(KEYS.shares, []);
+export const getShare = (token: string) => listShares().find((s) => s.token === token);
 
 /* ---------- manual refresh markers ---------- */
 
