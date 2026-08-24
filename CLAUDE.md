@@ -472,7 +472,7 @@ stacked five sections at identical weight and pushed the figure a reader acts
 on off the bottom of a phone, with the excluded marks reduced to a grey list of
 bare words. Two rules came out of that:
 
-- **`verdictLines` is the headline** — "4 US marks read this name. None of them
+- **`verdictLines` is the headline** — "4 US marks have this name. None of them
   are live." Composed in the pure module beside the arithmetic, and it never
   says available, free, safe, clear or taken; `describeLandscape` carries the
   caveat that keeps "no live mark" distinct from "the name is free".
@@ -558,6 +558,27 @@ rendered nothing at all. `?q=007` survived only because JSON cannot parse a
 leading zero. A serial is one of the four things the universal input takes and
 `?q=` is what makes a search shareable, so the shared link for a headline input
 was the one that died. Fixed by coercing primitives.
+
+**`?q=` IS READ ON EVERY CHANGE, NOT ONCE AT MOUNT — and until this it was read
+once.** The landing route does not remount when it navigates to itself, so a
+`<Link to="/" search={{ q }}>` changed the address bar and nothing else:
+`submitted` is set in the `useState` INITIALISER, which runs one time. Every
+recent-research row without an `entityId` is exactly that link, so tapping "Icq"
+put `/?q=Icq` in the URL and left the reader looking at an empty hero. Measured
+before the fix: the URL changed and the landscape count was 0.
+
+It is the same trap `goHome` documents from the other side — a link home cannot
+reset this page — and the same root as the two `?q=` bugs below it. One effect
+is now the arrival path for the first render and every later one, and it re-runs
+`start()`, which is the single place a search is counted, recorded and acted on.
+
+**And `start()` WRITES `?q=`, which it never did.** The address bar kept whatever
+the last link put there, so somebody who typed a search and pressed Share sent a
+link to a different one — and a recent row for the query already in the URL
+became a link to the value it already had, which navigates nowhere at all.
+`appliedQuery` closes the loop: `start()` claims the value before it navigates,
+so its own write comes back to the effect and is skipped rather than counted,
+recorded and re-fired a second time.
 
 **And a `?q=` serial has to FIRE its own lookup.** A serial is a record, so it
 is a mutation rather than a query — right for a typed search, and the reason a
@@ -2069,9 +2090,21 @@ here should encode a register fact or nothing.
   hovering darkens both rather than conjuring one. A ROW TITLE in a table or
   list is not this: it stays `text-foreground` with `hover:underline`, because
   underlining every title is noise and the row already reads as a row.
-- **Focus is the one place the neutral must not go pale.** An indicator needs
-  3:1 against its surroundings and the silver a control is made of is 1.2:1 on
-  a white card, so `--ring` takes the accent's INK value, not its surface.
+- **A DISCLOSURE MAY DROP THE UNDERLINE; A LINK MAY NOT.** The rule above names
+  "Advanced search" as the example of what goes wrong without one — but that
+  control opens a panel in place rather than navigating, and a disclosure has an
+  affordance a link does not: the chevron, which points down when there is
+  something to open and up when there is something to close. It answers the same
+  question the underline was answering, without a hover, and `aria-expanded` says
+  it again to a screen reader. Take the chevron away and the underline has to come
+  back; `focus-guards.test.ts` pins that. Its padding also means it clears its own
+  focus ring, so the `ring-offset` that used to hold the ring off bare glyphs is
+  gone — an offset on a padded control detaches the ring from the shape it hugs.
+
+**Focus is the one place the neutral must not go pale.** An indicator needs
+3:1 against its surroundings and the silver a control is made of is 1.2:1 on
+a white card, so `--ring` takes the accent's INK value, not its surface.
+
 - **The charts are a grey ramp.** Only two series are drawn, and adjacent
   segments of a stacked bar need 3:1 against EACH OTHER, not just against the
   card: 12.7:1 and 3.6:1 on the card, 3.5:1 between them.

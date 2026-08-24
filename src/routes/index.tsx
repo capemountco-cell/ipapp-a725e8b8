@@ -191,10 +191,21 @@ function Home() {
   const { q } = Route.useSearch();
   const [query, setQuery] = useState(q ?? "");
   const [submitted, setSubmitted] = useState<SearchIntent | undefined>(
-    // A link that carries a query runs it. Landing on a box someone has to
-    // press again would make the link a suggestion rather than a search.
+    /*
+      A link that carries a query runs it. Landing on a box someone has to press
+      again would make the link a suggestion rather than a search.
+
+      Seeded here as well as in the effect below so the first paint already
+      shows the search rather than the empty hero — the effect then re-applies
+      it, which is what runs the side effects the initialiser cannot.
+    */
     q ? readIntent(q) : undefined,
   );
+  /**
+   * The `?q=` value already applied, so the sync effect below can tell a link
+   * navigation from `start()`'s own write. See that effect for why.
+   */
+  const appliedQuery = useRef<string | undefined>(undefined);
   const [dropped, setDropped] = useState<FileIntent | undefined>();
   const [dragging, setDragging] = useState(false);
   const [showAllCandidates, setShowAllCandidates] = useState(false);
@@ -338,6 +349,9 @@ function Home() {
   function goHome() {
     searchRef.current?.focus();
 
+    // Claimed before the navigate, like `start()` does, so the sync effect
+    // recognises this as prop's own write rather than an arrival to act on.
+    appliedQuery.current = "";
     setQuery("");
     setSubmitted(undefined);
     setDropped(undefined);
@@ -353,7 +367,21 @@ function Home() {
     void navigate({ to: "/", search: {}, replace: true });
   }
 
-  function start(intent: SearchIntent) {
+  /**
+   * Runs a search. `syncUrl` is false only when the URL is already the source.
+   *
+   * `?q=` IS WHAT MAKES A SEARCH SHAREABLE, and typing one never wrote it. The
+   * address bar kept whatever the last link had put there, so a reader who
+   * typed something and then pressed Share sent a link to a different search —
+   * and, worse, a recent-research row for the query already in the URL became a
+   * link to the value it already had, which navigates nowhere at all.
+   */
+  function start(intent: SearchIntent, { syncUrl = true } = {}) {
+    // Set BEFORE navigating, so the effect below recognises its own write and
+    // does not run every side effect a second time.
+    appliedQuery.current = intent.raw.trim();
+    if (syncUrl) void navigate({ to: "/", search: { q: intent.raw }, replace: true });
+
     /*
       RECORDED HERE, AND NOT AWAITED.
 
@@ -429,33 +457,53 @@ function Home() {
   }
 
   /*
-    EVERYTHING `start()` DOES THAT A `?q=` ARRIVAL SKIPPED, ONCE.
+    `?q=` IS READ ON EVERY CHANGE, NOT ONCE AT MOUNT — and that is the whole of
+    this bug.
 
-    The initial state sets `submitted` straight from `?q=`, so a search that
-    arrives as a LINK never passes through `start()` — and `start()` is where
-    the side effects live. That has now cost the same bug twice: a `?q=` serial
-    printed "Opening that record directly" over an empty screen because the
-    lookup is a mutation nothing fired, and a `?q=` list left no open name check
-    because `openSearch` is called there too. A shared link to a bulk check is
-    exactly the link somebody sends themselves to finish later, so it was
-    missing on the one arrival that needed it most.
+    The landing route does not remount when it navigates to itself, so a
+    `<Link to="/" search={{ q }}>` changes the address bar and nothing else:
+    `submitted` is set in the `useState` INITIALISER, which runs once. Every
+    recent-research row without an `entityId` is exactly that link, so tapping
+    "Icq" put `/?q=Icq` in the URL and left the reader looking at an empty hero.
+    Measured before the fix: the URL changed and the landscape count was 0.
 
-    Guarded by a ref rather than by the mutation's own state: `start()` is the
-    other caller and a shared guard would let a normal submit and this effect
-    race on the first render. The ref is set whether or not anything ran, so a
-    later navigation that lands here cannot re-fire a search the reader did not
-    ask for.
+    It is the same trap `goHome` already documents from the other side — a link
+    home cannot reset this page for the same reason — and the same root as the
+    two `?q=` bugs before it, where a serial and a list each skipped the side
+    effects because `start()` was never reached.
+
+    So this effect IS the arrival path, for the first render and every later
+    one: it re-runs `start()`, which is the single place a search is counted,
+    recorded, and turned into whatever it needs to become.
+
+    `appliedQuery` is what keeps the loop closed. `start()` writes it before it
+    navigates, so its OWN url change comes back here and is skipped — otherwise
+    typing a serial would fire the lookup twice and every search would be
+    counted twice.
   */
-  const booted = useRef(false);
   useEffect(() => {
-    if (booted.current) return;
-    booted.current = true;
-    if (!submitted) return;
-    if (submitted.kind === "serial") runSerialLookup(submitted.query);
-    if (submitted.kind === "list") openSearch(submitted.raw.trim(), submitted.terms);
-    // Mount only: this stands in for the `start()` the initial state skipped.
+    const next = (q ?? "").trim();
+    if (appliedQuery.current === next) return;
+    appliedQuery.current = next;
+
+    if (!next) {
+      // `?q=` cleared — by `goHome`, or by the back button landing on a bare
+      // `/`. The page has to empty out to match, or the URL and the screen
+      // disagree about what is being searched.
+      setQuery("");
+      setSubmitted(undefined);
+      setDropped(undefined);
+      setShowAllCandidates(false);
+      setSuggestOpen(false);
+      return;
+    }
+
+    setQuery(next);
+    start(readIntent(next), { syncUrl: false });
+    // `start` is redefined every render and stable in behaviour; re-running on
+    // its identity would fire a search on every keystroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [q]);
 
   function runSearch(value: string) {
     if (!value.trim()) return;

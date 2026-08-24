@@ -422,7 +422,7 @@ describe("verdictLines", () => {
   it("leads with the count and the live figure", () => {
     expect(
       of([mark("PIXATE", { status: "inactive" }), mark("PIXATEL", { status: "active" })]),
-    ).toEqual({ count: "2 US marks read this name.", live: "1 is live." });
+    ).toEqual({ count: "2 US marks have this name.", live: "1 is live." });
   });
 
   it("says none are live when none are", () => {
@@ -448,7 +448,7 @@ describe("verdictLines", () => {
 
   it("handles the singular and the all-live case without reading oddly", () => {
     expect(of([mark("PIXATE", { status: "active" })])).toEqual({
-      count: "1 US mark reads this name.",
+      count: "1 US mark has this name.",
       live: "It is live.",
     });
     expect(

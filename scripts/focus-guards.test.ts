@@ -80,20 +80,51 @@ describe("focus guards", () => {
     expect(advanced.match(/focus-ring/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
   });
 
-  it("offsets the ring only where the control has no padding to clear it with", () => {
-    // The advanced-search toggle is inline text, so the element's edge IS the
-    // glyphs and an un-offset ring runs through the "A" and the "h". The chips
-    // clear their own ring on px-3 py-1 and must not take an offset, or the
-    // ring detaches from a pill it is meant to hug.
+  it("gives every control padding to clear its own ring with", () => {
+    /*
+      THE OFFSET WAS A WORKAROUND FOR A CONTROL WITH NO PADDING, AND THE
+      CONTROL HAS PADDING NOW.
+
+      The advanced-search toggle used to be inline text, so the element's edge
+      WAS the glyphs and an un-offset ring ran straight through the "A" and the
+      "h" — `focus-visible:ring-offset-2` held it clear. It is a real control
+      now, on `px-3 py-1`, so it clears its own ring exactly as the mode chips
+      always did, and an offset on top would detach the ring from the shape it
+      is meant to hug.
+
+      So the rule is one rule rather than two: give a control padding. The
+      assertion is on the padding, because that is the thing that must not be
+      taken away.
+    */
     const advanced = read("src/components/prop/AdvancedSearch.tsx");
     const toggle = advanced.slice(
-      advanced.indexOf('aria-controls="advanced-search"'),
-      advanced.indexOf("Advanced search"),
+      advanced.indexOf("onClick={() => setOpen((v) => !v)}"),
+      advanced.indexOf("</button>"),
     );
-    expect(toggle, "an inline text link needs the ring held off its glyphs").toContain(
-      "focus-visible:ring-offset-2",
+    expect(toggle, "a focusable control needs padding to hold the ring off its glyphs").toMatch(
+      /px-\d/,
     );
-    // An offset with no colour draws white, which is not this page's ground.
-    expect(toggle).toContain("focus-visible:ring-offset-background");
+    expect(toggle, "with padding, an offset detaches the ring from the shape").not.toContain(
+      "ring-offset-2",
+    );
+  });
+
+  it("keeps the advanced-search toggle readable as a control without a hover", () => {
+    /*
+      § Design's link rule names this control: take the hue out and
+      `hover:underline` carries the whole affordance, which does not exist on a
+      phone. It may drop the underline only because it is a DISCLOSURE rather
+      than a link — the chevron points down when there is something to open and
+      up when there is something to close, which answers the same question
+      without a hover. Remove the chevron and the underline has to come back.
+    */
+    const advanced = read("src/components/prop/AdvancedSearch.tsx");
+    const toggle = advanced.slice(
+      advanced.indexOf("onClick={() => setOpen((v) => !v)}"),
+      advanced.indexOf("</button>"),
+    );
+    expect(toggle, "a disclosure states its state to a screen reader").toContain("aria-expanded");
+    expect(toggle, "and shows it to everybody else").toContain("ChevronDown");
+    expect(toggle, "which is what earns dropping the link underline").toContain("rotate-180");
   });
 });

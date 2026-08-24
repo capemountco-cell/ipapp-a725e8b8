@@ -15,6 +15,7 @@
  * numbers it could not reach.
  */
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -235,21 +236,37 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
 
   return (
     <div className="w-full">
+      {/*
+        A DISCLOSURE, NOT A LINK — WHICH IS WHY IT MAY DROP THE UNDERLINE.
+
+        § Design's rule that a link is underlined names this control by name:
+        take the hue out and `hover:underline` carries the whole affordance,
+        which does not exist on a phone, so "Advanced search" in graphite with
+        nothing under it is a heading. That reasoning still holds for anything
+        that NAVIGATES.
+
+        This one does not. It opens a panel in place, and a disclosure has an
+        affordance a link does not: the chevron, which points down when there is
+        something to open and up when there is something to close. It answers
+        the same question the underline was answering — is this pressable — and
+        it answers it without a hover, so nothing is lost by removing the rule.
+        `aria-expanded` says the same thing to a screen reader.
+
+        Centred under the box because the box is centred, and a control that
+        belongs to it should not hang off one edge.
+      */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="advanced-search"
-        /*
-          The one control here that needs the OFFSET, and it needs it because
-          it has no padding of its own. A ring is drawn on the element's edge,
-          and this element's edge is the text — so without an offset the rule
-          runs straight through the "A" and the "h". The chips clear their own
-          ring on `px-3 py-1`; an inline link has nothing to clear it with.
-        */
-        className="focus-ring spring-snappy rounded-sm text-xs font-medium link focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="focus-ring spring-snappy mx-auto flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         {open ? "Hide advanced search" : "Advanced search"}
+        <ChevronDown
+          aria-hidden
+          className={cn("spring-snappy size-3.5 transition-transform", open && "rotate-180")}
+        />
       </button>
 
       {/*
