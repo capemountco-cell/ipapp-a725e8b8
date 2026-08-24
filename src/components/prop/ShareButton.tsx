@@ -11,10 +11,12 @@
  * one row and no metered call, so doing it on demand costs a moment rather than
  * a budget.
  *
- * FOUR OUTCOMES, AND NONE OF THEM IS A DEAD END. Shortening can fail, the
- * clipboard can be refused, and the share sheet can be dismissed — so the last
- * resort is the link itself, selectable, in a toast. A share control that can
- * leave somebody with nothing is worse than no share control.
+ * FIVE OUTCOMES, AND NONE OF THEM IS A DEAD END. The sheet with the picture ·
+ * the sheet with the link · the picture saved to the device · the clipboard ·
+ * the link shown selectable when the clipboard is refused. Shortening can fail,
+ * the card can fail to draw and the sheet can be dismissed, and none of those
+ * may take the share down with it. A share control that can leave somebody with
+ * nothing is worse than no share control.
  */
 import { useState } from "react";
 import { Share } from "lucide-react";
@@ -23,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { createShareLink, shortUrl } from "@/services/share/links";
 import { buildShareCard } from "@/services/share/card";
 import { shareCardBlob } from "@/services/share/card-canvas";
+import { sharePayload } from "@/services/share/payload";
 import type { LandscapeResult } from "@/services/mark-landscape";
 
 /** `spots-on-the-us-register.png` — a filename that says what the picture is. */
@@ -83,11 +86,10 @@ export function ShareButton({
     /*
       THE PICTURE FIRST, WHERE THE SHEET WILL TAKE ONE.
 
-      `canShare({ files })` is the only honest test — a platform that cannot
-      attach a file rejects the whole share rather than dropping the attachment,
-      so offering the image blind would break sharing on every desktop. Where it
-      passes, the image and the link go TOGETHER: the picture is what people see
-      in the thread, the link is what they follow to the live records.
+      `canShare({ files })` is the test, and `sharePayload` is what makes it an
+      honest one — the object asked about is the object shared. Asking about a
+      file and then sharing a file BESIDE A URL is what put a link-only sheet on
+      an iPhone with a perfectly good card already drawn.
 
       The card is drawn only when this is a landscape and only on the tap, like
       the short code — nobody who merely looked at a result should have paid for
@@ -114,12 +116,17 @@ export function ShareButton({
       link they chose not to send onto it.
     */
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      const withFile =
-        file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })
-          ? { title: label, text: label, url, files: [file] }
-          : { title: label, url };
+      const payload = sharePayload({
+        label,
+        url,
+        file,
+        canShareFiles:
+          !!file &&
+          typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [file] }),
+      });
       try {
-        await navigator.share(withFile);
+        await navigator.share(payload);
         setWorking(false);
         return;
       } catch (error) {
@@ -151,12 +158,25 @@ export function ShareButton({
       }
     }
 
+    /*
+      A PICTURE THAT WAS ASKED FOR AND NEVER DREW IS SAID OUT LOUD.
+
+      Falling through to the link silently is the failure this codebase keeps
+      meeting from new directions: somebody taps share on a verdict, gets a URL,
+      and has no way to tell whether prop chose that or whether the card broke.
+      The share still happens — the link has never needed anything to work — and
+      the sentence says which of the two it was.
+    */
+    const cardExpected = !!landscape && !file;
+
     try {
       await navigator.clipboard.writeText(url);
-      toast.success(shortened ? "Link copied" : "Link copied — full length", {
-        description: shortened
-          ? url
-          : `${url} — shortening was unavailable, so this is the full address.`,
+      toast.success(cardExpected ? "Link copied — no image" : "Link copied", {
+        description: cardExpected
+          ? `${url} — the picture could not be drawn here, so the link went instead.`
+          : shortened
+            ? url
+            : `${url} — shortening was unavailable, so this is the full address.`,
       });
     } catch {
       // No clipboard permission. The link is shown instead of lost.

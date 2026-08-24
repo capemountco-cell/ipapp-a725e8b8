@@ -211,10 +211,12 @@ describe("the QR is sized by its modules", () => {
      characters, which is why eyeballing the box is the wrong measure. */
   const urls = ["https://ip.kazaa.cc/s/fyqmqp", "https://prop.example.com/s/abcdef"];
 
-  it("keeps a module at four pixels or more, whatever the address encodes to", () => {
+  it("keeps a WHOLE module at four pixels or more, which is the decode floor", () => {
     for (const url of urls) {
       const modules = encode(url, { border: 1, ecc: "M" }).size;
-      expect(RHYTHM.qr / modules).toBeGreaterThanOrEqual(4);
+      /* Floored, because the painter draws whole pixels per module — a box
+         that only reaches four on average still draws three. */
+      expect(Math.floor(RHYTHM.qr / modules)).toBeGreaterThanOrEqual(4);
     }
   });
 

@@ -185,20 +185,28 @@ const RHYTHM = {
     Tall enough for the QR, which is the tallest thing in the band. The
     wordmark and the address centre against it.
 
-    THE CODE IS SIZED BY ITS MODULES, NOT BY THE CORNER IT SITS IN. At 92px it
-    was the right shape and the wrong scale: this URL encodes to 31 modules, so
-    each one was 2.97px — about a third of the weight of every other mark on
-    the card, and the first thing to disappear when a 1200px picture is
-    forwarded as a 400px thumbnail. That is the exact case the code exists for,
-    since a camera cannot tap a link. At 136 a module is 4.4px, which sits with
-    the wordmark's stem rather than an order below it.
+    THE CODE IS SIZED BY ITS MODULES, AND THIS IS A CEILING RATHER THAN A SIZE.
+    A short share URL encodes to 31 modules, so the box is 31 x 4px: the
+    painter takes the largest WHOLE number of pixels per module that fits and
+    draws exactly that, because a fractional grid anti-aliases every module
+    edge into grey and costs more than the pixels it saves.
 
-    It stops there rather than going further because the band grows with it and
-    the whitespace around the wordmark and the address is the band. Drawn at
-    160 the code owns the footer; at 136 it reads as the third item in it.
+    Four is the floor, and it is measured rather than chosen. Decoded off the
+    rendered card downscaled as a thread shows it, a 4px module survives a
+    400px thumbnail and a 3px one is already unreliable at 600 — which is the
+    case the code exists for, since a camera cannot tap a link. Below that the
+    QR is decoration.
+
+    It goes no further because the band grows with it and the whitespace around
+    the wordmark and the address IS the band: drawn at 136 the code starts to
+    outweigh both, and it decodes no better than at 124.
+
+    A longer address encodes to more modules and the painter drops to 3px
+    rather than overflowing the box — degraded, and visibly so, which is the
+    right way round.
   */
-  footer: 164,
-  qr: 136,
+  footer: 140,
+  qr: 124,
 } as const;
 
 export function layoutShareCard(

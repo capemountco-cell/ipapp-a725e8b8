@@ -1854,27 +1854,53 @@ anyone who wants the records behind the number.
   scheme nobody needs to see, the code keeps it, because a camera handed a bare
   string has nothing to open. `uqr` encodes it — zero dependencies, and it
   returns a matrix rather than an SVG, which is what a canvas wants.
-- **AND IT IS SIZED BY ITS MODULES, NOT BY THE CORNER IT SITS IN.** It shipped
-  at 92px, which is the right shape at the wrong scale: a short share URL
-  encodes to 31 modules, so each one was 2.97px — about a third of the weight
-  of every other mark on the card, and the first thing to disappear when a
-  1200px picture is forwarded as a 400px thumbnail. Measured with a decoder:
-  at 92px the code reads at full size and at a 600px downscale and FAILS at
-  400px; at 136px, where a module is 4.4px, it reads at 400px too. That is the
-  case the code exists for — a camera cannot tap a link — so a size that
-  survives only the full-resolution copy is a QR that works everywhere it was
-  not needed. It stops at 136 rather than going further because the band grows
-  with it and the whitespace around the wordmark and the address IS the band:
-  at 160 the code owns the footer, at 136 it reads as the third thing in it.
-  `card.test.ts` pins the module floor across a short host and a long one, so
-  reclaiming card height by shrinking the corner fails there first.
+- **AND IT IS SIZED BY ITS MODULES, NOT BY THE CORNER IT SITS IN.** A short
+  share URL encodes to 31 modules, so `RHYTHM.qr` is a CEILING of 31 x 4px and
+  the painter takes the largest WHOLE number of pixels per module that fits.
+  Both halves are measured with a decoder, off the rendered card downscaled as
+  a thread shows it. **The module has to be integral**: 124px, where 31 modules
+  divide exactly into 4px, survives a 400px thumbnail, and 132px on a
+  fractional grid does NOT — the rounding anti-aliases every module edge into
+  grey and costs more than the pixels it buys. The y-position is rounded for
+  the same reason, since centring in the band lands on a half pixel whenever
+  the two differ by an odd number. **And four is the floor**: a 3px module is
+  already unreliable at 600px. That is the case the code exists for — a camera
+  cannot tap a link — so a size that survives only the full-resolution copy is
+  a QR that works everywhere it was not needed. It goes no further than 124
+  because the band grows with it and the whitespace around the wordmark and the
+  address IS the band: at 136 the code starts to outweigh both and decodes no
+  better. A longer address drops to a 3px module rather than overflowing the
+  box — degraded, and visibly so. Lowering the error correction was tried and
+  is WORSE: `ecc: "L"` buys 27 modules instead of 31 and stops decoding at
+  600px, because at this scale module size dominates redundancy.
+  `card.test.ts` pins the floored module across a short host and a long one.
 - **Drawn in the browser, on the tap.** The figures are already on screen, so
   rendering them reaches no network and spends nothing — and it works with the
   whole app offline. Minted on tap for the same reason the short code is: a PNG
   for every result somebody merely looked at is work nobody asked for.
-- **`canShare({ files })` is the only honest test.** A platform that cannot
-  attach a file rejects the WHOLE share rather than dropping the attachment, so
-  offering the image blind would break sharing on every desktop.
+- **`canShare({ files })` is the test, AND IT HAS TO BE ASKED ABOUT THE OBJECT
+  ACTUALLY SHARED.** A platform that cannot attach a file rejects the WHOLE
+  share rather than dropping the attachment, so offering the image blind would
+  break sharing on every desktop. But prop asked about `{ files }` and then
+  shared `{ title, text, url, files }` — a different object — so a platform
+  that takes a file BUT NOT ALONGSIDE A URL passed the test and then silently
+  dropped the attachment. Observed on an iPhone: the sheet opened on the link,
+  with no image in it, from a card that had drawn correctly, and the whole
+  feature looked unbuilt.
+- **A SHARE CARRYING A PICTURE DOES NOT ALSO CARRY A `url`.** Sending both asks
+  the sheet to choose and iOS chooses the link, which is the one outcome the
+  picture exists to prevent. Nothing is lost, and that is not a consolation —
+  it is why the card is built the way it is: the address is printed across the
+  footer and encoded in the QR beside it, so the link travels INSIDE the image
+  and the `url` field was a second copy costing the first. `payload.ts` holds
+  the rule, pure, with the platform's answer passed IN so it can be asserted
+  without a share sheet; `payload.test.ts` requires the `url` key to be absent
+  rather than merely undefined, because a key present and empty is still a key
+  the sheet can prefer.
+- **A PICTURE THAT WAS ASKED FOR AND NEVER DREW IS SAID OUT LOUD.** Falling
+  through to the link silently leaves somebody unable to tell whether prop chose
+  that or whether the card broke. The share still happens — the link has never
+  needed anything to work — and the toast says which of the two it was.
 
 **FIVE OUTCOMES, AND NONE OF THEM IS A DEAD END.** Native sheet with the picture
 attached · native sheet with the link alone · the picture saved to the device ·
