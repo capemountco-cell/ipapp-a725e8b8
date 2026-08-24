@@ -411,8 +411,11 @@ Scale-gated batch POST and would pay a rejected request before every sheet.
   offering to leave sits oddly under a record somebody opened in order to stay.
   The register is still NAMED in the outcome copy, so a reader who wants to
   verify a row knows where the authoritative copy is and that it takes the same
-  serial. The footer holds one centred control, because a lone button pinned
-  right reads as the leftover of a pair rather than as the way out.
+  serial. THE FOOTER ROW IS ITSELF THE CONTROL — full width and 56px, not a
+  ~70px button floating in a 390px strip. A small button centred in a wide row
+  leaves the rest of that row looking like part of the same affordance and doing
+  nothing, which is the worst version of a dismiss control: the obvious place to
+  jab a thumb is the wide empty area beside the word rather than the word.
 - **`RecordDetail.tsx` is the single copy.** The sheet and `/asset/$assetId`
   render the same `RecordedDetail` and `StatusHistory` off the same `IpAsset` —
   § One logo runner, not two, arriving from a new direction.
