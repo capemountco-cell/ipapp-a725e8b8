@@ -66,16 +66,21 @@ const nav = navGroups.flatMap((group) => group.items);
 /**
  * The account row in the menu.
  *
- * Three states, because all three are true at different times and conflating
- * them misleads: signed in, signed out, and no account service attached at all.
- * The last is not an error — prop works without one; saved research just stays
- * in this browser — so it says that rather than offering a sign-in that cannot
- * succeed.
+ * FOUR STATES, AND ONLY ONE OF THEM IS "NO". Signed in, signed out, no account
+ * service attached, and — the one that was missing — prop has not established
+ * which of those is true yet, or asked and could not find out.
+ *
+ * The refusal used to be synchronous, from a build-time flag that cannot see a
+ * host's runtime configuration, so a working deployment toasted "this
+ * deployment has no account service attached" every time somebody reached for
+ * the login. While the answer is outstanding this now links to `/account` and
+ * says nothing, because the row has to do something and a link that resolves
+ * into a real answer is better than a sentence that might be false.
  */
 function AccountItem() {
   const { account, loading, configured } = useAccount();
 
-  if (!configured) {
+  if (configured === "absent") {
     return (
       <DropdownMenuItem
         onSelect={() =>
@@ -93,7 +98,11 @@ function AccountItem() {
   return (
     <DropdownMenuItem asChild>
       <Link to="/account">
-        {loading ? "Account" : account ? `Signed in as ${account.username}` : "Log in or sign up"}
+        {loading || configured === "checking"
+          ? "Account"
+          : account
+            ? `Signed in as ${account.username}`
+            : "Log in or sign up"}
       </Link>
     </DropdownMenuItem>
   );

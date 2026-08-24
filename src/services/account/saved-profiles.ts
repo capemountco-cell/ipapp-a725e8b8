@@ -15,7 +15,7 @@
  * storage instead of surfacing an error for a feature the user never invoked.
  */
 import type { SavedProfile } from "@/domain/types";
-import { getClient } from "./client";
+import { ensureClient } from "./client";
 
 const TABLE = "prop_saved_profiles";
 
@@ -37,22 +37,45 @@ const toSaved = (row: Row): SavedProfile => ({
   savedAt: row.saved_at,
 });
 
+/**
+ * Makes the promise this module DOCUMENTS actually true.
+ *
+ * The header says every function returns `undefined`/`false` rather than
+ * throwing, so a caller can fall back to local storage. That held for a
+ * Supabase `{ error }` and not for a transport fault: supabase-js REJECTS when
+ * it cannot reach the project, and the rejection escaped into whichever effect
+ * called it. A pinned profile is a convenience — losing the sync must never
+ * become an error on a screen the user did not ask about.
+ */
+async function quietly<T>(run: () => PromiseLike<T>): Promise<T | undefined> {
+  try {
+    return await run();
+  } catch (error) {
+    console.error("saved profiles: request failed", error);
+    return undefined;
+  }
+}
+
 async function userId(): Promise<string | undefined> {
-  const client = getClient();
+  const client = await ensureClient();
   if (!client) return undefined;
-  const { data } = await client.auth.getSession();
-  return data.session?.user.id;
+  const session = await quietly(() => client.auth.getSession());
+  return session?.data.session?.user.id;
 }
 
 /** `undefined` means "not signed in" — distinct from an empty list. */
 export async function listRemote(): Promise<SavedProfile[] | undefined> {
-  const client = getClient();
+  const client = await ensureClient();
   if (!client || !(await userId())) return undefined;
 
-  const { data, error } = await client
-    .from(TABLE)
-    .select("entity_id, display_name, asset_count, last_checked_at, saved_at")
-    .order("saved_at", { ascending: false });
+  const response = await quietly(() =>
+    client
+      .from(TABLE)
+      .select("entity_id, display_name, asset_count, last_checked_at, saved_at")
+      .order("saved_at", { ascending: false }),
+  );
+  if (!response) return undefined;
+  const { data, error } = response;
 
   if (error) {
     console.error("saved profiles: list failed", error.message);
@@ -66,21 +89,25 @@ export async function listRemote(): Promise<SavedProfile[] | undefined> {
  * counts, not fail on the (user_id, entity_id) uniqueness constraint.
  */
 export async function saveRemote(profile: SavedProfile): Promise<boolean> {
-  const client = getClient();
+  const client = await ensureClient();
   const uid = await userId();
   if (!client || !uid) return false;
 
-  const { error } = await client.from(TABLE).upsert(
-    {
-      user_id: uid,
-      entity_id: profile.entityId,
-      display_name: profile.displayName,
-      asset_count: profile.assetCount,
-      last_checked_at: profile.lastCheckedAt,
-      saved_at: profile.savedAt,
-    },
-    { onConflict: "user_id,entity_id" },
+  const response = await quietly(() =>
+    client.from(TABLE).upsert(
+      {
+        user_id: uid,
+        entity_id: profile.entityId,
+        display_name: profile.displayName,
+        asset_count: profile.assetCount,
+        last_checked_at: profile.lastCheckedAt,
+        saved_at: profile.savedAt,
+      },
+      { onConflict: "user_id,entity_id" },
+    ),
   );
+  if (!response) return false;
+  const { error } = response;
 
   if (error) {
     console.error("saved profiles: save failed", error.message);
@@ -90,13 +117,17 @@ export async function saveRemote(profile: SavedProfile): Promise<boolean> {
 }
 
 export async function removeRemote(entityId: string): Promise<boolean> {
-  const client = getClient();
+  const client = await ensureClient();
   const uid = await userId();
   if (!client || !uid) return false;
 
   // RLS already restricts this to the caller's rows; the explicit user_id is
   // belt and braces, and makes the intent readable without knowing the policy.
-  const { error } = await client.from(TABLE).delete().eq("user_id", uid).eq("entity_id", entityId);
+  const response = await quietly(() =>
+    client.from(TABLE).delete().eq("user_id", uid).eq("entity_id", entityId),
+  );
+  if (!response) return false;
+  const { error } = response;
 
   if (error) {
     console.error("saved profiles: remove failed", error.message);
