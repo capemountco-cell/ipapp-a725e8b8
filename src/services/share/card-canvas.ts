@@ -11,6 +11,7 @@
  * call, and it works with the whole app offline. A server renderer would need
  * a headless browser and would turn one tap into a round trip.
  */
+import { encode } from "uqr";
 import { CARD, BUCKET_FILL, INK, RHYTHM, layoutShareCard, type ShareCard } from "./card";
 
 const FONT = 'ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
@@ -125,22 +126,56 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
   }
 
   /* ---------- the footer: who counted it, and where it stays live ---------- */
-  const footerY = layout.height - pad;
+  const bottom = layout.height - pad;
+  const bandTop = bottom - RHYTHM.footer;
   ctx.strokeStyle = INK.border;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(pad, footerY - RHYTHM.footer);
-  ctx.lineTo(width - pad, footerY - RHYTHM.footer);
+  ctx.moveTo(pad, bandTop);
+  ctx.lineTo(width - pad, bandTop);
   ctx.stroke();
+
+  const midline = bandTop + (RHYTHM.footer + 28) / 2;
 
   ctx.font = `700 38px ${FONT}`;
   ctx.fillStyle = INK.foreground;
-  ctx.fillText("prop", pad, footerY - 8);
+  ctx.fillText("prop", pad, midline);
+
+  /*
+    THE QR IS THE ADDRESS, NOT A DECORATION. A picture is forwarded, screenshot
+    and photographed off somebody's screen, and at each of those the typed link
+    is the first thing to become unusable — a phone camera cannot tap it. The
+    code carries the same short URL the text does, so a reader in front of a
+    screen reaches the live records without retyping anything.
+
+    Drawn to the RIGHT of the address, hard against the margin: it is the thing
+    a camera hunts for, and an edge is easier to find than a middle.
+  */
+  const qr = encode(card.qrValue, { border: 1, ecc: "M" });
+  const size = RHYTHM.qr;
+  const module = size / qr.size;
+  const qrX = width - pad - size;
+  const qrY = bandTop + (RHYTHM.footer - size) / 2;
+
+  ctx.fillStyle = INK.card;
+  ctx.fillRect(qrX, qrY, size, size);
+  ctx.fillStyle = INK.foreground;
+  for (let row = 0; row < qr.size; row++) {
+    for (let col = 0; col < qr.size; col++) {
+      if (!qr.data[row]?.[col]) continue;
+      /*
+        Ceil, not round: a module drawn a hair small leaves hairlines of white
+        between neighbours, and a scanner reads those as a broken pattern. A
+        hair large simply abuts.
+      */
+      ctx.fillRect(qrX + col * module, qrY + row * module, Math.ceil(module), Math.ceil(module));
+    }
+  }
 
   ctx.font = `400 28px ${FONT}`;
   ctx.fillStyle = INK.muted;
   ctx.textAlign = "right";
-  ctx.fillText(card.address, width - pad, footerY - 10);
+  ctx.fillText(card.address, qrX - 22, midline);
   ctx.textAlign = "left";
 }
 

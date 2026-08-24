@@ -77,8 +77,17 @@ export interface ShareCard {
   verdict: [string, string];
   segments: CardSegment[];
   caveat: string;
-  /** Where the live records are. Shown as text so it survives a screenshot. */
+  /** Where the live records are, as text: `ip.kazaa.cc/s/fyqmqp`. */
   address: string;
+  /**
+   * The same address the QR encodes, with its scheme.
+   *
+   * Separate from `address` because they are read by different things: the text
+   * is for a person, so it drops the `https://` nobody needs to see, and the
+   * code is for a camera, which needs the scheme to open a browser rather than
+   * hand back a bare string.
+   */
+  qrValue: string;
 }
 
 const BUCKET_LABEL: Record<StatusBucket, string> = {
@@ -108,7 +117,12 @@ export function takenOn(now: Date): string {
  * `undetermined` is dropped when empty for the same reason the panel drops it:
  * a legend entry for a bucket holding nothing is a line that says nothing.
  */
-export function buildShareCard(landscape: LandscapeResult, address: string, now: Date): ShareCard {
+export function buildShareCard(
+  landscape: LandscapeResult,
+  /** The full URL. The card shows it without a scheme and encodes it with one. */
+  url: string,
+  now: Date,
+): ShareCard {
   const verdict = verdictLines(landscape);
   const total = landscape.marks.length;
 
@@ -127,7 +141,8 @@ export function buildShareCard(landscape: LandscapeResult, address: string, now:
     verdict: [verdict.count, verdict.live],
     segments,
     caveat: describeLandscape(landscape),
-    address,
+    address: url.replace(/^https?:\/\//, ""),
+    qrValue: url,
   };
 }
 
@@ -152,6 +167,13 @@ const RHYTHM = {
   eyebrow: 30,
   verdictMax: 84,
   verdictMin: 56,
+  /*
+    The floor for the one-line shape, and it is lower than `verdictMin` on
+    purpose: fitting the whole verdict on one line is worth giving up some size
+    for, but not unboundedly — past this it is smaller than the card can carry
+    as a headline and the two-line shape reads better.
+  */
+  oneLineMin: 48,
   gapAfterEyebrow: 30,
   gapBeforeBar: 52,
   bar: 22,
@@ -159,7 +181,12 @@ const RHYTHM = {
   legend: 30,
   gapBeforeCaveat: 44,
   caveatLine: 44,
-  footer: 62,
+  /*
+    Tall enough for the QR, which is the tallest thing in the band. The
+    wordmark and the address centre against it.
+  */
+  footer: 108,
+  qr: 92,
 } as const;
 
 export function layoutShareCard(
@@ -169,25 +196,43 @@ export function layoutShareCard(
   const inner = CARD.width - CARD.pad * 2;
 
   /*
-    THE VERDICT SIZES ITSELF. It was a fixed 84px and "60 US marks have this
-    name." is wider than the card at that size, so the headline wrapped to three
-    lines with "name." stranded alone — which reads as a rendering fault rather
-    than as a long sentence. The count and the term both vary in width, so no
-    single size is right for every search.
-  */
-  let verdictSize = RHYTHM.verdictMax;
-  while (
-    verdictSize > RHYTHM.verdictMin &&
-    card.verdict.some((line) => measure(line, verdictSize, 600) > inner)
-  ) {
-    verdictSize -= 4;
-  }
+    ONE LINE IF IT FITS, TWO IF IT DOES NOT — and never a broken sentence.
 
-  // At the floor it wraps rather than clipping: a verdict too long even for
-  // 56px is one prop should still show whole.
-  const verdict = card.verdict.flatMap((line) =>
-    wrapLines(line, inner, (t) => measure(t, verdictSize, 600), 2),
-  );
+    The verdict is two sentences and reads best as one line: "120 US marks have
+    this name. 46 are live." A fixed 84px could not hold even the first of them,
+    so the headline wrapped to three lines with "name." stranded alone, which
+    reads as a rendering fault rather than as a long sentence.
+
+    So both shapes are tried in order. One line is preferred and gets its own
+    floor, because setting the whole verdict small enough to fit is a real cost
+    in a thread thumbnail; below that floor the two sentences take a line each
+    and are sized to fit individually. Only if a SINGLE sentence is still too
+    wide at the two-line floor does anything wrap, and then it wraps rather than
+    clipping — a verdict prop cannot fit is one it should still show whole.
+  */
+  const joined = card.verdict.join(" ");
+
+  let oneLine = RHYTHM.verdictMax;
+  while (oneLine > RHYTHM.oneLineMin && measure(joined, oneLine, 600) > inner) oneLine -= 2;
+
+  let verdictSize: number;
+  let verdict: string[];
+
+  if (measure(joined, oneLine, 600) <= inner) {
+    verdictSize = oneLine;
+    verdict = [joined];
+  } else {
+    verdictSize = RHYTHM.verdictMax;
+    while (
+      verdictSize > RHYTHM.verdictMin &&
+      card.verdict.some((line) => measure(line, verdictSize, 600) > inner)
+    ) {
+      verdictSize -= 4;
+    }
+    verdict = card.verdict.flatMap((line) =>
+      wrapLines(line, inner, (t) => measure(t, verdictSize, 600), 2),
+    );
+  }
   const caveat = wrapLines(card.caveat, inner, (t) => measure(t, 28, 400), 3);
 
   const verdictLineHeight = Math.round(verdictSize * 1.16);
