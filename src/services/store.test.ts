@@ -13,7 +13,7 @@
  * the ENTITY alone is what made a term search unrecordable.
  */
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { listRecent, pushRecent } from "./store";
+import { closeSearches, listOpenSearches, listRecent, openSearch, pushRecent } from "./store";
 
 /*
  * A hand-rolled `window`, rather than a DOM environment.
@@ -143,5 +143,58 @@ describe("pushRecent", () => {
     const recent = listRecent();
     expect(recent).toHaveLength(8);
     expect(recent[0]?.query).toBe("term-11");
+  });
+});
+
+describe("open name checks", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("does not open one for a single name", () => {
+    expect(openSearch("icq", ["icq"])).toBeUndefined();
+    expect(listOpenSearches()).toHaveLength(0);
+  });
+
+  it("opens one for a list, labelled by its names", () => {
+    const check = openSearch("Icq, America online, aim", ["Icq", "America online", "aim"]);
+    expect(check?.terms).toEqual(["Icq", "America online", "aim"]);
+    expect(check?.raw).toBe("Icq, America online, aim");
+    expect(listOpenSearches()).toHaveLength(1);
+  });
+
+  /*
+   * The same eight-name to-do list arrived at twice is one card. Keying on the
+   * typed STRING would stack "icq, aim" above "aim, icq" — the duplication
+   * defect `createResearchJob` already had to fix for jobs.
+   */
+  it("is one check however the same names are ordered or cased", () => {
+    const first = openSearch("icq, aim", ["icq", "aim"]);
+    const again = openSearch("AIM , Icq", ["AIM ", "Icq"]);
+
+    expect(listOpenSearches()).toHaveLength(1);
+    expect(again?.id).toBe(first?.id);
+  });
+
+  it("keeps the original age on a repeat, because re-running is not a new task", () => {
+    const first = openSearch("icq, aim", ["icq", "aim"]);
+    const again = openSearch("icq, aim", ["icq", "aim"]);
+    expect(again?.createdAt).toBe(first?.createdAt);
+  });
+
+  it("keeps two different checks apart", () => {
+    openSearch("icq, aim", ["icq", "aim"]);
+    openSearch("nike, adidas", ["nike", "adidas"]);
+    expect(listOpenSearches()).toHaveLength(2);
+  });
+
+  it("closes only what it is asked to close", () => {
+    const a = openSearch("icq, aim", ["icq", "aim"]);
+    const b = openSearch("nike, adidas", ["nike", "adidas"]);
+    closeSearches([a?.id ?? ""]);
+
+    const left = listOpenSearches();
+    expect(left).toHaveLength(1);
+    expect(left[0]?.id).toBe(b?.id);
   });
 });

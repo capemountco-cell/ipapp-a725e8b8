@@ -157,9 +157,9 @@ What each kind does, and the rules behind the awkward ones:
   free text returns zero hits). Treating a 7-digit registration number as a
   serial would silently return an UNRELATED mark, which is worse than an empty
   answer. The screen points at TSDR, which does take one.
-- **`list`** — one resolution per term, each keeping its own result, capped at
-  `MAX_LIST_TERMS` with the cap stated. Never merged: combining unrelated
-  entities is the thing prop does not do.
+- **`list`** — one MARK LANDSCAPE per term, each keeping its own count, capped
+  at `MAX_LIST_TERMS` with the cap stated. Never merged: a mark reading one of
+  the names says nothing about the others. See § A list of names, below.
 - **`unsupported`** — prop read it and will not search it, and says why. Its own
   kind rather than an empty `entity`, which is what it was first: collapsing "I
   cannot name a company from this" into the ordinary case made every downstream
@@ -168,6 +168,67 @@ What each kind does, and the rules behind the awkward ones:
   containing "https" — sitting on top of the sentence explaining the problem.
   `suggestable()` is the guard, and it tests the SCHEME too, because an address
   mid-typing has no domain for `readIntent` to see yet.
+
+### A list of names
+
+`icq, America online, aim` is somebody checking three brand names, and prop
+answered with three lists of COMPANIES.
+
+**A LIST IS A MARK SEARCH, AND THE LIST BRANCH NEVER LEARNED IT.** The single
+term path already leads with the landscape and offers entity resolution beneath
+it — § Searching a term, not a company is entirely about that fix. The list path
+ran owner resolution per term and nothing else, so a bulk name check answered
+the one question nobody had typed. The tell is in the input itself: lowercase
+brand words with no legal form. Nobody typing `America online` means America
+Online, Inc.; somebody who did would have written it.
+
+Same shape as `useLogoBatch` and `research-lists` — a second path built beside
+the first and left behind by every fix the first one got.
+
+- **Owner resolution is OFFERED, never run.** A name can be a company as well as
+  a mark and prop still does not decide which was meant, so each term carries a
+  link into its own full search. Running eight owner searches to answer a
+  question nobody asked is what this branch was doing wrong; one tap is the
+  hand-off.
+- **The bulk view is COMPACT, and that is a measurement.** `MarkLandscape` takes
+  a `compact` prop that renders the answer panel only — verdict, proportion,
+  counts, caveat. Three full landscapes for those three names came to **7,600px**
+  and the third name's 34 live marks buried the two verdicts above it, when
+  comparing the verdicts is the entire reason somebody typed three names at
+  once. It is the SAME component and the same `verdictLines` — a screen chooses
+  how MUCH of a landscape to show and never gets its own opinion about what it
+  says.
+- **A BULK CHECK IS A TO-DO LIST, so it leaves an open card.** `OpenSearch` in
+  `store.ts`, rendered by `OpenSearchCard` in the unfinished region beside the
+  jobs. All a list search used to leave behind was one recent-research row
+  reading the raw comma string — no label, no count, nothing saying it stood for
+  three separate answers — sitting under a properly labelled job and looking
+  like the broken one.
+- **It is not a `ResearchJob`, and the reason is the type.** A job researches ONE
+  entity through a pipeline of register steps and settles when its profile page
+  opens. A check has no entity, no steps and no profile; its unit of progress is
+  a NAME. Bending `ResearchJob` around that would put an empty `entityId` and a
+  fake step list into a type whose whole value is that neither is ever empty.
+- **It closes when it is DISMISSED**, not on a timer and not on arrival. A job
+  can settle by itself because prop knows when the research finished; only the
+  person checking the names knows when they are done with them.
+- **De-duplicated on the SET of names**, so `aim, icq` after `icq, aim` is one
+  card. `createdAt` is not refreshed on a repeat — it is what the card reports
+  as "unfinished for two hours", and re-running a search does not make the task
+  newer. Both rules are `createResearchJob`'s, arriving from a new direction.
+- **Only a LIST gets a card.** One name is one answer on one screen and already
+  re-runnable from its history row; a card for every search anybody ever ran is
+  the column of yellow the job list was already redesigned to avoid.
+
+**A `?q=` ARRIVAL SKIPS `start()`, AND THAT HAS NOW COST THE SAME BUG TWICE.**
+The initial state sets `submitted` straight from `?q=`, so a search that arrives
+as a LINK never passes through the function where every side effect lives: a
+`?q=` serial printed "Opening that record directly" over an empty screen because
+nothing fired the lookup, and a `?q=` list left no open name check because
+nothing called `openSearch`. A shared link to a bulk check is exactly the link
+somebody sends themselves to finish later. One mount-guarded effect now stands
+in for `start()`, and `landscape-record-guards.test.ts` pins it as one test over
+one effect so a third side effect cannot be added and forgotten.
 
 ### An article address
 

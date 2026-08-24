@@ -298,8 +298,8 @@ export function readIntent(input: string): SearchIntent {
         terms: taken,
         reading:
           terms.length > MAX_LIST_TERMS
-            ? `Read as separate searches — the first ${MAX_LIST_TERMS} of ${terms.length}. Each one resolves against both registers, so the rest are left out rather than run.`
-            : `Read as ${terms.length} separate searches.`,
+            ? `Read as ${MAX_LIST_TERMS} names to check against the register — the first of ${terms.length}. Each one is a search of its own, so the rest are left out rather than run.`
+            : `Read as ${terms.length} names, each checked against the register on its own.`,
         raw,
       };
     }

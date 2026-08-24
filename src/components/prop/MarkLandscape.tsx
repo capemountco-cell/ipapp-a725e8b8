@@ -69,7 +69,28 @@ const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) *
 /** Every class filter is "all" plus one code. `undefined` is all. */
 type ClassFilter = string | undefined;
 
-export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
+export function MarkLandscape({
+  landscape,
+  compact = false,
+}: {
+  landscape: LandscapeResult;
+  /**
+   * The ANSWER only — verdict, proportion, counts, caveat — with no class
+   * filter, no row lists and no near-misses.
+   *
+   * WHY A BULK CHECK NEEDS IT. Eight names each rendering a full landscape is
+   * eight screens of rows, and the whole point of typing eight names at once is
+   * to COMPARE their answers. Measured on "Icq, America online, aim": three
+   * full landscapes came to 7,600px, with the third name's 34 live marks
+   * burying the two verdicts above it.
+   *
+   * It is the same component, the same `verdictLines` and the same
+   * `describeLandscape` — a screen chooses how MUCH of a landscape to show and
+   * never gets its own opinion about what it says. The rows are one tap away on
+   * the single-name search.
+   */
+  compact?: boolean;
+}) {
   const [classFilter, setClassFilter] = useState<ClassFilter>(undefined);
   const [deadOpen, setDeadOpen] = useState(false);
 
@@ -201,166 +222,175 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
         </p>
       </Panel>
 
-      {/* ---------- class filter ---------- */}
-      {landscape.classes.length > 1 ? (
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          <ClassChip
-            label="All classes"
-            count={total}
-            selected={classFilter === undefined}
-            onSelect={() => setClassFilter(undefined)}
-          />
-          {landscape.classes.map((entry) => (
-            <ClassChip
-              key={entry.code}
-              label={entry.code}
-              count={entry.marks}
-              selected={classFilter === entry.code}
-              onSelect={() => setClassFilter(classFilter === entry.code ? undefined : entry.code)}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {/* ---------- live marks, then the dead ones folded away ---------- */}
-      {total > 0 ? (
-        <div className="space-y-3">
-          {classFilter ? (
-            <p className="text-xs text-muted-foreground">
-              Showing <span className="tabular-nums">{shown.length}</span> in class {classFilter} —{" "}
-              <span className="font-medium text-foreground">
-                <span className="tabular-nums">{shownLive}</span> live
-              </span>
-              .
-            </p>
-          ) : null}
-
-          {live.length > 0 ? (
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Live{" "}
-                <span className="tabular-nums font-normal text-muted-foreground">
-                  {live.length}
-                </span>
-              </h3>
-              <Panel className="p-0">
-                <ul className="divide-y divide-border">
-                  {live.map((mark) => (
-                    <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
-                  ))}
-                </ul>
-              </Panel>
+      {compact ? null : (
+        <>
+          {/* ---------- class filter ---------- */}
+          {landscape.classes.length > 1 ? (
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+              <ClassChip
+                label="All classes"
+                count={total}
+                selected={classFilter === undefined}
+                onSelect={() => setClassFilter(undefined)}
+              />
+              {landscape.classes.map((entry) => (
+                <ClassChip
+                  key={entry.code}
+                  label={entry.code}
+                  count={entry.marks}
+                  selected={classFilter === entry.code}
+                  onSelect={() =>
+                    setClassFilter(classFilter === entry.code ? undefined : entry.code)
+                  }
+                />
+              ))}
             </div>
           ) : null}
 
-          {/*
-           * THE DEAD ONES FOLD AWAY. Measured on "altavista": 47 marks, 11
-           * live, 36 dead. Listed flat, the nine registered marks a reader has
-           * to weigh sat under thirty-six rows of "Cancelled — Section 8".
-           *
-           * Folded, not dropped: the count is on the button, so the section
-           * states its own denominator and nothing goes missing silently —
-           * which is the rule every other number on this screen obeys.
-           */}
-          {dead.length > 0 ? (
-            <div>
-              <button
-                type="button"
-                onClick={() => setDeadOpen((open) => !open)}
-                aria-expanded={deadOpen}
-                className="spring-snappy flex w-full items-center gap-2.5 rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-[border-color] hover:border-border-strong"
-              >
-                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
-                <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                  Dead{" "}
-                  <span className="tabular-nums font-normal text-muted-foreground">
-                    {dead.length}
+          {/* ---------- live marks, then the dead ones folded away ---------- */}
+          {total > 0 ? (
+            <div className="space-y-3">
+              {classFilter ? (
+                <p className="text-xs text-muted-foreground">
+                  Showing <span className="tabular-nums">{shown.length}</span> in class{" "}
+                  {classFilter} —{" "}
+                  <span className="font-medium text-foreground">
+                    <span className="tabular-nums">{shownLive}</span> live
                   </span>
-                </span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {deadOpen ? "Hide" : "Show"}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "spring size-4 shrink-0 text-muted-foreground transition-transform",
-                    deadOpen && "rotate-180",
-                  )}
-                />
-              </button>
+                  .
+                </p>
+              ) : null}
 
-              {deadOpen ? (
-                <Panel className="mt-2 p-0">
-                  <ul className="divide-y divide-border">
-                    {dead.map((mark) => (
-                      <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
-                    ))}
-                  </ul>
-                </Panel>
+              {live.length > 0 ? (
+                <div>
+                  <h3 className="mb-2 text-sm font-semibold text-foreground">
+                    Live{" "}
+                    <span className="tabular-nums font-normal text-muted-foreground">
+                      {live.length}
+                    </span>
+                  </h3>
+                  <Panel className="p-0">
+                    <ul className="divide-y divide-border">
+                      {live.map((mark) => (
+                        <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
+                      ))}
+                    </ul>
+                  </Panel>
+                </div>
+              ) : null}
+
+              {/*
+               * THE DEAD ONES FOLD AWAY. Measured on "altavista": 47 marks, 11
+               * live, 36 dead. Listed flat, the nine registered marks a reader has
+               * to weigh sat under thirty-six rows of "Cancelled — Section 8".
+               *
+               * Folded, not dropped: the count is on the button, so the section
+               * states its own denominator and nothing goes missing silently —
+               * which is the rule every other number on this screen obeys.
+               */}
+              {dead.length > 0 ? (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setDeadOpen((open) => !open)}
+                    aria-expanded={deadOpen}
+                    className="spring-snappy flex w-full items-center gap-2.5 rounded-lg border border-border bg-card p-4 text-left shadow-panel transition-[border-color] hover:border-border-strong"
+                  >
+                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
+                    <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                      Dead{" "}
+                      <span className="tabular-nums font-normal text-muted-foreground">
+                        {dead.length}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {deadOpen ? "Hide" : "Show"}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "spring size-4 shrink-0 text-muted-foreground transition-transform",
+                        deadOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
+
+                  {deadOpen ? (
+                    <Panel className="mt-2 p-0">
+                      <ul className="divide-y divide-border">
+                        {dead.map((mark) => (
+                          <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
+                        ))}
+                      </ul>
+                    </Panel>
+                  ) : null}
+                </div>
               ) : null}
             </div>
           ) : null}
-        </div>
-      ) : null}
 
-      {/* ---------- near misses ---------- */}
-      {landscape.nearMisses.length > 0 ? (
-        <Panel>
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-sm font-semibold text-foreground">Similar, not counted</h3>
-            <span className="text-xs tabular-nums text-muted-foreground">{landscape.excluded}</span>
-          </div>
-          <p className="mt-1 text-pretty text-xs leading-relaxed text-muted-foreground">
-            The index searches loosely, so it also returned these. Their text does not contain “
-            {landscape.term}”, so prop does not count them — whether they are close enough to matter
-            is a judgement it will not make for you.
-          </p>
+          {/* ---------- near misses ---------- */}
+          {landscape.nearMisses.length > 0 ? (
+            <Panel>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-sm font-semibold text-foreground">Similar, not counted</h3>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {landscape.excluded}
+                </span>
+              </div>
+              <p className="mt-1 text-pretty text-xs leading-relaxed text-muted-foreground">
+                The index searches loosely, so it also returned these. Their text does not contain “
+                {landscape.term}”, so prop does not count them — whether they are close enough to
+                matter is a judgement it will not make for you.
+              </p>
 
-          <ul className="mt-3 space-y-2">
-            {landscape.nearMisses.map((mark) => (
-              <li key={mark.assetId} className="flex min-w-0 items-center gap-2.5">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "size-1.5 shrink-0 rounded-full",
-                    BUCKETS.find((b) => b.key === mark.status)?.dot,
-                  )}
-                />
-                {/*
+              <ul className="mt-3 space-y-2">
+                {landscape.nearMisses.map((mark) => (
+                  <li key={mark.assetId} className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-1.5 shrink-0 rounded-full",
+                        BUCKETS.find((b) => b.key === mark.status)?.dot,
+                      )}
+                    />
+                    {/*
                   Same dead link as the counted rows carried: `/asset/{id}` on a
                   landscape mark resolves nothing, because these are
                   canonicalized under a synthetic entity with no profile. The
                   register's own record always resolves.
                 */}
-                <NearMissLink mark={mark} onOpen={openRecord} />
-                <span className="shrink-0 text-[11px] text-muted-foreground">
-                  {mark.nativeStatus ?? BUCKETS.find((b) => b.key === mark.status)?.label}
-                </span>
-              </li>
-            ))}
-          </ul>
+                    <NearMissLink mark={mark} onOpen={openRecord} />
+                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                      {mark.nativeStatus ?? BUCKETS.find((b) => b.key === mark.status)?.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-          {landscape.excluded > landscape.nearMisses.length ? (
-            <p className="mt-3 text-xs text-muted-foreground">
-              and{" "}
-              <span className="tabular-nums">
-                {landscape.excluded - landscape.nearMisses.length}
-              </span>{" "}
-              more.
-            </p>
+              {landscape.excluded > landscape.nearMisses.length ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  and{" "}
+                  <span className="tabular-nums">
+                    {landscape.excluded - landscape.nearMisses.length}
+                  </span>{" "}
+                  more.
+                </p>
+              ) : null}
+            </Panel>
           ) : null}
-        </Panel>
-      ) : null}
 
-      <p className="text-pretty text-[11px] leading-relaxed text-muted-foreground">
-        US register records from a third-party index, retrieved just now.
-        {landscape.truncated
-          ? " More marks matched than were retrieved, so this is a floor rather than a total."
-          : ""}{" "}
-        Shows what is recorded — not whether a name can be registered, and not whether anything
-        would be confused with anything else.
-      </p>
+          <p className="text-pretty text-[11px] leading-relaxed text-muted-foreground">
+            US register records from a third-party index, retrieved just now.
+            {landscape.truncated
+              ? " More marks matched than were retrieved, so this is a floor rather than a total."
+              : ""}{" "}
+            Shows what is recorded — not whether a name can be registered, and not whether anything
+            would be confused with anything else.
+          </p>
 
-      <RecordSheet mark={openMark} open={sheetOpen} onOpenChange={setSheetOpen} />
+          <RecordSheet mark={openMark} open={sheetOpen} onOpenChange={setSheetOpen} />
+        </>
+      )}
     </div>
   );
 }

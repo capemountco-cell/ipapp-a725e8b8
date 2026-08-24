@@ -336,6 +336,34 @@ export interface ResearchStep {
 
 export type JobState = "running" | "done" | "needs-attention";
 
+/**
+ * A multi-term name check somebody started.
+ *
+ * WHY THIS IS NOT A `ResearchJob`. A job researches ONE entity through a
+ * pipeline of register steps and settles when its profile page is opened. A
+ * name check has no entity, no steps and no profile — it is a list of names
+ * measured against the register, and its unit of progress is a NAME rather
+ * than a source.
+ *
+ * WHY IT IS NOT JUST A `RecentSearch`. It is, additionally, a to-do list.
+ * Somebody who types eight brand names is checking eight things and will not
+ * finish in one sitting; the recent-searches row it used to leave behind was a
+ * bare comma-joined string with no label, no count and nothing saying it stood
+ * for eight separate answers.
+ *
+ * IT CLOSES WHEN IT IS DISMISSED, and deliberately not on a timer or on
+ * arrival. A research job can settle by itself because prop knows when the
+ * research finished; only the person checking the names knows when they are
+ * done with them.
+ */
+export interface OpenSearch {
+  id: string;
+  /** What was TYPED, so resuming re-runs the search that was actually made. */
+  raw: string;
+  terms: string[];
+  createdAt: string;
+}
+
 export interface ResearchJob {
   id: string;
   query: string;

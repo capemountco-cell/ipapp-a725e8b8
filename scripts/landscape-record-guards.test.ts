@@ -113,12 +113,35 @@ describe("a shared ?q= link", () => {
     );
   });
 
-  it("runs the lookup a ?q= serial arrived with", () => {
-    // The initial state sets `submitted` without going through `start()`, and
-    // `start()` is where the serial mutation fires — so the link printed
-    // "Opening that record directly" over an empty page.
+  /*
+   * THE INITIAL STATE SETS `submitted` WITHOUT GOING THROUGH `start()`, and
+   * `start()` is where every side effect of a search lives. That has now cost
+   * the same bug twice: a `?q=` serial printed "Opening that record directly"
+   * over an empty page because nothing fired the lookup, and a `?q=` list left
+   * no open name check because nothing called `openSearch`.
+   *
+   * Pinned as one test over one effect, so a third side effect added to
+   * `start()` and forgotten here fails rather than shipping half-wired.
+   */
+  it("does on a ?q= arrival everything start() would have done", () => {
     const source = read("src/routes/index.tsx");
-    expect(source).toContain("runSerialLookup");
-    expect(source).toContain("bootedSerial");
+    const effect = source.slice(source.indexOf("const booted = useRef"), source.indexOf("}, []);"));
+
+    expect(effect, "a ?q= serial must fire its own lookup").toContain("runSerialLookup");
+    expect(effect, "a ?q= list must open its name check").toContain("openSearch");
+    expect(effect, "guarded by a ref so a submit and this cannot race").toContain("booted.current");
+  });
+
+  /*
+   * A LIST IS A MARK SEARCH, NOT A COMPANY SEARCH. It ran `useCandidateSets`
+   * and nothing else, so "icq, America online, aim" answered with three lists
+   * of owners — the question nobody typed.
+   */
+  it("answers a comma list with landscapes rather than owners", () => {
+    const source = read("src/routes/index.tsx");
+    expect(source).toContain("useMarkLandscapes");
+    expect(source, "owner resolution is offered per term, never run for all of them").not.toContain(
+      "useCandidateSets",
+    );
   });
 });
