@@ -56,7 +56,13 @@ describe("askVision", () => {
     expect(attempts).toEqual([]);
   });
 
-  it("reports a vendor's STATUS, and nothing from its body", async () => {
+  /*
+   * BY POSITION, NEVER BY NAME. These read "OpenAI answered 401" once. prop
+   * does not tell a reader which companies it is built on, and the ordinal
+   * carries the same diagnostic weight — how many were asked, and how each one
+   * failed. The vendor label survives only in the operator's log line.
+   */
+  it("reports a provider's STATUS, and nothing from its body", async () => {
     /*
      * The body of an error from this API can echo the request back, and the
      * request holds a user's image. The status is the whole of what is safe and
@@ -71,7 +77,7 @@ describe("askVision", () => {
     const { answer, attempts } = await askVision(REQUEST);
 
     expect(answer).toBeUndefined();
-    expect(attempts).toEqual(["OpenAI answered 401"]);
+    expect(attempts).toEqual(["the first provider answered 401"]);
     expect(attempts.join(" ")).not.toContain("SECRET-BRAND");
   });
 
@@ -91,7 +97,9 @@ describe("askVision", () => {
     );
 
     const { attempts } = await askVision(REQUEST);
-    expect(attempts).toEqual(["OpenAI stopped at the token cap before writing an answer"]);
+    expect(attempts).toEqual([
+      "the first provider stopped at the token cap before writing an answer",
+    ]);
   });
 
   it("does not repeat a raw transport error, which can carry request context", async () => {
@@ -103,7 +111,7 @@ describe("askVision", () => {
 
     const { attempts } = await askVision(REQUEST);
 
-    expect(attempts).toEqual(["OpenAI could not be reached"]);
+    expect(attempts).toEqual(["the first provider could not be reached"]);
     expect(attempts.join(" ")).not.toContain("image");
   });
 
@@ -126,7 +134,7 @@ describe("askVision", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(answer?.provider).toBe("google");
-    expect(attempts).toEqual(["OpenAI answered 429"]);
+    expect(attempts).toEqual(["the first provider answered 429"]);
   });
 
   it("asks each vendor ONCE, ever — a metered POST is never repeated", async () => {
@@ -140,7 +148,10 @@ describe("askVision", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(answer).toBeUndefined();
-    expect(attempts).toEqual(["OpenAI answered 500", "Google answered 500"]);
+    expect(attempts).toEqual([
+      "the first provider answered 500",
+      "the second provider answered 500",
+    ]);
   });
 
   it("returns no attempts at all when nothing is configured", async () => {

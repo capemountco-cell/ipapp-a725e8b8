@@ -10,8 +10,15 @@
  * so its price sets whether the logo search can be offered at all. The cheapest
  * model that can do the job is therefore the right default, and a second vendor
  * behind it means an outage or a refusal at the first is a slower answer rather
- * than no answer. The order is a cost decision, and it is stated on screen with
- * the result — a reader is entitled to know which model described their logo.
+ * than no answer. The order is a cost decision and it is NOT stated on screen:
+ * prop does not tell a reader which companies it is built on, so a failure here
+ * is reported by position — "the first provider answered 429" — and never by
+ * name. See `vendor-anonymity.test.ts`.
+ *
+ * NOTHING CLIENT-REACHABLE IMPORTS THIS FILE, and that is what lets the vendor
+ * names live in it at all. It is pure so it can be tested without a network,
+ * not so it can be rendered; `credentials.server.ts` and `vision.server.ts` are
+ * its only importers and the guard test holds them to that.
  *
  * THE SCHEMA IS THE SAME QUESTION FOR EVERY VENDOR. Only the dialect changes.
  * That is what makes falling back meaningful: the second model is asked the
@@ -38,7 +45,13 @@ export const DEFAULT_VISION_MODEL: Record<VisionProvider, string> = {
   anthropic: "claude-opus-5",
 };
 
-/** What to call each on screen. A reader should know who described their logo. */
+/**
+ * What to call each in the OPERATOR'S LOG, and nowhere else.
+ *
+ * These were "what to call each on screen". Nothing renders them now — a failed
+ * attempt is reported by position — but the log line still needs the name,
+ * because which key is wrong is the whole question an operator has.
+ */
 export const PROVIDER_LABEL: Record<VisionProvider, string> = {
   openai: "OpenAI",
   google: "Google",

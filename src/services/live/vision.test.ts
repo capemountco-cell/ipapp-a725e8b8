@@ -4,7 +4,6 @@ import { READING_SCHEMA } from "./logo-vision";
 import {
   DEFAULT_VISION_MODEL,
   DEFAULT_VISION_ORDER,
-  describeRecipients,
   openAiModelFields,
   parseVisionOrder,
   toGeminiSchema,
@@ -39,36 +38,6 @@ describe("parseVisionOrder", () => {
     // input price, and Claude several times either.
     expect(DEFAULT_VISION_ORDER[0]).toBe("openai");
     expect(DEFAULT_VISION_ORDER).not.toContain("anthropic");
-  });
-});
-
-describe("describeRecipients", () => {
-  /*
-   * This is consent copy. It is the one place in prop that asks permission to
-   * transmit something a user supplied, and it was hard-coded to one vendor —
-   * so it silently became a specific false assurance the moment the chain
-   * changed.
-   */
-  it("says the second vendor is a FALLBACK, not a second copy", () => {
-    // "OpenAI and Google" would claim the image goes to two companies every
-    // time. It does not.
-    const text = describeRecipients(["OpenAI", "Google"]);
-    expect(text).toContain("if OpenAI cannot answer");
-    expect(text).not.toMatch(/OpenAI and Google/);
-  });
-
-  it("names a single vendor plainly", () => {
-    expect(describeRecipients(["OpenAI"])).toBe("OpenAI’s API");
-  });
-
-  it("stays vague rather than confidently wrong when nothing is known", () => {
-    // Naming the wrong company is worse than naming none.
-    expect(describeRecipients([])).not.toMatch(/OpenAI|Google|Anthropic/);
-  });
-
-  it("handles a three-vendor chain", () => {
-    const text = describeRecipients(["OpenAI", "Google", "Anthropic"]);
-    expect(text).toBe("OpenAI’s API, or Google or Anthropic if OpenAI cannot answer");
   });
 });
 
