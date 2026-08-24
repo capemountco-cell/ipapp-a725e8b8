@@ -10,3 +10,12 @@ routeTree.gen.ts
 # Lovable manages this block with HTML markers; reformatting it inserts blank
 # lines inside them.
 AGENTS.md
+
+# Design-canvas artboards (`/design`). These are source for an EXTERNAL editor
+# with an exact format contract — the `<script src="./support.js">` head line is
+# replaced by a runtime at render time and has to survive verbatim, and
+# `data-props` is a single-quoted JSON attribute whose escaping rules depend on
+# that quoting. Prettier rewrote both files wholesale the first time it saw
+# them. Same reason AGENTS.md is here: formatting breaks a contract this repo
+# does not own.
+design/*.dc.html
