@@ -477,6 +477,25 @@ bare words. Two rules came out of that:
   are live." Composed in the pure module beside the arithmetic, and it never
   says available, free, safe, clear or taken; `describeLandscape` carries the
   caveat that keeps "no live mark" distinct from "the name is free".
+- **AND IT SETS AS ONE LINE, WHICH A HARD `<br />` WAS PREVENTING.** The two
+  sentences read as one statement — "60 US marks have this name. 14 are live."
+  — and breaking after the first at every width made the second look like a
+  separate finding, with a short line stranded beside a long one even on a
+  desktop, where the pair fits across less than half the panel. Two things
+  replace the break, and the first is the same rule the share card follows.
+  The size is FLUID rather than stepped (`clamp(0.9375rem, 4.3vw, 1.5rem)`),
+  because what has to fit varies with the ANSWER as much as with the screen:
+  that verdict is 40 characters and "No US mark has this name. The index
+  returned 12 near-misses, uncounted." is 71. Measured in a browser against
+  the real panel, the ordinary verdict is one line from 360px up with about
+  4% of width to spare, and the ceiling is the old `text-2xl` so the desktop
+  headline is unchanged. And EACH SENTENCE IS ITS OWN INLINE BOX, so the break
+  lands where a reader would put it: wrapping as plain text at 320px,
+  `text-balance` split it as "60 US marks have / this name. 14 are live." —
+  a clause broken across lines, which reads as a rendering fault. Two
+  `inline-block` spans sit together while they fit and take a line each when
+  they do not, and a sentence too wide for the panel still wraps INSIDE its
+  own box rather than overflowing it.
 - **`nearMisses` carries RECORDS, not names.** For "Pixate" the index also
   returns PIRATE MIKE'S, which is registered and live — the single most
   decision-relevant row on the screen, and it was 11px grey text. They are
