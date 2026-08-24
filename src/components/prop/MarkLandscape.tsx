@@ -175,10 +175,45 @@ export function MarkLandscape({
           />
         </div>
 
-        <p className="mt-2.5 text-pretty text-2xl font-semibold leading-[1.22] tracking-tight text-foreground">
-          <span className="tabular-nums">{verdict.count}</span>
-          <br />
-          <span className={cn(landscape.live === 0 ? "text-muted-foreground" : "text-foreground")}>
+        {/*
+          ONE LINE IF IT FITS, ONE SENTENCE PER LINE IF IT DOES NOT — the same
+          rule the share card follows, and this was a hard `<br />`.
+
+          The verdict is two sentences that read as one statement: "60 US marks
+          have this name. 14 are live." Breaking after the first sentence at
+          every width made the second look like a separate finding, and left a
+          short line beside a long one even on a desktop, where the pair fits
+          across less than half the panel.
+
+          Two things make it fit rather than merely un-break it.
+
+          THE SIZE IS FLUID, NOT STEPPED, because what has to fit varies with
+          the ANSWER as much as with the screen: this verdict is 40 characters
+          and "No US mark has this name. The index returned 12 near-misses,
+          uncounted." is 71. A breakpoint picks a size per width; `clamp()`
+          picks one per width and lets the longer verdict wrap under it. The
+          ceiling is the old `text-2xl`, so nothing about the desktop headline
+          changes; the ramp is measured rather than chosen — at 4.3vw the
+          ordinary verdict is one line from 360px up, with about 4% of width to
+          spare against a font stack that resolves differently per platform.
+
+          EACH SENTENCE IS ITS OWN INLINE BOX, so the break lands where a
+          reader would put it. Left to wrap as plain text at 320px, `balance`
+          split it as "60 US marks have / this name. 14 are live." — a sentence
+          broken across lines mid-clause, which reads as a rendering fault.
+          Two `inline-block` spans sit together while they fit and take a line
+          each when they do not; a single sentence too wide for the panel still
+          wraps INSIDE its own box rather than overflowing it, which is what
+          keeps the longest verdict from clipping.
+        */}
+        <p className="mt-2.5 text-pretty text-[clamp(0.9375rem,4.3vw,1.5rem)] font-semibold leading-[1.25] tracking-tight text-foreground">
+          <span className="tabular-nums inline-block">{verdict.count}</span>{" "}
+          <span
+            className={cn(
+              "inline-block",
+              landscape.live === 0 ? "text-muted-foreground" : "text-foreground",
+            )}
+          >
             <span className="tabular-nums">{verdict.live}</span>
           </span>
         </p>
