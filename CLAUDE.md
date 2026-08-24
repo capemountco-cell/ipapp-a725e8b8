@@ -2084,6 +2084,26 @@ scores, and only because their calculation is stated on screen.
   "Normalized status: pending" repeated the chip — three of the first four rows.
   Same rule as the profile header: a line earns its place by saying something
   the reader has not just read.
+- **A GOODS AND SERVICES RECITATION IS THE LONGEST THING ANY REGISTER
+  PUBLISHES, and it was rendered whole.** STAY TOONED's runs to 4,719
+  characters — every class of clothing, every kind of broadcast — so the record
+  page was one eyebrow, four short fields and then a wall of text taller than
+  everything else put together, with the status history and the landscape link
+  stranded past the bottom of it. Measured: 3,509px, of which the recitation was
+  most. `LongText` clamps it to six lines and the page is 1,394px.
+- **TRUNCATED, NOT COLLAPSED, and the difference is what a reader gets for
+  free.** A closed disclosure says only that there IS a recitation; six lines
+  say what it starts with — "Clothing, namely, tops, bottoms, shirts…" — which
+  is usually the whole answer to what the mark covers. The recitation is a legal
+  boundary rather than something anybody reads top to bottom.
+- **The toggle is assumed NECESSARY until measurement says otherwise.**
+  Rendering it only after measuring would leave a clamped value with no way out
+  of the clamp on the server and on the first paint — text that looks complete
+  and is not, which is this codebase's recurring failure wearing a new hat. The
+  wrong way round costs a redundant "Show all" on a value that was already
+  whole; this way round costs a register value nobody can read. It is MEASURED
+  rather than counted in characters, because the same string wraps to three
+  lines on a desktop and nine at 320px.
 - **A long value takes the width.** Six CPC codes or a goods-and-services
   recitation cannot live in a right-hand column; in the old two-column grid they
   wrapped against a label that had scrolled out of sight. Short values stay on

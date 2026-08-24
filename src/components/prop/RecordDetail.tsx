@@ -17,6 +17,7 @@
  * lets the sheet render a mark retrieved by serial alone, with no owning
  * profile to look it up in.
  */
+import { useEffect, useRef, useState } from "react";
 import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
@@ -150,14 +151,14 @@ export function RecordedDetail({
       {asset.goodsAndServices ? (
         <div className="mt-3 border-t border-border pt-3">
           <p className="label-eyebrow">Goods &amp; services</p>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">{asset.goodsAndServices}</p>
+          <LongText text={asset.goodsAndServices} label="the goods and services" />
         </div>
       ) : null}
 
       {asset.abstract ? (
         <div className="mt-3 border-t border-border pt-3">
           <p className="label-eyebrow">Abstract</p>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">{asset.abstract}</p>
+          <LongText text={asset.abstract} label="the abstract" />
         </div>
       ) : null}
     </Panel>
@@ -215,5 +216,98 @@ export function StatusHistory({ asset }: { asset: IpAsset }) {
         </ol>
       )}
     </Panel>
+  );
+}
+
+/**
+ * A long register value, clamped with a way to read the rest.
+ *
+ * A GOODS AND SERVICES RECITATION IS THE LONGEST THING ANY REGISTER PUBLISHES,
+ * and it was rendered whole. STAY TOONED's runs past two thousand words —
+ * every class of clothing, every kind of broadcast — so opening that record
+ * gave you one eyebrow, four short fields and then a wall of text taller than
+ * the rest of the page put together, with the status history and the landscape
+ * link stranded below it. The recitation is a legal boundary rather than
+ * something anybody reads top to bottom: what it is worth showing is enough to
+ * see what the mark covers, and a way to read all of it when that matters.
+ *
+ * TRUNCATED, NOT COLLAPSED, and the difference is what a reader learns for
+ * free. A closed disclosure says only that there IS a recitation; six lines say
+ * what it starts with — "Clothing, namely, tops, bottoms, shirts…" — which is
+ * usually the whole answer to what the mark covers.
+ *
+ * THE TOGGLE IS ASSUMED NECESSARY UNTIL MEASUREMENT SAYS OTHERWISE. Rendering
+ * it only after a measurement would mean that on the server, and for the first
+ * paint, a clamped value had no way out of the clamp — text that looks complete
+ * and is not, which is the failure this codebase keeps meeting. The wrong way
+ * round costs a redundant "Show all" on a value that was already whole; this
+ * way round costs a register value nobody can read.
+ *
+ * Measured rather than counted in characters, because the same string wraps to
+ * three lines on a desktop and nine at 320px, and a character threshold would
+ * clamp the wrong ones at both ends. `ResizeObserver` keeps it right through a
+ * rotation.
+ */
+function LongText({ text, label }: { text: string; label: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(true);
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    // While expanded there is nothing to measure — the clamp is off, so
+    // scrollHeight equals clientHeight and a measurement would report "fits"
+    // and take away the control that puts it back.
+    if (!element || expanded) return;
+
+    const measure = () => setOverflowing(element.scrollHeight > element.clientHeight + 2);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [expanded, text]);
+
+  const showToggle = expanded || overflowing;
+
+  return (
+    <>
+      <div className="relative">
+        <p
+          ref={ref}
+          className={cn(
+            "mt-1 text-sm leading-relaxed text-foreground",
+            expanded ? undefined : "line-clamp-6",
+          )}
+        >
+          {text}
+        </p>
+        {/*
+          The fade says the sentence continues, where a clamp alone can land on
+          a full stop and read as the end. `to-card` because every surface this
+          panel renders on is `bg-card` — a hard-coded white would be a stripe
+          on the sheet.
+        */}
+        {expanded || !overflowing ? null : (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-card"
+          />
+        )}
+      </div>
+
+      {showToggle ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((open) => !open)}
+          aria-expanded={expanded}
+          className="focus-ring mt-1.5 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <span className="underline decoration-border underline-offset-4">
+            {expanded ? "Show less" : "Show all"}
+          </span>
+          <span className="sr-only"> of {label}</span>
+        </button>
+      ) : null}
+    </>
   );
 }
