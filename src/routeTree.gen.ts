@@ -15,8 +15,10 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as AssetAssetIdRouteImport } from './routes/asset.$assetId'
+import { Route as MarkSerialRouteImport } from './routes/mark.$serial'
 import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
 import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
+import { Route as SCodeRouteImport } from './routes/s.$code'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -49,6 +51,11 @@ const AssetAssetIdRoute = AssetAssetIdRouteImport.update({
   path: '/asset/$assetId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarkSerialRoute = MarkSerialRouteImport.update({
+  id: '/mark/$serial',
+  path: '/mark/$serial',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileEntityIdRoute = ProfileEntityIdRouteImport.update({
   id: '/profile/$entityId',
   path: '/profile/$entityId',
@@ -57,6 +64,11 @@ const ProfileEntityIdRoute = ProfileEntityIdRouteImport.update({
 const ResearchResearchIdRoute = ResearchResearchIdRouteImport.update({
   id: '/research/$researchId',
   path: '/research/$researchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SCodeRoute = SCodeRouteImport.update({
+  id: '/s/$code',
+  path: '/s/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShareTokenRoute = ShareTokenRouteImport.update({
@@ -72,8 +84,10 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
+  '/mark/$serial': typeof MarkSerialRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
+  '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
 }
 export interface FileRoutesByTo {
@@ -83,8 +97,10 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
+  '/mark/$serial': typeof MarkSerialRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
+  '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
 }
 export interface FileRoutesById {
@@ -95,8 +111,10 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
+  '/mark/$serial': typeof MarkSerialRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
+  '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
 }
 export interface FileRouteTypes {
@@ -108,8 +126,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/saved'
     | '/asset/$assetId'
+    | '/mark/$serial'
     | '/profile/$entityId'
     | '/research/$researchId'
+    | '/s/$code'
     | '/share/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,8 +139,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/saved'
     | '/asset/$assetId'
+    | '/mark/$serial'
     | '/profile/$entityId'
     | '/research/$researchId'
+    | '/s/$code'
     | '/share/$token'
   id:
     | '__root__'
@@ -130,8 +152,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/saved'
     | '/asset/$assetId'
+    | '/mark/$serial'
     | '/profile/$entityId'
     | '/research/$researchId'
+    | '/s/$code'
     | '/share/$token'
   fileRoutesById: FileRoutesById
 }
@@ -142,8 +166,10 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   SavedRoute: typeof SavedRoute
   AssetAssetIdRoute: typeof AssetAssetIdRoute
+  MarkSerialRoute: typeof MarkSerialRoute
   ProfileEntityIdRoute: typeof ProfileEntityIdRoute
   ResearchResearchIdRoute: typeof ResearchResearchIdRoute
+  SCodeRoute: typeof SCodeRoute
   ShareTokenRoute: typeof ShareTokenRoute
 }
 
@@ -191,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssetAssetIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mark/$serial': {
+      id: '/mark/$serial'
+      path: '/mark/$serial'
+      fullPath: '/mark/$serial'
+      preLoaderRoute: typeof MarkSerialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile/$entityId': {
       id: '/profile/$entityId'
       path: '/profile/$entityId'
@@ -203,6 +236,13 @@ declare module '@tanstack/react-router' {
       path: '/research/$researchId'
       fullPath: '/research/$researchId'
       preLoaderRoute: typeof ResearchResearchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$code': {
+      id: '/s/$code'
+      path: '/s/$code'
+      fullPath: '/s/$code'
+      preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/share/$token': {
@@ -222,8 +262,10 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   SavedRoute: SavedRoute,
   AssetAssetIdRoute: AssetAssetIdRoute,
+  MarkSerialRoute: MarkSerialRoute,
   ProfileEntityIdRoute: ProfileEntityIdRoute,
   ResearchResearchIdRoute: ResearchResearchIdRoute,
+  SCodeRoute: SCodeRoute,
   ShareTokenRoute: ShareTokenRoute,
 }
 export const routeTree = rootRouteImport

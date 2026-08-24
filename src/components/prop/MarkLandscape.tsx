@@ -26,6 +26,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Panel } from "./primitives";
 import { RecordSheet } from "./RecordSheet";
+import { ShareButton } from "./ShareButton";
 import {
   describeLandscape,
   verdictLines,
@@ -129,9 +130,22 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
     <div className="space-y-4">
       {/* ---------- the answer ---------- */}
       <Panel>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-          Marks reading “{landscape.term}”
-        </p>
+        {/*
+          THE SHARE CONTROL SITS ON THE ANSWER, not in a menu. This panel IS
+          the result somebody wants to send — "here is what the register says
+          about that name" — and a search is shareable by its own `?q=`, which
+          re-runs the same reading rather than pointing at a stored snapshot.
+        */}
+        <div className="flex items-start justify-between gap-3">
+          <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            Marks reading “{landscape.term}”
+          </p>
+          <ShareButton
+            path={`/?q=${encodeURIComponent(landscape.term)}`}
+            label={`Share the marks reading “${landscape.term}”`}
+            className="-mr-1 -mt-1.5 size-9"
+          />
+        </div>
 
         <p className="mt-2.5 text-pretty text-2xl font-semibold leading-[1.22] tracking-tight text-foreground">
           <span className="tabular-nums">{verdict.count}</span>

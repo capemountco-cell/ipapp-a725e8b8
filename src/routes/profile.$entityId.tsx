@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/prop/AppShell";
+import { ShareButton } from "@/components/prop/ShareButton";
 import { AssetCollection } from "@/components/prop/AssetCollection";
 import { PortfolioReadingPanel } from "@/components/prop/PortfolioReading";
 import {
@@ -39,7 +40,7 @@ import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { canonicalAdds, exactTime, relativeTime, visibleAliases } from "@/services/display";
 import { exportProfile } from "@/services/export";
 import { applyFilters, sortAssets } from "@/services/quantify";
-import { createShare, listShares, pushRecent } from "@/services/store";
+import { pushRecent } from "@/services/store";
 
 type Tab = "overview" | "assets";
 
@@ -96,8 +97,6 @@ function ProfilePage() {
 
   const { isSaved: isProfileSaved, save, unsave, source } = useSavedProfiles();
   const saved = isProfileSaved(entityId);
-  const shares = useStoreSnapshot(listShares, []);
-  const shareLink = shares.find((s) => s.entityId === entityId);
 
   const tab: Tab = search.tab ?? "overview";
   const sort: AssetSortKey = search.sort ?? "filed-desc";
@@ -194,17 +193,6 @@ function ProfilePage() {
     });
     toast.success("Re-queried the registers", {
       description: `${profile!.entity.displayName} re-checked against USPTO. Every total below reflects what the registers returned just now.`,
-    });
-  }
-
-  function handleShare() {
-    const link = createShare(entityId);
-    const url = `${typeof window !== "undefined" ? window.location.origin : ""}/share/${link.token}`;
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(url);
-    }
-    toast.success("Read-only share link ready", {
-      description: `${url} — the token is stored in this browser, so the link resolves on this device only.`,
     });
   }
 
@@ -318,25 +306,28 @@ function ProfilePage() {
             >
               Refresh
             </Button>
+            {/*
+              A REAL SHARE, replacing one that only worked on the device that
+              made it. The old menu item minted a localStorage token and said so
+              in its own subtitle — "resolves on this device" — which is not a
+              link anybody can send. Export keeps the menu; sharing gets the
+              control, because it is one tap and the OS sheet does the rest.
+            */}
+            <ShareButton
+              path={`/profile/${entityId}`}
+              label={`Share ${profile.entity.displayName}'s IP profile`}
+              className="size-9 rounded-md"
+            />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="outline" aria-label="Share and export">
-                  <span className="hidden sm:inline">Share &amp; export</span>
+                <Button size="sm" variant="outline" aria-label="Export">
+                  <span className="hidden sm:inline">Export</span>
                   <span className="sm:hidden" aria-hidden>
                     &#8943;
                   </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuItem onSelect={handleShare}>
-                  <span>
-                    Share link
-                    <span className="block text-xs text-muted-foreground">
-                      Read-only, resolves on this device
-                    </span>
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => exportProfile(profile, visible, "csv")}>
                   <span>
                     CSV
@@ -367,15 +358,6 @@ function ProfilePage() {
             </DropdownMenu>
           </div>
         </div>
-
-        {shareLink ? (
-          <p className="print-hidden mt-2 text-xs text-muted-foreground">
-            Read-only view:{" "}
-            <Link to="/share/$token" params={{ token: shareLink.token }} className="link">
-              /share/{shareLink.token}
-            </Link>
-          </p>
-        ) : null}
       </header>
 
       <div className="print-hidden mt-5 flex justify-center sm:justify-start">

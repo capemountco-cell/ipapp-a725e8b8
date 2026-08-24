@@ -38,6 +38,7 @@ import { Link } from "@tanstack/react-router";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { RecordedDetail, StatusHistory } from "./RecordDetail";
+import { ShareButton } from "./ShareButton";
 import { useMarkRecord } from "@/hooks/use-ip-data";
 import type { LandscapeMark } from "@/services/mark-landscape";
 
@@ -100,11 +101,29 @@ export function RecordSheet({
                 record page carries has no counterpart here: this sheet is only
                 ever opened from a mark landscape.
               */}
-              <DrawerTitle asChild>
-                <h2 className="display mt-1 text-pretty text-2xl font-normal leading-tight text-foreground">
-                  {mark.text}
-                </h2>
-              </DrawerTitle>
+              {/*
+                The share control sits beside the mark, in the header that is
+                pinned while the panels scroll. A sheet is opened from a list of
+                twenty; a control below the fold would mean closing the record
+                to pass it on.
+
+                A row with no serial has nothing to point at — the same reason
+                it opens no sheet in the first place — so there is no button.
+              */}
+              <div className="flex items-start justify-between gap-3">
+                <DrawerTitle asChild>
+                  <h2 className="display mt-1 min-w-0 text-pretty text-2xl font-normal leading-tight text-foreground">
+                    {mark.text}
+                  </h2>
+                </DrawerTitle>
+                {serial ? (
+                  <ShareButton
+                    path={`/mark/${serial}`}
+                    label={`Share the record for ${mark.text}`}
+                    className="mt-0.5"
+                  />
+                ) : null}
+              </div>
 
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {/*
