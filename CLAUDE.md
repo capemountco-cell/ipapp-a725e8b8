@@ -1854,6 +1854,20 @@ anyone who wants the records behind the number.
   scheme nobody needs to see, the code keeps it, because a camera handed a bare
   string has nothing to open. `uqr` encodes it — zero dependencies, and it
   returns a matrix rather than an SVG, which is what a canvas wants.
+- **AND IT IS SIZED BY ITS MODULES, NOT BY THE CORNER IT SITS IN.** It shipped
+  at 92px, which is the right shape at the wrong scale: a short share URL
+  encodes to 31 modules, so each one was 2.97px — about a third of the weight
+  of every other mark on the card, and the first thing to disappear when a
+  1200px picture is forwarded as a 400px thumbnail. Measured with a decoder:
+  at 92px the code reads at full size and at a 600px downscale and FAILS at
+  400px; at 136px, where a module is 4.4px, it reads at 400px too. That is the
+  case the code exists for — a camera cannot tap a link — so a size that
+  survives only the full-resolution copy is a QR that works everywhere it was
+  not needed. It stops at 136 rather than going further because the band grows
+  with it and the whitespace around the wordmark and the address IS the band:
+  at 160 the code owns the footer, at 136 it reads as the third thing in it.
+  `card.test.ts` pins the module floor across a short host and a long one, so
+  reclaiming card height by shrinking the corner fails there first.
 - **Drawn in the browser, on the tap.** The figures are already on screen, so
   rendering them reaches no network and spends nothing — and it works with the
   whole app offline. Minted on tap for the same reason the short code is: a PNG
