@@ -1,0 +1,249 @@
+/**
+ * The landscape verdict, composed as a picture somebody can send.
+ *
+ * WHY A PICTURE AND NOT A LINK. "Is Spots taken?" is answered by two lines. A
+ * URL puts a tap between the question and the answer, and in a group thread
+ * most people never take it — so the finding prop worked out arrives as a grey
+ * rectangle nobody opens. The image puts the answer IN the thread; the link
+ * still travels with it for anyone who wants the records behind the number.
+ *
+ * AN IMAGE IS A STORED COPY, AND THIS PRODUCT HAS A RULE ABOUT THOSE.
+ * § Sharing a result: a shared search RE-RUNS against the register, because
+ * prop holds no stored copy of what a search returned and a link claiming to be
+ * one would go stale silently. A picture cannot re-run. So it carries the DATE
+ * it was taken and the address that does, which is what makes it a snapshot
+ * rather than a claim about today — the same reason a screenshot of a share
+ * price is honest and the number retyped into a sentence is not.
+ *
+ * Without that footer this card must not ship.
+ *
+ * PURE. This module decides WHAT the card says and where each line sits; the
+ * painting is a thin pass in `card-canvas.ts`. That split is what makes the
+ * composition testable without a browser — and the composition is the part with
+ * rules attached to it.
+ */
+import type { LandscapeResult } from "@/services/mark-landscape";
+import { describeLandscape, verdictLines } from "@/services/mark-landscape";
+import type { StatusBucket } from "@/domain/types";
+
+/**
+ * Fixed WIDTH, measured HEIGHT.
+ *
+ * A fixed 1200×900 left about 240px of nothing above the footer on a
+ * single-line caveat, and the caveat is the part that varies most — it grows by
+ * a whole sentence whenever the index returned near-misses. A card sized to its
+ * own content is tight in both cases; the alternative is picking a height that
+ * is loose for the short one or clips the long one.
+ */
+export const CARD = { width: 1200, pad: 72, minHeight: 660 } as const;
+
+/**
+ * The four buckets, in the order the panel draws them and in its colours.
+ *
+ * Resolved sRGB rather than the `oklch()` tokens: a canvas gradient takes a
+ * colour string, and `var(--positive)` means nothing to it. They are the same
+ * values `styles.css` resolves to — re-resolve rather than eyeball if those
+ * move, which is the rule `brand-assets.ts` already follows.
+ */
+export const BUCKET_FILL: Record<StatusBucket, string> = {
+  active: "#35ea52",
+  pending: "#f0cc00",
+  inactive: "#1c1a17",
+  undetermined: "#7c7871",
+};
+
+export const INK = {
+  foreground: "#1c1a17",
+  muted: "#7c7871",
+  border: "#e5e2dc",
+  track: "#f2f0ec",
+  card: "#ffffff",
+} as const;
+
+export interface CardSegment {
+  bucket: StatusBucket;
+  label: string;
+  count: number;
+  /** Share of the total, 0–1. Segments sum to 1 exactly when there are marks. */
+  fraction: number;
+}
+
+export interface ShareCard {
+  /** "Marks reading “Spots”" — the panel's own eyebrow. */
+  eyebrow: string;
+  /** "US register · 24 Aug 2026". The half that makes a snapshot honest. */
+  taken: string;
+  /** The two verdict lines, verbatim from `verdictLines`. */
+  verdict: [string, string];
+  segments: CardSegment[];
+  caveat: string;
+  /** Where the live records are. Shown as text so it survives a screenshot. */
+  address: string;
+}
+
+const BUCKET_LABEL: Record<StatusBucket, string> = {
+  active: "Registered",
+  pending: "Pending",
+  inactive: "Dead",
+  undetermined: "Undetermined",
+};
+
+const ORDER: StatusBucket[] = ["active", "pending", "inactive", "undetermined"];
+
+/** `24 Aug 2026` — a day, because a snapshot is only ever accurate to one. */
+export function takenOn(now: Date): string {
+  const month = now.toLocaleString("en-US", { month: "short" });
+  return `${String(now.getDate())} ${month} ${String(now.getFullYear())}`;
+}
+
+/**
+ * Everything the card says, and nothing it invents.
+ *
+ * EVERY FIGURE IS ONE ALREADY ON THE SCREEN. The verdict is `verdictLines`
+ * verbatim, the segments are the panel's own status buckets, and the caveat is
+ * `describeLandscape`. There is no rounding, no new metric and no score — if
+ * this card ever needs a number the panel does not show, the number is wrong
+ * rather than the card.
+ *
+ * `undetermined` is dropped when empty for the same reason the panel drops it:
+ * a legend entry for a bucket holding nothing is a line that says nothing.
+ */
+export function buildShareCard(landscape: LandscapeResult, address: string, now: Date): ShareCard {
+  const verdict = verdictLines(landscape);
+  const total = landscape.marks.length;
+
+  const segments = ORDER.filter(
+    (bucket) => landscape.status[bucket] > 0 || bucket !== "undetermined",
+  ).map((bucket) => ({
+    bucket,
+    label: BUCKET_LABEL[bucket],
+    count: landscape.status[bucket],
+    fraction: total === 0 ? 0 : landscape.status[bucket] / total,
+  }));
+
+  return {
+    eyebrow: `Marks reading “${landscape.term}”`,
+    taken: `US register · ${takenOn(now)}`,
+    verdict: [verdict.count, verdict.live],
+    segments,
+    caveat: describeLandscape(landscape),
+    address,
+  };
+}
+
+/**
+ * Where every line of the card sits, and how tall the whole thing is.
+ *
+ * PURE, AND THAT IS WHY THE MEASURER IS AN ARGUMENT. Text width is the one
+ * thing only a canvas knows, so it is passed in — the rhythm, the type sizes
+ * and the resulting height are then all decided here, where they can be
+ * asserted without a browser.
+ */
+export interface CardLayout {
+  height: number;
+  verdictSize: number;
+  verdictLineHeight: number;
+  verdict: string[];
+  caveat: string[];
+}
+
+/** The type sizes and gaps the card is built on, in one place. */
+const RHYTHM = {
+  eyebrow: 30,
+  verdictMax: 84,
+  verdictMin: 56,
+  gapAfterEyebrow: 30,
+  gapBeforeBar: 52,
+  bar: 22,
+  gapBeforeLegend: 52,
+  legend: 30,
+  gapBeforeCaveat: 44,
+  caveatLine: 44,
+  footer: 62,
+} as const;
+
+export function layoutShareCard(
+  card: ShareCard,
+  measure: (text: string, size: number, weight: number) => number,
+): CardLayout {
+  const inner = CARD.width - CARD.pad * 2;
+
+  /*
+    THE VERDICT SIZES ITSELF. It was a fixed 84px and "60 US marks have this
+    name." is wider than the card at that size, so the headline wrapped to three
+    lines with "name." stranded alone — which reads as a rendering fault rather
+    than as a long sentence. The count and the term both vary in width, so no
+    single size is right for every search.
+  */
+  let verdictSize = RHYTHM.verdictMax;
+  while (
+    verdictSize > RHYTHM.verdictMin &&
+    card.verdict.some((line) => measure(line, verdictSize, 600) > inner)
+  ) {
+    verdictSize -= 4;
+  }
+
+  // At the floor it wraps rather than clipping: a verdict too long even for
+  // 56px is one prop should still show whole.
+  const verdict = card.verdict.flatMap((line) =>
+    wrapLines(line, inner, (t) => measure(t, verdictSize, 600), 2),
+  );
+  const caveat = wrapLines(card.caveat, inner, (t) => measure(t, 28, 400), 3);
+
+  const verdictLineHeight = Math.round(verdictSize * 1.16);
+  const content =
+    CARD.pad +
+    RHYTHM.eyebrow +
+    RHYTHM.gapAfterEyebrow +
+    verdict.length * verdictLineHeight +
+    RHYTHM.gapBeforeBar +
+    RHYTHM.bar +
+    RHYTHM.gapBeforeLegend +
+    RHYTHM.legend +
+    RHYTHM.gapBeforeCaveat +
+    caveat.length * RHYTHM.caveatLine +
+    RHYTHM.footer +
+    CARD.pad;
+
+  return {
+    height: Math.max(CARD.minHeight, content),
+    verdictSize,
+    verdictLineHeight,
+    verdict,
+    caveat,
+  };
+}
+
+export { RHYTHM };
+
+/**
+ * Wraps a line to a width, given a measurer.
+ *
+ * The measurer is passed in rather than imported, so the layout can be tested
+ * against a stub and the canvas is the only thing that needs a browser. Words
+ * are never broken: a mark's own text can be long, and a broken word in a
+ * headline reads as a rendering fault rather than as a long name.
+ */
+export function wrapLines(
+  text: string,
+  maxWidth: number,
+  measure: (line: string) => number,
+  maxLines = Infinity,
+): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = "";
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (current && measure(candidate) > maxWidth) {
+      lines.push(current);
+      if (lines.length === maxLines) return lines;
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}

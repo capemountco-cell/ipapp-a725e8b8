@@ -21,6 +21,16 @@ import { Share } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createShareLink, shortUrl } from "@/services/share/links";
+import { buildShareCard } from "@/services/share/card";
+import { shareCardBlob } from "@/services/share/card-canvas";
+import type { LandscapeResult } from "@/services/mark-landscape";
+
+/** `spots-on-the-us-register.png` — a filename that says what the picture is. */
+const slug = (term: string) =>
+  term
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "search";
 
 /** Shown when the clipboard refuses: the link, selectable, rather than lost. */
 function SelectableLink({ url }: { url: string }) {
@@ -35,12 +45,22 @@ export function ShareButton({
   path,
   label,
   className,
+  landscape,
 }: {
   /** Where the link goes, relative to the site root. */
   path: string;
   /** What it is, for the accessible name and the OS share sheet's title. */
   label: string;
   className?: string;
+  /**
+   * Given, the share carries a PICTURE of this verdict rather than only a link.
+   *
+   * "Is Spots taken?" is answered by two lines, and a URL puts a tap between
+   * the question and the answer — in a group thread most people never take it,
+   * so the finding arrives as a grey rectangle nobody opens. The link still
+   * travels with the image for anyone who wants the records behind it.
+   */
+  landscape?: LandscapeResult | undefined;
 }) {
   const [working, setWorking] = useState(false);
 
@@ -61,14 +81,47 @@ export function ShareButton({
     }
 
     /*
-      THE NATIVE SHEET FIRST, where there is one. A cancelled share throws
-      `AbortError`, which is somebody changing their mind rather than a failure
-      — so it is swallowed and nothing is said. Falling through to the clipboard
-      after a deliberate cancel would put a link they chose not to send on it.
+      THE PICTURE FIRST, WHERE THE SHEET WILL TAKE ONE.
+
+      `canShare({ files })` is the only honest test — a platform that cannot
+      attach a file rejects the whole share rather than dropping the attachment,
+      so offering the image blind would break sharing on every desktop. Where it
+      passes, the image and the link go TOGETHER: the picture is what people see
+      in the thread, the link is what they follow to the live records.
+
+      The card is drawn only when this is a landscape and only on the tap, like
+      the short code — nobody who merely looked at a result should have paid for
+      a PNG.
+    */
+    let file: File | undefined;
+    if (landscape) {
+      try {
+        const blob = await shareCardBlob(
+          buildShareCard(landscape, url.replace(/^https?:\/\//, ""), new Date()),
+        );
+        if (blob)
+          file = new File([blob], `${slug(landscape.term)}-on-the-us-register.png`, {
+            type: "image/png",
+          });
+      } catch (error) {
+        // A card that will not draw is not a failed share: the link still goes.
+        console.error("share card failed", error);
+      }
+    }
+
+    /*
+      A cancelled share throws `AbortError`, which is somebody changing their
+      mind rather than a failure — so it is swallowed and nothing is said.
+      Falling through to the clipboard after a deliberate cancel would put a
+      link they chose not to send onto it.
     */
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      const withFile =
+        file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })
+          ? { title: label, text: label, url, files: [file] }
+          : { title: label, url };
       try {
-        await navigator.share({ title: label, url });
+        await navigator.share(withFile);
         setWorking(false);
         return;
       } catch (error) {
@@ -76,6 +129,27 @@ export function ShareButton({
           setWorking(false);
           return;
         }
+      }
+    }
+
+    /*
+      NO SHEET, BUT A PICTURE: hand over the file itself. On a desktop this is
+      the rung that keeps the feature — the image is the thing being shared, so
+      saving it beats silently falling back to a link that was not the ask.
+    */
+    if (file) {
+      try {
+        const href = URL.createObjectURL(file);
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(href);
+        toast.success("Image saved", { description: `${url} — the link travels with it.` });
+        setWorking(false);
+        return;
+      } catch {
+        // Fall through to the link, which has never needed permission.
       }
     }
 

@@ -161,9 +161,16 @@ export function MarkLandscape({
           <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             Marks reading “{landscape.term}”
           </p>
+          {/*
+            THE LANDSCAPE SHARES A PICTURE, and it is the only surface that
+            does. This card IS an answer — two lines and a proportion — so it
+            renders as an image somebody can send; a record page is a page, and
+            a photograph of one would just be a worse way to read it.
+          */}
           <ShareButton
             path={`/?q=${encodeURIComponent(landscape.term)}`}
             label={`Share the marks reading “${landscape.term}”`}
+            landscape={landscape}
             className="-mr-1.5 -mt-2.5"
           />
         </div>
