@@ -90,22 +90,50 @@ export const Route = createFileRoute("/")({
         : "";
     return q ? { q } : {};
   },
-  head: () => ({
-    meta: [
-      { title: "prop — research and quantify intellectual property" },
-      {
-        name: "description",
-        content:
-          "Search a company, person, brand, product, trademark or patent — or paste a web address, a serial number, or drop a logo. prop reads what you gave it, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
-      },
-      { property: "og:title", content: "prop — research and quantify intellectual property" },
-      {
-        property: "og:description",
-        content:
-          "Search a company, brand, trademark or patent and get a normalized, quantified IP profile.",
-      },
-    ],
-  }),
+  /*
+    A SHARED SEARCH IS NOT THE LANDING PAGE, AND ITS CARD SHOULD NOT SAY IT IS.
+
+    The landscape's share control hands out `/?q=Staytooned`, and every one of
+    those links previewed as the site's own front-door card — the same title and
+    the same sentence as a link to `/`. A recipient could not tell one shared
+    search from another, or from somebody simply sending them the product.
+
+    The term is IN THE URL, so this costs no request and asserts nothing: it
+    names what was searched and stops short of any count, because the counts are
+    retrieved in the browser and a card cannot promise a number it has not read.
+  */
+  head: ({ match }) => {
+    const q = typeof match.search.q === "string" ? match.search.q.trim() : "";
+    if (!q) {
+      return {
+        meta: [
+          { title: "prop — research and quantify intellectual property" },
+          {
+            name: "description",
+            content:
+              "Search a company, person, brand, product, trademark or patent — or paste a web address, a serial number, or drop a logo. prop reads what you gave it, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
+          },
+          { property: "og:title", content: "prop — research and quantify intellectual property" },
+          {
+            property: "og:description",
+            content:
+              "Search a company, brand, trademark or patent and get a normalized, quantified IP profile.",
+          },
+        ],
+      };
+    }
+
+    const title = `“${q}” on the US register — prop`;
+    const description = `Every US trademark reading “${q}”, with the status of each, from the register records behind it.`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+      ],
+    };
+  },
   component: Home,
 });
 

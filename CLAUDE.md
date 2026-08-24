@@ -1779,12 +1779,53 @@ SERIAL alone: no owner, no portfolio, no canonical id. A serial is exactly what
 a shared link can carry. It renders the same `RecordedDetail` and
 `StatusHistory` as the sheet and `/asset/$assetId` — three surfaces, one copy.
 
-**The title carries the SERIAL and cannot carry the mark.** This is the one page
-built to arrive as a pasted link, so its title is what a recipient sees in a
-message preview before the page draws; a static "Trademark record" makes every
-shared record look like the same link. The mark's words would be the better
-label and are not available at head time — the record is retrieved in the
-browser — and naming it anyway would be asserting a value prop has not read.
+**THE RECORD LOADS ON THE SERVER, AND THAT IS WHAT MAKES THE LINK CARD NAME THE
+MARK.** This page once carried a note saying the mark's words "are not available
+at head time — the record is retrieved in the browser". That was true of the
+arrangement rather than of the problem: a route `loader` runs during SSR, so the
+record IS available before the head is written. The title is the mark's own
+words with the serial standing in when there are none, and the description is
+the register's facts — owner, status, classes — every one of them retrieved
+rather than composed. `useMarkRecord` is seeded from the loader so the browser
+does not fetch again what it was served with.
+
+**It also shows the OWNER, which it never did.** `canonicalize` runs here with
+no owner table — a serial lookup has no portfolio to resolve against — so
+`recordedOwnerId` never landed and the line rendered nothing but the serial.
+`MarkRecordResult.owner` carries the register's own spelling beside the asset,
+and it links into entity resolution rather than asserting which company it
+means.
+
+#### What a link preview shows
+
+**A SCRAPER DOES NOT RUN JAVASCRIPT, AND EVERY SHORT LINK PROP HAD EVER MINTED
+PREVIEWED AS THE FRONT DOOR.** `/s/{code}` resolved in the BROWSER and then
+navigated — correct for a person, invisible to everything else. iMessage, Slack,
+WhatsApp and Twitter each fetch the URL once and read the HTML, so they saw the
+resolver page and fell through to the root's `og:title`: "prop — research and
+quantify intellectual property", whatever the link actually pointed at.
+Measured on the deployed app, `/s/fyqmqp` answered `200` carrying the landing
+page's own card.
+
+- **The resolver REDIRECTS from a loader.** `throw redirect({ href })` during
+  SSR makes the server answer `307`, which every scraper follows, so the card
+  comes from the DESTINATION. It is also simply faster for a person: no round
+  trip after the page has drawn, and no "Opening the shared link…" in between.
+  A code that resolves to nothing still falls through to the component that says
+  so — never a redirect to `/`.
+- **`og:title` is the tag that matters, not `title`.** The resolver set a
+  `<title>` and nothing else, so the tab said one thing and the card said
+  another. A route that overrides only `title` inherits the root's `og:*`.
+- **A shared SEARCH is titled by its term**, from `?q=` in the URL, so it costs
+  no request. It stops short of a count: the counts are retrieved in the browser
+  and a card must not promise a number it has not read.
+- **A bare `/` keeps the product's own card.** The landing page is the one link
+  where the front door IS the subject.
+
+`link-preview-guards.test.ts` pins all of it, including that the browser-side
+`useNavigate` is GONE rather than merely bypassed — left in place it would still
+work for a person and still leave the card wrong, which is the failure that
+hides.
 
 #### Where the control lives
 

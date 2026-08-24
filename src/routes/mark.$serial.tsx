@@ -23,39 +23,70 @@ import { ShareButton } from "@/components/prop/ShareButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
 import { statusLabel } from "@/components/prop/asset-view";
 import { useMarkRecord } from "@/hooks/use-ip-data";
+import { getMarkRecord } from "@/services/live/source-status";
 
 export const Route = createFileRoute("/mark/$serial")({
   /*
-    THE SERIAL GOES IN THE TITLE, AND THE MARK TEXT CANNOT.
+    THE RECORD IS LOADED ON THE SERVER, AND THAT IS WHAT MAKES THE LINK CARD
+    NAME THE MARK.
 
-    This is the one page in prop built to arrive as a pasted link, so its title
-    is what a recipient sees in a message preview and a tab strip before the
-    page has drawn anything. A static "Trademark record" makes every shared
-    record look like the same link.
+    This page carried a comment saying the mark's words "are not available here
+    — the record is retrieved in the browser, so at head time prop holds the
+    serial and nothing else". That was true of the arrangement, not of the
+    problem: a route loader runs during SSR, so the record IS available before
+    the head is written. Loading it here retires that limitation rather than
+    documenting it.
 
-    The mark's WORDS would be the better label and are not available here: the
-    record is retrieved in the browser, so at head time prop holds the serial
-    and nothing else. Naming the mark would mean asserting a value it has not
-    read — the same refusal that governs every other figure in this product.
+    It matters because this is the one page in prop built to arrive as a pasted
+    link. A message preview is composed by a SCRAPER, which fetches the URL once
+    and reads the HTML — it never runs the page's JavaScript — so anything the
+    browser fills in afterwards reaches nobody deciding whether to tap.
+
+    The load is not extra work: `useMarkRecord` is seeded from it, so the
+    browser makes no second request for the record it was served with.
   */
-  head: ({ params }) => {
-    const title = `US trademark ${params.serial} — prop`;
+  loader: ({ params }) => getMarkRecord({ data: params.serial }),
+
+  head: ({ params, loaderData }) => {
+    const asset = loaderData?.outcome === "found" ? loaderData.asset : undefined;
+
+    /*
+      NAMED BY THE MARK WHERE THERE IS ONE, AND BY THE SERIAL WHERE THERE IS
+      NOT. A static "Trademark record" made every shared record look like the
+      same link, and inventing a name for a record prop could not read would be
+      asserting a value — the refusal that governs every other figure here.
+    */
+    const title = asset?.title ? `${asset.title} — US trademark` : `US trademark ${params.serial}`;
+
+    /*
+      The description is the register's own facts about this mark and nothing
+      else: who holds it, what state it is in, which classes. That is what a
+      recipient is deciding on, and every word of it was retrieved rather than
+      composed.
+    */
+    const facts = asset
+      ? [
+          loaderData?.owner,
+          // Capitalised here and nowhere else: `statusLabel` is lowercase because
+          // it sits inside sentences everywhere else in the app, and this is the
+          // one place it stands as a phrase of its own.
+          `${statusLabel(asset.status).replace(/^./, (c) => c.toUpperCase())} · serial ${params.serial}`,
+          asset.niceClasses?.length ? `class ${asset.niceClasses.join(", ")}` : undefined,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "A US trademark record as the register holds it: numbers, dates, recorded owner, goods and services, and its status history.";
+
     return {
       meta: [
-        { title },
-        {
-          name: "description",
-          content:
-            "A US trademark record as the register holds it: numbers, dates, recorded owner, goods and services, and its status history.",
-        },
+        { title: `${title} — prop` },
+        { name: "description", content: facts },
         { property: "og:title", content: title },
-        {
-          property: "og:description",
-          content: "A US trademark record, retrieved from the register and traceable to it.",
-        },
+        { property: "og:description", content: facts },
       ],
     };
   },
+
   component: MarkPage,
 });
 
@@ -71,9 +102,13 @@ const OUTCOME_NOTE: Record<"absent" | "unpresentable" | "unavailable", string> =
 
 function MarkPage() {
   const { serial } = Route.useParams();
-  const query = useMarkRecord(serial, true);
-  const asset = query.data?.outcome === "found" ? query.data.asset : undefined;
-  const outcome = query.data?.outcome;
+  const loaded = Route.useLoaderData();
+  // Seeded from the loader, so the record the server already fetched is not
+  // fetched again the moment the page hydrates.
+  const query = useMarkRecord(serial, true, loaded);
+  const result = query.data ?? loaded;
+  const asset = result?.outcome === "found" ? result.asset : undefined;
+  const outcome = result?.outcome;
 
   return (
     <AppShell>
@@ -109,8 +144,28 @@ function MarkPage() {
               ) : null}
             </div>
 
+            {/*
+              THE OWNER, WHICH THIS PAGE NEVER SHOWED. `canonicalize` runs here
+              with no owner table — a serial lookup has no portfolio to resolve
+              against — so `recordedOwnerId` never landed and the line rendered
+              nothing but the serial. The register's own spelling travels beside
+              the asset now, and it links into entity resolution rather than
+              asserting which company it means.
+            */}
             <p className="mt-2 text-pretty text-xs leading-snug text-muted-foreground">
-              {asset.recordedOwnerId ? null : null}
+              {result?.owner ? (
+                <>
+                  <Link
+                    to="/"
+                    search={{ q: result.owner }}
+                    className="underline-offset-2 hover:text-foreground hover:underline"
+                    title={`Resolve “${result.owner}” against the registers`}
+                  >
+                    {result.owner}
+                  </Link>
+                  {" · "}
+                </>
+              ) : null}
               <span className="num">serial {serial}</span>
             </p>
 

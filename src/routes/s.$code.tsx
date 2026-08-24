@@ -5,27 +5,51 @@
  * and no query, so a link passed to somebody says nothing about what it opens
  * until they open it. That is the same reasoning the old share token had, kept.
  *
+ * IT RESOLVES ON THE SERVER, AND THAT IS WHAT MAKES THE LINK PREVIEW RIGHT.
+ * It used to resolve in the BROWSER and navigate — correct for a person, and
+ * invisible to everything else. A link scraper (iMessage, Slack, WhatsApp,
+ * Twitter) fetches the URL once and reads the HTML; it does not run the page's
+ * JavaScript. So every short link prop has ever minted previewed as the ROOT
+ * site card — "prop — research and quantify intellectual property" — whatever
+ * it actually pointed at. Measured on the deployed app: `/s/fyqmqp` answered
+ * `200` carrying the landing page's own `og:title`.
+ *
+ * A loader that throws `redirect` makes the server answer 3xx instead, which
+ * every scraper follows, so the card comes from the DESTINATION. It is also
+ * simply faster for a person: no round trip after the page has already drawn,
+ * and no "Opening the shared link…" in between.
+ *
  * WHAT IT REDIRECTS TO IS ALWAYS A RELATIVE PATH, and that is checked on the
- * way out as well as on the way in. A code that could carry an absolute URL
- * would make prop's own domain an open redirect — a link wearing prop's name
- * that lands somewhere else — which is the one thing a shortener must never
- * become. `replace` rather than a push, so the recipient's back button leaves
- * the site they came from rather than bouncing off the resolver.
+ * way out as well as on the way in — `resolveShareLink` re-tests every row it
+ * reads. A code that could carry an absolute URL would make prop's own domain
+ * an open redirect, a link wearing prop's name that lands somewhere else, which
+ * is the one thing a shortener must never become. `replace` rather than a push,
+ * so the recipient's back button leaves the site they came from rather than
+ * bouncing off the resolver.
  */
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
-import { Panel, PendingBar } from "@/components/prop/primitives";
-import { Link } from "@tanstack/react-router";
+import { Panel } from "@/components/prop/primitives";
 import { resolveShareLink } from "@/services/share/links";
 
 export const Route = createFileRoute("/s/$code")({
+  loader: async ({ params }) => {
+    const path = await resolveShareLink({ data: params.code });
+    /*
+      A code that resolves to nothing falls through to the component, which says
+      so and offers a search. Never a redirect to `/` — silently landing
+      somebody on the landing page after they opened a link is prop pretending
+      the link worked.
+    */
+    if (path) throw redirect({ href: path, replace: true });
+    return null;
+  },
   head: () => ({
     meta: [
-      { title: "Opening a shared link — prop" },
+      { title: "That link did not resolve — prop" },
       // A share link is passed to someone who is meant to open it, not found in
-      // a search result.
+      // a search result. This head is only ever seen when the code is unknown:
+      // a good one redirects before any of it is rendered.
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -33,32 +57,6 @@ export const Route = createFileRoute("/s/$code")({
 });
 
 function ShortLinkPage() {
-  const { code } = Route.useParams();
-  const navigate = useNavigate();
-
-  const { data: path, isPending } = useQuery<string | null>({
-    queryKey: ["share-link", code],
-    queryFn: () => resolveShareLink({ data: code }),
-    // A code never changes what it points at, so re-asking bills a round trip
-    // for an answer that cannot have moved.
-    staleTime: Infinity,
-    retry: 1,
-  });
-
-  useEffect(() => {
-    if (path) void navigate({ href: path, replace: true });
-  }, [path, navigate]);
-
-  if (isPending || path) {
-    return (
-      <AppShell>
-        <div className="mx-auto w-full max-w-sm">
-          <PendingBar label="Opening the shared link…" />
-        </div>
-      </AppShell>
-    );
-  }
-
   return (
     <AppShell>
       <div className="mx-auto w-full max-w-sm">
