@@ -32,6 +32,23 @@ import type { IndexCoverage } from "@/services/account/design-index";
 /** How many matches one row shows before it stops. */
 const SHOWN_PER_ROW = 10;
 
+/**
+ * A design code, in ink rather than in a status colour.
+ *
+ * A SHARED CODE IS NOT A STATUS, AND IT WAS DRAWN LIKE ONE. `shared` carried
+ * `border-positive/45 bg-positive/8 text-positive-foreground` — the green that
+ * means REGISTERED on every other screen in prop. So a dead mark could show
+ * four green chips and read as live at a glance, on the one screen where the
+ * reader is scanning dozens of rows for exactly that.
+ *
+ * § Design's rule is that a hue on these screens encodes a register fact or
+ * nothing. The codes take the accent ink; the only hue left in a row is the dot
+ * beside the mark's own status.
+ *
+ * The two weights stay, because they mean something: `shared` is the exact
+ * section prop searched on, `weak` is the same figure under a neighbouring
+ * division — real evidence and weaker evidence, per USPTO's four-sided grid.
+ */
 export function CodeChip({ code, tone }: { code: string; tone: "own" | "shared" | "weak" }) {
   const name = describeCode(code);
   return (
@@ -40,8 +57,7 @@ export function CodeChip({ code, tone }: { code: string; tone: "own" | "shared" 
       className={cn(
         "num rounded border px-1.5 py-px text-[11px] leading-relaxed",
         tone === "own" && "border-primary/35 text-primary",
-        tone === "shared" &&
-          "border-positive/45 bg-positive/8 font-medium text-positive-foreground",
+        tone === "shared" && "border-border-strong font-medium text-primary",
         tone === "weak" && "border-border text-muted-foreground",
       )}
     >
@@ -78,13 +94,39 @@ export function Drawing({ src, alt, className }: { src: string; alt: string; cla
   );
 }
 
-function MatchRow({ match, preview }: { match: BatchMatch; preview: string }) {
+/**
+ * One ranked mark from the indexed set.
+ *
+ * THE UPLOAD IS NOT IN HERE, AND THAT IS THE WHOLE CHANGE. Every row used to
+ * open with a thumbnail of the image the reader had just dropped, then "vs",
+ * then the register drawing — the same picture repeated in all thirty-six rows,
+ * spending about ninety pixels of each one restating the one thing on screen
+ * nobody could have forgotten. It is shown once now, in the subject bar above
+ * the list, where it stays visible while the list scrolls.
+ *
+ * What that width buys is the text. "Mdmaio Incorp Educacional L…" and "8565…"
+ * are what the old row could fit: the owner is how a reader decides whether a
+ * hit matters and the serial is the handle for everything downstream, and
+ * neither survives being clipped. Mark, owner, status and serial each take a
+ * line now, and the owner WRAPS rather than truncating.
+ *
+ * THE RANK IS THE THING THE ROWS COULD NOT SAY. They are ordered by
+ * IDF-weighted Jaccard and showed nothing about it, so row thirty looked
+ * exactly as considered as row one. It is a position and deliberately not a
+ * percentage — the ordering is over the indexed pool rather than the register,
+ * and a figure would read as a similarity score prop has not earned.
+ */
+function MatchRow({ match, rank }: { match: BatchMatch; rank: number }) {
+  const rest = [match.status].filter(Boolean);
+
   return (
-    <li className="border-t border-border py-3 first:border-t-0 first:pt-0">
+    <li className="border-t border-border py-3.5 first:border-t-0 first:pt-0">
       <div className="flex items-start gap-3">
-        <Drawing src={preview} alt="The uploaded logo" className="size-16" />
-        <span aria-hidden className="self-center text-xs text-muted-foreground">
-          vs
+        <span
+          aria-hidden
+          className="num w-5 shrink-0 pt-5 text-right text-[13px] font-semibold text-muted-foreground"
+        >
+          {rank}
         </span>
         <Drawing
           src={match.drawingUrl}
@@ -92,16 +134,34 @@ function MatchRow({ match, preview }: { match: BatchMatch; preview: string }) {
           className="size-16"
         />
 
-        <div className="min-w-0 flex-1 basis-40">
-          <p className="truncate text-sm font-medium text-foreground">
+        <div className="min-w-0 flex-1">
+          <p className="text-pretty text-sm font-semibold leading-snug text-foreground">
             {match.wordMark ?? "Design only — no word mark"}
           </p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {match.ownerName ?? "Owner not recorded"} ·{" "}
-            <span className="num">{match.serialNumber}</span>
-            {match.status ? ` · ${match.status}` : ""}
+          {/*
+            THE OWNER WRAPS. It was on one clipped line with the serial, which
+            is the pair a reader most needs whole. Two lines is the cap: an
+            owner string long enough to run past that is one prop is quoting
+            verbatim from the register, and the title carries the rest.
+          */}
+          <p className="mt-0.5 line-clamp-2 text-pretty text-xs leading-snug text-muted-foreground">
+            {match.ownerName ?? "Owner not recorded"}
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            {match.status ? (
+              <span
+                aria-hidden
+                className={cn("size-1.5 shrink-0 rounded-full", statusDot(match))}
+              />
+            ) : null}
+            {rest.length > 0 ? <span>{rest.join(" · ")}</span> : null}
+            <span className="num">
+              {rest.length > 0 ? "· " : ""}
+              {match.serialNumber}
+            </span>
+          </p>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {match.shared.section.map((code) => (
               <CodeChip key={code} code={code} tone="shared" />
             ))}
@@ -109,33 +169,40 @@ function MatchRow({ match, preview }: { match: BatchMatch; preview: string }) {
               <CodeChip key={code} code={code} tone="weak" />
             ))}
           </div>
-        </div>
 
-        {match.visual ? (
-          <div className="shrink-0 text-right">
-            <span className="display block text-xl text-primary">
-              {match.visual.resemblance.toFixed(2)}
-            </span>
-            <span className="label-eyebrow">look alike</span>
-          </div>
-        ) : null}
-      </div>
-
-      {match.visual && match.visual.sharedTraits.length > 0 ? (
-        <div className="mt-2 pl-3 text-xs leading-relaxed">
-          <p className="text-foreground">
-            <span className="text-muted-foreground">Both show:</span>{" "}
-            {match.visual.sharedTraits.join("; ")}
-          </p>
-          {match.visual.differences.length > 0 ? (
-            <p className="mt-1 text-muted-foreground">
-              Differ: {match.visual.differences.join("; ")}
-            </p>
+          {match.visual && match.visual.sharedTraits.length > 0 ? (
+            <div className="mt-2 text-xs leading-relaxed">
+              <p className="text-pretty text-foreground">
+                <span className="text-muted-foreground">Both show</span>{" "}
+                {match.visual.sharedTraits.join("; ")}
+              </p>
+              {match.visual.differences.length > 0 ? (
+                <p className="mt-0.5 text-pretty text-muted-foreground">
+                  Differ: {match.visual.differences.join("; ")}
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
-      ) : null}
+      </div>
     </li>
   );
+}
+
+/**
+ * The one hue a row is allowed, and it encodes the register's own status.
+ *
+ * Read off the words the index publishes rather than re-derived, because this
+ * is presentation: a mark prop could not resolve gets the neutral, which is the
+ * same ladder `MarkLandscape` uses — black is a settled fact, grey is one prop
+ * could not settle.
+ */
+function statusDot(match: BatchMatch): string {
+  const status = (match.status ?? "").toLowerCase();
+  if (/regist|renew|section 8|acknowledg/.test(status)) return "bg-positive";
+  if (/pend|publish|opposit|extension|examin|intent/.test(status)) return "bg-warning";
+  if (/dead|cancel|abandon|expir/.test(status)) return "bg-foreground";
+  return "bg-muted-foreground";
 }
 
 const STEP_LABEL: Partial<Record<RowState, string>> = {
@@ -303,8 +370,17 @@ function RowBlock({ row, showLabel }: { row: BatchRow; showLabel: boolean }) {
 
   return (
     <li className="border-t border-border pt-4 first:border-t-0 first:pt-0">
-      <div className="flex items-start gap-3">
-        <Drawing src={row.image.preview} alt={row.image.label} className="size-16" />
+      {/*
+        THE SUBJECT BAR. One thumbnail for the whole run, and it STAYS ON SCREEN
+        while the list scrolls — which is what makes taking it out of the rows an
+        improvement rather than a removal. A reader comparing thirty-six register
+        drawings against their own logo needs it in view; they do not need it
+        thirty-six times.
+
+        `top-0` against the page rather than a scroller: this list is the page.
+      */}
+      <div className="sticky top-0 z-10 -mx-1 flex items-start gap-3 bg-background/95 px-1 py-2 backdrop-blur-sm">
+        <Drawing src={row.image.preview} alt={row.image.label} className="size-14" />
         <div className="min-w-0 flex-1 basis-40">
           {showLabel ? (
             <p className="truncate text-sm font-medium text-foreground">{row.image.label}</p>
@@ -350,8 +426,8 @@ function RowBlock({ row, showLabel }: { row: BatchRow; showLabel: boolean }) {
 
       {row.matches.length > 0 ? (
         <ul className="mt-3">
-          {row.matches.slice(0, SHOWN_PER_ROW).map((match) => (
-            <MatchRow key={match.serialNumber} match={match} preview={row.image.preview} />
+          {row.matches.slice(0, SHOWN_PER_ROW).map((match, index) => (
+            <MatchRow key={match.serialNumber} match={match} rank={index + 1} />
           ))}
         </ul>
       ) : null}

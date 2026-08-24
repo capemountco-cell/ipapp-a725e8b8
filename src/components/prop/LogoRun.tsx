@@ -31,7 +31,6 @@ import { LogoResults } from "@/components/prop/LogoResults";
 import { compareDepth, useLogoBatch } from "@/hooks/use-logo-batch";
 import { useSourceStatus } from "@/hooks/use-ip-data";
 import type { FileIntent } from "@/services/file-intent";
-import { describeRecipients } from "@/services/live/vision";
 import { parseNiceClasses } from "@/services/live/design-codes";
 
 export function LogoRun({ dropped }: { dropped: FileIntent }) {
@@ -51,7 +50,6 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
    */
   const { data: sourceStatus, isPlaceholderData } = useSourceStatus();
   const visionOff = !isPlaceholderData && sourceStatus?.logoVision === false;
-  const recipients = describeRecipients(sourceStatus?.visionProviders ?? []);
 
   /*
    * A new drop is a new question. Leaving the previous run's rows on screen
@@ -137,17 +135,20 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
           to be the thing a reader meets, not something they find under a
           button they no longer press.
 
-          The recipients are NAMED, from the live configuration rather than from
-          a constant in this file. This sentence was hard-coded to one vendor
-          and became untrue the moment the chain changed — a notice naming the
-          wrong company is worse than a vague one, because it is a specific
-          false assurance about where someone's unreleased brand went.
+          IT STATES WHAT HAPPENS AND NAMES NOBODY. This sentence used to carry
+          the vendor labels, read live off the configuration. prop does not tell
+          anybody which companies it is built on — so what survives is every
+          fact a reader needs in order to decide: the image LEAVES prop, it goes
+          to a third party, it is not stored, and artwork that cannot be shared
+          outside should not be dropped here. Which company sits behind that
+          changes nothing about the decision.
         */}
         <p className="rounded-md bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-          {images.length === 1 ? "Your image goes" : `All ${images.length} images go`} to{" "}
-          {recipients} to be described and compared. {images.length === 1 ? "It is" : "They are"}{" "}
-          not stored by prop. Registered drawings are fetched from USPTO. Do not upload artwork you
-          cannot share with a third party.
+          {images.length === 1 ? "Your image is sent" : `All ${images.length} images are sent`}{" "}
+          outside prop, to a third-party service, to be described and compared.{" "}
+          {images.length === 1 ? "It is" : "They are"} not stored by prop. Registered drawings are
+          fetched from the USPTO register. Do not upload artwork you cannot share with a third
+          party.
         </p>
 
         <div>

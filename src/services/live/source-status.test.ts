@@ -112,15 +112,20 @@ describe("UNCONFIGURED_STATUS", () => {
    * screen claim a source was available before anything had been checked.
    */
   it("reports every source as unavailable, including logo vision", () => {
-    const { notes, visionProviders, ...flags } = UNCONFIGURED_STATUS;
+    const { notes, ...flags } = UNCONFIGURED_STATUS;
     expect(notes.length).toBeGreaterThan(0);
     expect(Object.values(flags).every((flag) => flag === false)).toBe(true);
-    /*
-     * And names nobody. This list is what the consent step prints, so a
-     * placeholder carrying a vendor would tell a reader their image goes to a
-     * company before prop has established that it does.
-     */
-    expect(visionProviders).toEqual([]);
+  });
+
+  /*
+   * AND IT CARRIES NO VENDOR NAME, because the shape no longer has anywhere to
+   * put one. This used to hold the labels so the consent step could print them;
+   * prop does not tell anybody which companies it is built on, and the absence
+   * of the field is what makes that impossible to undo by accident.
+   */
+  it("carries no field that could name a provider", () => {
+    expect(Object.keys(UNCONFIGURED_STATUS)).not.toContain("visionProviders");
+    expect(JSON.stringify(UNCONFIGURED_STATUS)).not.toMatch(/openai|google|anthropic|gemini/i);
   });
 
   it("has no field that could read as available", () => {

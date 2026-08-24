@@ -24,7 +24,6 @@
  */
 import {
   openAiModelFields,
-  PROVIDER_LABEL,
   toGeminiSchema,
   toOpenAiStrictSchema,
   type VisionProvider,
@@ -333,6 +332,37 @@ export interface VisionResult {
  * that could not look at the image must say so; an empty result would read as
  * "prop looked and saw nothing", which is a finding prop did not make.
  */
+/**
+ * The vendor labels, and this is the ONLY module that holds them.
+ *
+ * They lived in the pure `vision.ts`, which is client-reachable, so the
+ * literals shipped in the browser bundle and a screen could print one. prop
+ * does not tell anybody which companies it is built on; keeping the strings on
+ * the server side of the boundary is what makes that structural rather than
+ * editorial. They are used for the operator's own log line and nowhere else —
+ * `askVision` reports an attempt by POSITION, never by name.
+ */
+const PROVIDER_LABEL: Record<VisionProvider, string> = {
+  openai: "OpenAI",
+  google: "Google",
+  anthropic: "Anthropic",
+};
+
+/**
+ * "the first provider", "the second provider" — a position, never a name.
+ *
+ * WHAT A FAILURE MAY SAY ON SCREEN. `attempts` is the only thing that leaves
+ * this module for a reader, and it used to carry the vendor label: "OpenAI
+ * answered 401 and Google answered 403". prop does not tell anybody which
+ * companies it is built on, so the position carries the same diagnostic weight
+ * — how many were asked, and how each one failed — while naming nothing.
+ *
+ * The LOG keeps the label. That line goes to the operator's console, which is
+ * where knowing which key is wrong is the entire point.
+ */
+const ORDINALS = ["the first provider", "the second provider", "the third provider"] as const;
+const ordinal = (index: number): string => ORDINALS[index] ?? `provider ${String(index + 1)}`;
+
 export async function askVision(
   request: VisionRequest,
   signal?: AbortSignal | undefined,
@@ -359,18 +389,19 @@ export async function askVision(
 
       // A vendor that answered without content is treated exactly like one that
       // failed: the next is asked. An empty answer is not a reading.
-      attempts.push(`${label} returned no answer`);
+      attempts.push(`${ordinal(attempts.length)} returned no answer`);
+      console.error(`vision: ${label} returned no answer`);
+      continue;
     } catch (error) {
       /*
        * Only a refusal this module composed is repeated. Anything else — a
        * transport failure, an SDK error — is reported generically, because such
        * an error can carry request context and here that means a user's image.
        */
-      attempts.push(
-        `${label} ${error instanceof VendorRefusal ? error.message : "could not be reached"}`,
-      );
+      const outcome = error instanceof VendorRefusal ? error.message : "could not be reached";
+      attempts.push(`${ordinal(attempts.length)} ${outcome}`);
+      console.error(`vision: ${label} ${outcome}`);
     }
-    console.error(`vision: ${attempts[attempts.length - 1] ?? label}`);
   }
 
   return { attempts };

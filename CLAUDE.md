@@ -1117,6 +1117,34 @@ narrower set of Nice classes.
    resembling a beaver from a beaver filed near one, and it is what makes the
    ranking match what a person expects.
 
+#### What a result row shows
+
+- **THE UPLOAD IS SHOWN ONCE, NOT ONCE PER ROW.** Every row opened with a
+  thumbnail of the image the reader had just dropped, then "vs", then the
+  register drawing — the same picture in all thirty-six rows, spending about
+  90px of each one restating the only thing on the screen nobody could have
+  forgotten. It sits in a STICKY subject bar above the list, which is what makes
+  removing it from the rows an improvement rather than a loss: somebody
+  comparing thirty-six drawings against their own logo needs it in view.
+- **The width that buys goes to the TEXT.** "Mdmaio Incorp Educacional L…" and
+  "8565…" are what the old row could fit. The owner is how a reader decides
+  whether a hit matters and the serial is the handle for everything downstream;
+  neither survives clipping. Mark, owner, status and serial each take a line,
+  and the owner wraps to two rather than truncating.
+- **A SHARED DESIGN CODE IS NOT A STATUS.** The codes were drawn in the status
+  GREEN — `border-positive/45 bg-positive/8 text-positive-foreground`, the colour
+  that means registered on every other screen — so a dead mark could show four
+  green chips and read as live at a glance. `DesignMatches` had the same defect
+  in its own copy, with the status YELLOW for the second tier. Both take the
+  accent ink now, separated by border weight, and the only hue left in a row is
+  the dot beside the mark's own register status. § Design's rule: a colour here
+  encodes a register fact or nothing.
+- **The RANK is the thing the rows could not say.** They are ordered by
+  IDF-weighted Jaccard and showed nothing about it, so row thirty looked exactly
+  as considered as row one. It is a position and deliberately NOT a percentage:
+  the ordering is over the indexed pool rather than the register, and a figure
+  would read as a similarity score prop has not earned.
+
 **It reports a finding, never a verdict.** It shows both drawings, what they
 share, and the codes an examiner assigned. It never says a mark is too close to
 file, that anyone would be confused, or that anything infringes — a multi-factor
@@ -1126,14 +1154,33 @@ legal test on evidence prop does not hold. § Out of scope still governs.
 that transmits something a user supplied rather than retrieving a public record,
 and an uploaded logo may be an unreleased brand. Consent is a step in the UI.
 
-**The consent step NAMES the vendors, from live configuration.** It reads
-`SourceStatus.visionProviders`, never a constant in the component. That sentence
-was hard-coded to one vendor once and silently became untrue the moment the
-chain changed — a consent notice naming the wrong company is worse than a vague
-one, because it is a specific false assurance about where someone's unreleased
-brand went. `describeRecipients` also says the second vendor is a FALLBACK:
-"OpenAI, or Google if OpenAI cannot answer" is a different claim from "OpenAI
-and Google", and only the first is true.
+**PROP NEVER NAMES THE COMPANIES IT IS BUILT ON, ANYWHERE A READER CAN SEE.**
+This reverses a rule that stood here in capitals: the consent step used to name
+the vendors, read live off `SourceStatus.visionProviders` so the sentence could
+never go stale, on the argument that a notice naming the wrong company is worse
+than a vague one. That is a good instinct pointed at the wrong target — which
+company processes the image changes nothing about the decision a reader is
+making, and the identity is not prop's to publish.
+
+What SURVIVES is every fact the consent actually rests on: the image LEAVES
+prop, it goes to a third party, it is not stored, and artwork that cannot be
+shared outside should not be dropped here. Registers are exempt and always will
+be — USPTO and TSDR are named for the same reason a citation is, and prop's
+whole promise is that a number traces back to a record.
+
+- **The boundary is STRUCTURAL, not editorial.** `SourceStatus` has no field for
+  a vendor label, so no screen can print one and reintroducing it means adding
+  a field back. The labels live in `*.server.ts` and nothing client-reachable
+  imports the module that holds them. `vendor-anonymity.test.ts` checks rendered
+  strings — literals and JSX text — and leaves type names and import paths
+  alone: `toGeminiSchema` says which dialect it transforms into, and no reader
+  ever meets it.
+- **A FAILURE IS REPORTED BY POSITION.** `askVision` used to return "OpenAI
+  answered 401 and Google answered 403"; it returns "the first provider answered
+  401" now. The ordinal carries the same diagnostic weight — how many were asked
+  and how each one failed — and dropping the names must never turn a stated
+  failure into a silent one. The operator's LOG line keeps the label, because
+  which key is wrong is the whole question an operator has.
 
 ### Which model reads the logo
 
@@ -1141,6 +1188,9 @@ Reading an image is the only metered call in prop, so its price decides whether
 the logo search can be offered at all. `vision.ts` (pure) holds the vendor
 order and the schema dialects; `vision.server.ts` makes the requests.
 
+- **The order is never stated on screen.** See the rule above: it is a cost
+  decision prop keeps to itself, and a failure names a position rather than a
+  company.
 - **Cheapest first, and the order is the point.** Default `openai` then
   `google` — gpt-5-nano at $0.05/1M input against Gemini 2.5 Flash-Lite at
   $0.10/1M, both verified against the live endpoints. Anthropic is implemented

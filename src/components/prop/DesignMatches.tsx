@@ -58,21 +58,27 @@ function Drawing({ serial, alt, className }: { serial: string; alt: string; clas
 /**
  * The codes two marks share, coloured by how deep the agreement runs.
  *
- * Colour is doing real work here rather than decorating: an exact code match
- * and a shared category are very different evidence, and a flat list of numbers
- * gives the reader no way to tell them apart.
+ * WEIGHT IS DOING THE WORK, NOT HUE. An exact code match and a shared category
+ * are very different evidence and a flat list of numbers cannot tell them
+ * apart — but this drew the three tiers in the status GREEN, the status YELLOW
+ * and a neutral, which is the register's own vocabulary for registered, pending
+ * and unresolved. A dead mark sharing an exact code showed a green chip.
+ *
+ * § Design's rule is that a hue on these screens encodes a register fact or
+ * nothing. The three tiers separate by border weight and ink instead, which is
+ * the same ladder `CodeChip` uses on the logo results.
  */
 function SharedCodes({ shared }: { shared: DesignMatch["shared"] }) {
   const tiers = [
     {
       codes: shared.section,
       label: "same design code",
-      tone: "border-positive/45 bg-positive/8 font-medium text-positive-foreground",
+      tone: "border-border-strong font-medium text-primary",
     },
     {
       codes: shared.division,
       label: "same division",
-      tone: "border-warning/50 text-warning-foreground",
+      tone: "border-border text-primary",
     },
     {
       codes: shared.category.map((c) => `category ${c}`),

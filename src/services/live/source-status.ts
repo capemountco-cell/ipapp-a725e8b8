@@ -17,7 +17,6 @@ import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
 import type { MarkHolding, MarkQuestion } from "./mark-holders";
 import type { LandscapeResult } from "../mark-landscape";
 import type { ArticleSubjectOutcome } from "./article-subject";
-import { PROVIDER_LABEL } from "./vision";
 
 /**
  * What each source can and cannot reach, stated wherever a screen would
@@ -54,17 +53,19 @@ export interface SourceStatus {
    * which points at the picture rather than at the deployment.
    */
   logoVision: boolean;
-  /**
-   * Who an uploaded image would actually be sent to, in the order they are
-   * asked. Vendor labels only — never a key, never a model id.
-   *
-   * THE CONSENT STEP NAMES THESE. It is the one screen in prop that asks
-   * permission to transmit something a user supplied, and a consent notice
-   * naming the wrong company is worse than a vague one: it is a specific false
-   * assurance. The vendor was hard-coded in that copy once, and the sentence
-   * silently became untrue the moment the chain changed.
-   */
-  visionProviders: string[];
+  /*
+    THERE IS NO `visionProviders` HERE, AND ITS ABSENCE IS THE ENFORCEMENT.
+
+    This shape once carried the vendor labels so the consent step could name
+    them. prop does not tell anybody which companies it is built on, and the
+    reliable way to hold that is structural rather than editorial: if the
+    labels never cross to the client, no screen can print one by accident and
+    no later edit can reintroduce it without adding a field back.
+
+    Same discipline as `credentials.server.ts`, which returns assembled headers
+    and booleans and never a secret. `logoVision` above is the only thing a
+    reader needs — whether an image can be read here at all.
+  */
   /**
    * What each source can and cannot reach. Surfaced so the
    * limitation is visible in the product, not buried in a README.
@@ -83,7 +84,6 @@ export const UNCONFIGURED_STATUS: SourceStatus = {
   trademarkIndex: false,
   trademarkIndexKeyed: false,
   logoVision: false,
-  visionProviders: [],
   notes: ["Source availability could not be checked."],
 };
 
@@ -134,9 +134,6 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
       trademarkIndex: caps.trademarkIndex,
       trademarkIndexKeyed: caps.trademarkIndexKeyed,
       logoVision: caps.logoVision,
-      visionProviders: (await import("./credentials.server"))
-        .visionProviders()
-        .map((provider) => PROVIDER_LABEL[provider]),
       notes: sourceNotes(caps),
     };
   },
