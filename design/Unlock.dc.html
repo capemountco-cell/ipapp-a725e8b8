@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; }
+    * { box-sizing: border-box; }
+    a { color: oklch(0.4 0.006 85); text-decoration-line: underline; text-decoration-color: color-mix(in oklab, oklch(0.4 0.006 85) 32%, transparent); text-underline-offset: 3px; }
+    a:hover { color: oklch(0.2 0.006 85); text-decoration-color: currentcolor; }
+    .snappy { transition-timing-function: linear( 0 0%, 0.0324 4.2%, 0.1107 8.3%, 0.2132 12.5%, 0.3246 16.7%, 0.435 20.8%, 0.5381 25%, 0.6304 29.2%, 0.7104 33.3%, 0.7779 37.5%, 0.8336 41.7%, 0.8784 45.8%, 0.9138 50%, 0.9412 54.2%, 0.9619 58.3%, 0.9771 62.5%, 0.988 66.7%, 0.9956 70.8%, 1.0006 75%, 1.0037 79.2%, 1.0054 83.3%, 1.0062 87.5%, 1.0063 91.7%, 1.006 95.8%, 1 100% ); transition-duration: 300ms; }
+    .eyebrow { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; color: oklch(0.505 0.009 85); margin: 0; }
+    .key { border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; height: 64px; transition-property: box-shadow, transform; }
+    .key:active { box-shadow: none; transform: scale(0.97); }
+  </style>
+</helmet>
+
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: oklch(0.973 0.004 85); font-family: ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: oklch(0.2 0.006 85);">
+
+  <header style="display: flex; flex-shrink: 0; height: 56px; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid oklch(0.905 0.005 85);">
+    <span style="font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 20px;">prop</span>
+    <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.505 0.009 85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    </span>
+  </header>
+
+  <sc-if value="{{ onPassword }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 40px 20px 24px;">
+      <p class="eyebrow">Restricted</p>
+      <h1 style="font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 30px; line-height: 1.15; margin: 6px 0 0;">Operator access</h1>
+      <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: oklch(0.505 0.009 85);">Two factors. The password first, then a PIN — both are compared against values only this deployment holds.</p>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 28px;">
+        <label for="op-password" style="font-size: 14px; font-weight: 500;">Password</label>
+        <input id="op-password" type="password" autocomplete="current-password" placeholder="••••••••••••" style="height: 48px; width: 100%; border-radius: 11px; border: 1px solid oklch(0.888 0.006 85); background: #ffffff; padding: 0 14px; font-size: 16px; color: oklch(0.2 0.006 85); box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%);">
+      </div>
+
+      <button type="button" onClick="{{ toPin }}" class="snappy key" style="margin-top: 20px; height: 48px; width: 100%; border-radius: 11px; font-size: 15px; font-weight: 500;">Continue</button>
+
+      <div style="flex: 1;"></div>
+      <p style="margin: 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">Being unlinked is not the security. Every handler behind this checks a sealed session, and the session can only be sealed by both factors.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ onPin }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 32px 20px 20px;">
+      <button type="button" onClick="{{ toPassword }}" style="display: flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; color: oklch(0.505 0.009 85); cursor: pointer;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        Password
+      </button>
+      <h1 style="font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 26px; margin: 4px 0 0;">Enter PIN</h1>
+
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 26px;">
+        <sc-for list="{{ dots }}" as="dot" hint-placeholder-count="4">
+          <span class="snappy" style="{{ dot.style }}"></span>
+        </sc-for>
+      </div>
+      <p style="margin: 14px 0 0; text-align: center; font-size: 12px; color: oklch(0.505 0.009 85);">Four digits unlocks.</p>
+
+      <!-- The spacer is ABOVE the pad. In reading order the keypad lands in the
+           top third of an 844px screen, which is the one part of a phone a
+           thumb cannot reach; the dots stay where the eye is. -->
+      <div style="flex: 1; min-height: 12px;"></div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+        <button type="button" onClick="{{ k1 }}" class="snappy key">1</button>
+        <button type="button" onClick="{{ k2 }}" class="snappy key">2</button>
+        <button type="button" onClick="{{ k3 }}" class="snappy key">3</button>
+        <button type="button" onClick="{{ k4 }}" class="snappy key">4</button>
+        <button type="button" onClick="{{ k5 }}" class="snappy key">5</button>
+        <button type="button" onClick="{{ k6 }}" class="snappy key">6</button>
+        <button type="button" onClick="{{ k7 }}" class="snappy key">7</button>
+        <button type="button" onClick="{{ k8 }}" class="snappy key">8</button>
+        <button type="button" onClick="{{ k9 }}" class="snappy key">9</button>
+        <span></span>
+        <button type="button" onClick="{{ k0 }}" class="snappy key">0</button>
+        <button type="button" onClick="{{ kBack }}" aria-label="Delete" class="snappy" style="display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 12px; border: 1px solid transparent; background: none; color: oklch(0.505 0.009 85); cursor: pointer; transition-property: transform;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8l-5 7 5 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"></path><path d="m15 9-5 6"></path><path d="m10 9 5 6"></path></svg>
+        </button>
+      </div>
+
+      <p style="margin: 18px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">One message for a wrong password and a wrong PIN alike — saying which half was right halves the work of guessing the pair.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 0; gap: 14px; padding: 24px;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="oklch(0.48 0.14 147)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+      <p style="margin: 0; text-align: center; font-size: 14px; color: oklch(0.505 0.009 85);">Unlocked — the panel is the artboard beside this one.</p>
+      <button type="button" onClick="{{ reset }}" style="min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid oklch(0.888 0.006 85); background: oklch(0.973 0.004 85); font-size: 13px; cursor: pointer;">Start over</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"$preview":{"width":390,"height":844},"step":{"editor":"enum","default":"password","options":["password","pin"],"section":"Prototype"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const step = s.step || this.props.step || 'password';
+    const pin = s.pin || '';
+
+    const push = (d) => () => {
+      const next = (this.state && this.state.pin ? this.state.pin : '') + d;
+      // Four digits IS the submit. A confirm tap after the last digit is a step
+      // a phone keypad has never needed.
+      if (next.length >= 4) this.setState({ pin: '', step: 'done' });
+      else this.setState({ pin: next, step: 'pin' });
+    };
+
+    const dot = (filled) => {
+      const base = 'width: 12px; height: 12px; border-radius: 9999px; transition-property: background-color, transform;';
+      return filled
+        ? base + ' background: oklch(0.4 0.006 85); transform: scale(1.12);'
+        : base + ' background: oklch(0.888 0.006 85);';
+    };
+
+    return {
+      onPassword: step === 'password',
+      onPin: step === 'pin',
+      done: step === 'done',
+      toPin: () => this.setState({ step: 'pin', pin: '' }),
+      toPassword: () => this.setState({ step: 'password', pin: '' }),
+      reset: () => this.setState({ step: 'password', pin: '' }),
+      k1: push('1'), k2: push('2'), k3: push('3'),
+      k4: push('4'), k5: push('5'), k6: push('6'),
+      k7: push('7'), k8: push('8'), k9: push('9'),
+      k0: push('0'),
+      kBack: () => this.setState({ pin: pin.slice(0, -1) }),
+      dots: [
+        { style: dot(pin.length > 0) },
+        { style: dot(pin.length > 1) },
+        { style: dot(pin.length > 2) },
+        { style: dot(pin.length > 3) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
