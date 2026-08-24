@@ -17,7 +17,7 @@
  * leave somebody with nothing is worse than no share control.
  */
 import { useState } from "react";
-import { Share2 } from "lucide-react";
+import { Share } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createShareLink, shortUrl } from "@/services/share/links";
@@ -100,12 +100,32 @@ export function ShareButton({
       disabled={working}
       aria-label={label}
       title={label}
+      /*
+        A QUIET GLYPH, NOT A RAISED CONTROL.
+
+        It was `border-border-strong` over the top-lit `control` gradient with
+        `shadow-control` — which is § Design's BEZEL, and the bezel means "this
+        is the action on this surface". A submit button and a PIN key are that;
+        a share affordance is not. On the landscape panel it put a 44px filled
+        control against an 11px grey eyebrow, so the heaviest object on the card
+        was the one thing nobody came to the page to press.
+
+        The weight is now the icon alone. The 36px box is a TAP TARGET rather
+        than a shape a reader is meant to see — the wash appears on hover and
+        press, so it still answers a finger without sitting there at rest.
+      */
       className={cn(
-        "focus-ring spring-snappy flex size-11 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-gradient-to-b from-control to-control-edge text-foreground shadow-control transition-[box-shadow,transform] active:scale-[0.97] active:shadow-none disabled:opacity-60",
+        "focus-ring spring-snappy flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] hover:bg-secondary hover:text-foreground active:scale-95 active:bg-secondary disabled:opacity-60",
         className,
       )}
     >
-      <Share2 className={cn("size-[19px]", working && "animate-pulse")} aria-hidden />
+      {/*
+        `Share` and not `Share2`. The three-node graph is the abstract
+        share-to-a-network mark; this is the box-and-arrow every iPhone puts on
+        the control that opens the sheet this button opens, and it is the
+        lighter of the two at 16px.
+      */}
+      <Share className={cn("size-4", working && "animate-pulse")} aria-hidden />
     </button>
   );
 }

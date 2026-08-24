@@ -120,7 +120,7 @@ export function RecordSheet({
                   <ShareButton
                     path={`/mark/${serial}`}
                     label={`Share the record for ${mark.text}`}
-                    className="mt-0.5"
+                    className="-mr-1.5 mt-0.5"
                   />
                 ) : null}
               </div>

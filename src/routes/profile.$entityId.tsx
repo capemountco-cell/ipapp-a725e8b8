@@ -316,7 +316,15 @@ function ProfilePage() {
             <ShareButton
               path={`/profile/${entityId}`}
               label={`Share ${profile.entity.displayName}'s IP profile`}
-              className="size-9 rounded-md"
+              /*
+                THE ONE PLACE IT KEEPS A SHELL. Everywhere else this glyph sits
+                alone on a panel; here it is the middle of three actions between
+                two outline buttons, and an unchromed icon between them reads as
+                a control that failed to render rather than as a quiet one.
+                Matched to `Button size="sm" variant="outline"` — h-8, the same
+                border and the same hover.
+              */
+              className="size-8 rounded-md border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground"
             />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

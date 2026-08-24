@@ -164,7 +164,7 @@ export function MarkLandscape({
           <ShareButton
             path={`/?q=${encodeURIComponent(landscape.term)}`}
             label={`Share the marks reading “${landscape.term}”`}
-            className="-mr-1 -mt-1.5 size-9"
+            className="-mr-1.5 -mt-2.5"
           />
         </div>
 
