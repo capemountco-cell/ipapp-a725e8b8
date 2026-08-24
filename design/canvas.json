@@ -5,46 +5,61 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 844,
-      "title": "Operator panel · password → PIN → four sections"
+      "h": 2200,
+      "title": "Operator · one scroll, engagement first"
     },
     {
-      "file": "Degraded.dc.html",
+      "file": "Unlock.dc.html",
       "x": 490,
       "y": 0,
       "w": 390,
-      "h": 900,
-      "title": "The state it exists for · a gap, a failure and an empty index"
+      "h": 844,
+      "title": "Getting in · password, then a PIN pad"
+    },
+    {
+      "file": "DayOne.dc.html",
+      "x": 980,
+      "y": 0,
+      "w": 390,
+      "h": 1180,
+      "title": "Day one · what it says before anything is recorded"
     }
   ],
   "annotations": [
     {
-      "id": "already-exists",
-      "x": 980,
+      "id": "nothing-is-recorded",
+      "x": 1470,
       "y": 0,
-      "w": 400,
-      "text": "THIS PANEL ALREADY EXISTS — /aaravos, unlinked and noindex.\n\nThe password + PIN are built: two secrets, no username (there is exactly one operator, so a username would be a third constant in the source rather than a factor). Compared as SHA-256 DIGESTS, because === returns at the first differing byte and leaks the password one character at a time. Both factors are checked even when the first fails.\n\nUNCONFIGURED IS A REFUSAL. With either secret missing there is no sealing key, so no session can exist and the panel says so. An admin panel that falls open when its credential is unset is a door that only looks locked.\n\nSo this canvas is not the auth. It is what the panel should SHOW."
+      "w": 430,
+      "text": "PROP RECORDS ALMOST NO ENGAGEMENT TODAY. Checked before drawing, because it changes what this panel can honestly be.\n\nNo analytics library is installed. Recent searches, saved profiles, research jobs and share links are localStorage keys behind store.ts — they never reach a server. Share tokens live in the browser that created them, by design.\n\nThe ONLY server-side record of anything a visitor did is prop_logo_searches, and its own migration says what it deliberately does not hold: \"no image, no reading, no result — only that a search happened, when, and for whom.\"\n\nSo every engagement figure on Main is SAMPLE. Coverage is real — 686,197 indexed marks, 155,000 spine rows, 41,651 disclaiming — and those tiles are marked differently from the ones that need building."
     },
     {
-      "id": "why-two-steps",
-      "x": 980,
-      "y": 420,
-      "w": 400,
-      "text": "WHY THE CREDENTIAL SPLITS ACROSS TWO SCREENS.\n\nToday both factors sit in one form as two 36px text inputs. On a phone that is two keyboard raises, a keyboard covering the second field, and a submit button below the fold.\n\nPassword first — it needs a real keyboard and a password manager. Then a PIN pad, which needs neither: 64px keys, no keyboard at all, and the fourth digit IS the submit. Asking for a confirm tap after the last digit is a step a phone keypad has never needed.\n\nThe error copy does not change: one message for a wrong password and a wrong PIN alike, because saying which half was right halves the work of guessing the pair."
+      "id": "why-no-tabs",
+      "x": 1470,
+      "y": 470,
+      "w": 430,
+      "text": "THE TABS ARE GONE, AND THAT IS THE REDESIGN.\n\nFour sections already crowded a segmented control at 390px — 89px a label, one word each. Engagement does not fit as a fifth, and cutting labels to make it fit is how a nav stops being readable.\n\nA dashboard somebody glances at scrolls better than it tab-hunts. One column, sections in the order an operator cares about them: what people did, then what they searched, then whether the thing still works.\n\nThe period is now the only switch at the top, which is correct — it is the only control that changes every number below it."
     },
     {
-      "id": "figures",
-      "x": 980,
-      "y": 830,
-      "w": 400,
-      "text": "EVERY FIGURE HERE IS MEASURED, NOT INVENTED — except two.\n\n686,197 indexed marks, 14.2M records, 155,000 case files in partition 45, 361,000 statements, 41,651 disclaiming under category DS: all of those are numbers CLAUDE.md records from real runs.\n\nSAMPLE, and marked as such: the logo-search counts (312 / 1,104) and the 2,000 backstop. The real ceiling is a constant inside the SQL function and CLAUDE.md does not state it — a caller could otherwise pass its own limit and claim without bound.\n\nBefore this ships, those three read from prop_marks_coverage(), prop_design_index_coverage and prop_logo_searches. Never hard-code a headline number."
+      "id": "the-source-chip",
+      "x": 1470,
+      "y": 900,
+      "w": 430,
+      "text": "EVERY FIGURE CARRIES A CHIP SAYING WHERE IT CAME FROM.\n\nA solid chip naming a real table (prop_logo_searches, prop_marks_coverage()) or a dashed \"not recorded yet\".\n\nThis is not hedging — it is prop's own rule turned on itself. § Live sources rule 6: a source that was not searched is not-checked, never 0. A panel that renders four identical tiles where one is measured and three are imagined is that rule broken by a dashboard.\n\nIt also doubles as the build list. Every dashed chip is a thing to instrument, and DayOne is what the screen looks like until they are."
     },
     {
-      "id": "spend-visibility",
-      "x": 980,
-      "y": 1250,
-      "w": 400,
-      "text": "THE SPEND TAB IS THE ONE THING THE APP DELIBERATELY HIDES.\n\n§ The logo-search allowance says never to show a visitor a \"checks left\" line: the ceiling is a runaway-bill backstop, not a ration, and a limit nobody meets is not a fact a reader needs.\n\nAn OPERATOR is the exception, and the distinction is the audience rather than the number. They are the one person who has to know how close the bill is getting — so the figure lives here and nowhere else.\n\nThe wording on the card carries that: \"a backstop, not a ration\". It is there so nobody later reads this screen as licence to put the number back on the public one."
+      "id": "the-term-question",
+      "x": 1470,
+      "y": 1360,
+      "w": 430,
+      "text": "TWO DECISIONS I DID NOT MAKE FOR YOU.\n\nWHAT PEOPLE SEARCHED is the most valuable panel here and the one with the most weight to it: a search term on prop is usually a company checking whether a name is free. Storing those builds a list of what businesses are considering before they file. Worth having, worth deciding deliberately.\n\nWHO. client_key already exists per browser, for the logo allowance — CLAUDE.md notes it is \"still RECORDED so usage can be read back\". Reusing it turns anonymous counts into per-visitor history on a product with no login and nothing on screen about tracking. That is a different product, not a bigger dashboard.\n\nThe design works either way: anonymous counts fill every card on Main except a per-visitor view nobody asked for."
+    },
+    {
+      "id": "read-as",
+      "x": 1470,
+      "y": 1880,
+      "w": 430,
+      "text": "\"HOW PROP READ THE INPUT\" IS THE ONE METRIC THAT IS ALMOST FREE.\n\nreadIntent already classifies every input deterministically — entity, url, article, serial, registration, list, unsupported — and prints the reading under the box before it searches. Recording the label it chose is one column and no new judgement.\n\nIt is also the most prop-specific thing on the screen. \"Sessions\" and \"bounce rate\" would tell you what any analytics tool tells anyone; the split between people typing a company, pasting a news article and pasting a serial number tells you what this product is actually being used for."
     }
   ],
   "launch": { "view": "canvas" }
