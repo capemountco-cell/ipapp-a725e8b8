@@ -25,19 +25,21 @@
  * landscape knows, rather than an empty box — the fetch adds detail here, it is
  * not the whole content.
  *
- * TSDR STAYS ONE TAP AWAY. It is the authoritative copy and the place anyone
- * verifies a row; moving the reading in-app is not a reason to hide it. It sits
- * in the sheet on every outcome, including the failed ones, where it is the
- * only thing prop can still offer.
+ * THE SHEET NO LONGER LINKS OUT TO TSDR, by decision rather than by oversight.
+ * It carried an "Open on USPTO TSDR" button on every outcome, on the argument
+ * that the authoritative copy should stay one tap away — but the whole point of
+ * the sheet is that the reading happens here, and a button offering to leave is
+ * an odd thing to put under a record somebody opened in order to stay. The
+ * register is still NAMED in the copy where it matters (see `OUTCOME_NOTE`), so
+ * a reader who wants to verify a row knows where the authoritative copy lives
+ * and that it takes the same serial.
  */
 import { Link } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { RecordedDetail, StatusHistory } from "./RecordDetail";
 import { useMarkRecord } from "@/hooks/use-ip-data";
-import { trademarkRecordUrl } from "@/domain/registers";
 import type { LandscapeMark } from "@/services/mark-landscape";
 
 /**
@@ -78,7 +80,6 @@ export function RecordSheet({
 }) {
   const serial = mark?.serialNumber;
   const query = useMarkRecord(serial, open);
-  const tsdr = trademarkRecordUrl(serial);
   const asset = query.data?.outcome === "found" ? query.data.asset : undefined;
 
   return (
@@ -175,17 +176,17 @@ export function RecordSheet({
               )}
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:px-6">
-              {tsdr ? (
-                <Button asChild size="sm" variant="outline">
-                  <a href={tsdr} target="_blank" rel="noreferrer">
-                    Open on USPTO TSDR
-                    <ExternalLink aria-hidden />
-                  </a>
-                </Button>
-              ) : null}
+            {/*
+              One control, centred. With the TSDR link gone this row has a
+              single job, and a lone button pinned to the right by `ml-auto`
+              reads as the leftover of a pair rather than as the way out of the
+              sheet. Slightly larger than the `sm` chips elsewhere for the same
+              reason: it is the dismiss control on a panel that covers the
+              screen, not a tertiary action in a dense row.
+            */}
+            <div className="flex shrink-0 items-center justify-center border-t border-border px-4 py-3 sm:px-6">
               <DrawerClose asChild>
-                <Button size="sm" variant="ghost" className="ml-auto">
+                <Button variant="ghost" className="text-[15px]">
                   Close
                 </Button>
               </DrawerClose>

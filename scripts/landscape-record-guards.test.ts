@@ -55,12 +55,17 @@ describe("mark landscape record destinations", () => {
     expect(source.match(/<RecordSheet\b/g) ?? []).toHaveLength(1);
   });
 
-  it("keeps TSDR reachable from inside the sheet", () => {
-    // Moving the reading in-app is not a reason to hide the authoritative copy,
-    // and on a failed lookup it is the only thing prop can still offer.
+  it("does not offer to leave the sheet for the register", () => {
+    // The sheet carried an "Open on USPTO TSDR" button on every outcome. The
+    // whole point of it is that the reading happens in prop, and a button
+    // offering to leave sits oddly under a record somebody opened to stay. The
+    // register is still NAMED in the outcome copy, so a reader who wants to
+    // verify a row knows where the authoritative copy is and that it takes the
+    // same serial — it is just not a link out of the panel.
     const source = read("src/components/prop/RecordSheet.tsx");
-    expect(source).toContain("trademarkRecordUrl");
-    expect(source).toMatch(/USPTO TSDR/);
+    expect(source).not.toContain("trademarkRecordUrl");
+    expect(source, "the sheet must not link out").not.toMatch(/href=/);
+    expect(source, "the register is still named in the copy").toMatch(/TSDR/);
   });
 
   it("says something different for each of the four lookup outcomes", () => {
