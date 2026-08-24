@@ -1359,10 +1359,97 @@ build-time values still win when present. Both values are public by design, so
 serving them is the same two values reaching the same place by another route —
 the service-role key is a different object and is never returned.
 
+### What people did: `prop_events`
+
+**NOTHING IN PROP RECORDED A SEARCH, and the operator panel could not say a
+word until it did.** Recent searches, saved profiles, research jobs and share
+links are all `localStorage` keys behind `store.ts` and never reach a server;
+share tokens live in the browser that created them, by design. The only
+server-side trace of a visitor was `prop_logo_searches`, and that exists to
+bound a metered call rather than to describe usage. So a panel about engagement
+had nothing to read, and a panel that renders a `0` where nothing was ever
+counted is § Live sources rule 6 broken by a dashboard.
+
+`0013_prop_events.sql` is one row per search: `at`, `kind`, `term`.
+
+- **It holds NO IDENTIFIER.** No user id, no client key, no IP, no session, no
+  user agent. `prop_logo_searches` already carries a per-browser `client_key`,
+  and reusing it here would turn anonymous counts into per-visitor history — a
+  different product on a tool with no login and nothing on screen about
+  tracking. Counts answer every question the panel asks. Adding a column later
+  is a decision somebody can make deliberately; un-collecting one is not.
+- **It holds the TERM, because that is the whole value.** On prop a search is
+  usually a company checking whether a name is free, so "what are people
+  checking" is the question an operator opens the panel to answer. The one
+  exception is `unsupported` — the branch prop takes when it has READ an address
+  and refuses to search it, usually a social profile — where the refusal is
+  counted and the address is not.
+- **`kind` is free.** `readIntent` already classifies every input
+  deterministically and prints the reading under the box before searching, so
+  recording the label it chose costs a column and no new judgement. It is also
+  the one metric here about THIS product rather than about web traffic.
+- **The writer validates its own copy of the kind list**, the same discipline
+  `isSettingKey` applies to the settings writer: reaching a handler must not be
+  the same as being able to seed arbitrary categories into a table a screen
+  groups by. An unknown kind becomes `other` rather than failing — losing the
+  row would understate a total that is a count of SEARCHES, not of searches prop
+  could categorise. `events.test.ts` checks the SQL list against the TS one so
+  the two cannot drift.
+- **Recording can never fail a search.** The server function swallows
+  everything and the caller floats the promise. An events table is something
+  prop keeps for its own benefit; no failure of it may become a failure of the
+  thing the visitor asked for.
+
+**THE WRITE AND THE READ USE DIFFERENT CREDENTIALS, and the asymmetry is the
+design.** Writing goes through the PUBLISHABLE key and `prop_record_event`, a
+`security definer` function granted to `anon` that validates what it is handed —
+so recording still works on a deployment with no service-role key, and only the
+panel goes dark. Reading goes through the SERVICE-ROLE key, because the
+aggregate of everything everyone searched is not something a browser key may
+reach.
+
+**REVOKING A FUNCTION FROM `public` DOES NOT REVOKE IT FROM `anon`, AND THAT
+SHIPPED AS A LEAK FOR ABOUT A MINUTE.** Supabase grants EXECUTE on every new
+function in `public` to `anon` and `authenticated` DIRECTLY, through
+`alter default privileges`, and a direct grant survives
+`revoke all ... from public`. Measured on the live project with
+`has_function_privilege`: `prop_events_overview` — which returns the top search
+terms across every visitor — was callable with the publishable key that ships in
+the browser. Any `security invoker` function meant for the operator alone must
+`revoke execute ... from anon, authenticated` BY NAME, and the grant should be
+checked rather than assumed.
+
 ### The operator panel
 
-`/aaravos`, unlinked, `noindex`. It toggles settings that apply to everyone —
-today just whether the detailed coverage note renders in the footer.
+`/aaravos`, unlinked, `noindex`. It reports what this deployment reaches and
+what people did with it, and toggles the settings that apply to everyone.
+
+**ONE SCROLL, NO TABS.** Four sections already crowded a segmented control at
+390px — 89px a label, one word each — and engagement does not fit as a fifth;
+cutting the labels to make it fit is how a nav stops being readable. A panel
+somebody glances at on a phone scrolls better than it tab-hunts, so it is one
+column with the sections in the order an operator cares about them, and the
+PERIOD is the only switch at the top because it is the only control that changes
+every number below it.
+
+**EVERY FIGURE CARRIES A CHIP NAMING ITS SOURCE** — a solid one naming a real
+table, a dashed "not recorded" when the source did not answer — and an unread
+source prints a DASH, never a zero. `Figure` and `SourceChip` in
+`OperatorPanel.tsx` are the only places that distinction is drawn, and
+`NOT_RECORDED` is the single empty value every failure path returns, because
+`{recorded: true, total: 0}` is one careless spread away at every call site and
+it tells an operator nobody used the product today.
+
+**GETTING IN IS TWO SCREENS, NOT ONE FORM.** Both factors used to sit in one
+form as two 36px inputs: on a phone that is two keyboard raises, a keyboard over
+the second field, and a submit below the fold. The password wants a real
+keyboard and a password manager and keeps a text input; a PIN wants neither, so
+it gets a 64px pad and THE FOURTH DIGIT IS THE SUBMIT. The pad sits at the
+BOTTOM of the screen — in reading order it lands in the top third, the one part
+of a phone a thumb cannot reach. A refusal clears BOTH fields and returns to the
+password step: leaving the password filled would tell whoever is trying that
+half of the pair was accepted, which is exactly what the coarse message
+withholds.
 
 **Being unlinked is not the security.** The path would be known to anyone who
 read a bundle. What keeps it shut is that every handler behind it checks a
@@ -1723,6 +1810,31 @@ SESSION — do not wait to be asked.** A design that stops at a picture is a
 second source of truth that starts drifting from the app immediately, and the
 gap between "here is what it should look like" and "here is what it does" is
 work somebody has to do later with less context than you have now.
+
+**`/design` MEANS DESIGN AND BUILD. THE CANVAS IS HALF THE DELIVERABLE, NEVER
+THE WHOLE ONE.** This rule was already here, in these words, and it was still
+missed twice in one session: an operator-panel canvas was published, handed
+over, revised, handed over again, and the app was never touched. Both times the
+handover ENDED with an offer to build it — which is the failure, not a
+mitigation. So, concretely, and in the order they happen:
+
+1. Publish the canvas and hand over the link. That part was never the problem.
+2. Then, in the SAME turn, build it. Do not stop, do not ask, do not offer.
+3. Take the shipped artboards off the canvas and re-save it, per the rule below.
+4. If the build needs something that does not exist yet — a table, a read path,
+   a credential — BUILD THAT TOO. "It needs instrumentation first" is a
+   description of the work, not a reason to hand back a picture.
+
+The only thing that stops the build is a decision that is genuinely the user's
+and that no default can stand in for — what to store about people, what to
+charge, what to delete. State the assumption, build everything that does not
+turn on it, and ask about the rest AFTER the code is in. A question asked
+instead of the work is the thing this rule exists to prevent.
+
+**"I flagged it in the handover" IS NOT COMPLIANCE.** Naming the rule and then
+not following it reads worse than missing it, because it proves the rule was
+read. If the build is genuinely too large to finish, ship the part that stands
+on its own and say which part is missing — never nothing.
 
 **Which artboards are specs depends on why they exist, and the canvas has to say
 so.** A request naming several SCREENS makes each one a deliverable — build them

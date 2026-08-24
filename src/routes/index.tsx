@@ -27,6 +27,7 @@ import {
   useMarkSuggestions,
   useSourceStatus,
 } from "@/hooks/use-ip-data";
+import { recordSearchEvent } from "@/services/admin/admin";
 import { usePullToSearch } from "@/hooks/use-pull-to-search";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
@@ -301,6 +302,21 @@ function Home() {
     serialSearch.mutate({ query: serial, mode: "serials", filters: {}, perMark: 10 });
 
   function start(intent: SearchIntent) {
+    /*
+      RECORDED HERE, AND NOT AWAITED.
+
+      `start` is every route into a search — typing, a chip, a `?q=` link, a
+      re-run as typed — so it is the one place a search can be counted once.
+      The call is deliberately floated: an events table is something prop keeps
+      for its own benefit, and no failure of it may become a failure of the
+      thing the visitor actually asked for. The handler swallows its own errors
+      too; this `catch` is only for the transport.
+
+      The KIND is what `readIntent` already decided, deterministically, before
+      any of this ran — so recording it costs nothing and invents nothing.
+    */
+    void recordSearchEvent({ data: { kind: intent.kind, term: intent.query } }).catch(() => {});
+
     setSubmitted(intent);
     setDropped(undefined);
     // A new query gets a fresh fold. Leaving it open carries one search's
