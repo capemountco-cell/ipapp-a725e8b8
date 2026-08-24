@@ -43,16 +43,38 @@ describe("the minimal masthead", () => {
     );
   });
 
-  it("gives a page that IS home a handler instead of a link", () => {
+  it("has all three states: a reset handler, a link, and nothing", () => {
     const source = read("src/components/prop/AppShell.tsx");
-    expect(source).toContain("onHome");
-    // Both branches must exist: /account still wants an ordinary link home.
-    expect(source).toMatch(/onHome \? \(/);
+    // A function on the page that IS home; a link on every other minimal page;
+    // and nothing on a page already printing the wordmark itself.
+    expect(source).toMatch(/typeof home === "function"/);
+    expect(source).toMatch(/home === "link"/);
     expect(source).toMatch(/<Link to="\/"/);
+  });
+
+  it("keeps a placeholder child when the wordmark is hidden", () => {
+    // `justify-between` with one child pushes the account menu to the LEFT.
+    // Removing the element rather than emptying it would move the only control
+    // on the screen instead of just the one being hidden.
+    const source = read("src/components/prop/AppShell.tsx");
+    const row = source.slice(source.indexOf("{minimal ? ("), source.indexOf('<main id="main"'));
+    expect(row).toContain("<span />");
   });
 });
 
 describe("the landing page's wordmark", () => {
+  it("appears exactly when the hero stops showing one", () => {
+    // The hero renders on `searching ? null : <hero>`, so the masthead takes
+    // the inverse. Two wordmarks on one screen is the same fact twice; none is
+    // a screen with no way home. `searching` is the one flag that separates
+    // them, so both must read it rather than approximating each other.
+    const source = read("src/routes/index.tsx");
+    expect(source).toContain('home={searching ? goHome : "none"}');
+    expect(source, "the hero is still the other half of this pair").toContain(
+      "{searching ? null : (",
+    );
+  });
+
   it("focuses the box before it changes any state", () => {
     // Order is the whole fix. A `focus()` after a setState — or in an effect —
     // is outside the gesture's activation window and iOS silently declines.
