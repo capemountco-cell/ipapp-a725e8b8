@@ -1,404 +1,358 @@
 <!doctype html>
 <html>
-  <head>
-    <meta charset="utf-8" />
-    <script src="./support.js"></script>
-  </head>
-  <body>
-    <x-dc>
-      <helmet>
-        <style>
-          body {
-            margin: 0;
-            font-family:
-              ui-sans-serif,
-              -apple-system,
-              "Segoe UI",
-              Helvetica,
-              Arial,
-              sans-serif;
-            -webkit-font-smoothing: antialiased;
-          }
-          .num {
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.01em;
-          }
-          .display {
-            font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
-            font-weight: 400;
-            letter-spacing: -0.015em;
-          }
-          .eyebrow {
-            font-size: 11px;
-            line-height: 16px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #67645f;
-            font-weight: 500;
-          }
-          .card {
-            background: #fff;
-            border: 1px solid #e1dfdc;
-            border-radius: 12px;
-          }
-          .h2 {
-            margin: 0 0 2px;
-            font-size: 14px;
-            font-weight: 600;
-            letter-spacing: -0.01em;
-            color: #171613;
-          }
-          .hint {
-            margin: 0 0 10px;
-            font-size: 12px;
-            color: #67645f;
-          }
-          .btn {
-            height: 32px;
-            padding: 0 12px;
-            border-radius: 8px;
-            border: 1px solid #ceccc7;
-            background: #fff;
-            color: #171613;
-            font-size: 13px;
-            font-weight: 500;
-            font-family: inherit;
-          }
-          .row {
-            border-top: 1px solid #e1dfdc;
-            padding: 10px 2px;
-          }
-        </style>
-      </helmet>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; }
+    * { box-sizing: border-box; }
+    a { color: oklch(0.4 0.006 85); text-decoration-line: underline; text-decoration-color: color-mix(in oklab, oklch(0.4 0.006 85) 32%, transparent); text-underline-offset: 3px; }
+    a:hover { color: oklch(0.2 0.006 85); text-decoration-color: currentcolor; }
+    /* Sampled from a damped-harmonic solution, lifted verbatim from styles.css.
+       A cubic-bezier is monotonic between its endpoints and cannot overshoot. */
+    .snappy { transition-timing-function: linear( 0 0%, 0.0324 4.2%, 0.1107 8.3%, 0.2132 12.5%, 0.3246 16.7%, 0.435 20.8%, 0.5381 25%, 0.6304 29.2%, 0.7104 33.3%, 0.7779 37.5%, 0.8336 41.7%, 0.8784 45.8%, 0.9138 50%, 0.9412 54.2%, 0.9619 58.3%, 0.9771 62.5%, 0.988 66.7%, 0.9956 70.8%, 1.0006 75%, 1.0037 79.2%, 1.0054 83.3%, 1.0062 87.5%, 1.0063 91.7%, 1.006 95.8%, 1 100% ); transition-duration: 300ms; }
+    .eyebrow { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; color: oklch(0.505 0.009 85); margin: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+    .key:active { box-shadow: none; transform: scale(0.97); }
+    .scroll::-webkit-scrollbar { width: 0; }
+  </style>
+</helmet>
 
-      <!--
-        /saved IS THE HOME PAGE'S LOWER HALF, UNFIXED — and that is the finding,
-        not a coincidence. Every defect corrected on the landing three commits
-        ago is still sitting here, because the two screens were built twice
-        instead of once:
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: oklch(0.973 0.004 85); font-family: ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: oklch(0.2 0.006 85);">
 
-          · rows labelled by what was TYPED, so "Pixate" appears twice and
-            opens two different companies;
-          · absolute dates in a right-hand column — and in TWO formats, since
-            jobs use `toLocaleDateString()` (8/22/2026) and searches use
-            `at.slice(0, 10)` (2026-08-23), one above the other;
-          · three stacked lists of identical white pills with nothing to
-            separate a saved profile from a search from a job.
+  <!-- AppShell's mobile masthead: 56px, opaque, hairline under. Not translucent —
+       a backdrop-blur over a scrolling page smeared into a grey band. -->
+  <header style="display: flex; flex-shrink: 0; height: 56px; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid oklch(0.905 0.005 85); background: oklch(0.973 0.004 85);">
+    <span style="font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 20px; color: oklch(0.2 0.006 85);">prop</span>
+    <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.505 0.009 85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    </span>
+  </header>
 
-        So the redesign is mostly DELETION: the same `groupByDay`,
-        `relativeTime` and displayName-leading rules the landing already uses,
-        applied from shared components so the pair cannot drift again.
+  <!-- ===================== STEP 1 — PASSWORD ===================== -->
+  <sc-if value="{{ onPassword }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 40px 20px 24px;">
+      <p class="eyebrow">Restricted</p>
+      <h1 style="font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 30px; line-height: 1.15; margin: 6px 0 0; color: oklch(0.2 0.006 85);">Operator access</h1>
+      <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: oklch(0.505 0.009 85);">Two factors. The password first, then a PIN — both are compared against values only this deployment holds.</p>
 
-        THE SAVED CARD IS THE ONE GENUINELY BROKEN LAYOUT. Three buttons in a
-        `flex-wrap` row took the width and left the entity name a ~90px column:
-        "GoDaddy / Media Temple / Inc." on three lines with a five-line meta
-        ribbon under it. It is § Design's own trap — a flex item that may shrink
-        to zero will do that rather than force its sibling to wrap.
-      -->
-      <div style="background: #f7f6f3; min-height: 100%; padding: 16px 16px 36px">
-        <h1 class="display" style="margin: 0; font-size: 26px; color: #171613">Saved research</h1>
-        <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: #67645f">
-          A pointer, not a copy — every profile is re-retrieved when you open it, so nothing here
-          goes stale. Stored in this browser.
-        </p>
-
-        <!--
-          The four-bullet coverage slab pushed everything below the fold on a
-          phone. One line, and the detail expands — the `CoverageNote` pattern
-          the landing already uses. Nothing is lost; it stops being the first
-          thing between a reader and their own saved work.
-        -->
-        <details style="margin-top: 14px">
-          <summary style="font-size: 12px; color: #67645f; cursor: pointer">
-            US trademarks and patents, live from USPTO.
-            <span style="color: #3755b1; text-decoration: underline; text-underline-offset: 3px"
-              >What is covered</span
-            >
-          </summary>
-        </details>
-
-        <!-- ============ SAVED PROFILES ============ -->
-        <section style="margin-top: 26px">
-          <h2 class="h2">Saved profiles</h2>
-          <p class="hint">Pinned for a quick re-query.</p>
-
-          <div class="card" style="overflow: hidden">
-            <!--
-              THE NAME GETS THE FULL WIDTH. It is the only thing on the card a
-              reader scans for, and it was the one thing squeezed. The actions
-              drop to their own row underneath, where three of them fit a 390px
-              screen without competing with it.
-            -->
-            <div style="padding: 14px">
-              <div
-                style="
-                  display: flex;
-                  align-items: flex-start;
-                  justify-content: space-between;
-                  gap: 12px;
-                "
-              >
-                <div style="min-width: 0">
-                  <div
-                    style="
-                      font-size: 15px;
-                      font-weight: 600;
-                      color: #171613;
-                      overflow: hidden;
-                      text-overflow: ellipsis;
-                      white-space: nowrap;
-                    "
-                  >
-                    GoDaddy Media Temple Inc.
-                  </div>
-                  <!--
-                    ONE date, not two. "saved 8/22/2026 · last verified
-                    8/22/2026" printed the same day twice on almost every card,
-                    and of the two only staleness is a fact a reader acts on.
-                  -->
-                  <div class="num" style="margin-top: 3px; font-size: 12px; color: #67645f">
-                    Verified 22 hours ago
-                  </div>
-                </div>
-                <div style="flex-shrink: 0; text-align: right">
-                  <div class="num" style="font-size: 18px; font-weight: 600; color: #171613">9</div>
-                  <div style="font-size: 11px; color: #67645f">records</div>
-                </div>
-              </div>
-
-              <div style="margin-top: 12px; display: flex; gap: 8px">
-                <button class="btn" style="flex: 1">Refresh</button>
-                <button class="btn" style="flex: 1">Export CSV</button>
-                <button class="btn" style="width: 40px; padding: 0">⋯</button>
-              </div>
-            </div>
-
-            <div style="border-top: 1px solid #e1dfdc; padding: 14px">
-              <div
-                style="
-                  display: flex;
-                  align-items: flex-start;
-                  justify-content: space-between;
-                  gap: 12px;
-                "
-              >
-                <div style="min-width: 0">
-                  <div
-                    style="
-                      font-size: 15px;
-                      font-weight: 600;
-                      color: #171613;
-                      overflow: hidden;
-                      text-overflow: ellipsis;
-                      white-space: nowrap;
-                    "
-                  >
-                    StumbleUpon, Inc.
-                  </div>
-                  <div class="num" style="margin-top: 3px; font-size: 12px; color: #67645f">
-                    Verified 2 days ago
-                  </div>
-                </div>
-                <div style="flex-shrink: 0; text-align: right">
-                  <div class="num" style="font-size: 18px; font-weight: 600; color: #171613">7</div>
-                  <div style="font-size: 11px; color: #67645f">records</div>
-                </div>
-              </div>
-              <div style="margin-top: 12px; display: flex; gap: 8px">
-                <button class="btn" style="flex: 1">Refresh</button>
-                <button class="btn" style="flex: 1">Export CSV</button>
-                <button class="btn" style="width: 40px; padding: 0">⋯</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ============ RESEARCH JOBS ============ -->
-        <section style="margin-top: 26px">
-          <h2 class="h2">Research jobs</h2>
-          <p class="hint">Leave and resume any job.</p>
-
-          <!--
-            A DATE WAS THE ONLY THING A JOB ROW SAID, and it is the one fact
-            nobody needs: what a reader wants to know is whether the job is
-            still going, whether it stopped, and what it covered. `jobCoverage`
-            already computes that for the research screen — the same split, in
-            one line, and the unfinished one leads because it is the only row
-            here that is asking for anything.
-          -->
-          <div class="eyebrow" style="padding: 6px 0 2px">Unfinished</div>
-          <div
-            style="
-              border: 1px solid rgba(55, 85, 177, 0.3);
-              background: #eaeffb;
-              border-radius: 12px;
-              padding: 12px 14px;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 12px;
-            "
-          >
-            <div style="min-width: 0">
-              <div
-                style="
-                  font-size: 14px;
-                  font-weight: 600;
-                  color: #171613;
-                  overflow: hidden;
-                  text-overflow: ellipsis;
-                  white-space: nowrap;
-                "
-              >
-                What’s in your wallet
-              </div>
-              <div class="num" style="margin-top: 2px; font-size: 11px; color: #263f92">
-                Started 22 hours ago
-              </div>
-            </div>
-            <span style="font-size: 13px; font-weight: 600; color: #3755b1; white-space: nowrap"
-              >Resume →</span
-            >
-          </div>
-
-          <div class="eyebrow" style="padding: 14px 0 2px">Today</div>
-          <ul style="margin: 0; padding: 0; list-style: none">
-            <li class="row">
-              <div
-                style="
-                  display: flex;
-                  align-items: baseline;
-                  justify-content: space-between;
-                  gap: 12px;
-                "
-              >
-                <span
-                  style="
-                    min-width: 0;
-                    font-size: 14px;
-                    color: #171613;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                  "
-                  >Capital One Financial Corporation</span
-                >
-                <span
-                  class="num"
-                  style="flex-shrink: 0; font-size: 11px; color: #67645f; white-space: nowrap"
-                  >7 ran · 1 skipped</span
-                >
-              </div>
-            </li>
-            <li class="row">
-              <div
-                style="
-                  display: flex;
-                  align-items: baseline;
-                  justify-content: space-between;
-                  gap: 12px;
-                "
-              >
-                <span
-                  style="
-                    min-width: 0;
-                    font-size: 14px;
-                    color: #171613;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                  "
-                  >Media Temple, Inc.</span
-                >
-                <span
-                  class="num"
-                  style="flex-shrink: 0; font-size: 11px; color: #67645f; white-space: nowrap"
-                  >7 ran · 1 skipped</span
-                >
-              </div>
-            </li>
-            <li class="row" style="border-bottom: 1px solid #e1dfdc">
-              <div
-                style="
-                  display: flex;
-                  align-items: baseline;
-                  justify-content: space-between;
-                  gap: 12px;
-                "
-              >
-                <span
-                  style="
-                    min-width: 0;
-                    font-size: 14px;
-                    color: #171613;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                  "
-                  >Pixate, Inc.</span
-                >
-                <span
-                  class="num"
-                  style="flex-shrink: 0; font-size: 11px; color: #67645f; white-space: nowrap"
-                  >7 ran · 1 skipped</span
-                >
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <!-- ============ RECENT SEARCHES ============ -->
-        <section style="margin-top: 26px">
-          <h2 class="h2">Recent research</h2>
-          <p class="hint">Eight companies, on this device.</p>
-
-          <!--
-            Identical to the landing, from the SAME component. The two lists
-            answered the same question with different rules — this one still
-            printed the typed query and a raw `2026-08-23`, so it showed
-            "Pixate" twice, opening two unrelated companies, directly under a
-            corrected copy of itself on the home page.
-          -->
-          <div class="eyebrow" style="padding: 6px 0 2px">Today</div>
-          <ul style="margin: 0; padding: 0; list-style: none">
-            <li class="row">
-              <div style="font-size: 14px; color: #171613">Media Temple, Inc.</div>
-              <div style="margin-top: 2px; font-size: 12px; color: #67645f">
-                searched “Media Temple”
-              </div>
-            </li>
-            <li class="row">
-              <div style="font-size: 14px; color: #171613">Pixate, Inc.</div>
-              <div style="margin-top: 2px; font-size: 12px; color: #67645f">searched “Pixate”</div>
-            </li>
-            <li class="row">
-              <div style="font-size: 14px; color: #171613">Pixatel Systems, Inc.</div>
-              <div style="margin-top: 2px; font-size: 12px; color: #67645f">searched “Pixate”</div>
-            </li>
-          </ul>
-
-          <div class="eyebrow" style="padding: 14px 0 2px">Earlier</div>
-          <ul style="margin: 0; padding: 0; list-style: none">
-            <li class="row" style="border-bottom: 1px solid #e1dfdc">
-              <div
-                style="
-                  display: flex;
-                  align-items: baseline;
-                  justify-content: space-between;
-                  gap: 12px;
-                "
-              >
-                <span style="min-width: 0; font-size: 14px; color: #171613"
-                  >Halcyon Tech, Inc.</span
-                >
-                <span class="num" style="flex-shrink: 0; font-size: 11px; color: #67645f"
-                  >Aug 21</span
-                >
-              </div>
-            </li>
-          </ul>
-        </section>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 28px;">
+        <label for="op-password" style="font-size: 14px; font-weight: 500; color: oklch(0.2 0.006 85);">Password</label>
+        <input id="op-password" type="password" autocomplete="current-password" placeholder="••••••••••••" style="height: 48px; width: 100%; border-radius: 11px; border: 1px solid oklch(0.888 0.006 85); background: #ffffff; padding: 0 14px; font-size: 16px; color: oklch(0.2 0.006 85); box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%);">
       </div>
-    </x-dc>
-  </body>
+
+      <!-- 48px, not the app's 36px `h-9`. This is the one control on the screen
+           and it is pressed with a thumb. -->
+      <button type="button" onClick="{{ toPin }}" class="snappy key" style="margin-top: 20px; height: 48px; width: 100%; border-radius: 11px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%), 0 1px 1px -0.5px oklch(0.25 0.02 85 / 6%); font-size: 15px; font-weight: 500; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">Continue</button>
+
+      <div style="flex: 1;"></div>
+
+      <p style="margin: 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">Being unlinked is not the security. Every handler behind this checks a sealed session, and the session can only be sealed by both factors.</p>
+    </div>
+  </sc-if>
+
+  <!-- ======================= STEP 2 — PIN ======================== -->
+  <sc-if value="{{ onPin }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 32px 20px 20px;">
+
+      <button type="button" onClick="{{ toPassword }}" style="display: flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; color: oklch(0.505 0.009 85); cursor: pointer;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        Password
+      </button>
+
+      <h1 style="font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 26px; margin: 4px 0 0; color: oklch(0.2 0.006 85);">Enter PIN</h1>
+
+      <!-- Four dots, filled as digits land. State-driven, so the fill binds. -->
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 26px;">
+        <sc-for list="{{ dots }}" as="dot" hint-placeholder-count="4">
+          <span class="snappy" style="{{ dot.style }}"></span>
+        </sc-for>
+      </div>
+
+      <p class="snappy" style="{{ noticeStyle }}">{{ notice }}</p>
+
+      <!-- THE SPACER IS ABOVE THE PAD, NOT BELOW IT. Laid out in reading order
+           the keypad sits under the heading, in the top third of a 844px
+           screen — the one part of a phone a thumb cannot reach. The dots stay
+           where the eye is and the keys go where the hand is. -->
+      <div style="flex: 1; min-height: 12px;"></div>
+
+      <!-- 3×4 grid, 64px keys with 12px gaps: 44px is the floor, and a keypad
+           worked one-handed wants to be well clear of it. -->
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px;">
+        <button type="button" onClick="{{ k1 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">1</button>
+        <button type="button" onClick="{{ k2 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">2</button>
+        <button type="button" onClick="{{ k3 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">3</button>
+        <button type="button" onClick="{{ k4 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">4</button>
+        <button type="button" onClick="{{ k5 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">5</button>
+        <button type="button" onClick="{{ k6 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">6</button>
+        <button type="button" onClick="{{ k7 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">7</button>
+        <button type="button" onClick="{{ k8 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">8</button>
+        <button type="button" onClick="{{ k9 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">9</button>
+        <span></span>
+        <button type="button" onClick="{{ k0 }}" class="snappy key" style="height: 64px; border-radius: 12px; border: 1px solid oklch(0.845 0.007 85); background: linear-gradient(to bottom, #ffffff, oklch(0.94 0.005 85)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%); font-size: 22px; font-variant-numeric: tabular-nums; color: oklch(0.2 0.006 85); cursor: pointer; transition-property: box-shadow, transform;">0</button>
+        <button type="button" onClick="{{ kBack }}" aria-label="Delete" class="snappy key" style="display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 12px; border: 1px solid transparent; background: none; color: oklch(0.505 0.009 85); cursor: pointer; transition-property: box-shadow, transform;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8l-5 7 5 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"></path><path d="m15 9-5 6"></path><path d="m10 9 5 6"></path></svg>
+        </button>
+      </div>
+
+      <p style="margin: 18px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">One message for a wrong password and a wrong PIN alike — saying which half was right halves the work of guessing the pair.</p>
+    </div>
+  </sc-if>
+
+  <!-- ====================== THE PANEL ====================== -->
+  <sc-if value="{{ unlocked }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+
+      <div style="flex-shrink: 0; padding: 16px 16px 0;">
+        <!-- The subtitle takes the FULL width under the row rather than sharing
+             it with the button. Beside a 44px control it had ~250px and broke
+             to two lines with "holds." alone on the second — § Design's own
+             trap, a flex item shrinking rather than making its sibling wrap. -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <h1 style="min-width: 0; font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.015em; font-size: 24px; margin: 0; color: oklch(0.2 0.006 85);">Operator</h1>
+          <button type="button" onClick="{{ signOut }}" style="flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid oklch(0.888 0.006 85); background: oklch(0.973 0.004 85); font-size: 13px; color: oklch(0.2 0.006 85); cursor: pointer;">Sign out</button>
+        </div>
+        <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: oklch(0.505 0.009 85);">Everything this deployment can reach, and what it holds.</p>
+
+        <!-- The segmented pill § Design names, at 44px rather than the app's 30px.
+             Four fit at 390px because the labels are one word each. -->
+        <div style="display: flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: oklch(0.951 0.005 85);">
+          <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+            <button type="button" onClick="{{ tab.pick }}" class="snappy" style="{{ tab.style }}">{{ tab.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 24px;">
+
+        <!-- ---------------- SOURCES ---------------- -->
+        <sc-if value="{{ onSources }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <sc-for list="{{ sources }}" as="src" hint-placeholder-count="5">
+              <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 14px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                  <p style="margin: 0; font-size: 14px; font-weight: 500; color: oklch(0.2 0.006 85);">{{ src.name }}</p>
+                  <span style="{{ src.chipStyle }}"><span style="{{ src.dotStyle }}"></span>{{ src.state }}</span>
+                </div>
+                <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: oklch(0.505 0.009 85);">{{ src.detail }}</p>
+              </section>
+            </sc-for>
+            <p style="margin: 2px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">A source that was not searched is reported as not checked, never as zero. That rule is the reason this list exists.</p>
+          </div>
+        </sc-if>
+
+        <!-- ---------------- COVERAGE ---------------- -->
+        <sc-if value="{{ onCoverage }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+
+            <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+              <p class="eyebrow">Register spine · prop_marks</p>
+              <p class="num" style="margin: 8px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: oklch(0.2 0.006 85);">155,000</p>
+              <p style="margin: 4px 0 0; font-size: 12px; color: oklch(0.505 0.009 85);">rows · one per US serial</p>
+              <div style="display: flex; gap: 20px; margin-top: 14px; padding-top: 12px; border-top: 1px solid oklch(0.905 0.005 85);">
+                <div style="min-width: 0;">
+                  <p class="eyebrow">Edition</p>
+                  <p style="margin: 3px 0 0; font-size: 13px; color: oklch(0.2 0.006 85);">TRTYRAP · p45</p>
+                </div>
+                <div style="min-width: 0;">
+                  <p class="eyebrow">Oldest row</p>
+                  <p class="num" style="margin: 3px 0 0; font-size: 13px; color: oklch(0.2 0.006 85);">3 days ago</p>
+                </div>
+              </div>
+              <p style="margin: 10px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">Oldest, not newest — a copy is only as current as its stalest part.</p>
+            </section>
+
+            <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+              <p class="eyebrow">Design index</p>
+              <p class="num" style="margin: 8px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: oklch(0.2 0.006 85);">686,197</p>
+              <p style="margin: 4px 0 0; font-size: 12px; color: oklch(0.505 0.009 85);">marks carrying design codes, across 45 classes</p>
+
+              <!-- One bar, and it is the denominator this product keeps insisting on:
+                   what a logo search actually looks at, against the register. -->
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 16px;">
+                <p class="eyebrow">Share of the register</p>
+                <p class="num" style="margin: 0; font-size: 12px; font-weight: 500; color: oklch(0.2 0.006 85);">4.8%</p>
+              </div>
+              <div style="height: 10px; width: 100%; margin-top: 6px; border-radius: 9999px; background: oklch(0.951 0.005 85); overflow: hidden;">
+                <div style="height: 100%; width: 4.8%; border-radius: 9999px; background: oklch(0.4 0.006 85);"></div>
+              </div>
+              <p style="margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">Of 14.2M US records. An empty result means "not in the indexed set" — never "not registered".</p>
+            </section>
+
+            <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+              <p class="eyebrow">Owners &amp; statements</p>
+              <dl style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0;">
+                <div style="min-width: 0;">
+                  <dd class="num" style="margin: 0; font-size: 19px; font-weight: 600; color: oklch(0.2 0.006 85);">189,402</dd>
+                  <dt style="margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: oklch(0.505 0.009 85);">owner links</dt>
+                </div>
+                <div style="min-width: 0;">
+                  <dd class="num" style="margin: 0; font-size: 19px; font-weight: 600; color: oklch(0.2 0.006 85);">361,000</dd>
+                  <dt style="margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: oklch(0.505 0.009 85);">statements</dt>
+                </div>
+                <div style="min-width: 0;">
+                  <dd class="num" style="margin: 0; font-size: 19px; font-weight: 600; color: oklch(0.2 0.006 85);">41,651</dd>
+                  <dt style="margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: oklch(0.505 0.009 85);">disclaiming</dt>
+                </div>
+              </dl>
+              <p style="margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">Category DS, which appears in no USPTO document found so far. Storing the documented D0/D1 captured nothing.</p>
+            </section>
+          </div>
+        </sc-if>
+
+        <!-- ---------------- SPEND ---------------- -->
+        <sc-if value="{{ onSpend }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+              <p class="eyebrow">Logo searches · rolling 24h</p>
+              <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 8px;">
+                <p class="num" style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: oklch(0.2 0.006 85);">312</p>
+                <p class="num" style="margin: 0; font-size: 14px; color: oklch(0.505 0.009 85);">of 2,000</p>
+              </div>
+              <div style="height: 10px; width: 100%; margin-top: 14px; border-radius: 9999px; background: oklch(0.951 0.005 85); overflow: hidden;">
+                <div style="height: 100%; width: 15.6%; border-radius: 9999px; background: oklch(0.4 0.006 85);"></div>
+              </div>
+              <p style="margin: 10px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">A runaway-bill backstop, not a ration. It sits far above anything a person reaches by using the product, and visitors are never shown a number.</p>
+            </section>
+
+            <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+              <p class="eyebrow">What was metered</p>
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span class="num" style="width: 44px; flex-shrink: 0; font-size: 13px; font-weight: 500; color: oklch(0.2 0.006 85);">312</span>
+                  <span style="flex: 1; min-width: 0; height: 8px; border-radius: 9999px; background: oklch(0.951 0.005 85); overflow: hidden;"><span style="display: block; height: 100%; width: 100%; border-radius: 9999px; background: oklch(0.4 0.006 85);"></span></span>
+                  <span style="width: 78px; flex-shrink: 0; text-align: right; font-size: 12px; color: oklch(0.505 0.009 85);">image reads</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span class="num" style="width: 44px; flex-shrink: 0; font-size: 13px; font-weight: 500; color: oklch(0.2 0.006 85);">1,104</span>
+                  <span style="flex: 1; min-width: 0; height: 8px; border-radius: 9999px; background: oklch(0.951 0.005 85); overflow: hidden;"><span style="display: block; height: 100%; width: 100%; border-radius: 9999px; background: oklch(0.845 0.007 85);"></span></span>
+                  <span style="width: 78px; flex-shrink: 0; text-align: right; font-size: 12px; color: oklch(0.505 0.009 85);">comparisons</span>
+                </div>
+              </div>
+              <p style="margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">One read per image, then one per mark compared. Every other search in prop reads a public register and costs nothing.</p>
+            </section>
+          </div>
+        </sc-if>
+
+        <!-- ---------------- SETTINGS ---------------- -->
+        <sc-if value="{{ onSettings }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <section style="min-width: 0; border-radius: 12px; border: 1px solid oklch(0.905 0.005 85); background: #ffffff; padding: 16px; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 5%), 0 1px 3px -1px oklch(0.25 0.02 85 / 5%);">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+                <div style="min-width: 0;">
+                  <p style="margin: 0; font-size: 14px; font-weight: 500; color: oklch(0.2 0.006 85);">Coverage note in the footer</p>
+                  <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: oklch(0.505 0.009 85);">Adds prop's detailed coverage note to the footer on every screen. Off by default — the footer already carries the standing coverage line.</p>
+                </div>
+                <button type="button" role="switch" aria-checked="{{ coverageOn }}" onClick="{{ toggleCoverage }}" class="snappy" style="{{ switchStyle }}">
+                  <span class="snappy" style="{{ knobStyle }}"></span>
+                </button>
+              </div>
+            </section>
+            <p style="margin: 2px 0 0; font-size: 11px; line-height: 1.6; color: oklch(0.505 0.009 85);">These apply to everyone, not to this browser. A setting is declared in settings.ts and nowhere else, so this panel cannot offer one the app does not read.</p>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"$preview":{"width":390,"height":844},"screen":{"editor":"enum","default":"password","options":["password","pin","panel"],"section":"Prototype"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const start = this.props.screen || 'password';
+    const step = s.step || start;
+    const pin = s.pin || '';
+    const tab = s.tab || 'sources';
+    const coverageOn = s.coverageOn === true;
+
+    const push = (d) => () => {
+      const next = (this.state && this.state.pin ? this.state.pin : '') + d;
+      // Four digits IS the submit. Asking for a separate confirm tap after the
+      // last one is a step a phone keypad has never needed.
+      if (next.length >= 4) this.setState({ pin: '', step: 'panel' });
+      else this.setState({ pin: next, step: 'pin' });
+    };
+
+    const dot = (filled) => {
+      const base = 'width: 12px; height: 12px; border-radius: 9999px; transition-property: background-color, transform;';
+      return filled
+        ? base + ' background: oklch(0.4 0.006 85); transform: scale(1.12);'
+        : base + ' background: oklch(0.888 0.006 85);';
+    };
+
+    const tabStyle = (on) => {
+      const base = 'flex: 1; min-width: 0; height: 44px; border-radius: 9px; border: 0; font-size: 13px; cursor: pointer; transition-property: background-color, color, box-shadow;';
+      return on
+        ? base + ' background: #ffffff; font-weight: 500; color: oklch(0.2 0.006 85); box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 10%);'
+        : base + ' background: none; color: oklch(0.505 0.009 85);';
+    };
+
+    const pick = (id) => () => this.setState({ tab: id });
+
+    // Status is the only colour prop spends, so a source row is a dot and a word.
+    const chip = 'display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 11px; font-weight: 500;';
+    const swatch = 'width: 6px; height: 6px; border-radius: 9999px; flex-shrink: 0;';
+    const live = { chipStyle: chip + ' color: oklch(0.48 0.14 147);', dotStyle: swatch + ' background: oklch(0.82 0.24 145);' };
+    const partial = { chipStyle: chip + ' color: oklch(0.47 0.115 92);', dotStyle: swatch + ' background: oklch(0.85 0.175 96);' };
+    const unchecked = { chipStyle: chip + ' color: oklch(0.505 0.009 85);', dotStyle: swatch + ' background: oklch(0.505 0.009 85);' };
+
+    return {
+      onPassword: step === 'password',
+      onPin: step === 'pin',
+      unlocked: step === 'panel',
+      onSources: tab === 'sources',
+      onCoverage: tab === 'coverage',
+      onSpend: tab === 'spend',
+      onSettings: tab === 'settings',
+
+      toPin: () => this.setState({ step: 'pin', pin: '' }),
+      toPassword: () => this.setState({ step: 'password', pin: '' }),
+      signOut: () => this.setState({ step: 'password', pin: '', tab: 'sources' }),
+
+      k1: push('1'), k2: push('2'), k3: push('3'),
+      k4: push('4'), k5: push('5'), k6: push('6'),
+      k7: push('7'), k8: push('8'), k9: push('9'),
+      k0: push('0'),
+      kBack: () => this.setState({ pin: pin.slice(0, -1) }),
+
+      dots: [
+        { style: dot(pin.length > 0) },
+        { style: dot(pin.length > 1) },
+        { style: dot(pin.length > 2) },
+        { style: dot(pin.length > 3) }
+      ],
+      notice: 'Four digits unlocks.',
+      noticeStyle: 'margin: 14px 0 0; text-align: center; font-size: 12px; color: oklch(0.505 0.009 85); transition-property: color;',
+
+      tabs: [
+        { label: 'Sources', style: tabStyle(tab === 'sources'), pick: pick('sources') },
+        { label: 'Coverage', style: tabStyle(tab === 'coverage'), pick: pick('coverage') },
+        { label: 'Spend', style: tabStyle(tab === 'spend'), pick: pick('spend') },
+        { label: 'Settings', style: tabStyle(tab === 'settings'), pick: pick('settings') }
+      ],
+
+      sources: [
+        { name: 'US trademark index', state: 'open tier', detail: 'Live with no key, which caps a page at 10 records and the month at 1,000 requests. A large portfolio is retrieved in part.', chipStyle: partial.chipStyle, dotStyle: partial.dotStyle },
+        { name: 'USPTO patents', state: 'not checked', detail: 'No ODP key on this deployment. Patent records are reported as not checked — never as zero.', chipStyle: unchecked.chipStyle, dotStyle: unchecked.dotStyle },
+        { name: 'Entity resolution', state: 'live', detail: 'Patent applicants and trademark owners merged on one owner key, so a company in both registers is one candidate.', chipStyle: live.chipStyle, dotStyle: live.dotStyle },
+        { name: 'Logo vision', state: 'live', detail: 'OpenAI, or Google if OpenAI cannot answer. The consent step names these from here, never from a constant.', chipStyle: live.chipStyle, dotStyle: live.dotStyle },
+        { name: 'Supabase', state: 'connected', detail: 'kbimweolbsmarywdtzqy · prop_ tables. Write credential present, so settings are writable.', chipStyle: live.chipStyle, dotStyle: live.dotStyle }
+      ],
+
+      coverageOn: coverageOn,
+      toggleCoverage: () => this.setState({ coverageOn: !coverageOn }),
+      switchStyle: 'display: flex; align-items: center; flex-shrink: 0; width: 44px; height: 26px; padding: 3px; border-radius: 9999px; border: 0; cursor: pointer; transition-property: background-color; background: ' + (coverageOn ? 'oklch(0.4 0.006 85)' : 'oklch(0.888 0.006 85)') + ';',
+      knobStyle: 'width: 20px; height: 20px; border-radius: 9999px; background: #ffffff; box-shadow: 0 1px 2px oklch(0.25 0.02 85 / 25%); transition-property: transform; transform: translateX(' + (coverageOn ? '18px' : '0px') + ');'
+    };
+  }
+}
+</script>
+</body>
 </html>

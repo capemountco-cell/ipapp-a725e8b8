@@ -5,61 +5,46 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1580,
-      "title": "Saved · the home page's lower half, unfixed"
+      "h": 844,
+      "title": "Operator panel · password → PIN → four sections"
     },
     {
-      "file": "Record.dc.html",
+      "file": "Degraded.dc.html",
       "x": 490,
       "y": 0,
       "w": 390,
-      "h": 1290,
-      "title": "Record · a patent title is a sentence"
-    },
-    {
-      "file": "RecordMark.dc.html",
-      "x": 980,
-      "y": 0,
-      "w": 390,
-      "h": 1010,
-      "title": "Record · a mark title is a name"
+      "h": 900,
+      "title": "The state it exists for · a gap, a failure and an empty index"
     }
   ],
   "annotations": [
     {
-      "id": "saved-is-home",
-      "x": 1470,
+      "id": "already-exists",
+      "x": 980,
       "y": 0,
-      "w": 420,
-      "text": "/saved IS THE HOME PAGE'S LOWER HALF, UNFIXED.\n\nEvery defect corrected on the landing three commits ago is still sitting on this screen, because the two were built twice instead of once:\n\n· rows labelled by what was TYPED, so \"Pixate\" appears twice and opens two different companies;\n· absolute dates in a right-hand column — in TWO formats, since jobs use toLocaleDateString() (8/22/2026) and searches use at.slice(0,10) (2026-08-23), one list above the other;\n· three stacked lists of identical white pills, nothing separating a saved profile from a search from a job.\n\nSo the fix is mostly DELETION: the same components, so the pair cannot drift again."
+      "w": 400,
+      "text": "THIS PANEL ALREADY EXISTS — /aaravos, unlinked and noindex.\n\nThe password + PIN are built: two secrets, no username (there is exactly one operator, so a username would be a third constant in the source rather than a factor). Compared as SHA-256 DIGESTS, because === returns at the first differing byte and leaks the password one character at a time. Both factors are checked even when the first fails.\n\nUNCONFIGURED IS A REFUSAL. With either secret missing there is no sealing key, so no session can exist and the panel says so. An admin panel that falls open when its credential is unset is a door that only looks locked.\n\nSo this canvas is not the auth. It is what the panel should SHOW."
     },
     {
-      "id": "saved-card",
-      "x": 1470,
-      "y": 400,
-      "w": 420,
-      "text": "THE ONE GENUINELY BROKEN LAYOUT.\n\nThree buttons in a flex-wrap row took the width and left the entity name a ~90px column: \"GoDaddy / Media Temple / Inc.\" on three lines, with a five-line meta ribbon under it carrying the same date twice (\"saved 8/22/2026 · last verified 8/22/2026\").\n\nIt is § Design's own trap — a flex item that may shrink to zero will do that rather than force its sibling to wrap.\n\nThe name gets the full width; the actions drop to their own row."
+      "id": "why-two-steps",
+      "x": 980,
+      "y": 420,
+      "w": 400,
+      "text": "WHY THE CREDENTIAL SPLITS ACROSS TWO SCREENS.\n\nToday both factors sit in one form as two 36px text inputs. On a phone that is two keyboard raises, a keyboard covering the second field, and a submit button below the fold.\n\nPassword first — it needs a real keyboard and a password manager. Then a PIN pad, which needs neither: 64px keys, no keyboard at all, and the fourth digit IS the submit. Asking for a confirm tap after the last digit is a step a phone keypad has never needed.\n\nThe error copy does not change: one message for a wrong password and a wrong PIN alike, because saying which half was right halves the work of guessing the pair."
     },
     {
-      "id": "jobs",
-      "x": 1470,
-      "y": 760,
-      "w": 420,
-      "text": "A DATE WAS THE ONLY THING A JOB ROW SAID, and it is the one fact nobody needs.\n\nWhat a reader wants: is it still going, did it stop, what did it cover. `jobCoverage` already computes exactly that for the research screen — reuse it.\n\nAnd the unfinished job leads, because it is the only row on this page asking for anything."
+      "id": "figures",
+      "x": 980,
+      "y": 830,
+      "w": 400,
+      "text": "EVERY FIGURE HERE IS MEASURED, NOT INVENTED — except two.\n\n686,197 indexed marks, 14.2M records, 155,000 case files in partition 45, 361,000 statements, 41,651 disclaiming under category DS: all of those are numbers CLAUDE.md records from real runs.\n\nSAMPLE, and marked as such: the logo-search counts (312 / 1,104) and the 2,000 backstop. The real ceiling is a constant inside the SQL function and CLAUDE.md does not state it — a caller could otherwise pass its own limit and claim without bound.\n\nBefore this ships, those three read from prop_marks_coverage(), prop_design_index_coverage and prop_logo_searches. Never hard-code a headline number."
     },
     {
-      "id": "title",
-      "x": 1470,
-      "y": 1040,
-      "w": 420,
-      "text": "A PATENT TITLE IS A SENTENCE, NOT A NAME.\n\n\"COMPUTING PLATFORM AND METHOD FOR PROVIDING INTEROPERABILITY BETWEEN DISTINCT PAYMENT PLATFORMS\" ran to five lines of 26px display serif — a whole phone screen before a single fact.\n\n§ Design puts the serif on TITLES because \"a serif in a dense table reads as decoration\". It works for CAPITAL ONE OFFERS because a mark IS a name. A specification title is prose, and gets set as prose.\n\nOne component, one conditional, and the third artboard shows why."
-    },
-    {
-      "id": "repeats",
-      "x": 1470,
-      "y": 1440,
-      "w": 420,
-      "text": "THEN THE PAGE SAID IT AGAIN, THREE TIMES.\n\n\"Official title / mark\" repeated the h1 verbatim. \"Asset type: Patent\" repeated the eyebrow. \"Normalized status: pending\" repeated the chip. Three of the first four rows of Recorded detail restated what was on screen directly above them.\n\nSame rule the profile header needed: a line earns its place by saying something the reader has not just read.\n\nThe two-column grid went with them — its cells were a seven-line title beside the single word \"Patent\"."
+      "id": "spend-visibility",
+      "x": 980,
+      "y": 1250,
+      "w": 400,
+      "text": "THE SPEND TAB IS THE ONE THING THE APP DELIBERATELY HIDES.\n\n§ The logo-search allowance says never to show a visitor a \"checks left\" line: the ceiling is a runaway-bill backstop, not a ration, and a limit nobody meets is not a fact a reader needs.\n\nAn OPERATOR is the exception, and the distinction is the audience rather than the number. They are the one person who has to know how close the bill is getting — so the figure lives here and nowhere else.\n\nThe wording on the card carries that: \"a backstop, not a ration\". It is there so nobody later reads this screen as licence to put the number back on the public one."
     }
   ],
   "launch": { "view": "canvas" }
