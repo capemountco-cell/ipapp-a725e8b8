@@ -185,6 +185,7 @@ function AccountMenu({ onDark = false }: { onDark?: boolean }) {
 export function AppShell({
   children,
   chrome = "full",
+  onHome,
 }: {
   children: ReactNode;
   /**
@@ -193,6 +194,20 @@ export function AppShell({
    * and would otherwise open behind two bands of text explaining the product.
    */
   chrome?: "full" | "minimal";
+  /*
+    What the masthead wordmark does on a page that IS home.
+
+    A `<Link to="/">` is right everywhere else and wrong here: the landing route
+    does not remount when it navigates to itself, so the search someone is
+    looking at would still be on screen after pressing the one control that
+    means "start again". And the landing page has a second job for the tap —
+    focusing the box — which has to happen SYNCHRONOUSLY inside the handler or
+    iOS declines to raise the keyboard, exactly as `usePullToSearch` documents.
+
+    So the page that owns that state owns the handler, and everywhere else the
+    wordmark stays an ordinary link.
+  */
+  onHome?: (() => void) | undefined;
 }) {
   // Patents need a key; trademarks do not. The footer states which of the two
   // is actually running rather than claiming coverage the app may not have.
@@ -222,7 +237,24 @@ export function AppShell({
           one overlapping the other rather than as a masthead above a search
           box.
         */
-        <div className="print-hidden mx-auto flex w-full max-w-6xl justify-end px-4 pb-5 pt-4 sm:px-6">
+        <div className="print-hidden mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-5 pt-4 sm:px-6">
+          {/*
+            THE WORDMARK WAS MISSING FROM THIS ROW ENTIRELY, and the row was
+            `justify-end` to hide it. Every other screen carries one — the
+            sidebar on desktop, the header bar below `lg` — so the landing page
+            was the one place with no way back to an empty search, and the top
+            left of a page is the first place anybody looks for it.
+          */}
+          {onHome ? (
+            <button type="button" onClick={onHome} className="focus-ring rounded-sm">
+              <Wordmark className="text-xl" />
+              <span className="sr-only">Start a new search</span>
+            </button>
+          ) : (
+            <Link to="/" className="focus-ring rounded-sm">
+              <Wordmark className="text-xl" />
+            </Link>
+          )}
           <AccountMenu />
         </div>
       ) : null}
