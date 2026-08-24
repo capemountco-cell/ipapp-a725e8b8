@@ -36,7 +36,6 @@
  */
 import { Link } from "@tanstack/react-router";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { RecordedDetail, StatusHistory } from "./RecordDetail";
 import { useMarkRecord } from "@/hooks/use-ip-data";
@@ -177,20 +176,31 @@ export function RecordSheet({
             </div>
 
             {/*
-              One control, centred. With the TSDR link gone this row has a
-              single job, and a lone button pinned to the right by `ml-auto`
-              reads as the leftover of a pair rather than as the way out of the
-              sheet. Slightly larger than the `sm` chips elsewhere for the same
-              reason: it is the dismiss control on a panel that covers the
-              screen, not a tertiary action in a dense row.
+              THE WHOLE FOOTER IS THE CONTROL, not a small button centred in it.
+
+              With the TSDR link gone this row has a single job, and a ~70px
+              button floating in a 390px strip left the rest of that strip
+              looking like part of the same affordance and doing nothing —
+              which is the worst version of a dismiss control, because the
+              obvious place to jab a thumb is the wide empty area beside the
+              word rather than the word itself.
+
+              So the row IS the button: full width, its own hairline, and a
+              56px target — this is the way out of a panel covering the whole
+              screen, not a tertiary action in a dense row. The accessibility
+              tree still sees one control, because there is only one.
+
+              `rounded-b-2xl` matches `DrawerContent`, so the press wash cannot
+              paint square corners over the sheet's rounded bottom edge.
             */}
-            <div className="flex shrink-0 items-center justify-center border-t border-border px-4 py-3 sm:px-6">
-              <DrawerClose asChild>
-                <Button variant="ghost" className="text-[15px]">
-                  Close
-                </Button>
-              </DrawerClose>
-            </div>
+            <DrawerClose asChild>
+              <button
+                type="button"
+                className="focus-ring spring-snappy flex h-14 w-full shrink-0 items-center justify-center rounded-b-2xl border-t border-border text-[15px] font-medium text-foreground transition-colors hover:bg-accent active:bg-accent"
+              >
+                Close
+              </button>
+            </DrawerClose>
           </div>
         ) : null}
       </DrawerContent>

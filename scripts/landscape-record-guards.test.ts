@@ -68,6 +68,17 @@ describe("mark landscape record destinations", () => {
     expect(source, "the register is still named in the copy").toMatch(/TSDR/);
   });
 
+  it("makes the whole footer row the dismiss target", () => {
+    // A ~70px button centred in a 390px strip leaves the rest of the strip
+    // looking tappable and doing nothing — and the wide empty area beside the
+    // word is where a thumb actually lands. Measured after the fix: 388px wide,
+    // and taps at x=28 and x=362 both close the sheet.
+    const source = read("src/components/prop/RecordSheet.tsx");
+    const footer = source.slice(source.indexOf("<DrawerClose asChild>"));
+    expect(footer, "the close control must span the sheet").toContain("w-full");
+    expect(footer, "and be a real touch target").toContain("h-14");
+  });
+
   it("says something different for each of the four lookup outcomes", () => {
     // Three of them are not "no record". Collapsing them would tell a reader a
     // mark listed on the screen behind the sheet does not exist.
