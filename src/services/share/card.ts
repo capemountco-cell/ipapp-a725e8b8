@@ -186,27 +186,34 @@ const RHYTHM = {
     wordmark and the address centre against it.
 
     THE CODE IS SIZED BY ITS MODULES, AND THIS IS A CEILING RATHER THAN A SIZE.
-    A short share URL encodes to 31 modules, so the box is 31 x 4px: the
-    painter takes the largest WHOLE number of pixels per module that fits and
-    draws exactly that, because a fractional grid anti-aliases every module
-    edge into grey and costs more than the pixels it saves.
+    A short share URL encodes to 31 modules, so the box is 31 x 3px: the painter
+    takes the largest WHOLE number of pixels per module that fits and draws
+    exactly that.
 
-    Four is the floor, and it is measured rather than chosen. Decoded off the
-    rendered card downscaled as a thread shows it, a 4px module survives a
-    400px thumbnail and a 3px one is already unreliable at 600 — which is the
-    case the code exists for, since a camera cannot tap a link. Below that the
-    QR is decoration.
+    THE FLOOR WAS FOUR, AND FOUR WAS MEASURING THE WRONG THING. A 4.39px module
+    on a fractional grid stopped decoding once the card was downscaled, and the
+    conclusion drawn was that the code needed to be BIGGER — so the box went to
+    124 and the code became 3.3x the height of the wordmark beside it, the
+    heaviest object on a card whose subject is a sentence. The actual fault was
+    the grid: every module landed a fraction of a pixel off its neighbour and
+    the edges anti-aliased into grey. With the module integral and the
+    y-position rounded, 3px decodes everything 4px did — measured three times
+    over, at full size, at a 600px downscale and at the 400px a thread
+    thumbnail shows. The size was never what the scanner cared about.
 
-    It goes no further because the band grows with it and the whitespace around
-    the wordmark and the address IS the band: drawn at 136 the code starts to
-    outweigh both, and it decodes no better than at 124.
+    So the box is 93, which is 25% narrower and 44% less area than the 124 it
+    replaces, at no cost that a decoder can see. Two is the real floor and it is
+    below this one: a 2px module scans nowhere, which would make the code
+    decoration, and § Sharing a result forbids exactly that — it is the address,
+    or it should not be on the card.
 
-    A longer address encodes to more modules and the painter drops to 3px
-    rather than overflowing the box — degraded, and visibly so, which is the
-    right way round.
+    A longer address encodes to more modules and the painter drops to 2px rather
+    than overflowing the box. Every host a deployment realistically mints stays
+    at 31 (v3 holds 42 bytes, so a 25-character host still fits), and
+    `card.test.ts` pins the floored module across a short host and a long one.
   */
-  footer: 140,
-  qr: 124,
+  footer: 108,
+  qr: 93,
 } as const;
 
 export function layoutShareCard(
