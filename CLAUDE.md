@@ -217,12 +217,26 @@ on desktop, the header bar below `lg`. It only shows once results have pushed
 the hero away, which is exactly when it is needed and exactly when it was
 missing.
 
-**It is a HANDLER on the landing page and a LINK everywhere else** (`onHome` on
-`AppShell`). A `<Link to="/">` cannot do the job here: the route does not
-remount when it navigates to itself, so the search on screen survives the one
-control that means "start again". `goHome` clears the state, and clears `?q=`
-out of the URL too — leaving it there is a link that reopens the search somebody
-just dismissed, and `?q=` is what makes a search shareable.
+**`AppShell`'s `home` prop has THREE states, because there are three answers.**
+`"link"` is an ordinary link home and the default. A FUNCTION makes it a button
+that resets the page it is on: a `<Link to="/">` cannot do the job on the
+landing page, because that route does not remount when it navigates to itself,
+so the search on screen survives the one control that means "start again".
+`"none"` renders nothing.
+
+**`"none"` is what the empty landing state uses, because the hero already prints
+the wordmark at 60px in the middle of the screen** — a second one 8px above it
+is the same fact twice, which is the profile header's "Media Temple, Inc.
+(legal) · MEDIA TEMPLE, INC. (legal)" arriving in the masthead. `searching` is
+the one flag that separates the two: the hero renders on `searching ? null :
+…`, the masthead takes the inverse, so exactly one is on screen at any moment
+and the way home appears the instant the hero stops being one. The hidden branch
+still renders an empty `<span />` — `justify-between` with one child would push
+the account menu to the left, moving the only other control on the screen.
+
+`goHome` clears the state, and clears `?q=` out of the URL too — leaving it
+there is a link that reopens the search somebody just dismissed, and `?q=` is
+what makes a search shareable.
 
 **`focus()` comes FIRST, before any state change, for the reason the pull
 gesture already documents**: iOS refuses to focus an input outside a user

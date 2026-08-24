@@ -439,7 +439,7 @@ function Home() {
     // through `CoverageNote`, so the footer's disclosure is duplicated rather
     // than lost — see the trailing note below, which keeps it on screen once
     // results push the hero copy away.
-    <AppShell chrome="minimal" onHome={goHome}>
+    <AppShell chrome="minimal" home={searching ? goHome : "none"}>
       {/*
         The whole column is the drop target, not just a zone inside it. Someone
         dragging a logo onto a page whose only visible control is a text box

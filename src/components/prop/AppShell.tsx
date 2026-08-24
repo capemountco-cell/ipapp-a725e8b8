@@ -185,7 +185,7 @@ function AccountMenu({ onDark = false }: { onDark?: boolean }) {
 export function AppShell({
   children,
   chrome = "full",
-  onHome,
+  home = "link",
 }: {
   children: ReactNode;
   /**
@@ -194,20 +194,25 @@ export function AppShell({
    * and would otherwise open behind two bands of text explaining the product.
    */
   chrome?: "full" | "minimal";
-  /*
-    What the masthead wordmark does on a page that IS home.
-
-    A `<Link to="/">` is right everywhere else and wrong here: the landing route
-    does not remount when it navigates to itself, so the search someone is
-    looking at would still be on screen after pressing the one control that
-    means "start again". And the landing page has a second job for the tap —
-    focusing the box — which has to happen SYNCHRONOUSLY inside the handler or
-    iOS declines to raise the keyboard, exactly as `usePullToSearch` documents.
-
-    So the page that owns that state owns the handler, and everywhere else the
-    wordmark stays an ordinary link.
-  */
-  onHome?: (() => void) | undefined;
+  /**
+   * What the masthead wordmark IS on this page. Three states, because there are
+   * three genuinely different answers:
+   *
+   * - `"link"` (the default) — an ordinary link home. Right everywhere.
+   * - a FUNCTION — a button that resets the page it is on. The landing route
+   *   does not remount when it navigates to itself, so a link would leave the
+   *   search on screen after pressing the one control that means "start
+   *   again"; and the tap has a second job, focusing the box, which must happen
+   *   SYNCHRONOUSLY inside the handler or iOS declines to raise the keyboard,
+   *   exactly as `usePullToSearch` documents.
+   * - `"none"` — nothing at all, for a page ALREADY showing the wordmark. The
+   *   landing page's empty state prints it at 60px in the middle of the screen,
+   *   and a second one 8px above it is the same fact twice — the profile
+   *   header's "Media Temple, Inc. (legal) · MEDIA TEMPLE, INC. (legal)"
+   *   arriving in the masthead. It appears the moment results push that hero
+   *   away, which is the moment a way home starts being worth having.
+   */
+  home?: (() => void) | "link" | "none";
 }) {
   // Patents need a key; trademarks do not. The footer states which of the two
   // is actually running rather than claiming coverage the app may not have.
@@ -245,15 +250,23 @@ export function AppShell({
             was the one place with no way back to an empty search, and the top
             left of a page is the first place anybody looks for it.
           */}
-          {onHome ? (
-            <button type="button" onClick={onHome} className="focus-ring rounded-sm">
+          {/*
+            An empty `<span>` rather than nothing when the wordmark is hidden:
+            `justify-between` with one child pushes the account menu to the
+            LEFT, so removing the element would move the only control on the
+            screen rather than just the one being hidden.
+          */}
+          {typeof home === "function" ? (
+            <button type="button" onClick={home} className="focus-ring rounded-sm">
               <Wordmark className="text-xl" />
               <span className="sr-only">Start a new search</span>
             </button>
-          ) : (
+          ) : home === "link" ? (
             <Link to="/" className="focus-ring rounded-sm">
               <Wordmark className="text-xl" />
             </Link>
+          ) : (
+            <span />
           )}
           <AccountMenu />
         </div>
