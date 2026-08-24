@@ -114,22 +114,39 @@ describe("a shared ?q= link", () => {
   });
 
   /*
-   * THE INITIAL STATE SETS `submitted` WITHOUT GOING THROUGH `start()`, and
-   * `start()` is where every side effect of a search lives. That has now cost
-   * the same bug twice: a `?q=` serial printed "Opening that record directly"
-   * over an empty page because nothing fired the lookup, and a `?q=` list left
-   * no open name check because nothing called `openSearch`.
+   * `?q=` IS READ ON EVERY CHANGE, NOT ONCE AT MOUNT.
    *
-   * Pinned as one test over one effect, so a third side effect added to
-   * `start()` and forgotten here fails rather than shipping half-wired.
+   * The landing route does not remount when it navigates to itself, so a
+   * `<Link to="/" search={{ q }}>` changed the address bar and nothing else —
+   * `submitted` is set in the `useState` initialiser, which runs once. Every
+   * recent-research row without an `entityId` is exactly that link, so tapping
+   * one put `/?q=Icq` in the URL and left an empty hero on screen.
+   *
+   * The same root had already cost two bugs from the other side: a `?q=` serial
+   * and a `?q=` list each skipped their side effects because `start()` was
+   * never reached. One effect now IS the arrival path, so all three are the
+   * same fix.
    */
-  it("does on a ?q= arrival everything start() would have done", () => {
+  it("re-runs the search whenever ?q= changes, not only at mount", () => {
     const source = read("src/routes/index.tsx");
-    const effect = source.slice(source.indexOf("const booted = useRef"), source.indexOf("}, []);"));
+    const effect = source.slice(
+      source.indexOf('useEffect(() => {\n    const next = (q ?? "").trim();'),
+      source.indexOf("}, [q]);"),
+    );
 
-    expect(effect, "a ?q= serial must fire its own lookup").toContain("runSerialLookup");
-    expect(effect, "a ?q= list must open its name check").toContain("openSearch");
-    expect(effect, "guarded by a ref so a submit and this cannot race").toContain("booted.current");
+    expect(effect, "the effect must actually be keyed on q").not.toBe("");
+    expect(effect, "an arrival runs the same start() a typed search does").toContain("start(");
+    expect(effect, "and a cleared ?q= must empty the page to match").toContain(
+      "setSubmitted(undefined)",
+    );
+    expect(
+      source,
+      "start() writes ?q= so the URL is never a stale link to a different search",
+    ).toContain('navigate({ to: "/", search: { q: intent.raw }');
+    expect(
+      source,
+      "and claims it first, so its own write is not re-applied as an arrival",
+    ).toContain("appliedQuery.current = intent.raw.trim()");
   });
 
   /*

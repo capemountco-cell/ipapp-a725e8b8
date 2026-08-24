@@ -345,7 +345,7 @@ export function verdictLines(landscape: MarkLandscape): { count: string; live: s
   */
   if (marks.length === 0) {
     return {
-      count: "No US mark reads this name.",
+      count: "No US mark has this name.",
       live:
         landscape.excluded > 0
           ? `The index returned ${String(landscape.excluded)} near${landscape.excluded === 1 ? "-miss" : "-misses"}, uncounted.`
@@ -353,7 +353,7 @@ export function verdictLines(landscape: MarkLandscape): { count: string; live: s
     };
   }
 
-  const plural = marks.length === 1 ? "mark reads" : "marks read";
+  const plural = marks.length === 1 ? "mark has" : "marks have";
   return {
     count: `${String(marks.length)} US ${plural} this name.`,
     live:
