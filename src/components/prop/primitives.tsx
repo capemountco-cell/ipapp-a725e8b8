@@ -1,7 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import type { AssetStatus, Confidence, SourceMode, SourceProvenance } from "@/domain/types";
+import type {
+  AssetStatus,
+  Confidence,
+  SourceMode,
+  SourceProvenance,
+  StatusBucket,
+} from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { bucketForStatus } from "@/services/normalize";
 
@@ -168,8 +174,27 @@ export function SourceDisclosure({
   );
 }
 
-export function StatusPill({ status, className }: { status: AssetStatus; className?: string }) {
-  const bucket = bucketForStatus(status);
+/**
+ * The chip's LOOK, keyed on the bucket alone.
+ *
+ * Split out because two callers hold different halves of the same fact. A
+ * record knows its precise normalized status (`registered`, `allowed`); a
+ * landscape row has only the bucket, because that is all a term search
+ * resolves. Both draw the same chip, and having drawn it twice is how the
+ * colours would come apart — the codebase has already paid for that with two
+ * logo runners and two copies of the saved lists.
+ */
+export function BucketPill({
+  bucket,
+  label,
+  title,
+  className,
+}: {
+  bucket: StatusBucket;
+  label: string;
+  title?: string | undefined;
+  className?: string | undefined;
+}) {
   return (
     <span
       className={cn(
@@ -195,11 +220,7 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
           "border-dashed border-border-strong bg-surface text-muted-foreground",
         className,
       )}
-      title={
-        bucket === "undetermined"
-          ? `Register status could not be resolved (${status})`
-          : `Normalized status: ${status} (${bucket})`
-      }
+      title={title}
     >
       <span
         aria-hidden
@@ -211,8 +232,24 @@ export function StatusPill({ status, className }: { status: AssetStatus; classNa
           bucket === "undetermined" && "bg-muted-foreground",
         )}
       />
-      {status === "unknown" ? "status undetermined" : status}
+      {label}
     </span>
+  );
+}
+
+export function StatusPill({ status, className }: { status: AssetStatus; className?: string }) {
+  const bucket = bucketForStatus(status);
+  return (
+    <BucketPill
+      bucket={bucket}
+      label={status === "unknown" ? "status undetermined" : status}
+      title={
+        bucket === "undetermined"
+          ? `Register status could not be resolved (${status})`
+          : `Normalized status: ${status} (${bucket})`
+      }
+      className={className}
+    />
   );
 }
 

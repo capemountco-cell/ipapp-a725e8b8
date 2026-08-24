@@ -25,6 +25,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Panel } from "./primitives";
+import { RecordSheet } from "./RecordSheet";
 import {
   describeLandscape,
   verdictLines,
@@ -32,7 +33,6 @@ import {
   type LandscapeMark,
 } from "@/services/mark-landscape";
 import type { StatusBucket } from "@/domain/types";
-import { trademarkRecordUrl } from "@/domain/registers";
 
 /**
  * The buckets in the order a reader weighs them: living rights first.
@@ -71,6 +71,25 @@ type ClassFilter = string | undefined;
 export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
   const [classFilter, setClassFilter] = useState<ClassFilter>(undefined);
   const [deadOpen, setDeadOpen] = useState(false);
+
+  /*
+    ONE SHEET FOR THE WHOLE LANDSCAPE, NOT ONE PER ROW.
+
+    A landscape lists every counted mark and up to a dozen near-misses, so a
+    `<Drawer>` per row would mount a portal, an overlay and a focus trap for
+    every one of thirty rows to have at most one of them open. The open mark is
+    state here and the sheet is rendered once.
+
+    `openMark` is kept while `open` goes false so the sheet still has its
+    content to draw during the close animation — clearing both together empties
+    the panel mid-slide, which reads as the sheet breaking rather than leaving.
+  */
+  const [openMark, setOpenMark] = useState<LandscapeMark | undefined>(undefined);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const openRecord = (mark: LandscapeMark) => {
+    setOpenMark(mark);
+    setSheetOpen(true);
+  };
 
   const total = landscape.marks.length;
   const verdict = verdictLines(landscape);
@@ -213,7 +232,7 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
               <Panel className="p-0">
                 <ul className="divide-y divide-border">
                   {live.map((mark) => (
-                    <MarkRow key={mark.assetId} mark={mark} />
+                    <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
                   ))}
                 </ul>
               </Panel>
@@ -259,7 +278,7 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
                 <Panel className="mt-2 p-0">
                   <ul className="divide-y divide-border">
                     {dead.map((mark) => (
-                      <MarkRow key={mark.assetId} mark={mark} />
+                      <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
                     ))}
                   </ul>
                 </Panel>
@@ -298,7 +317,7 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
                   canonicalized under a synthetic entity with no profile. The
                   register's own record always resolves.
                 */}
-                <NearMissLink mark={mark} />
+                <NearMissLink mark={mark} onOpen={openRecord} />
                 <span className="shrink-0 text-[11px] text-muted-foreground">
                   {mark.nativeStatus ?? BUCKETS.find((b) => b.key === mark.status)?.label}
                 </span>
@@ -326,6 +345,8 @@ export function MarkLandscape({ landscape }: { landscape: LandscapeResult }) {
         Shows what is recorded — not whether a name can be registered, and not whether anything
         would be confused with anything else.
       </p>
+
+      <RecordSheet mark={openMark} open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   );
 }
@@ -366,21 +387,43 @@ function ClassChip({
   );
 }
 
-/** A near-miss row: the register's record, or plain text when there is no serial. */
-function NearMissLink({ mark }: { mark: LandscapeMark }) {
-  const record = trademarkRecordUrl(mark.serialNumber);
+/**
+ * A near-miss row: opens the record sheet, or plain text when there is no
+ * serial.
+ *
+ * A near-miss is uncounted, not unimportant — for "Pixate" the index returns
+ * PIRATE MIKE'S, registered and live, which is the single most
+ * decision-relevant row on the screen. So it opens the same sheet the counted
+ * rows do; being outside prop's count is a statement about the ARITHMETIC, not
+ * a reason to make the record harder to read.
+ */
+function NearMissLink({
+  mark,
+  onOpen,
+}: {
+  mark: LandscapeMark;
+  onOpen: (mark: LandscapeMark) => void;
+}) {
   const className = "min-w-0 flex-1 basis-32 truncate text-sm text-foreground";
 
-  return record ? (
-    <a
-      href={record}
-      target="_blank"
-      rel="noreferrer"
-      className={cn(className, "underline-offset-2 hover:underline")}
-      title={`Open serial ${mark.serialNumber ?? ""} on USPTO TSDR`}
+  /*
+    No serial, no sheet: the index is keyed by serial, so there is nothing to
+    retrieve and nothing to link to. Plain text is the same rule the rest of
+    this file follows — prop never invents an identifier to make a row
+    clickable.
+  */
+  return mark.serialNumber ? (
+    <button
+      type="button"
+      onClick={() => onOpen(mark)}
+      className={cn(
+        className,
+        "focus-ring rounded-sm text-left underline-offset-2 hover:underline",
+      )}
+      title={`Open the register record for serial ${mark.serialNumber}`}
     >
       {mark.text}
-    </a>
+    </button>
   ) : (
     <span className={className}>{mark.text}</span>
   );
@@ -414,9 +457,9 @@ function NearMissLink({ mark }: { mark: LandscapeMark }) {
  * — nesting one anchor inside another is invalid, and this is how you get two
  * targets without doing that.
  */
-function MarkRow({ mark }: { mark: LandscapeMark }) {
+function MarkRow({ mark, onOpen }: { mark: LandscapeMark; onOpen: (mark: LandscapeMark) => void }) {
   const bucket = BUCKETS.find((b) => b.key === mark.status);
-  const record = trademarkRecordUrl(mark.serialNumber);
+  const record = !!mark.serialNumber;
   const rest = [
     mark.niceClasses.length > 0 ? `class ${mark.niceClasses.join(", ")}` : "",
     mark.filingYear ? `filed ${String(mark.filingYear)}` : "",
@@ -433,21 +476,27 @@ function MarkRow({ mark }: { mark: LandscapeMark }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2.5">
           {record ? (
-            <a
-              href={record}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => onOpen(mark)}
               /*
-                A row prop holds no serial for is not a link — TSDR takes a
-                serial and no other handle, so there is nothing honest to point
-                at. Rendering it as plain text is the same rule as everywhere
-                else here: prop never invents an identifier.
+                A row prop holds no serial for opens nothing — the index is
+                keyed by serial, so there is no record to retrieve and TSDR
+                takes no other handle either. Rendering it as plain text is the
+                same rule as everywhere else here: prop never invents an
+                identifier to make a row clickable.
+
+                Still the stretched-target pattern, now on a button: `::after`
+                covers the card, so the whole row is the hit area while the
+                accessibility tree sees ONE control per row rather than a
+                card-shaped div with a click handler. `text-left` because a
+                button centres its text and a wordmark is not a label.
               */
-              className="min-w-0 text-[15px] font-medium text-foreground underline-offset-2 after:absolute after:inset-0 hover:underline"
-              title={`Open serial ${mark.serialNumber ?? ""} on USPTO TSDR`}
+              className="focus-ring min-w-0 rounded-sm text-left text-[15px] font-medium text-foreground underline-offset-2 after:absolute after:inset-0 hover:underline"
+              title={`Open the register record for serial ${mark.serialNumber ?? ""}`}
             >
               {mark.text}
-            </a>
+            </button>
           ) : (
             <span className="min-w-0 text-[15px] font-medium text-foreground">{mark.text}</span>
           )}
