@@ -57,6 +57,7 @@ src/services/
   display.ts        Presentation-only formatting. Pure; `now` is an argument.
   store.ts          localStorage persistence boundary (saved, shares, jobs).
   share/links.ts    Short share codes. A code maps to a RELATIVE PATH, never a URL.
+  share/card.ts     The verdict as a picture. Pure: composition, rhythm, height.
   account/identity.ts A username IS the identity. No email is ever collected.
   account/client.ts   The Supabase browser client, and whether one is possible.
   account/pin-vault.ts A PIN seals the session on THIS device. It reaches no server.
@@ -1788,11 +1789,53 @@ second tap to reach the first, so there is not one. A cancelled share throws
 swallowed silently, because falling through to the clipboard after a deliberate
 cancel puts a link they chose not to send onto it.
 
-**FOUR OUTCOMES, AND NONE OF THEM IS A DEAD END.** Native sheet · clipboard ·
-clipboard refused, so the link is shown selectable in a toast · shortening
-unavailable, so the FULL url is copied and the toast says it is full length. A
+**A LANDSCAPE SHARES A PICTURE, NOT A LINK.** "Is Spots taken?" is answered by
+two lines, and a URL puts a tap between the question and the answer — in a group
+thread most people never take it, so the finding prop worked out arrives as a
+grey rectangle nobody opens. `card.ts` composes the verdict card and
+`card-canvas.ts` paints it at 1200px wide; the link travels WITH the image for
+anyone who wants the records behind the number.
+
+- **AN IMAGE IS A STORED COPY, AND THIS PRODUCT HAS A RULE ABOUT THOSE.** A
+  shared search re-runs against the register precisely because prop holds no
+  stored copy and a link claiming to be one would go stale silently. A picture
+  cannot re-run. So it carries the DATE it was taken and the address that does,
+  which is what makes it a snapshot rather than a claim about today — the same
+  reason a screenshot of a share price is honest and the number retyped into a
+  sentence is not. Without that footer the card must not ship, and
+  `card.test.ts` asserts it.
+- **Every figure on it is one already on the panel.** The verdict is
+  `verdictLines` verbatim, the segments are the same status buckets, the caveat
+  is `describeLandscape`. No rounding, no new metric, no score. If the card ever
+  needs a number the panel does not show, the number is wrong rather than the
+  card.
+- **The composition is PURE and the painting is thin.** `layoutShareCard` takes
+  a MEASURER as an argument — text width is the one thing only a canvas knows —
+  so the rhythm, the type sizes and the resulting height are all decided where
+  they can be asserted without a browser.
+- **Fixed width, MEASURED height.** A fixed 1200×900 left about 240px of nothing
+  above the footer on a one-line caveat, and the caveat is the part that varies
+  most: it gains a whole sentence whenever the index returned near-misses. A
+  card sized to its own content is tight in both cases.
+- **The verdict sizes itself.** It was a fixed 84px and "60 US marks have this
+  name." is wider than the card at that size, so the headline wrapped to three
+  lines with "name." stranded alone — a rendering fault rather than a long
+  sentence. It steps down to a floor of 56px and WRAPS there rather than
+  clipping.
+- **Drawn in the browser, on the tap.** The figures are already on screen, so
+  rendering them reaches no network and spends nothing — and it works with the
+  whole app offline. Minted on tap for the same reason the short code is: a PNG
+  for every result somebody merely looked at is work nobody asked for.
+- **`canShare({ files })` is the only honest test.** A platform that cannot
+  attach a file rejects the WHOLE share rather than dropping the attachment, so
+  offering the image blind would break sharing on every desktop.
+
+**FIVE OUTCOMES, AND NONE OF THEM IS A DEAD END.** Native sheet with the picture
+attached · native sheet with the link alone · the picture saved to the device ·
+clipboard · clipboard refused, so the link is shown selectable in a toast. A
 share control that can leave somebody with nothing is worse than no share
-control, and the shortener failing must never take the share down with it.
+control, and neither the shortener nor the card failing may take the share down
+with it — a card that will not draw is not a failed share, the link still goes.
 
 **THE CONTROL IS A QUIET GLYPH, NOT A RAISED ONE.** It shipped wearing § Design's
 BEZEL — `border-strong` over the top-lit `control` gradient with

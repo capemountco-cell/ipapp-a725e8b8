@@ -1,0 +1,164 @@
+/**
+ * What the share picture is allowed to say.
+ *
+ * Two rules carry the weight and both are testable without a canvas: every
+ * figure on the card is one already on the panel, and the card states the DATE
+ * it was taken. The second is what makes a stored copy honest — see the module
+ * header — so it is asserted rather than trusted.
+ */
+import { describe, expect, it } from "vitest";
+import { buildShareCard, layoutShareCard, takenOn, wrapLines } from "./card";
+import type { LandscapeResult } from "@/services/mark-landscape";
+
+const NOW = new Date("2026-08-24T21:05:00Z");
+
+const landscape = (over: Partial<LandscapeResult> = {}): LandscapeResult =>
+  ({
+    term: "Spots",
+    marks: Array.from({ length: 120 }, (_, i) => ({ assetId: `a${String(i)}` })),
+    live: 46,
+    status: { active: 29, pending: 17, inactive: 74, undetermined: 0 },
+    classes: [],
+    nearMisses: [],
+    excluded: 0,
+    retrieved: 120,
+    truncated: false,
+    ...over,
+  }) as unknown as LandscapeResult;
+
+describe("buildShareCard", () => {
+  it("says what the panel says, in the panel's own words", () => {
+    const card = buildShareCard(landscape(), "ip.kazaa.cc/s/fyqmqp", NOW);
+    expect(card.verdict[0]).toBe("120 US marks have this name.");
+    expect(card.verdict[1]).toBe("46 are live.");
+    expect(card.eyebrow).toBe("Marks reading “Spots”");
+  });
+
+  /*
+   * THE DATE IS NOT DECORATION. A picture cannot re-run against the register
+   * the way a `?q=` link does, so without the day it was taken it is a count
+   * presented as a fact about today. § Sharing a result is the rule this
+   * satisfies.
+   */
+  it("carries the day it was taken and where the records stay live", () => {
+    const card = buildShareCard(landscape(), "ip.kazaa.cc/s/fyqmqp", NOW);
+    expect(card.taken).toBe("US register · 24 Aug 2026");
+    expect(card.address).toBe("ip.kazaa.cc/s/fyqmqp");
+  });
+
+  it("invents no figure the panel does not show", () => {
+    const card = buildShareCard(landscape(), "x", NOW);
+    const counts = card.segments.map((s) => s.count);
+    expect(counts).toEqual([29, 17, 74]);
+    // The buckets sum to the mark count exactly, like every other headline
+    // number in prop.
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(120);
+  });
+
+  it("drops the undetermined bucket when it holds nothing, as the panel does", () => {
+    expect(buildShareCard(landscape(), "x", NOW).segments.map((s) => s.bucket)).not.toContain(
+      "undetermined",
+    );
+    const withSome = landscape({ status: { active: 1, pending: 0, inactive: 0, undetermined: 2 } });
+    expect(buildShareCard(withSome, "x", NOW).segments.map((s) => s.bucket)).toContain(
+      "undetermined",
+    );
+  });
+
+  it("has no segment to draw when nothing matched, and still says so", () => {
+    const empty = landscape({
+      marks: [],
+      live: 0,
+      status: { active: 0, pending: 0, inactive: 0, undetermined: 0 },
+    });
+    const card = buildShareCard(empty, "x", NOW);
+    expect(card.segments.every((s) => s.fraction === 0)).toBe(true);
+    expect(card.verdict[0]).toBe("No US mark has this name.");
+    expect(card.caveat).toMatch(/not a finding that the name is free/);
+  });
+});
+
+describe("takenOn", () => {
+  it("is a day, because a snapshot is only ever accurate to one", () => {
+    expect(takenOn(new Date("2026-01-05T00:00:00Z"))).toMatch(/^\d{1,2} \w{3} 2026$/);
+  });
+});
+
+describe("wrapLines", () => {
+  // One character per unit, so the arithmetic is checkable by eye.
+  const measure = (line: string) => line.length;
+
+  it("breaks between words and never inside one", () => {
+    expect(wrapLines("120 US marks have this name.", 12, measure)).toEqual([
+      "120 US marks",
+      "have this",
+      "name.",
+    ]);
+  });
+
+  it("keeps a word longer than the line rather than splitting it", () => {
+    expect(wrapLines("SUPERCALIFRAGILISTIC", 5, measure)).toEqual(["SUPERCALIFRAGILISTIC"]);
+  });
+
+  it("stops at the line cap rather than overflowing the card", () => {
+    expect(wrapLines("one two three four five six", 4, measure, 2)).toEqual(["one", "two"]);
+  });
+});
+
+describe("layoutShareCard", () => {
+  // A stub measurer: width is proportional to length and to size, so the
+  // arithmetic is checkable without a canvas.
+  const measure = (text: string, size: number) => text.length * size * 0.5;
+  const card = (over: Partial<LandscapeResult> = {}) =>
+    buildShareCard(landscape(over), "ip.kazaa.cc/s/x", NOW);
+
+  it("shrinks the verdict until it fits on one line each", () => {
+    const layout = layoutShareCard(card(), measure);
+    expect(layout.verdict).toHaveLength(2);
+    expect(layout.verdictSize).toBeLessThan(84);
+    for (const line of layout.verdict) {
+      expect(measure(line, layout.verdictSize)).toBeLessThanOrEqual(1200 - 144);
+    }
+  });
+
+  /*
+   * The verdict is short by construction — `verdictLines` never includes the
+   * term — so the floor is reached only by an absurd one. Asserted on a card
+   * built by hand, because the point is what happens AT the floor: it wraps,
+   * it does not clip.
+   */
+  it("stops shrinking at the floor and wraps rather than clipping", () => {
+    const synthetic = {
+      ...card(),
+      verdict: ["word ".repeat(40).trim(), "and another line entirely"] as [string, string],
+    };
+    const layout = layoutShareCard(synthetic, measure);
+    expect(layout.verdictSize).toBe(56);
+    expect(layout.verdict.length).toBeGreaterThan(2);
+    // Nothing is cut off the front of it.
+    expect(layout.verdict[0]).toMatch(/^word/);
+  });
+
+  /*
+   * A FIXED HEIGHT LEFT 240px OF NOTHING above the footer on a one-line
+   * caveat, and the caveat is the part that varies most — it gains a whole
+   * sentence whenever the index returned near-misses.
+   */
+  it("grows with the caveat rather than leaving a hole or clipping it", () => {
+    const short = layoutShareCard(card(), measure);
+    const withNearMisses = layoutShareCard(card({ excluded: 42 }), measure);
+    expect(withNearMisses.caveat.length).toBeGreaterThan(short.caveat.length);
+    expect(withNearMisses.height).toBeGreaterThan(short.height);
+  });
+
+  it("never goes below the minimum, so a terse verdict is still a card", () => {
+    const empty = landscape({
+      marks: [],
+      live: 0,
+      status: { active: 0, pending: 0, inactive: 0, undetermined: 0 },
+    });
+    expect(layoutShareCard(buildShareCard(empty, "x", NOW), measure).height).toBeGreaterThanOrEqual(
+      660,
+    );
+  });
+});
