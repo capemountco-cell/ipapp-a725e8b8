@@ -266,13 +266,26 @@ export function useDesignMatches(serial: string | undefined, enabled: boolean) {
  * sheet is better served by a stated gap than by a spinner that keeps trying,
  * and the four-state outcome has a sentence ready for exactly that.
  */
-export function useMarkRecord(serial: string | undefined, enabled: boolean) {
+export function useMarkRecord(
+  serial: string | undefined,
+  enabled: boolean,
+  /**
+   * What a route loader already fetched on the server, if anything.
+   *
+   * `/mark/$serial` loads the record during SSR so its link-preview card can
+   * name the mark. Without seeding, the page would then fetch the very same
+   * record again the instant it hydrated — one wasted round trip on the one
+   * page built to be opened from a message.
+   */
+  initialData?: MarkRecordResult,
+) {
   return useQuery<MarkRecordResult>({
     queryKey: ["mark-record", serial ?? ""],
     queryFn: () => getMarkRecord({ data: serial ?? "" }),
     enabled: enabled && !!serial?.trim(),
     staleTime: 10 * 60_000,
     retry: 1,
+    ...(initialData ? { initialData } : {}),
   });
 }
 

@@ -435,6 +435,16 @@ export interface MarkRecordResult {
   outcome: "found" | "absent" | "unpresentable" | "unavailable";
   serial: string;
   asset?: IpAsset | undefined;
+  /**
+   * The owner AS THE REGISTER SPELLS IT, carried beside the asset.
+   *
+   * `canonicalize` is called here with no owner table — a serial lookup has no
+   * portfolio to resolve against — so `recordedOwnerId` never lands and the
+   * page had no owner on it at all. The source record's own
+   * `nativeOwnerName` is the honest value: source-native, not normalized, and
+   * exactly what invariant 6 says to preserve.
+   */
+  owner?: string | undefined;
   /** When the index was asked. Absent when it was never reached. */
   retrievedAt?: string | undefined;
 }
@@ -460,7 +470,13 @@ export const getMarkRecord = createServerFn({ method: "GET" })
       });
       const asset = assets[0];
       return asset
-        ? { outcome: "found", serial: id, asset, retrievedAt }
+        ? {
+            outcome: "found",
+            serial: id,
+            asset,
+            owner: found.record.nativeOwnerName || undefined,
+            retrievedAt,
+          }
         : { outcome: "unpresentable", serial: id };
     } catch (error) {
       console.error("mark record lookup failed", error);
