@@ -154,10 +154,30 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
     where the arithmetic lives.
   */
   const qr = encode(card.qrValue, { border: 1, ecc: "M" });
-  const size = RHYTHM.qr;
-  const module = size / qr.size;
+  /*
+    A WHOLE NUMBER OF PIXELS PER MODULE, WHICH IS WHY THE BOX IS A CEILING AND
+    NOT A SIZE. Dividing the box by the module count gives a fraction, and a
+    fractional grid has to be rounded somewhere: every module then lands a
+    fraction of a pixel off its neighbour and the edges anti-alias into grey.
+    Measured with a decoder, that is worth more than size — a 124px code, where
+    31 modules divide exactly into 4px, survives being forwarded as a 400px
+    thumbnail, and a 132px one drawn on a fractional grid does not.
+
+    So the largest module that fits is chosen and the code is drawn at exactly
+    that: crisp at any size, and never wider than the box the footer is built
+    around.
+  */
+  const module = Math.max(1, Math.floor(RHYTHM.qr / qr.size));
+  const size = module * qr.size;
   const qrX = width - pad - size;
-  const qrY = bandTop + (RHYTHM.footer - size) / 2;
+  /*
+    ROUNDED, because centring in the band gives a half pixel whenever the two
+    differ by an odd number — and half a pixel of offset anti-aliases every
+    module edge in the code, which is the same loss as drawing it on a
+    fractional grid. Integral position, integral module: the code is exact
+    black and white and nothing else.
+  */
+  const qrY = Math.round(bandTop + (RHYTHM.footer - size) / 2);
 
   ctx.fillStyle = INK.card;
   ctx.fillRect(qrX, qrY, size, size);
@@ -165,12 +185,8 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
   for (let row = 0; row < qr.size; row++) {
     for (let col = 0; col < qr.size; col++) {
       if (!qr.data[row]?.[col]) continue;
-      /*
-        Ceil, not round: a module drawn a hair small leaves hairlines of white
-        between neighbours, and a scanner reads those as a broken pattern. A
-        hair large simply abuts.
-      */
-      ctx.fillRect(qrX + col * module, qrY + row * module, Math.ceil(module), Math.ceil(module));
+      // Exact: the grid is integral, so neither a gap nor an overlap is possible.
+      ctx.fillRect(qrX + col * module, qrY + row * module, module, module);
     }
   }
 
