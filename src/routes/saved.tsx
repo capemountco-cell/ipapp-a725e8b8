@@ -20,6 +20,7 @@ import {
   listOpenSearches,
   listRecent,
   removeJobs,
+  removeRecent,
 } from "@/services/store";
 
 const NO_CHECKS: OpenSearch[] = [];
@@ -202,7 +203,14 @@ function SavedPage() {
           {recent.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nothing researched yet.</p>
           ) : (
-            <RecentResearchList recent={recent} jobs={jobs} now={now} />
+            <RecentResearchList
+              recent={recent}
+              jobs={jobs}
+              now={now}
+              onDismiss={(id) => {
+                removeRecent(id);
+              }}
+            />
           )}
         </section>
       </div>

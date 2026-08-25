@@ -2912,6 +2912,33 @@ broken rather than as it meaning something narrower than its heading.
   complete on arrival, and giving it a bar would be the "0 of 0 steps"
   measurement this card already had to remove once. A settled job has no tone at
   all — colouring history is what made six abandoned rows read as six alarms.
+- **EVERY SEARCH IS ITS OWN CARD, NOT A ROW IN A DIVIDED LIST.** Grouped inside
+  one bordered panel they read as a TABLE, and a table row is not a thing
+  anybody swipes, dismisses or resumes. Each search has its own edges, its own
+  rail and its own ✕ — the treatment the unfinished-research card already had,
+  now applied to all of them.
+- **A SWIPE CLEARS ONE, AND THE BUTTON IS THE REAL CONTROL.** `removeRecent`
+  keys the same way `pushRecent` de-duplicates — by the entity where there is
+  one and by the query where there is not — so clearing "Pixate" the company
+  leaves "Pixate" the term search alone. No confirmation: a row is a POINTER,
+  and the search re-runs against the register.
+- **`draggable={false}` IS WHAT MAKES THE SWIPE REACHABLE WITH A POINTER, AND
+  ITS ABSENCE HAD BROKEN THE JOB CARD'S SWIPE SINCE THE DAY IT SHIPPED.** The
+  destination link covers the whole card through `after:inset-0`, so a
+  press-and-drag lands on an ANCHOR and the browser answers by starting a
+  native link drag — which swallows every `pointermove` after the first.
+  Measured: 1 event delivered out of 12, and the card never translated. A thumb
+  never hit it, because touch starts no such drag, which is exactly why it
+  survived a rule that says the gesture is a shortcut for pointers too.
+- **AN UNRECORDED SUBJECT CLAIMS NOTHING.** Defaulting an absent one to `both`
+  printed "MARKS + PATENTS" over every row anybody had ever searched —
+  including "iPod patents", the one row it was most obviously wrong about. That
+  is § Live sources rule 6 arriving in a history list: an absent field is a
+  thing prop does not know, not a thing it may assume.
+- **"Unfinished", not "Unfinished research".** The standalone card could afford
+  the longer word because it was the only label on its line; beside the type it
+  truncated the thing that says what the search WAS — "MARK… · UNFINISHED
+  RESEARCH" at 390px. The section heading already says "research".
 - **AND THE CARD NO LONGER REPEATS THE ROW.** With the state on the row, an
   `OpenJobCard` for the same job put one fact on screen twice about 200px apart.
   The region keeps what the history cannot show: a job whose row has aged out of

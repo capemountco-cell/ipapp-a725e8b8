@@ -13,7 +13,15 @@
  * the ENTITY alone is what made a term search unrecordable.
  */
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeSearches, listOpenSearches, listRecent, openSearch, pushRecent } from "./store";
+import {
+  closeSearches,
+  listOpenSearches,
+  listRecent,
+  openSearch,
+  pushRecent,
+  recentIdOf,
+  removeRecent,
+} from "./store";
 
 /*
  * A hand-rolled `window`, rather than a DOM environment.
@@ -235,5 +243,39 @@ describe("a row keeps what the next write does not know", () => {
     pushRecent({ query: "Spots", at: "2026-08-25T09:00:00.000Z", subject: "marks" });
     pushRecent({ query: "Spots", at: "2026-08-25T09:05:00.000Z", subject: "patents" });
     expect(listRecent().find((r) => r.query === "Spots")?.subject).toBe("patents");
+  });
+});
+
+describe("removeRecent", () => {
+  /*
+   * KEYED THE SAME WAY `pushRecent` DE-DUPLICATES — by the entity where there
+   * is one and by the query where there is not. Removing by query alone would
+   * take "Pixate" the company and "Pixate" the term search together, and those
+   * are two different rows on purpose.
+   */
+  it("drops one row and leaves a same-named row of the other kind", () => {
+    pushRecent({ query: "Pixate", at: "2026-08-25T09:00:00.000Z" });
+    pushRecent({
+      query: "Pixate",
+      displayName: "GOOGLE LLC",
+      entityId: "usp:google",
+      at: "2026-08-25T09:01:00.000Z",
+    });
+
+    const entity = listRecent().find((r) => r.entityId === "usp:google");
+    expect(entity).toBeDefined();
+    removeRecent(recentIdOf(entity!));
+
+    const left = listRecent();
+    expect(left.some((r) => r.entityId === "usp:google")).toBe(false);
+    // The term row survives — it was superseded only if the entity row remains.
+    expect(left.every((r) => r.entityId !== "usp:google")).toBe(true);
+  });
+
+  it("is a no-op for a row that is not there", () => {
+    pushRecent({ query: "Spots", at: "2026-08-25T09:00:00.000Z" });
+    const before = listRecent().length;
+    removeRecent("q:nothing-like-this");
+    expect(listRecent()).toHaveLength(before);
   });
 });

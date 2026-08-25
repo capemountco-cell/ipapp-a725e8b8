@@ -34,6 +34,7 @@ import {
   shortDate,
 } from "@/services/display";
 import { jobCoverage } from "@/services/research";
+import { recentIdOf } from "@/services/store";
 
 /* ---------- what kind of IP a row is about ---------- */
 
@@ -297,9 +298,17 @@ export function OpenJobCard({
               </span>
             ) : null}
           </span>
+          {/*
+            `draggable={false}` — see `ResearchRow`. This link covers the whole
+            card, so a press-and-drag lands on an anchor and the browser answers
+            with a native link drag that swallows every pointermove after the
+            first. The swipe documented below has therefore never worked with a
+            trackpad; a thumb never hit it because touch starts no such drag.
+          */}
           <Link
             to="/research/$researchId"
             params={{ researchId: job.id }}
+            draggable={false}
             className={cn(
               "shrink-0 text-[13px] font-semibold after:absolute after:inset-0",
               tone.text,
@@ -567,6 +576,7 @@ export function OpenSearchCard({
           <Link
             to="/"
             search={{ q: check.raw }}
+            draggable={false}
             className="shrink-0 text-[13px] font-semibold text-warning-foreground after:absolute after:inset-0"
           >
             Resume →
@@ -680,6 +690,7 @@ export function RecentResearchList({
   recent,
   jobs = NO_JOBS,
   now,
+  onDismiss,
 }: {
   recent: readonly RecentSearch[];
   /**
@@ -689,6 +700,8 @@ export function RecentResearchList({
    */
   jobs?: readonly ResearchJob[] | undefined;
   now: Date;
+  /** Given, every row can be swiped away and carries a dismiss button. */
+  onDismiss?: ((id: string) => void) | undefined;
 }) {
   const byId = new Map(jobs.map((job) => [job.id, job]));
 
@@ -697,17 +710,22 @@ export function RecentResearchList({
       {groupByDay(recent, now).map(([bucket, entries]) => (
         <div key={bucket}>
           <div className="label-eyebrow pt-2 pb-1">{DAY_BUCKET_LABEL[bucket]}</div>
-          <ul className="overflow-hidden rounded-xl border border-border bg-card shadow-panel">
+          {/*
+            INDIVIDUAL CARDS, NOT A DIVIDED LIST. Grouping them inside one
+            bordered panel made the rows read as a table — and a table row is
+            not a thing you swipe, dismiss or resume. Each search is its own
+            object with its own edges, which is what the unfinished-research
+            card already looked like and what the gesture needs to be legible.
+          */}
+          <ul className="space-y-2">
             {entries.map((entry) => (
-              <li
-                key={entry.entityId ?? entry.query}
-                className="border-b border-border last:border-b-0"
-              >
+              <li key={entry.entityId ?? entry.query}>
                 <ResearchRow
                   entry={entry}
                   job={entry.researchId ? byId.get(entry.researchId) : undefined}
                   bucket={bucket}
                   now={now}
+                  {...(onDismiss ? { onDismiss } : {})}
                 />
               </li>
             ))}
@@ -722,34 +740,52 @@ export function RecentResearchList({
 const NO_JOBS: readonly ResearchJob[] = [];
 
 /**
- * One search, and everything the row can honestly say about it.
+ * One search, as its own card — everything the row can honestly say about it.
  *
  * TWO DESTINATIONS, because a row records two different things. A search that
  * reached a company opens that profile; one that did not — a term, a serial, a
  * pasted article — re-runs itself through `?q=`, which is the honest
  * destination because it is all there was. An UNFINISHED one overrides both and
  * goes to its research, which is the thing actually left open.
+ *
+ * THE CARD IS A DIV AND THE DESTINATION IS A STRETCHED ANCHOR, the same pattern
+ * the job card and the landscape rows use: nesting a button inside an anchor is
+ * invalid, so a dismissible card cannot BE the link. In flow the ✕ also travels
+ * with the swipe instead of sitting on the panel behind it.
  */
 function ResearchRow({
   entry,
   job,
   bucket,
   now,
+  onDismiss,
 }: {
   entry: RecentSearch;
   job: ResearchJob | undefined;
   bucket: string;
   now: Date;
+  onDismiss?: ((id: string) => void) | undefined;
 }) {
-  const subject: SearchSubject = entry.subject ?? "both";
+  const id = recentIdOf(entry);
+  const swipe = useSwipeToDismiss(onDismiss ? () => onDismiss(id) : undefined);
+
+  /*
+    A ROW WRITTEN BEFORE `subject` EXISTED CLAIMS NOTHING, and that is the
+    not-checked rule arriving in a history list. Defaulting an unrecorded
+    subject to `both` printed "MARKS + PATENTS" over every row somebody had
+    ever searched — including "iPod patents", which is exactly the one it was
+    wrong about. An absent field is a thing prop does not know, not a thing it
+    can assume.
+  */
+  const subject = entry.subject;
   const open = job !== undefined && job.state !== "done";
   const stalled = job?.state === "needs-attention";
 
   /*
     The ladder `ResearchOutcome` already uses: warning for a gap or a hold,
-    destructive for something that actually failed. A settled job has no tone at
-    all — it is history, and colouring history is what made six abandoned rows
-    read as six alarms.
+    destructive for something that actually failed. A settled search has no tone
+    at all — it is history, and colouring history is what made six abandoned
+    rows read as six alarms.
   */
   const tone = stalled
     ? { rail: "bg-destructive", ink: "text-destructive", done: "bg-destructive" }
@@ -757,11 +793,18 @@ function ResearchRow({
       ? { rail: "bg-warning", ink: "text-warning-foreground", done: "bg-warning" }
       : { rail: "", ink: "text-muted-foreground", done: "bg-foreground" };
 
+  /*
+    "UNFINISHED", NOT "UNFINISHED RESEARCH". The standalone card could afford
+    the longer word because it was the only label on its line; here it sits
+    beside the type, and at 390px the pair truncated the thing that says what
+    the search WAS — "MARK… · UNFINISHED RESEARCH". The section is already
+    headed "Recent research", so the second word was saying it twice.
+  */
   const state = stalled ? "Needs attention" : open ? "Unfinished" : undefined;
 
   /*
     A STORED JOB HAS NO STEPS UNTIL `/research/$id` HYDRATES IT, so a job created
-    and never opened has nothing to count. The row claims no progress rather
+    and never opened has nothing to count. The card claims no progress rather
     than drawing an empty track beside "0 of 0".
   */
   const measured = job !== undefined && job.steps.length > 0;
@@ -776,44 +819,136 @@ function ResearchRow({
   const name = collapseRepeatedName(entry.displayName ?? entry.query);
   const typed = entry.displayName && entry.displayName !== entry.query ? entry.query : undefined;
 
-  const body = (
-    <>
-      {tone.rail ? (
-        <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", tone.rail)} />
+  /*
+    `draggable={false}` ON THE STRETCHED LINK, WHICH IS WHAT MAKES THE SWIPE
+    REACHABLE WITH A POINTER AT ALL. The destination covers the whole card
+    through `after:inset-0`, so a press-and-drag lands on an anchor — and a
+    browser answers that by starting a NATIVE LINK DRAG, which swallows every
+    pointermove after the first. Measured: one `pointermove` delivered out of
+    twelve, and the card never translated. A thumb never hit it because touch
+    does not start a link drag; a trackpad hits it every time.
+  */
+  const destination =
+    open && job ? (
+      <Link
+        to="/research/$researchId"
+        params={{ researchId: job.id }}
+        draggable={false}
+        className={cn("shrink-0 text-[13px] font-semibold after:absolute after:inset-0", tone.ink)}
+      >
+        {stalled ? "Review →" : "Resume →"}
+      </Link>
+    ) : entry.entityId ? (
+      <Link
+        to="/profile/$entityId"
+        params={{ entityId: entry.entityId }}
+        draggable={false}
+        className="shrink-0 text-[13px] font-semibold text-foreground after:absolute after:inset-0"
+      >
+        Open →
+      </Link>
+    ) : (
+      <Link
+        to="/"
+        search={{ q: entry.query }}
+        draggable={false}
+        className="shrink-0 text-[13px] font-semibold text-foreground after:absolute after:inset-0"
+      >
+        Search again →
+      </Link>
+    );
+
+  return (
+    <div className="relative" {...swipe.container}>
+      {/*
+        Revealed as the card slides. Without something underneath, a swipe reads
+        as the card coming loose rather than as an action with a consequence.
+      */}
+      {onDismiss ? (
+        <div
+          aria-hidden
+          className="absolute inset-0 flex items-center justify-end rounded-xl bg-muted pr-5 text-xs font-medium text-muted-foreground"
+        >
+          Clear
+        </div>
       ) : null}
 
-      <span className={cn("shrink-0", state ? tone.ink : "text-muted-foreground")}>
-        <SubjectIcon subject={subject} />
-      </span>
+      <div
+        {...swipe.target}
+        className={cn(
+          // OPAQUE, so the "Clear" panel behind cannot show through at rest.
+          "relative block overflow-hidden rounded-xl border border-border bg-card p-4 pl-5 shadow-panel",
+          "transition-[border-color] hover:border-border-strong",
+          swipe.target.className,
+        )}
+      >
+        {tone.rail ? (
+          <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", tone.rail)} />
+        ) : null}
 
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-baseline justify-between gap-2.5">
+        <div className="flex items-baseline justify-between gap-2">
           <span className="flex min-w-0 items-baseline gap-1.5">
-            <span className="label-eyebrow truncate">{SUBJECT_LABEL[subject]}</span>
+            {subject ? (
+              <>
+                <span className={cn("shrink-0", state ? tone.ink : "text-muted-foreground")}>
+                  <SubjectIcon subject={subject} />
+                </span>
+                <span className="label-eyebrow truncate">{SUBJECT_LABEL[subject]}</span>
+              </>
+            ) : null}
             {state ? (
               <>
-                <span aria-hidden className="text-[11px] text-border-strong">
-                  ·
-                </span>
+                {subject ? (
+                  <span aria-hidden className="shrink-0 text-[11px] text-border-strong">
+                    ·
+                  </span>
+                ) : null}
                 <span className={cn("label-eyebrow shrink-0", tone.ink)}>{state}</span>
               </>
             ) : null}
           </span>
-          {/* Past yesterday a day heading has stopped locating anything. */}
-          <span className="num shrink-0 text-[11px] text-muted-foreground">
-            {bucket === "earlier" ? shortDate(entry.at, now) : relativeTime(entry.at, now)}
-          </span>
-        </span>
 
-        <span className="block truncate text-[15px] font-semibold text-foreground underline-offset-2 group-hover:underline">
-          {name}
-        </span>
-        {typed ? (
-          <span className="block truncate text-xs text-muted-foreground">searched “{typed}”</span>
-        ) : null}
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className={cn("num text-[11px]", state ? tone.ink : "text-muted-foreground")}>
+              {/* Past yesterday a day heading has stopped locating anything. */}
+              {bucket === "earlier" ? shortDate(entry.at, now) : relativeTime(entry.at, now)}
+            </span>
+            {/*
+              A SWIPE ALONE IS NOT AN AFFORDANCE. It is invisible, unavailable
+              to a keyboard and to a screen reader, and absent from a desktop
+              pointer entirely. The button is the real control; the swipe is the
+              shortcut for people who already expect one.
+            */}
+            {onDismiss ? (
+              <button
+                type="button"
+                aria-label={`Clear ${name}`}
+                onClick={() => onDismiss(id)}
+                className={cn(
+                  "spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full transition-[background-color] hover:bg-foreground/10",
+                  state ? tone.ink : "text-muted-foreground",
+                )}
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : null}
+          </span>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-semibold text-foreground">{name}</span>
+            {typed ? (
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                searched “{typed}”
+              </span>
+            ) : null}
+          </span>
+          {destination}
+        </div>
 
         {measured && job && coverage ? (
-          <span className="mt-1.5 flex items-center gap-2.5">
+          <div className="mt-3 flex items-center gap-2.5">
             <StepTrack job={job} tone={tone.done} />
             <span className="num shrink-0 text-[11px] text-muted-foreground">
               {/*
@@ -830,32 +965,10 @@ function ResearchRow({
                   ? `${String(coverage.ran)} ran · ${String(coverage.notChecked)} not checked`
                   : `${String(coverage.ran)} ran`}
             </span>
-          </span>
+          </div>
         ) : null}
-      </span>
-    </>
-  );
-
-  const className = cn(
-    "spring group relative flex gap-2.5 px-4 py-3.5 pl-5",
-    "transition-[background-color] hover:bg-secondary/50",
-  );
-
-  if (open && job) {
-    return (
-      <Link to="/research/$researchId" params={{ researchId: job.id }} className={className}>
-        {body}
-      </Link>
-    );
-  }
-  return entry.entityId ? (
-    <Link to="/profile/$entityId" params={{ entityId: entry.entityId }} className={className}>
-      {body}
-    </Link>
-  ) : (
-    <Link to="/" search={{ q: entry.query }} className={className}>
-      {body}
-    </Link>
+      </div>
+    </div>
   );
 }
 
