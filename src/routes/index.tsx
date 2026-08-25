@@ -1140,18 +1140,22 @@ function Home() {
                   lookup by registration number, and treating this one as a serial would return an
                   unrelated record.
                 </p>
+                {/*
+                  PROP DOES NOT SEND ANYBODY OFF TO SEARCH SOMEWHERE ELSE. This
+                  said "Open TSDR and search {number} there, then bring its
+                  serial number back here" — a link out of the product and an
+                  errand, on the one screen whose job is to answer a question.
+                  `RecordSheet` already settled this: the register is NAMED, so
+                  a reader knows where the authoritative copy is, and prop does
+                  not offer to take them there.
+
+                  What survives is the fact a reader can act on: the record
+                  exists and carries a serial, and the serial is what prop looks
+                  up. The control below still searches the number as typed.
+                */}
                 <p className="text-xs leading-relaxed">
-                  USPTO&rsquo;s own TSDR does take a registration number.{" "}
-                  <a
-                    href="https://tsdr.uspto.gov/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="link"
-                  >
-                    Open TSDR
-                  </a>{" "}
-                  and search <span className="num">{submitted.query}</span> there, then bring its
-                  serial number back here.
+                  A registered mark still carries the serial number it was filed under, and that is
+                  the number prop opens a record by.
                 </p>
                 <button
                   type="button"

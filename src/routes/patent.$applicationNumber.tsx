@@ -287,7 +287,7 @@ function PatentPage() {
                 }
               </p>
               <Link to="/" className="link mt-3 inline-block text-sm">
-                Search the register instead
+                Start a new search
               </Link>
             </Panel>
           </div>

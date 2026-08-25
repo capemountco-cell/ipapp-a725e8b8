@@ -219,7 +219,7 @@ function MarkPage() {
                     Every US mark reading {asset.title}
                   </span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                    Search the register for this name, and see how many are still live.
+                    How many carry this name, how many are still live, and who holds them.
                   </span>
                 </span>
                 <span aria-hidden className="shrink-0 text-muted-foreground">
@@ -240,7 +240,7 @@ function MarkPage() {
               }
             </p>
             <Link to="/" className="link mt-3 inline-block text-sm">
-              Search the register instead
+              Start a new search
             </Link>
           </Panel>
         )}

@@ -2990,6 +2990,52 @@ scores, and only because their calculation is stated on screen.
   wrapped against a label that had scrolled out of sight. Short values stay on
   one line with their label.
 
+## Where a reader is never sent
+
+**PROP NEVER OFFERS TO TAKE SOMEBODY SOMEWHERE ELSE TO SEARCH.** § The record
+sheet settled this once and stated the reasoning — it carried an "Open on USPTO
+TSDR" button on every outcome, on the argument that the authoritative copy
+should stay one tap away, and the whole point of reading a record HERE is that
+the reading happens here. **The decision never propagated**, and three other
+surfaces still shipped one:
+
+- a DESIGN-MATCH row carried an external-link glyph per result, opening TSDR's
+  status search — thirty rows, thirty invitations to leave, on a screen whose
+  job is comparing them against each other;
+- the registration flow's SIMILAR-MARK rows opened TSDR by serial;
+- the REGISTRATION-NUMBER panel said it in words: "Open TSDR and search
+  `{number}` there, then bring its serial number back here" — a link out of the
+  product and an errand, on the one screen whose job is to answer a question.
+
+The first two now open `/mark/{serial}`, which did not exist when they were
+written: it resolves a mark from the serial alone, needs no owner and no
+portfolio, and renders the same record detail as every other surface. The third
+keeps the fact a reader can act on — a registered mark still carries the serial
+it was filed under, and that is what prop opens a record by.
+
+**AND "SEARCH THE REGISTER INSTEAD" WAS THE SAME FAULT IN A LINK THAT NEVER
+LEFT.** Three failure panels — a patent whose lookup did not complete, a share
+code that resolved to nothing, a mark the index does not hold — offered it, and
+every one pointed at prop's own landing page. The destination was right and the
+words were wrong: "the register" is USPTO's and "instead" means elsewhere, so
+the one control on a dead-end screen read as advice to go and use a different
+product. It says "Start a new search".
+
+**WHAT SURVIVES IS THE CITATION.** The register is still NAMED everywhere,
+because prop's whole promise is that a number traces back to a record and naming
+the source is how a citation works. Naming it is not offering to take somebody
+there. A DRAWING is not a link either — `tsdr.uspto.gov/img/{serial}` is fetched
+as an IMAGE, which is why the guard checks `href` rather than every mention of
+the host.
+
+**THE ONE HAND-OFF THAT STAYS IS FILING, AND IT IS THE PRODUCT BOUNDARY RATHER
+THAN AN EXCEPTION.** `/register` prepares a trademark application and a human
+files it: "You or your attorney log in to the USPTO Trademark Center
+yourselves, re-enter and review every value, sign the declaration under penalty
+of perjury, pay the government filing fee and submit." Filing is precisely the
+step § Out of scope refuses to take, so the screen has to point at the place it
+happens. `scripts/offsite-guards.test.ts` allows that URL and nothing else.
+
 ## What a reader is never told
 
 **PROP NEVER DISCUSSES ITS OWN PLUMBING IN FRONT OF A READER.** A record sheet
