@@ -63,6 +63,7 @@ import {
   openSearch,
   pushRecent,
   removeJobs,
+  removeRecent,
 } from "@/services/store";
 
 export const Route = createFileRoute("/")({
@@ -1428,7 +1429,14 @@ function Home() {
               */
               <p className="text-sm text-muted-foreground">Nothing researched yet.</p>
             ) : (
-              <RecentResearchList recent={recent} jobs={jobs} now={now} />
+              <RecentResearchList
+                recent={recent}
+                jobs={jobs}
+                now={now}
+                onDismiss={(id) => {
+                  removeRecent(id);
+                }}
+              />
             )}
           </section>
 

@@ -171,6 +171,29 @@ export function pushRecent(entry: RecentSearch) {
   write(KEYS.recent, next);
 }
 
+/**
+ * Drops one history row.
+ *
+ * KEYED THE SAME WAY `pushRecent` DE-DUPLICATES, which is the only key that
+ * identifies a row: by the entity where there is one and by the query where
+ * there is not. Removing by query alone would take "Pixate" the company and
+ * "Pixate" the term search together, and those are two different rows on
+ * purpose.
+ *
+ * Clearing is safe without a confirmation because a row is a POINTER — the
+ * search re-runs against the register, so nothing is lost that pressing it
+ * again would not rebuild. Same argument the job list already makes.
+ */
+export function removeRecent(key: string) {
+  write(
+    KEYS.recent,
+    listRecent().filter((entry) => recentKey(entry) !== key),
+  );
+}
+
+/** The identity a screen passes back to `removeRecent`. */
+export const recentIdOf = (entry: RecentSearch): string => recentKey(entry);
+
 /* ---------- open name checks ---------- */
 
 export const listOpenSearches = () => read<OpenSearch[]>(KEYS.checks, []);
