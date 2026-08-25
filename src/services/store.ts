@@ -141,8 +141,24 @@ const recentKey = (entry: RecentSearch) =>
 export function pushRecent(entry: RecentSearch) {
   const key = recentKey(entry);
   const previous = listRecent().find((r) => recentKey(r) === key);
-  const merged: RecentSearch =
-    previous && entry.query === entry.displayName ? { ...entry, query: previous.query } : entry;
+  /*
+    A ROW KEEPS WHAT THE NEW WRITE DOES NOT KNOW.
+
+    Two writers reach the same row from different directions and each is missing
+    something the other had. A refresh from a profile has no idea what was
+    typed to get there, so it restores `query`. And `pushRecent` runs on SUBMIT
+    with the subject and no job, then again when a candidate is picked with the
+    job and no subject — so a straight replace dropped whichever half arrived
+    first, and the row lost the one field that lets it find its research.
+  */
+  const merged: RecentSearch = previous
+    ? {
+        ...entry,
+        query: entry.query === entry.displayName ? previous.query : entry.query,
+        researchId: entry.researchId ?? previous.researchId,
+        subject: entry.subject ?? previous.subject,
+      }
+    : entry;
 
   const supersededQuery = entry.entityId ? `q:${entry.query.trim().toLowerCase()}` : undefined;
   const next = [

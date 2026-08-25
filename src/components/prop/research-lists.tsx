@@ -18,10 +18,128 @@
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import type { OpenSearch, RecentSearch, ResearchJob, SavedProfile } from "@/domain/types";
+import type {
+  OpenSearch,
+  RecentSearch,
+  ResearchJob,
+  SavedProfile,
+  SearchSubject,
+} from "@/domain/types";
 import { cn } from "@/lib/utils";
-import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/services/display";
+import {
+  DAY_BUCKET_LABEL,
+  collapseRepeatedName,
+  groupByDay,
+  relativeTime,
+  shortDate,
+} from "@/services/display";
 import { jobCoverage } from "@/services/research";
+
+/* ---------- what kind of IP a row is about ---------- */
+
+/**
+ * THE TYPE IS A GLYPH AND A WORD, NOT A HUE, AND THAT IS A DELIBERATE ANSWER
+ * TO THE OBVIOUS DESIGN.
+ *
+ * Colour-coding rows by IP type is the intuitive move and it collides with the
+ * one rule this palette holds hardest: a colour here encodes a REGISTER FACT or
+ * nothing. Green, yellow, black and grey already mean registered, pending, dead
+ * and undetermined inside every landscape on the same screen, and yellow and
+ * red already mean outstanding and failed on this very row. Two more hues that
+ * mean neither leaves six competing, and the one a reader must not miss — a
+ * failed step — stops being the only red thing on the page.
+ *
+ * So type takes the shape and the label, and hue stays with state.
+ */
+const SUBJECT_LABEL: Record<SearchSubject, string> = {
+  marks: "Trade marks",
+  patents: "Patents",
+  both: "Marks + patents",
+  check: "Name check",
+  record: "Record",
+};
+
+function SubjectIcon({ subject }: { subject: SearchSubject }) {
+  const common = {
+    width: 15,
+    height: 15,
+    viewBox: "0 0 16 16",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.35,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+    className: "mt-px shrink-0",
+  };
+
+  if (subject === "marks") {
+    return (
+      <svg {...common}>
+        <path d="M2.9 8.7 8.7 2.9a1.6 1.6 0 0 1 1.13-.47h3.24a1 1 0 0 1 1 1v3.24a1.6 1.6 0 0 1-.47 1.13L7.8 13.6a1.2 1.2 0 0 1-1.7 0l-3.2-3.2a1.2 1.2 0 0 1 0-1.7Z" />
+        <circle cx="11" cy="5" r=".95" />
+      </svg>
+    );
+  }
+  if (subject === "check") {
+    return (
+      <svg {...common}>
+        <path d="M6.2 4.1h7.6M6.2 8h7.6M6.2 11.9h7.6" />
+        <path d="m2.2 4.1 1 1 1.4-1.7M2.2 8l1 1 1.4-1.7" />
+      </svg>
+    );
+  }
+  if (subject === "both") {
+    return (
+      <svg {...common}>
+        <path d="M2.6 6.9 6.9 2.6a1.3 1.3 0 0 1 .92-.38h2.3a.8.8 0 0 1 .8.8v2.3a1.3 1.3 0 0 1-.38.92L6.2 10.6a1 1 0 0 1-1.42 0L2.6 8.3a1 1 0 0 1 0-1.4Z" />
+        <path d="M8.4 8.3h5.2v5.5H8.4z" />
+      </svg>
+    );
+  }
+  // `patents` and `record` are both a filing sheet; a record adds no second line.
+  return (
+    <svg {...common}>
+      <path d="M4.1 2.2h5.1L13 6v7.8H4.1Z" />
+      <path d="M9.2 2.2V6H13" />
+      {subject === "patents" ? <path d="M6.3 9.9h4.4M6.3 11.6h2.7" /> : <path d="M6.4 9.6h3.2" />}
+    </svg>
+  );
+}
+
+/**
+ * The step track, which appears ONLY where there are steps.
+ *
+ * A term search is one answer, complete on arrival — it has no pipeline and
+ * giving it a bar would be the "0 of 0 steps" measurement that measures
+ * nothing, which this card already had to remove once.
+ *
+ * A GAP IS A DISCLOSURE, NOT AN ALARM. A not-checked step is dashed and
+ * neutral, never red: nothing failed, the register was simply never
+ * configured — `jobCoverage` names the reasons and `stepSummaries` already
+ * refuses to count a coverage note as a discrepancy.
+ */
+function StepTrack({ job, tone }: { job: ResearchJob; tone: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 gap-[3px]" aria-hidden>
+      {job.steps.map((step) => (
+        <span
+          key={step.id}
+          className={cn(
+            "spring h-[3px] flex-1 rounded-full transition-[background-color]",
+            step.state === "complete" || step.state === "partial"
+              ? tone
+              : step.state === "failed"
+                ? "bg-destructive"
+                : step.state === "not-checked"
+                  ? "bg-foreground/15 outline-dashed outline-1 -outline-offset-1 outline-border-strong"
+                  : "bg-foreground/15",
+          )}
+        />
+      ))}
+    </div>
+  );
+}
 
 /** A stable empty list, so a default prop does not remount the section each render. */
 const NO_CHECKS: readonly OpenSearch[] = [];
@@ -149,7 +267,7 @@ export function OpenJobCard({
             {onDismiss ? (
               <button
                 type="button"
-                aria-label={`Clear ${job.displayName ?? job.query}`}
+                aria-label={`Clear ${collapseRepeatedName(job.displayName ?? job.query)}`}
                 onClick={() => onDismiss(job.id)}
                 className={cn(
                   "spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full transition-[background-color] hover:bg-foreground/10",
@@ -171,7 +289,7 @@ export function OpenJobCard({
           */}
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-semibold text-foreground">
-              {job.displayName ?? job.query}
+              {collapseRepeatedName(job.displayName ?? job.query)}
             </span>
             {job.displayName && job.displayName !== job.query ? (
               <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -538,51 +656,59 @@ export function OpenJobList({
  * be two DIFFERENT companies, and labelling by query alone showed "Pixate"
  * twice opening two unrelated profiles.
  */
+/**
+ * A reader's own searches — every one of them, saying what it was and how far
+ * it got.
+ *
+ * THIS LIST WAS INERT, AND THE REASON WAS A FIELD NOBODY READ. Only one kind of
+ * search left anything with a state: an entity job, created when somebody picks
+ * a company out of the candidate list, rendered as an `OpenJobCard`. Everything
+ * else — a mark landscape, a patent search, a serial lookup, a bulk name check
+ * — landed here as a name and a date. So a session of real work showed one card
+ * and six lines that said nothing, and the join that would have fixed it,
+ * `RecentSearch.researchId`, had been written since the beginning and read by
+ * nothing at all.
+ *
+ * Three things a row now carries: what KIND of IP it was, what state its
+ * research is in, and — only where a pipeline exists — how far that got.
+ *
+ * NO ROW BECOMES A CARD. Six abandoned searches stack up in ordinary use and a
+ * card each is the column of yellow blocks the job list was already redesigned
+ * away from; the state lives on a 3px rail and one uppercase word.
+ */
 export function RecentResearchList({
   recent,
+  jobs = NO_JOBS,
   now,
 }: {
   recent: readonly RecentSearch[];
+  /**
+   * The jobs a row can join to. Absent, rows render without progress rather
+   * than claiming there is none — a screen that did not load the jobs has not
+   * discovered that a search never started one.
+   */
+  jobs?: readonly ResearchJob[] | undefined;
   now: Date;
 }) {
+  const byId = new Map(jobs.map((job) => [job.id, job]));
+
   return (
     <>
       {groupByDay(recent, now).map(([bucket, entries]) => (
         <div key={bucket}>
           <div className="label-eyebrow pt-2 pb-1">{DAY_BUCKET_LABEL[bucket]}</div>
-          <ul>
+          <ul className="overflow-hidden rounded-xl border border-border bg-card shadow-panel">
             {entries.map((entry) => (
               <li
                 key={entry.entityId ?? entry.query}
-                className="border-t border-border last:border-b"
+                className="border-b border-border last:border-b-0"
               >
-                {/*
-                  TWO DESTINATIONS, because a row records two different things.
-
-                  A search that reached a company opens that profile. One that
-                  did not — a term, a serial, a pasted article — re-runs itself
-                  through `?q=`, which is the honest destination because it is
-                  all there was. Sending both to `/profile/$entityId` is what
-                  used to make the second kind unrecordable in the first place.
-                */}
-                <RecentRow entry={entry}>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm text-foreground underline-offset-2 group-hover:underline">
-                      {entry.displayName ?? entry.query}
-                    </span>
-                    {entry.displayName && entry.displayName !== entry.query ? (
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        searched “{entry.query}”
-                      </span>
-                    ) : null}
-                  </span>
-                  {/* Past yesterday a heading has stopped locating anything. */}
-                  {bucket === "earlier" ? (
-                    <span className="num shrink-0 text-[11px] text-muted-foreground">
-                      {shortDate(entry.at, now)}
-                    </span>
-                  ) : null}
-                </RecentRow>
+                <ResearchRow
+                  entry={entry}
+                  job={entry.researchId ? byId.get(entry.researchId) : undefined}
+                  bucket={bucket}
+                  now={now}
+                />
               </li>
             ))}
           </ul>
@@ -592,24 +718,143 @@ export function RecentResearchList({
   );
 }
 
-/**
- * One recent row's link, which is not always the same kind of link.
- *
- * `hover:text-primary` on these was a no-op the whole time: both children set
- * their own colour, so nothing inherited it. Now that the accent is a value
- * rather than a hue there is nothing to inherit anyway, so the row underlines
- * the NAME — the same affordance a mark row in the landscape uses.
- */
-function RecentRow({ entry, children }: { entry: RecentSearch; children: ReactNode }) {
-  const className = "spring group flex items-baseline justify-between gap-3 py-2.5";
+/** A stable empty list, so the default prop does not remount rows each render. */
+const NO_JOBS: readonly ResearchJob[] = [];
 
+/**
+ * One search, and everything the row can honestly say about it.
+ *
+ * TWO DESTINATIONS, because a row records two different things. A search that
+ * reached a company opens that profile; one that did not — a term, a serial, a
+ * pasted article — re-runs itself through `?q=`, which is the honest
+ * destination because it is all there was. An UNFINISHED one overrides both and
+ * goes to its research, which is the thing actually left open.
+ */
+function ResearchRow({
+  entry,
+  job,
+  bucket,
+  now,
+}: {
+  entry: RecentSearch;
+  job: ResearchJob | undefined;
+  bucket: string;
+  now: Date;
+}) {
+  const subject: SearchSubject = entry.subject ?? "both";
+  const open = job !== undefined && job.state !== "done";
+  const stalled = job?.state === "needs-attention";
+
+  /*
+    The ladder `ResearchOutcome` already uses: warning for a gap or a hold,
+    destructive for something that actually failed. A settled job has no tone at
+    all — it is history, and colouring history is what made six abandoned rows
+    read as six alarms.
+  */
+  const tone = stalled
+    ? { rail: "bg-destructive", ink: "text-destructive", done: "bg-destructive" }
+    : open
+      ? { rail: "bg-warning", ink: "text-warning-foreground", done: "bg-warning" }
+      : { rail: "", ink: "text-muted-foreground", done: "bg-foreground" };
+
+  const state = stalled ? "Needs attention" : open ? "Unfinished" : undefined;
+
+  /*
+    A STORED JOB HAS NO STEPS UNTIL `/research/$id` HYDRATES IT, so a job created
+    and never opened has nothing to count. The row claims no progress rather
+    than drawing an empty track beside "0 of 0".
+  */
+  const measured = job !== undefined && job.steps.length > 0;
+  const coverage = measured && job ? jobCoverage(job) : undefined;
+
+  /*
+    THE REGISTER'S OWN REPETITION IS COLLAPSED HERE TOO. `firstApplicantName`
+    carries "APPLE INC. APPLE INC.", and a row stored before the collapse
+    existed still holds the doubled string — so this is display-time, where
+    invariant 6 wants it, rather than a migration of somebody's history.
+  */
+  const name = collapseRepeatedName(entry.displayName ?? entry.query);
+  const typed = entry.displayName && entry.displayName !== entry.query ? entry.query : undefined;
+
+  const body = (
+    <>
+      {tone.rail ? (
+        <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", tone.rail)} />
+      ) : null}
+
+      <span className={cn("shrink-0", state ? tone.ink : "text-muted-foreground")}>
+        <SubjectIcon subject={subject} />
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-baseline justify-between gap-2.5">
+          <span className="flex min-w-0 items-baseline gap-1.5">
+            <span className="label-eyebrow truncate">{SUBJECT_LABEL[subject]}</span>
+            {state ? (
+              <>
+                <span aria-hidden className="text-[11px] text-border-strong">
+                  ·
+                </span>
+                <span className={cn("label-eyebrow shrink-0", tone.ink)}>{state}</span>
+              </>
+            ) : null}
+          </span>
+          {/* Past yesterday a day heading has stopped locating anything. */}
+          <span className="num shrink-0 text-[11px] text-muted-foreground">
+            {bucket === "earlier" ? shortDate(entry.at, now) : relativeTime(entry.at, now)}
+          </span>
+        </span>
+
+        <span className="block truncate text-[15px] font-semibold text-foreground underline-offset-2 group-hover:underline">
+          {name}
+        </span>
+        {typed ? (
+          <span className="block truncate text-xs text-muted-foreground">searched “{typed}”</span>
+        ) : null}
+
+        {measured && job && coverage ? (
+          <span className="mt-1.5 flex items-center gap-2.5">
+            <StepTrack job={job} tone={tone.done} />
+            <span className="num shrink-0 text-[11px] text-muted-foreground">
+              {/*
+                A FINISHED JOB HAS NO PERCENTAGE, and an unfinished one counts
+                what it has done rather than claiming a fraction of a whole it
+                may never reach. `jobCoverage` splits ran / not-checked /
+                failed, and the gap is named rather than folded into a total —
+                "8 of 8 settled · 100%" was true of every job prop ever ran,
+                including the ones that searched six sources of eight.
+              */}
+              {open
+                ? `${String(coverage.ran)} of ${String(coverage.total)}`
+                : coverage.notChecked > 0
+                  ? `${String(coverage.ran)} ran · ${String(coverage.notChecked)} not checked`
+                  : `${String(coverage.ran)} ran`}
+            </span>
+          </span>
+        ) : null}
+      </span>
+    </>
+  );
+
+  const className = cn(
+    "spring group relative flex gap-2.5 px-4 py-3.5 pl-5",
+    "transition-[background-color] hover:bg-secondary/50",
+  );
+
+  if (open && job) {
+    return (
+      <Link to="/research/$researchId" params={{ researchId: job.id }} className={className}>
+        {body}
+      </Link>
+    );
+  }
   return entry.entityId ? (
     <Link to="/profile/$entityId" params={{ entityId: entry.entityId }} className={className}>
-      {children}
+      {body}
     </Link>
   ) : (
     <Link to="/" search={{ q: entry.query }} className={className}>
-      {children}
+      {body}
     </Link>
   );
 }
@@ -643,7 +888,7 @@ export function JobHistoryList({ jobs, now }: { jobs: readonly ResearchJob[]; no
                   >
                     {/* Who was reached, same rule as the open cards above. */}
                     <span className="min-w-0 truncate text-sm text-foreground underline-offset-2 group-hover:underline">
-                      {job.displayName ?? job.query}
+                      {collapseRepeatedName(job.displayName ?? job.query)}
                     </span>
                     <span className="num shrink-0 text-[11px] text-muted-foreground">
                       {/*

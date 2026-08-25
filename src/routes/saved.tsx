@@ -62,7 +62,18 @@ function SavedPage() {
     undifferentiated list, so the only job a reader could act on sat wherever
     its date happened to put it.
   */
-  const openJobs = jobs.filter((j) => j.state !== "done");
+  /*
+    AND NOT THE ONES THE HISTORY IS ALREADY SHOWING. Every search that starts a
+    job now leaves a row carrying that job's state, its rail and its progress —
+    so a card for the same job put the same fact on screen twice, about 200px
+    apart, which reads as a duplication bug rather than as two views.
+
+    The region keeps its purpose for what the history CANNOT show: a job whose
+    row has aged out of the eight kept rows, and open name checks, which is
+    where the clear-all and the swipe still live.
+  */
+  const listedJobIds = new Set(recent.map((r) => r.researchId).filter(Boolean));
+  const openJobs = jobs.filter((j) => j.state !== "done" && !listedJobIds.has(j.id));
   const openChecks = useStoreSnapshot(listOpenSearches, NO_CHECKS);
   const finished = jobs.filter((j) => j.state === "done");
 
@@ -191,7 +202,7 @@ function SavedPage() {
           {recent.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nothing researched yet.</p>
           ) : (
-            <RecentResearchList recent={recent} now={now} />
+            <RecentResearchList recent={recent} jobs={jobs} now={now} />
           )}
         </section>
       </div>

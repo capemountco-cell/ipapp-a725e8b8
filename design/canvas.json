@@ -1,43 +1,51 @@
 {
   "artboards": [
     {
-      "file": "Compact.dc.html",
-      "title": "Smaller still — 62px code",
+      "file": "Main.dc.html",
+      "title": "Recommended \u2014 type as glyph, colour as state",
       "x": 0,
       "y": 0,
-      "w": 1200,
-      "h": 679
+      "w": 390,
+      "h": 900
     },
     {
-      "file": "Current.dc.html",
-      "title": "Previous — 124px code",
-      "x": 1320,
+      "file": "States.dc.html",
+      "title": "Row states",
+      "x": 510,
       "y": 0,
-      "w": 1200,
-      "h": 741
+      "w": 390,
+      "h": 760
+    },
+    {
+      "file": "TypeAsHue.dc.html",
+      "title": "Alternate \u2014 type as hue",
+      "x": 1020,
+      "y": 0,
+      "w": 390,
+      "h": 820
     }
   ],
   "annotations": [
     {
-      "id": "axis",
+      "id": "brief",
       "x": 0,
-      "y": -260,
+      "y": -320,
       "w": 900,
-      "text": "SHIPPED: 93px, a 3px module.\n\nThe code is drawn on whole pixels per module — 31 modules for this address — so the only sizes available are 62 (2px), 93 (3px) and 124 (4px). These two are what 93 was weighed against; the card itself is in the app now, so it is not repeated here.\n\nThe finding that mattered: 124 existed because a 4.39px module on a FRACTIONAL grid failed to decode, and that was read as needing a bigger code. It needed a crisp one. At 3px, measured three times, it decodes at full size, at 600px and at the 400px a thread thumbnail shows — everything 4px did."
+      "text": "UNFINISHED RESEARCH, TIED TO EVERY SEARCH.\n\nToday only one kind of search leaves a card: an entity job, created when somebody picks a company out of the candidate list. Everything else lands in a flat history row with a name and a date \u2014 which is why a session of real searching shows one card and six inert lines.\n\nThree things every row gains: what KIND of IP it was, what it FOUND, and \u2014 where there is a pipeline \u2014 how far it got. `RecentSearch.researchId` already exists in the type and is written by nothing; that is the join this design turns on."
     },
     {
-      "id": "compact",
-      "x": 0,
-      "y": 760,
-      "w": 380,
-      "text": "SMALLER STILL · 2px module\n\nMatched to the type: 1.6x the wordmark's height, the lightest the corner can look.\n\nRejected because it does not scan. At 2px a module survives neither a forward nor a photograph, so the code becomes decoration — and the footer's rule is that it is the address or it does not belong on the card."
+      "id": "colour",
+      "x": 1020,
+      "y": -320,
+      "w": 390,
+      "text": "THE ONE PLACE THIS DESIGN ARGUES WITH THE BRIEF.\n\nColour coding by IP type is the ask. On prop, hue already means a register fact \u2014 green registered, yellow pending, black dead, grey undetermined \u2014 and yellow/red already mean outstanding and failed on this very card.\n\nSo Main carries type as a GLYPH and a word, and keeps hue for state. This artboard is the literal reading, side by side, so the collision is a thing you can look at rather than a claim."
     },
     {
-      "id": "current",
-      "x": 1320,
-      "y": 760,
-      "w": 380,
-      "text": "PREVIOUS · 4px module\n\nSized for a case that turned out to be a rendering fault rather than a scale one.\n\n3.3x the wordmark's height and the heaviest object on a card whose subject is a sentence. It buys nothing a decoder can measure over 93."
+      "id": "noty",
+      "x": 510,
+      "y": 800,
+      "w": 390,
+      "text": "NO ROW IS A CARD.\n\nSix abandoned searches stack up in ordinary use, and a card each is the column of yellow blocks the job list was already redesigned away from. The state lives on a 3px rail and one uppercase word; the surface stays white."
     }
   ],
   "launch": {

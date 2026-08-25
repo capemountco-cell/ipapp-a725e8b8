@@ -504,6 +504,21 @@ export interface SavedProfile {
   assetCount: number;
 }
 
+/**
+ * What KIND of IP a search was about.
+ *
+ * Recorded because the input already decided it and the row threw it away. A
+ * history of "Fitstar / Firstar / Spots / Staytooned" says nothing about which
+ * of those was a mark check, which was a patent question and which was a
+ * serial; the reading under the box had all of it and none of it survived the
+ * write.
+ *
+ * `both` is the ordinary case rather than a fallback: an unqualified name runs
+ * the mark landscape AND the owner route into the patent register, which is
+ * one natural answer from each.
+ */
+export type SearchSubject = "marks" | "patents" | "both" | "check" | "record";
+
 export interface RecentSearch {
   /** What was typed into the box. Always present; it is the search itself. */
   query: string;
@@ -533,7 +548,17 @@ export interface RecentSearch {
    */
   entityId?: string | undefined;
   at: string;
+  /**
+   * The research job this search started, when it started one.
+   *
+   * WRITTEN SINCE THE BEGINNING AND READ BY NOTHING — which is why a session of
+   * real searching showed one unfinished-research card and six inert history
+   * lines. The card and the row were two views of the same search and neither
+   * knew about the other.
+   */
   researchId?: string | undefined;
+  /** Which registers the search asked about. Absent on rows written before it. */
+  subject?: SearchSubject | undefined;
 }
 
 export interface ShareLink {

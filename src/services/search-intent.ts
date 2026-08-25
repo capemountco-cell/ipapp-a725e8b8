@@ -24,6 +24,7 @@
  * only the question of WHICH name in a headline matters is handed to a model —
  * in `article-subject.ts`, on submit, choosing from candidates extracted here.
  */
+import type { SearchSubject } from "@/domain/types";
 import { readArticleUrl } from "./article-intent";
 
 export type IntentKind =
@@ -476,4 +477,19 @@ export function suggestable(text: string): boolean {
    * So the rule is one rule: suggestions only when prop takes the text AS GIVEN.
    */
   return intent.kind === "entity" && intent.query === trimmed;
+}
+
+/**
+ * Which registers an input is asking about.
+ *
+ * Pure and derived from the reading `start()` already has, so recording it
+ * costs a field and no new judgement — the same argument `prop_events` makes
+ * for storing the intent kind.
+ */
+export function searchSubject(intent: SearchIntent): SearchSubject {
+  if (intent.kind === "list") return "check";
+  if (intent.kind === "serial") return "record";
+  if (intent.asset === "patent") return "patents";
+  if (intent.asset === "trademark") return "marks";
+  return "both";
 }
