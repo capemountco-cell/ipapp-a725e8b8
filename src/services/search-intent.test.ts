@@ -359,3 +359,91 @@ describe("searchSubject", () => {
     expect(searchSubject(readIntent("buc-ees.com"))).toBe("both");
   });
 });
+
+/*
+ * A PATENT NUMBER, AND THE COMMA INSIDE IT.
+ *
+ * Pasted from a news story — "AAA Internet Publishing Inc.'s US Patent No.
+ * RE47,533" — prop split it on the comma and ran two mark landscapes, one for
+ * "…US Patent No. RE47" and one for "533", and reported that no US mark reads
+ * either. A patent citation is the most precise thing anybody can hand this
+ * product and it reached the least useful answer on the screen.
+ */
+describe("a granted patent", () => {
+  it("reads a citation out of the sentence around it", () => {
+    for (const text of [
+      "AAA Internet Publishing Inc.'s US Patent No. RE47,533",
+      "US Patent No. RE47,533",
+      "us patent no RE47,533",
+      "Pat. No. RE47533",
+    ]) {
+      const intent = readIntent(text);
+      expect(intent.kind, text).toBe("patent");
+      expect(intent.query, text).toBe("RE47533");
+    }
+  });
+
+  it("reads a bare number when it carries a series prefix", () => {
+    expect(readIntent("RE47,533").query).toBe("RE47533");
+    expect(readIntent("D900,000").query).toBe("D900000");
+    expect(readIntent("PP30,000").query).toBe("PP30000");
+  });
+
+  /*
+   * A BARE RUN OF DIGITS STAYS A TRADEMARK SERIAL. `11000000` is a plausible
+   * serial and a real utility patent and nothing in the string decides which,
+   * so prop keeps the reading it already had rather than swapping one confident
+   * guess for another. The words are what resolve it.
+   */
+  it("leaves a bare number as a serial, and takes it when the words say patent", () => {
+    expect(readIntent("11000000").kind).toBe("serial");
+    expect(readIntent("US Pat. No. 11,000,000").kind).toBe("patent");
+    expect(readIntent("US Pat. No. 11,000,000").query).toBe("11000000");
+  });
+
+  it("says what it read, in the spelling it was given", () => {
+    expect(readIntent("US Patent No. RE47,533").reading).toContain("RE47,533");
+  });
+
+  // Suggestions are for text prop takes AS GIVEN — a reinterpretation covers
+  // the sentence explaining itself with a dropdown of unrelated marks.
+  it("opens no suggestion dropdown", () => {
+    expect(suggestable("US Patent No. RE47,533")).toBe(false);
+    expect(suggestable("RE47,533")).toBe(false);
+  });
+});
+
+describe("a comma between digits", () => {
+  /*
+   * A THOUSANDS SEPARATOR IS NOT A DELIMITER. US patent numbers are written
+   * with one, so a plain `split(",")` turned one citation into two names.
+   */
+  it("does not split a number", () => {
+    expect(readIntent("RE47,533").terms).toHaveLength(1);
+    expect(readIntent("1,000,000").kind).not.toBe("list");
+  });
+
+  it("still splits everywhere else", () => {
+    expect(readIntent("aim, icq").terms).toEqual(["aim", "icq"]);
+    expect(readIntent("icq, America online, aim").terms).toHaveLength(3);
+    expect(readIntent("Nike,Adidas").terms).toEqual(["Nike", "Adidas"]);
+  });
+
+  /*
+   * AND A NUMBER INSIDE A LIST SURVIVES WHOLE. The separator is the comma that
+   * is not between digits, so this is one list of two names rather than three.
+   */
+  it("keeps a grouped number whole inside a real list", () => {
+    expect(readIntent("1,000 Islands, Nike").terms).toEqual(["1,000 Islands", "Nike"]);
+  });
+
+  /*
+   * A SPACE IS WHAT DISAMBIGUATES the one genuinely ambiguous case: two serial
+   * numbers jammed together with no space are indistinguishable from one badly
+   * formatted number, so prop does not guess.
+   */
+  it("does not split two numbers written with no space", () => {
+    expect(readIntent("12345678,87654321").kind).not.toBe("list");
+    expect(readIntent("12345678, 87654321").terms).toHaveLength(2);
+  });
+});

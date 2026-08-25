@@ -133,3 +133,29 @@ describe("mobile layout guards", () => {
     expect(source).toMatch(/slice\.key !== "active"/);
   });
 });
+
+/*
+ * A GRID ITEM WILL NOT SHRINK BELOW ITS CONTENT, and this trap has now landed
+ * three times. § Design names it twice and it still reached the screen: a
+ * search recorded as "AAA Internet Publishing Inc.'s US Patent No. RE47,533"
+ * made the landing page's recent-research column 481px wide inside a 358px
+ * grid cell, and the whole PAGE scrolled sideways — 497px against a 390px
+ * screen, with the wordmark cut off the left edge.
+ *
+ * The rows inside already truncate. That is not enough and could never be:
+ * `truncate` needs a bounded width, and `min-width: auto` is precisely the
+ * absence of one, so the guard has to sit on the ITEM rather than on the text.
+ */
+describe("a grid column", () => {
+  it("opts out of min-width:auto on the landing page's two lists", () => {
+    const source = read("src/routes/index.tsx");
+    const grid = source.slice(source.indexOf("grid gap-6 sm:grid-cols-2"));
+    const sections = grid.split("<section").slice(1, 3);
+
+    expect(sections.length, "the two columns under the search box").toBe(2);
+    for (const section of sections) {
+      const props = section.slice(0, section.indexOf(">"));
+      expect(props, "a grid item without min-w-0 widens the whole page").toMatch(/min-w-0/);
+    }
+  });
+});

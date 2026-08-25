@@ -23,6 +23,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
 import { PatentDrawingPanel } from "@/components/prop/PatentDrawing";
+import { printNumber } from "@/services/live/patent-drawing";
 import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
@@ -31,6 +32,25 @@ import { usePatentRecord } from "@/hooks/use-ip-data";
 import { collapseRepeatedName } from "@/services/display";
 import { getPatentRecord } from "@/services/live/source-status";
 import { cardUrl, resolveOrigin } from "@/services/og/origin";
+
+/**
+ * How the number in the address should READ.
+ *
+ * A GRANT NUMBER IS NOT AN APPLICATION NUMBER, and printing one as the other is
+ * a small lie that a reader checking prop against a news story will catch
+ * immediately. `RE47533` in the address is `RE47,533` in every citation of it,
+ * so the page prints the commas back: a patent number is grouped in threes from
+ * the right, after its series prefix.
+ */
+function citedNumber(raw: string): { label: string; printed: string } {
+  const grant = printNumber(raw);
+  if (!grant) return { label: "application", printed: raw };
+
+  const [, prefix = "", digits = ""] = /^([A-Z]*)(\d+)$/.exec(grant) ?? [];
+  // An application number is all digits and is never grouped; only a grant is.
+  if (!prefix) return { label: "application", printed: raw };
+  return { label: "patent", printed: `${prefix}${digits.replace(/\B(?=(\d{3})+$)/g, ",")}` };
+}
 
 export const Route = createFileRoute("/patent/$applicationNumber")({
   /*
@@ -60,7 +80,7 @@ export const Route = createFileRoute("/patent/$applicationNumber")({
     */
     const title = asset?.title
       ? `${asset.title} — US patent`
-      : `US patent application ${params.applicationNumber}`;
+      : `US ${citedNumber(params.applicationNumber).label} ${citedNumber(params.applicationNumber).printed}`;
 
     const facts = asset
       ? [
@@ -145,7 +165,9 @@ function PatentPage() {
             */}
             <h1 className="mt-1 text-pretty text-xl leading-snug font-semibold text-foreground sm:text-2xl">
               {asset?.title ?? (
-                <span className="num text-muted-foreground">{applicationNumber}</span>
+                <span className="num text-muted-foreground">
+                  {citedNumber(applicationNumber).printed}
+                </span>
               )}
             </h1>
           </div>
@@ -188,7 +210,9 @@ function PatentPage() {
                   {" · "}
                 </>
               ) : null}
-              <span className="num">application {applicationNumber}</span>
+              <span className="num">
+                {citedNumber(applicationNumber).label} {citedNumber(applicationNumber).printed}
+              </span>
             </p>
 
             <div className="mt-5 space-y-4">
@@ -235,18 +259,38 @@ function PatentPage() {
         ) : query.isPending ? (
           <PendingBar className="mt-6" label="Retrieving the register record…" />
         ) : (
-          <Panel className="mt-5">
-            <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-              {
-                OUTCOME_NOTE[
-                  outcome === "absent" || outcome === "not-configured" ? outcome : "unavailable"
-                ]
-              }
-            </p>
-            <Link to="/" className="link mt-3 inline-block text-sm">
-              Search the register instead
-            </Link>
-          </Panel>
+          <div className="mt-5 space-y-4">
+            {/*
+              THE PICTURE DOES NOT WAIT ON THE RECORD, and this is the one page
+              where that matters most. The published document is served by a
+              different endpoint from the register lookup — see § The picture
+              USPTO printed — so when somebody arrives with a patent NUMBER,
+              prop can show the figure whether or not the register answered. A
+              page that had the drawing in reach and printed only a sentence
+              about a failed request would be describing its own plumbing where
+              a reader wanted the invention.
+
+              Keyed on the number in the ADDRESS, because a cited patent number
+              IS the published document's number — `RE47,533` reduces to
+              `RE47533`, which the document endpoint takes. `printNumber`
+              returns nothing for an application number, so an ordinary
+              `/patent/19648972` link asks for no picture at all.
+            */}
+            <PatentDrawingPanel publicationNumber={printNumber(applicationNumber)} />
+
+            <Panel>
+              <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+                {
+                  OUTCOME_NOTE[
+                    outcome === "absent" || outcome === "not-configured" ? outcome : "unavailable"
+                  ]
+                }
+              </p>
+              <Link to="/" className="link mt-3 inline-block text-sm">
+                Search the register instead
+              </Link>
+            </Panel>
+          </div>
         )}
 
         <p className="mt-6 text-pretty text-[11px] leading-relaxed text-muted-foreground">

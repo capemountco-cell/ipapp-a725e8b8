@@ -181,3 +181,32 @@ describe("server-only module boundary", () => {
     }
   });
 });
+
+/*
+ * THE FRAMEWORK'S OWN REQUEST API IS SERVER-ONLY TOO, and it is enforced by a
+ * different mechanism from this file's: TanStack Start's import-protection
+ * plugin DENIES `@tanstack/react-start/server` from a client environment even
+ * when the import is dynamic and even when it is guarded by
+ * `import.meta.env.SSR`. `__root.tsx` reached for it to read the request URL
+ * and the landing page died with "Import denied in client environment" — a
+ * full-screen error overlay, from a line that only ever runs on the server.
+ *
+ * So the rule is the same rule this file already keeps for credentials, and it
+ * is checked the same way: that package belongs behind a `.server` module.
+ */
+describe("the framework's request API", () => {
+  it("is reached only from server-only modules", () => {
+    const offenders: string[] = [];
+
+    for (const file of files) {
+      if (isServerOnly(file) || isTest(file) || SERVER_ENTRY.includes(rel(file))) continue;
+      const source = readFileSync(file, "utf8");
+      // Static OR dynamic — the plugin refuses both from a client-reachable file.
+      if (/["']@tanstack\/react-start\/server["']/.test(source)) {
+        offenders.push(rel(file));
+      }
+    }
+
+    expect(offenders, offenders.join("\n")).toEqual([]);
+  });
+});

@@ -30,6 +30,27 @@ export async function resolveOrigin(): Promise<string> {
 }
 
 /**
+ * The origin AND the path being rendered, for a route that emits `og:url`.
+ *
+ * BOTH COME FROM THE `.server` MODULE, and that is the framework's rule rather
+ * than a preference: a client-reachable file may not import
+ * `@tanstack/react-start/server` even dynamically, even behind an
+ * `import.meta.env.SSR` guard. `__root.tsx` did exactly that and the landing
+ * page died with "Import denied in client environment" — an error overlay over
+ * the whole app, from a line that only ever runs on the server.
+ */
+export async function resolveOriginAndPath(): Promise<{ origin: string; path: string }> {
+  if (!import.meta.env.SSR) {
+    return {
+      origin: typeof window === "undefined" ? "" : window.location.origin,
+      path: typeof window === "undefined" ? "/" : window.location.pathname,
+    };
+  }
+  const { requestOrigin, requestPath } = await import("@/services/site-origin.server");
+  return { origin: requestOrigin(), path: requestPath() };
+}
+
+/**
  * An absolute card URL, or `undefined` when there is no origin to build one
  * from. Never a relative one: a relative `og:image` is what every client this
  * product is shared in refuses, so returning one would quietly restore the bug
