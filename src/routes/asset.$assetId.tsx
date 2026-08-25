@@ -14,6 +14,7 @@ import {
 } from "@/components/prop/primitives";
 import { isNotableConfidence, isNotableProvenance } from "@/components/prop/asset-view";
 import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
+import { ShareButton } from "@/components/prop/ShareButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { exactTime, relativeTime } from "@/services/display";
@@ -160,13 +161,39 @@ function AssetPage() {
             {isNotableProvenance(provenance) ? <SourceBadge provenance={provenance} /> : null}
           </div>
         </div>
-        {entity.id ? (
-          <Button asChild size="sm" variant="outline">
-            <Link to="/profile/$entityId" params={{ entityId: asset.entityId }}>
-              View {entity.displayName}
-            </Link>
-          </Button>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {/*
+            THE ONE RECORD SURFACE THAT NEVER GOT A SHARE CONTROL, and the
+            reason it was skipped is the reason it needs one most: this page
+            resolves an asset out of its OWNER'S PROFILE — no register offers
+            "fetch one record by prop's canonical id" — so the obvious
+            `/asset/{id}` is not a link that works on its own.
+
+            TWO DESTINATIONS, and the first is strictly better where it exists.
+            A US mark is keyed by its SERIAL, which `/mark/$serial` resolves
+            with no owner, no portfolio and no `?from=` — and that route loads
+            on the server, so the link previews with the mark's own words
+            instead of prop's front door. Everything else shares THIS path with
+            its `from`, which is the link that actually resolves. A share
+            control that hands out a URL landing on "Record not found" would be
+            worse than none.
+          */}
+          <ShareButton
+            path={
+              asset.type === "trademark" && asset.applicationNumber
+                ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
+                : `/asset/${encodeURIComponent(asset.id)}?from=${encodeURIComponent(asset.entityId)}`
+            }
+            label={`Share ${asset.title}`}
+          />
+          {entity.id ? (
+            <Button asChild size="sm" variant="outline">
+              <Link to="/profile/$entityId" params={{ entityId: asset.entityId }}>
+                View {entity.displayName}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">

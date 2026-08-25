@@ -74,3 +74,28 @@ describe("shortUrl", () => {
     );
   });
 });
+
+describe("the paths a record page shares", () => {
+  /*
+   * `/asset/{id}` RESOLVES ONLY OUT OF ITS OWNER'S PROFILE — no register offers
+   * "fetch one record by prop's canonical id" — so the link a record page hands
+   * out has to carry `from`. That makes it the one shared path with a query
+   * string, and the encoded owner key inside it contains a COLON, which is the
+   * character this validator exists to police.
+   */
+  it("accepts a record link carrying its owning entity", () => {
+    expect(isShareablePath(`/asset/pt-us-19646242?from=${encodeURIComponent("usp:apple")}`)).toBe(
+      true,
+    );
+    expect(isShareablePath("/mark/99897981")).toBe(true);
+  });
+
+  /*
+   * And the colon rule still bites where it should: a scheme at the START is a
+   * link wearing prop's name that lands somewhere else.
+   */
+  it("still refuses a scheme, however the query string is dressed", () => {
+    expect(isShareablePath("https://evil.tld/asset/x?from=usp%3Aapple")).toBe(false);
+    expect(isShareablePath("javascript:alert(1)?from=usp%3Aapple")).toBe(false);
+  });
+});

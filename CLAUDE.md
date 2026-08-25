@@ -2310,12 +2310,33 @@ hides.
 
 #### Where the control lives
 
-Four surfaces, one component, and each shares the thing on screen rather than a
+Five surfaces, one component, and each shares the thing on screen rather than a
 snapshot of it: the record sheet and `/mark/$serial` share `/mark/{serial}`, the
-landscape shares `/?q={term}`, and a profile shares `/profile/{id}`. A shared
-search RE-RUNS against the register — which is the honest destination, because
-prop holds no stored copy of what a search returned and a link claiming to be
-one would go stale silently.
+landscape shares `/?q={term}`, and a profile shares `/profile/{id}`.
+
+**`/asset/$assetId` WAS THE ONE RECORD SURFACE WITH NO SHARE CONTROL, and the
+reason it was skipped is the reason it needed one most.** That page resolves an
+asset out of its OWNER'S PROFILE — no register offers "fetch one record by
+prop's canonical id" — so `/asset/{id}` alone is not a link that works, and the
+obvious share would have handed somebody a URL landing on "Record not found".
+
+- **A US MARK SHARES `/mark/{serial}` INSTEAD, and that is strictly better where
+  it exists.** The serial is the handle the index actually keys on, so that
+  route needs no owner, no portfolio and no `?from=` — and it loads on the
+  SERVER, so the link previews with the mark's own words rather than prop's
+  front door. Verified: the trademark record page shares `/mark/99897981`.
+- **Everything else shares THIS path with its `from`**, which is the link that
+  really resolves. It is the only shared path carrying a query string, and the
+  encoded owner key inside it contains a colon — the character `isShareablePath`
+  exists to police — so `links.test.ts` pins both that it is accepted and that a
+  scheme at the START is still refused.
+- **A patent's card is still the generic one**, because `/asset/$assetId` has no
+  loader and its head is static. Giving patents what `/mark/$serial` has means a
+  route keyed on the application number; until then the link works and the
+  preview is plain. A shared
+  search RE-RUNS against the register — which is the honest destination, because
+  prop holds no stored copy of what a search returned and a link claiming to be
+  one would go stale silently.
 
 **The old `/share/$token` route stays; `createShare` is gone.** Nothing mints a
 device-local token any more, so a second broken sharing path cannot be wired up
