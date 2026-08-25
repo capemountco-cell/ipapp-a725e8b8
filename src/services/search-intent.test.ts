@@ -5,6 +5,7 @@ import {
   companyFromDomain,
   readIntent,
   registrableDomain,
+  readAssetIntent,
   suggestable,
 } from "./search-intent";
 
@@ -212,5 +213,83 @@ describe("companyFromDomain", () => {
 
   it("rejects a name too short to search with", () => {
     expect(companyFromDomain("a.com")).toBeUndefined();
+  });
+});
+
+describe("readAssetIntent", () => {
+  it("finds the name inside a request for patents", () => {
+    expect(readAssetIntent("iPod design patents")).toEqual({ term: "iPod", asset: "patent" });
+    expect(readAssetIntent("Apple patents")).toEqual({ term: "Apple", asset: "patent" });
+    expect(readAssetIntent("Tesla utility patents")).toEqual({ term: "Tesla", asset: "patent" });
+  });
+
+  it("finds the name inside a request for marks", () => {
+    expect(readAssetIntent("Nike trademarks")).toEqual({ term: "Nike", asset: "trademark" });
+    expect(readAssetIntent("Nike trade marks")).toEqual({ term: "Nike", asset: "trademark" });
+    expect(readAssetIntent("Adidas service mark")).toEqual({ term: "Adidas", asset: "trademark" });
+  });
+
+  /*
+   * The guard that keeps this from eating real searches. PATENT and TRADEMARK
+   * are both real marks, so the qualifier is only a qualifier when there is a
+   * NAME in front of it.
+   */
+  it("leaves a bare asset word alone, because it is a name too", () => {
+    expect(readAssetIntent("patents")).toBeUndefined();
+    expect(readAssetIntent("patent")).toBeUndefined();
+    expect(readAssetIntent("trademark")).toBeUndefined();
+    expect(readAssetIntent("design patents")).toBeUndefined();
+  });
+
+  it("only matches WHOLE words, so a name that merely contains one survives", () => {
+    expect(readAssetIntent("Patagonia")).toBeUndefined();
+    expect(readAssetIntent("Patents Pending Inc")).toBeUndefined();
+    expect(readAssetIntent("Trademarkia")).toBeUndefined();
+  });
+
+  it("says nothing about a leading form rather than guessing", () => {
+    expect(readAssetIntent("patents held by Apple")).toBeUndefined();
+  });
+});
+
+describe("readIntent, for a request naming a register", () => {
+  it("searches the NAME and says the qualifier was read", () => {
+    const intent = readIntent("iPod design patents");
+    expect(intent.kind).toBe("entity");
+    expect(intent.query).toBe("iPod");
+    expect(intent.terms).toEqual(["iPod"]);
+    expect(intent.reading).toContain("patents");
+    // What was typed survives, so "search what I typed instead" still works.
+    expect(intent.raw).toBe("iPod design patents");
+  });
+
+  it("leaves an ordinary name completely alone", () => {
+    const intent = readIntent("Pixate");
+    expect(intent.query).toBe("Pixate");
+    expect(intent.reading).toBe("");
+  });
+
+  it("does not fire before the more specific kinds", () => {
+    expect(readIntent("98029846").kind).toBe("serial");
+    expect(readIntent("icq, aim, orkut").kind).toBe("list");
+  });
+});
+
+describe("suggestable, once an input has been reinterpreted", () => {
+  /*
+   * The dropdown is absolutely positioned and covers the sentence under the
+   * box. For a URL that was already fixed by refusing to suggest; a phrase
+   * naming a register is the same problem, so it gets the same answer — and
+   * suggesting marks for "iPod design patents" would be the very category
+   * error the reinterpretation removes.
+   */
+  it("stays quiet, so the sentence explaining the swap is not covered", () => {
+    expect(suggestable("iPod design patents")).toBe(false);
+    expect(suggestable("Nike trademarks")).toBe(false);
+  });
+
+  it("still offers them when prop takes the text as given", () => {
+    expect(suggestable("iPod")).toBe(true);
+    expect(suggestable("Patagonia")).toBe(true);
   });
 });
