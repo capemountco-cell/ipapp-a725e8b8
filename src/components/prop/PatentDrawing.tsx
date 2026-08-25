@@ -152,8 +152,21 @@ export function PatentDrawingPanel({
  *
  * IT IS DECORATION-FREE ON PURPOSE: no border, no frame, no placeholder glyph.
  * A row that has no drawing must look like a row, not like a row with a broken
- * picture in it — so the slot simply stays empty, and the only thing that ever
- * appears in it is the artwork.
+ * picture in it.
+ *
+ * AND IT TAKES NO SPACE IT CANNOT FILL. The first version held the slot open
+ * whatever the answer, so the whole list would keep one left edge. Measured on
+ * a real portfolio that is the worse trade by a long way: an applicant's
+ * filings come back newest first and a recently filed application has not
+ * published, so Apple's list opened on a full phone screen of rows indented
+ * behind 56px of nothing. A ragged edge looks like a layout that slipped; a
+ * column of white looks like a feature that broke.
+ *
+ * THE ONE THING IT STILL HOLDS SPACE FOR IS AN OPEN QUESTION. While the
+ * document is being retrieved the answer is genuinely unknown, and collapsing
+ * the row only to push it open again when the picture lands is a reflow under
+ * the reader's thumb. So: nothing before there is anything to ask about,
+ * space while it is being asked, and nothing again once the answer is no.
  */
 export function PatentDrawingThumb({
   publicationNumber,
@@ -162,15 +175,22 @@ export function PatentDrawingThumb({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(box);
+  const published = !!publicationNumber?.trim();
   const query = usePatentDrawing(publicationNumber, EDGE.thumb, onScreen);
 
+  // No publication, no document, no question to hold space for. An application
+  // that has not published is the ordinary case in a recent portfolio, not an
+  // exception worth a gap.
+  if (!published) return null;
+
+  const drawing = query.data;
   /*
-    THE SLOT IS HELD EVEN WITH NOTHING TO PUT IN IT. `PatentRows` has already
-    decided the whole list carries this column — see the comment there — so an
-    unpublished application keeps its place in the grid rather than shunting its
-    own title to a different left edge from every row above it.
+    `isFetched` rather than `!isPending`: a query that has not been enabled yet
+    is neither pending nor fetched, and that is exactly the state a row below
+    the fold is in — the observer has not reached it. Collapsing there would
+    mean the list reflowed as the reader scrolled into it.
   */
-  const drawing = publicationNumber?.trim() ? query.data : undefined;
+  if (query.isFetched && !drawing) return null;
 
   return (
     <div

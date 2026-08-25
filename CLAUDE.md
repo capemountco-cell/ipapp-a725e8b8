@@ -1079,13 +1079,28 @@ and not a hundred times because a list rendered. `PatentDrawingThumb` requests
 nothing until an `IntersectionObserver` says the row is on screen, a screen
 early so the picture arrives before the reader does. Nothing fires on a search.
 
-**THE DRAWING COLUMN IS A DECISION FOR THE WHOLE LIST, NOT PER ROW.** Measured
-on a mixed list, rendering it per row produced THREE different left edges — one
-title indented behind artwork, one indented behind nothing, one flush with the
-panel — which a reader cannot tell from a broken layout. It is reserved for
-every row when ANY row carries a publication number and dropped entirely when
-none does, decided from data the search already returned, so nothing reflows
-when a picture lands or fails to.
+**A ROW NEVER HOLDS SPACE IT CANNOT FILL, AND THE FIRST RULE HERE HAD THAT
+BACKWARDS.** It reserved the slot for EVERY row as soon as ANY row carried a
+publication number, on the argument that one left edge beats three — measured
+on a four-row mixed list, where rendering per row gave a title indented behind
+artwork, one indented behind nothing, and one flush with the panel.
+
+Measured on a REAL PORTFOLIO that is the worse trade by a long way. An
+applicant's filings come back newest first and a recently filed application has
+not published, so it has no document and can never carry a picture: Apple's
+list opened on a full phone screen of "Docketed New Case" rows, every one
+indented behind 56px of nothing, because one row somewhere below them did have
+a publication number. **A ragged edge looks like a layout that slipped; a
+column of white looks like a feature that broke.**
+
+So the slot belongs to the ROW. `PatentDrawingThumb` renders nothing when there
+is no publication number, and gives the space back the moment a lookup returns
+nothing — but it HOLDS it while the question is still open, because collapsing
+a row only to push it open again when the picture lands is a reflow under the
+reader's thumb. `isFetched` is the test rather than `!isPending`: a row below
+the fold has not been enabled yet and is neither, so testing pending would
+collapse every row the observer has not reached and reflow the list as somebody
+scrolled into it.
 
 **AND IT IS CAPPED AT 60svh, because a drawing sheet is taller than a phone.**
 Rendered at its own proportions one publication came to 693px on a 390px
