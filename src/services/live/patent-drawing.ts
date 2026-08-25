@@ -447,79 +447,10 @@ export function crush(
 
 /* ---------- PNG ---------- */
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-const crc32 = (bytes: Uint8Array): number => {
-  let c = 0xffffffff;
-  for (const byte of bytes) c = CRC_TABLE[(c ^ byte) & 0xff]! ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-};
-
-const chunk = (type: string, data: Uint8Array): Uint8Array => {
-  const body = new Uint8Array(4 + data.length);
-  for (let i = 0; i < 4; i++) body[i] = type.charCodeAt(i);
-  body.set(data, 4);
-
-  const out = new Uint8Array(12 + data.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, data.length);
-  out.set(body, 4);
-  view.setUint32(8 + data.length, crc32(body));
-  return out;
-};
-
-/**
- * A greyscale PNG.
- *
- * `CompressionStream` rather than a bundled deflate: it is present on the
- * deploy target and in the test runner, it produces the zlib wrapper PNG wants
- * exactly, and it keeps a compression library out of a build that would have to
- * ship it to reach one image.
- */
-export async function encodePng(image: Grey): Promise<Uint8Array> {
-  // One filter byte per row. Filter 0 (none) — the source is line art on white,
-  // where the neighbour predictors buy little and cost a pass.
-  const raw = new Uint8Array(image.height * (image.width + 1));
-  for (let y = 0; y < image.height; y++) {
-    raw[y * (image.width + 1)] = 0;
-    raw.set(
-      image.pixels.subarray(y * image.width, (y + 1) * image.width),
-      y * (image.width + 1) + 1,
-    );
-  }
-
-  const deflated = new Uint8Array(
-    await new Response(
-      new Blob([raw as BlobPart]).stream().pipeThrough(new CompressionStream("deflate")),
-    ).arrayBuffer(),
-  );
-
-  const ihdr = new Uint8Array(13);
-  const head = new DataView(ihdr.buffer);
-  head.setUint32(0, image.width);
-  head.setUint32(4, image.height);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 0; // colour type: greyscale
-
-  const parts = [
-    new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", ihdr),
-    chunk("IDAT", deflated),
-    chunk("IEND", new Uint8Array(0)),
-  ];
-  const png = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    png.set(part, at);
-    at += part.length;
-  }
-  return png;
-}
+/*
+  ONE ENCODER, IN `image/png.ts`. It was written here first, for the drawing
+  thumbnails, and a link-preview card needs exactly the same thing — so it moved
+  out rather than being copied. Re-exported because `Grey` is a `Bitmap` with
+  one channel and every caller in this file already imports from here.
+*/
+export { encodePng } from "@/services/image/png";

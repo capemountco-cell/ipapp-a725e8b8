@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { resolveOrigin } from "@/services/og/origin";
 
 function NotFoundComponent() {
   return (
@@ -88,64 +89,103 @@ const DESCRIPTION =
   "Search a company, brand, product, trademark or patent and get a normalized, quantified IP profile where every number is traceable to the records behind it.";
 
 /**
- * Crawlers do not execute JavaScript and several (X/Twitter, LinkedIn) require
- * an ABSOLUTE og:image URL. The deploy origin is not known at build time, so
- * set VITE_SITE_URL (no trailing slash) in the deployment environment to emit
- * absolute URLs. Without it these fall back to root-relative paths, which most
- * — but not all — crawlers resolve. See README § Brand assets.
+ * THE ORIGIN COMES FROM THE REQUEST, NOT FROM A BUILD.
+ *
+ * Crawlers do not execute JavaScript and none of the clients this product is
+ * actually shared in — iMessage, WhatsApp, Slack — will resolve a RELATIVE
+ * `og:image`. This file used to say the opposite: that without `VITE_SITE_URL`
+ * the tags "fall back to root-relative paths, which most — but not all —
+ * crawlers resolve". Measured on the deployment, every shared link previewed
+ * with no image at all.
+ *
+ * And `VITE_SITE_URL` was a setting nobody could set: `VITE_` values are
+ * substituted at BUILD time and Lovable supplies configuration as RUNTIME
+ * secrets, so it resolved to an empty string on a deployment that looked
+ * correctly configured — § Supabase's oldest defect, arriving at the link
+ * previews. `requestOrigin()` reads the host the request actually arrived at,
+ * so nothing has to be configured and nothing can silently go stale.
  */
-// Dot access, not brackets: Vite only substitutes the dotted form, so the
-// bracketed one shipped the literal name instead of the origin and every
-// absolute og:image URL fell back to a root-relative path. See
-// `src/vite-env.d.ts`.
-const SITE_URL = (import.meta.env.VITE_SITE_URL ?? "").replace(/\/$/, "");
-const absolute = (path: string) => `${SITE_URL}${path}`;
+const absolute = (origin: string, path: string) => `${origin}${path}`;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { name: "author", content: "prop" },
+  /*
+    SSR IS THE ONLY RENDER A CRAWLER SEES, so the origin is resolved there — and
+    on the client `window.location.origin` is the same answer without a request.
+    The `.server` module is imported dynamically because this file is
+    client-reachable and a static import would pull the request API into the
+    browser bundle.
+  */
+  loader: async (): Promise<{ origin: string; path: string }> => {
+    const origin = await resolveOrigin();
+    if (!import.meta.env.SSR) {
+      return { origin, path: typeof window === "undefined" ? "/" : window.location.pathname };
+    }
+    const { getRequestUrl } = await import("@tanstack/react-start/server");
+    let path = "/";
+    try {
+      path = new URL(getRequestUrl()).pathname;
+    } catch {
+      path = "/";
+    }
+    return { origin, path };
+  },
 
-      { name: "apple-mobile-web-app-title", content: "prop" },
+  head: ({ loaderData }) => {
+    const origin = loaderData?.origin ?? "";
+    const image = origin ? absolute(origin, "/og.png") : "/og.png";
 
-      { property: "og:site_name", content: "prop" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "en" },
-      ...(SITE_URL ? [{ property: "og:url", content: SITE_URL }] : []),
-      { property: "og:image", content: absolute("/og.png") },
-      { property: "og:image:type", content: "image/png" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      {
-        property: "og:image:alt",
-        content: "prop — research and quantify intellectual property",
-      },
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: TITLE },
+        { name: "description", content: DESCRIPTION },
+        { name: "author", content: "prop" },
 
-      // summary_large_image requires an image; without one the card renders bare.
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: absolute("/og.png") },
-      {
-        name: "twitter:image:alt",
-        content: "prop — research and quantify intellectual property",
-      },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      // SVG first for browsers that support it; .ico is the universal fallback.
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-      { rel: "manifest", href: "/site.webmanifest" },
-    ],
-  }),
+        { name: "apple-mobile-web-app-title", content: "prop" },
+
+        { property: "og:site_name", content: "prop" },
+        { property: "og:title", content: TITLE },
+        { property: "og:description", content: DESCRIPTION },
+        { property: "og:type", content: "website" },
+        { property: "og:locale", content: "en" },
+        /*
+        THE PAGE'S OWN ADDRESS, NOT THE SITE'S. This used to be the bare origin
+        when it appeared at all, so every shared record advertised the front
+        door as its canonical URL. It is the SSR path because SSR is the render
+        a scraper reads; a later client navigation cannot reach a crawler and
+        has no card to correct.
+      */
+        ...(origin ? [{ property: "og:url", content: `${origin}${loaderData?.path ?? "/"}` }] : []),
+        { property: "og:image", content: image },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        {
+          property: "og:image:alt",
+          content: "prop — research and quantify intellectual property",
+        },
+
+        // summary_large_image requires an image; without one the card renders bare.
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: TITLE },
+        { name: "twitter:description", content: DESCRIPTION },
+        { name: "twitter:image", content: image },
+        {
+          name: "twitter:image:alt",
+          content: "prop — research and quantify intellectual property",
+        },
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        // SVG first for browsers that support it; .ico is the universal fallback.
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+        { rel: "manifest", href: "/site.webmanifest" },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

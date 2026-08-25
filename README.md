@@ -135,17 +135,15 @@ the results and runs as part of `bun run test`.
 
 ### Absolute URLs for link previews
 
-X/Twitter and LinkedIn want an **absolute** `og:image`, and the deploy origin
-is not known at build time. Set `VITE_SITE_URL` (no trailing slash) in the
-deployment environment:
+**Nothing needs configuring.** `og:image`, `twitter:image` and `og:url` are
+absolute because the origin is read off the request that is rendering the page.
 
-```sh
-VITE_SITE_URL=https://your-domain.example
-```
-
-Without it, `og:image`, `twitter:image` and `og:url` fall back to root-relative
-paths, which most — but not all — crawlers resolve. Everything else (favicons,
-touch icon, manifest, theme colours) works either way.
+It used to depend on `VITE_SITE_URL`, and that was a setting nobody could set:
+`VITE_` values are substituted into the bundle at BUILD time and this project's
+host supplies configuration as RUNTIME secrets, so it resolved to an empty
+string on a deployment that looked correct and every shared link previewed with
+no image at all. `VITE_SITE_URL` is still honoured as an override where a build
+really does carry one; it is no longer needed.
 
 The card carries no figures. A profile can be live, seeded, or a mix, and a
 share card cannot state its own provenance the way a screen can, so it states

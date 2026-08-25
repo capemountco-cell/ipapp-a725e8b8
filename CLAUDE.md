@@ -2484,6 +2484,92 @@ carry.
   times over. The panel's coverage line already counts how many could not be
   told apart.
 
+#### The picture on the card
+
+**EVERY LINK PROP HAD EVER MINTED PREVIEWED WITH NO IMAGE AT ALL.** Measured on
+the deployment: `og:image` was emitted as the ROOT-RELATIVE `/og.png`, and
+iMessage, WhatsApp and Slack all refuse a relative one. This file's own comment
+had guessed that a relative path is "what most — but not all — crawlers
+resolve"; the guess was wrong for every client this product is actually shared
+in, and the fallback was silent, so the setting looked fine and the feature was
+simply absent.
+
+**AND `VITE_SITE_URL` WAS A SETTING NOBODY COULD SET.** `VITE_` values are
+substituted into the bundle at BUILD time and Lovable supplies configuration as
+RUNTIME secrets — § Supabase's oldest defect, arriving at the link previews.
+`requestOrigin()` in `site-origin.server.ts` reads the host the request actually
+arrived at, so nothing has to be configured and nothing can go stale. The
+variable is still honoured as an override; it is no longer needed.
+
+- **The Host header is VALIDATED, not trusted.** It is supplied by the caller,
+  and it decides what the page says its own card lives at — which is the open-
+  redirect shape § Sharing a result spends three separate checks preventing. One
+  grep-able rule beats deciding case by case that a given one is harmless.
+- **`og:url` is the PAGE's address, not the site's.** It was the bare origin
+  when it appeared at all, so every shared record advertised the front door as
+  its canonical URL.
+- **THE ORIGIN IS RESOLVED PER ROUTE, and `matches` is why.** A child route's
+  `head` gets its own `loaderData` and a `matches` array — and the matches carry
+  no loader data at all: measured, every entry came back
+  `{ id: "__root__", loaderData: undefined }`. So a route that needs a card
+  resolves the origin in its own loader, which costs nothing on either side.
+- **`cardUrl` returns `undefined` rather than a relative URL**, so a page with
+  no origin keeps the root's card instead of quietly restoring the bug.
+
+**AND THE CARD NOW SHOWS THE RECORD, WHICH IS THE POINT OF HAVING ONE.** A
+record sent in a message is decided on from its preview, so a card showing
+prop's front door said nothing about the mark or the invention it pointed at —
+the same argument § Sharing a result already makes for the landscape card. A
+mark's card is USPTO's own drawing; a patent's is the published figure.
+
+- **`/og/mark/{serial}.png` and `/og/patent/{number}.png` are REAL ENDPOINTS,
+  served from `src/server.ts` before the router.** Everything else prop asks of
+  its server goes through `createServerFn`, which speaks JSON to code already
+  running. A scraper runs no code: it reads `og:image` and makes one ordinary
+  GET, so this has to be a URL that answers with image bytes.
+- **EVERY FAILURE STILL LEAVES A PICTURE.** A card whose image 404s renders with
+  no image — the exact fault this fixes — so a mark with no drawing on file, an
+  unpublished application and a source that could not be reached all redirect to
+  prop's own card. The redirect is cached for five minutes rather than a week:
+  the reason is usually an unreachable source, which is worth retrying sooner
+  than the picture itself.
+- **The card is 1200x630, always**, so the `og:image:width` and
+  `og:image:height` the root declares stay TRUE whichever image a page points
+  at. A record card and the default card are interchangeable.
+- **LETTERBOXED, NEVER CROPPED.** Cropping to fill would cut the top off a tall
+  device mark, which is the one thing a picture of somebody's trademark must not
+  do.
+- **It is a register picture, not a composition.** No text is drawn on it: the
+  card's own title and description already carry the register's words, and
+  drawing type would mean shipping a font rasteriser to a runtime with no
+  canvas.
+- **Cached hard** — a week at the edge, a day in a browser. A patent card pulls
+  the whole published document and decodes two pages of it, and a mark's drawing
+  is the drawing that was filed. Neither changes.
+
+**`image/png.ts` IS THE ONE PNG CODEC, and the encoder moved rather than being
+copied.** It was written for the patent thumbnails; a card needs exactly the
+same thing — § One logo runner, not two, noticed this time before the second
+copy existed. Three things about the decoder:
+
+- **It reads ONLY what USPTO actually serves, measured rather than assumed.**
+  Every TSDR drawing sampled is 8-bit and non-interlaced, greyscale for a word
+  mark and RGB for a device. Palette, alpha, 16-bit and Adam7 are REFUSED: a
+  decoder that half-handles a format produces a plausible wrong picture, and a
+  wrong drawing on a forwarded card is a claim about somebody's brand.
+- **COLOUR IS KEPT.** Two sampled device marks are genuinely coloured — 22% and
+  61% of their pixels carry a hue — so flattening to grey would publish a brand
+  in the wrong colours.
+- **The fixture uses all five row filters**, which is why it is a real capture:
+  a PNG written by prop's own encoder only ever uses filter 0, so a round trip
+  through it would prove almost nothing. `tsdr-wordmark.png` carries 86 rows of
+  Up, 15 of Paeth, 5 of Sub, one Average and one None.
+- **`resample` box-averages DOWN and interpolates UP**, and the boundary is
+  where it bit: the branch tested `>= 1`, so a resample shrinking one axis while
+  leaving the other alone took the averaging path for an axis it was meant to
+  interpolate. `fitOnto` scales both axes together, so only the 1:1 case was
+  ever wrong — which is exactly where it is hardest to notice.
+
 #### What a link preview shows
 
 **A SCRAPER DOES NOT RUN JAVASCRIPT, AND EVERY SHORT LINK PROP HAD EVER MINTED

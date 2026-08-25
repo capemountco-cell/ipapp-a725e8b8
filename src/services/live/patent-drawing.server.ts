@@ -117,6 +117,28 @@ export async function drawingPng(
   maxEdge: number,
   signal?: AbortSignal | undefined,
 ): Promise<{ png: Uint8Array; width: number; height: number; page: number } | undefined> {
+  const drawn = await drawingBitmap(publicationNumber, maxEdge, signal);
+  if (!drawn) return undefined;
+  return {
+    png: await encodePng(drawn.image),
+    width: drawn.image.width,
+    height: drawn.image.height,
+    page: drawn.page,
+  };
+}
+
+/**
+ * The same drawing as PIXELS, for a caller that is going to compose with it.
+ *
+ * The link-preview card letterboxes this onto a fixed field, and handing it a
+ * PNG would mean encoding a picture in order to decode it again — the one
+ * genuinely wasteful step in a path that already spends a megabyte.
+ */
+export async function drawingBitmap(
+  publicationNumber: string,
+  maxEdge: number,
+  signal?: AbortSignal | undefined,
+): Promise<{ image: Grey; page: number } | undefined> {
   const source = await fetchDocument(publicationNumber, signal);
   if (source.outcome !== "found") return undefined;
 
@@ -163,11 +185,5 @@ export async function drawingPng(
   const box = inkBounds(grey);
   if (!box) return undefined;
 
-  const small = crush(grey, box, maxEdge);
-  return {
-    png: await encodePng(small),
-    width: small.width,
-    height: small.height,
-    page: sheet.page,
-  };
+  return { image: crush(grey, box, maxEdge), page: sheet.page };
 }

@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { serveOgImage } from "./lib/og-image.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -47,6 +48,15 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      /*
+        BEFORE THE ROUTER, because a link preview is fetched by a scraper that
+        runs no JavaScript and wants image bytes rather than a page. It returns
+        undefined for every other path, so this costs one `startsWith` per
+        request. See `lib/og-image.server.ts`.
+      */
+      const card = await serveOgImage(request);
+      if (card) return card;
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

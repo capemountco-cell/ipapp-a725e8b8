@@ -30,6 +30,7 @@ import { statusLabel } from "@/components/prop/asset-view";
 import { usePatentRecord } from "@/hooks/use-ip-data";
 import { collapseRepeatedName } from "@/services/display";
 import { getPatentRecord } from "@/services/live/source-status";
+import { cardUrl, resolveOrigin } from "@/services/og/origin";
 
 export const Route = createFileRoute("/patent/$applicationNumber")({
   /*
@@ -41,10 +42,16 @@ export const Route = createFileRoute("/patent/$applicationNumber")({
     The load is not extra work — `usePatentRecord` is seeded from it, so the
     browser makes no second request for the record it was served with.
   */
-  loader: ({ params }) => getPatentRecord({ data: params.applicationNumber }),
+  loader: async ({ params }) => ({
+    record: await getPatentRecord({ data: params.applicationNumber }),
+    // Resolved here, not read off the root match: a child route's `matches`
+    // carries no loader data — see `services/og/origin.ts`.
+    origin: await resolveOrigin(),
+  }),
 
   head: ({ params, loaderData }) => {
-    const asset = loaderData?.outcome === "found" ? loaderData.asset : undefined;
+    const record = loaderData?.record;
+    const asset = record?.outcome === "found" ? record.asset : undefined;
 
     /*
       NAMED BY THE INVENTION WHERE THERE IS ONE, AND BY THE NUMBER WHERE THERE
@@ -57,7 +64,7 @@ export const Route = createFileRoute("/patent/$applicationNumber")({
 
     const facts = asset
       ? [
-          loaderData?.owner ? collapseRepeatedName(loaderData.owner) : undefined,
+          record?.owner ? collapseRepeatedName(record.owner) : undefined,
           `${statusLabel(asset.status).replace(/^./, (c) => c.toUpperCase())} · application ${params.applicationNumber}`,
           asset.filingDate ? `filed ${asset.filingDate.slice(0, 4)}` : undefined,
         ]
@@ -65,12 +72,34 @@ export const Route = createFileRoute("/patent/$applicationNumber")({
           .join(" · ")
       : "A US patent application as the register holds it: numbers, dates, recorded applicant, classifications, and its status history.";
 
+    /*
+      THE CARD CARRIES THE PUBLISHED FIGURE — the same picture § The picture
+      USPTO printed puts at the top of this page, on a card-shaped field. It is
+      keyed on the PUBLICATION number, because that is what the document
+      endpoint takes and an application number is a different series; an
+      application that has not published has no document and keeps prop's own
+      card. See `lib/og-image.server.ts` for the fallback, which is why a card
+      can never end up with no picture at all.
+    */
+    const publication = asset?.publicationNumber;
+    const card = publication
+      ? cardUrl(loaderData?.origin, `/og/patent/${encodeURIComponent(publication)}.png`)
+      : undefined;
+
     return {
       meta: [
         { title: `${title} — prop` },
         { name: "description", content: facts },
         { property: "og:title", content: title },
         { property: "og:description", content: facts },
+        ...(card
+          ? [
+              { property: "og:image", content: card },
+              { property: "og:image:alt", content: `A drawing published with ${title}` },
+              { name: "twitter:image", content: card },
+              { name: "twitter:image:alt", content: `A drawing published with ${title}` },
+            ]
+          : []),
       ],
     };
   },
@@ -97,8 +126,8 @@ const OUTCOME_NOTE: Record<"absent" | "unavailable" | "not-configured", string> 
 function PatentPage() {
   const { applicationNumber } = Route.useParams();
   const loaded = Route.useLoaderData();
-  const query = usePatentRecord(applicationNumber, true, loaded);
-  const result = query.data ?? loaded;
+  const query = usePatentRecord(applicationNumber, true, loaded.record);
+  const result = query.data ?? loaded.record;
   const asset = result?.outcome === "found" ? result.asset : undefined;
   const outcome = result?.outcome;
   const owner = result?.owner ? collapseRepeatedName(result.owner) : undefined;

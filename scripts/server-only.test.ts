@@ -31,6 +31,20 @@ const rel = (file: string) => path.relative(root, file);
 const isServerOnly = (file: string) => /\.server\.tsx?$/.test(file);
 const isTest = (file: string) => /\.test\.tsx?$/.test(file);
 
+/**
+ * The SERVER ENTRY ITSELF, which is the one file in `src/` that is not
+ * client-reachable and does not wear the suffix.
+ *
+ * It is the Worker's `fetch` — every request in this application enters
+ * through it and no bundle serves it to a browser — so a static import of a
+ * `.server` module from here is the correct arrangement rather than a leak.
+ * It is listed BY NAME rather than by a pattern, so nothing else can quietly
+ * join it, and the list is asserted to exist below for the same reason the
+ * server-module list is: a guard that silently stops guarding is worse than no
+ * guard.
+ */
+const SERVER_ENTRY = ["src/server.ts"];
+
 /** Static `import ... from "x"` and bare `import "x"`, but not `import(...)`. */
 function staticImportSpecifiers(source: string): string[] {
   const specifiers: string[] = [];
@@ -51,13 +65,19 @@ describe("server-only module boundary", () => {
     const serverModules = files.filter(isServerOnly);
     expect(serverModules.length).toBeGreaterThan(0);
     expect(serverModules.map(rel)).toContain("src/services/live/credentials.server.ts");
+
+    // And the entry it exempts is a file that really exists, so a rename turns
+    // the exemption back into a guard rather than into silence.
+    for (const entry of SERVER_ENTRY) {
+      expect(files.map(rel)).toContain(entry);
+    }
   });
 
   it("is never statically imported by a client-reachable module", () => {
     const offenders: string[] = [];
 
     for (const file of files) {
-      if (isServerOnly(file) || isTest(file)) continue;
+      if (isServerOnly(file) || isTest(file) || SERVER_ENTRY.includes(rel(file))) continue;
       const source = readFileSync(file, "utf8");
 
       for (const specifier of staticImportSpecifiers(source)) {
@@ -80,7 +100,7 @@ describe("server-only module boundary", () => {
     const offenders: string[] = [];
 
     for (const file of files) {
-      if (isServerOnly(file) || isTest(file)) continue;
+      if (isServerOnly(file) || isTest(file) || SERVER_ENTRY.includes(rel(file))) continue;
       const source = readFileSync(file, "utf8");
       for (const name of secretNames) {
         if (source.includes(name)) offenders.push(`${rel(file)} references ${name}`);
@@ -134,7 +154,7 @@ describe("server-only module boundary", () => {
     const offenders: string[] = [];
 
     for (const file of files) {
-      if (isServerOnly(file) || isTest(file)) continue;
+      if (isServerOnly(file) || isTest(file) || SERVER_ENTRY.includes(rel(file))) continue;
       const source = readFileSync(file, "utf8");
       if (/service_role|SERVICE_ROLE_KEY|SUPABASE_SERVICE/i.test(source)) {
         offenders.push(`${rel(file)} mentions a service-role credential`);
