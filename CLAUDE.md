@@ -797,6 +797,77 @@ Token` means it does not.
     66% of a real portfolio as status-undetermined. Any adapter whose source
     publishes a status CODE must set it.
 
+### EUIPO, the EU register
+
+`euipo.ts` is pure — the wire shapes, the status table, the RSQL builder;
+`euipo.server.ts` makes the requests. Verified against EUIPO's published
+`trademark-search 1.1.0` specification.
+
+**An EU trade mark is ONE right covering 27 member states, not the sum of the
+national registers.** A mark registered in France alone sits at INPI and never
+appears here. What it does carry beyond EUTMs is Madrid: an international
+registration designating the EU takes effect as an EU right and appears with
+`markBasis: "INTERNATIONAL_TRADEMARK"`. That is why EUIPO is the single
+highest-value non-US source — the EU-wide right and its Madrid designations in
+one place, which is most of what WIPO's captcha'd database would have given.
+
+- **TWO CREDENTIALS ON EVERY CALL, AND IT IS AN AND RATHER THAN A CHOICE.** The
+  client id travels on `X-IBM-Client-Id` and a bearer token minted from the id
+  AND secret travels on `Authorization`. Probed live, every header alone — and
+  no header at all — answers the identical `401 "Invalid client id or secret"`,
+  so the error cannot tell a deployment which half is missing. `capabilities()`
+  therefore reports `euTrademarks` only when both are set.
+- **The token endpoint is `/oidc/accessToken`, and the host is DERIVED.**
+  `api-sandbox.` pairs with `auth-sandbox.`, `api.` with `auth.`. Two
+  independent settings would be two chances to pair a sandbox key with a
+  production token endpoint, which fails as a 401 that blames the credential.
+  The base URL defaults to SANDBOX because that subscription is approved first.
+- **`totalElements` IS A TRUE TOTAL, and prop has never had one before.**
+  Markbase saturates at exactly 1000, so a US landscape can state what it
+  counted and where it stopped but never the real denominator. Here "how many
+  exist" and "how many were read" are both knowable, so `truncated` is a fact
+  rather than an inference.
+- **Status arrives as one of eighteen NAMED values**, so no numeric code table
+  and none of USPTO's wording traps. Two of them are the ones to get right and
+  both say "pending" while describing opposite things: `CANCELLATION_PENDING`
+  is a REGISTERED mark with an action filed against it — the action may fail,
+  and filing it as dead would report an enforceable right as gone — while
+  `OPPOSITION_PENDING` is an application still in prosecution. An unrecognised
+  value stays `unknown`: the enum is closed today and vocabularies grow.
+- **THE OWNER IS USUALLY WITHHELD, AND THAT IS THE FLOW RATHER THAN THE DATA.**
+  Under client credentials the caller is anonymous and EUIPO "may choose to hide
+  specific parts of the trade mark information" — visible in EUIPO's own
+  published example, where `applicants` carries an `office` and an `identifier`
+  and no `name`. So an EU record is reliable about whether a mark exists and
+  whether it is live, and unreliable about who holds it. `toEuipoRecords` keeps
+  the row and counts it as `unattributed` rather than dropping it — the opposite
+  of the US path, where records are retrieved BY owner so one without is
+  unattributable. There is an Authorization Code flow that identifies the user;
+  whether it returns more is unmeasured.
+- **Nice classes arrive as INTEGERS and prop stores them zero-padded.** `[33]`
+  becomes `["033"]`, because the class filter, the landscape chips and the
+  design index all compare on the padded string. Skipping the pad would split
+  one class into two columns, one of which matches nothing.
+- **The term is QUOTED into RSQL.** A mark can contain a space, a comma or a
+  semicolon and all three are RSQL operators: unquoted, `HEY, YOU` parses as two
+  alternatives rather than one phrase — the multi-word failure `matchTerm`
+  already paid for once. Retrieval is still a deliberate SUPERSET of what prop
+  counts, so the pure phrase rule decides and one definition of "reads this
+  name" holds across every jurisdiction.
+- **An EUTM keeps ONE number from application to registration**, so no
+  registration number is ever synthesised — a second identifier would give the
+  dedup key two values for one right.
+- **The fixture is from the SPECIFICATION, not a live capture**, and says so at
+  the top of the file. § Test fixtures requires live captures precisely because
+  data written to satisfy an invariant proves nothing; the vendor's own examples
+  are a real step below that and a long way above invention. Replace them with a
+  live capture once a credential can reach the API.
+
+**A form body is not a JSON one.** `requestJson` gained a `URLSearchParams`
+branch for the token exchange: `JSON.stringify` on one yields `{}`, a silently
+empty request that a token endpoint answers by rejecting the credential — which
+reads as a bad key rather than a bad body.
+
 ### Markbase, specifically
 
 The index is Markbase — 14.2M USPTO trademark records, refreshed daily. Six
