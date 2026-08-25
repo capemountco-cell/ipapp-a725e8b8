@@ -52,6 +52,17 @@ export interface SourceCapabilities {
    */
   trademarkIndexKeyed: boolean;
   /**
+   * EUIPO's EU trade mark register — the EU-wide right, plus the Madrid
+   * registrations that designate the EU.
+   *
+   * Needs BOTH halves of the credential, which is a real requirement rather
+   * than belt-and-braces: the gateway wants the client id on a header AND a
+   * bearer token minted from the id and secret together. Half a credential
+   * authenticates nothing, so reporting it as configured would offer a search
+   * that always 401s.
+   */
+  euTrademarks: boolean;
+  /**
    * Reading an uploaded logo with a vision model.
    *
    * The one capability here that sends USER CONTENT to a third party rather
@@ -68,6 +79,7 @@ export function capabilities(): SourceCapabilities {
     entityResolution: !!env("DATAFORSEO_LOGIN") && !!env("DATAFORSEO_PASSWORD"),
     trademarkIndex: true,
     trademarkIndexKeyed: !!env("MARKBASE_API_KEY"),
+    euTrademarks: !!env("EUIPO_CLIENT_ID") && !!env("EUIPO_CLIENT_SECRET"),
     /*
      * Asked of the vendor chain rather than tested against one key name here.
      * Two copies of "which key means vision is on" would drift the moment a
@@ -149,6 +161,71 @@ export function markbaseHeaders(): Record<string, string> | undefined {
 }
 
 export const markbaseBaseUrl = (): string => env("MARKBASE_BASE_URL") ?? "https://api.markbase.co";
+
+/* ---------- EUIPO ---------- */
+
+/**
+ * EUIPO's trade mark search, which needs TWO things at once.
+ *
+ * The published security scheme is an AND, not a choice: `ClientID` (the
+ * client id on `X-IBM-Client-Id`) together with an OAuth2 client-credentials
+ * bearer token. Probing the live endpoint with each header alone returns the
+ * identical `401 "Invalid client id or secret"`, so a half-configured
+ * deployment cannot tell which half it is missing — hence both are required
+ * before `euTrademarks` reports true.
+ *
+ * THE SECRET NEVER LEAVES THIS MODULE. `euipoClientId` is returned because it
+ * travels on a header of every request and the token exchange needs it; the
+ * secret is reachable only through `euipoTokenForm`, which returns the encoded
+ * body rather than the value, so no caller ever holds it as a string it could
+ * log. `http.server.ts` redacts `x-ibm-client-id` and `authorization` from
+ * error reports.
+ */
+export const euipoClientId = (): string | undefined => env("EUIPO_CLIENT_ID");
+
+/** The token request body, assembled here so the secret stays in this file. */
+export function euipoTokenForm(): URLSearchParams | undefined {
+  const id = env("EUIPO_CLIENT_ID");
+  const secret = env("EUIPO_CLIENT_SECRET");
+  if (!id || !secret) return undefined;
+
+  return new URLSearchParams({
+    grant_type: "client_credentials",
+    scope: "uid",
+    client_id: id,
+    client_secret: secret,
+  });
+}
+
+/**
+ * The API host. SANDBOX BY DEFAULT, and that default is deliberate.
+ *
+ * A subscription is approved per environment, and sandbox is the one that
+ * arrives first. Defaulting to production would mean a fresh sandbox key 401s
+ * against a host it was never issued for — indistinguishable, from the error
+ * alone, from a bad key. Set `EUIPO_BASE_URL` to the production host once that
+ * subscription is granted.
+ */
+export const euipoBaseUrl = (): string =>
+  env("EUIPO_BASE_URL") ?? "https://api-sandbox.euipo.europa.eu";
+
+/**
+ * The token host, DERIVED from the API host rather than configured beside it.
+ *
+ * Two independent settings is two chances to pair a sandbox key with a
+ * production token endpoint, which fails as a 401 that blames the credential.
+ * `api-sandbox.` pairs with `auth-sandbox.`, `api.` with `auth.`; an explicit
+ * `EUIPO_AUTH_URL` still wins for a host neither pattern predicts.
+ */
+export function euipoTokenUrl(): string {
+  const explicit = env("EUIPO_AUTH_URL");
+  if (explicit) return explicit;
+
+  const host = euipoBaseUrl().includes("api-sandbox.")
+    ? "https://auth-sandbox.euipo.europa.eu"
+    : "https://auth.euipo.europa.eu";
+  return `${host}/oidc/accessToken`;
+}
 
 /* ---------- vision ---------- */
 

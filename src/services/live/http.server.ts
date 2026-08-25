@@ -31,6 +31,10 @@ export interface RequestOptions {
   method?: "GET" | "POST";
   headers?: Record<string, string> | undefined;
   body?: unknown;
+  /**
+   * JSON by default. A `URLSearchParams` body is sent form-encoded instead,
+   * which OAuth2 token endpoints require — EUIPO's rejects a JSON body.
+   */
   /** Per-attempt timeout. */
   timeoutMs?: number;
   /** Attempts after the first. */
@@ -41,7 +45,13 @@ export interface RequestOptions {
 const DEFAULTS = { timeoutMs: 15_000, retries: 2 } as const;
 
 /** Header names whose values must never appear in a log or error. */
-const SECRET_HEADERS = new Set(["authorization", "x-api-key", "uspto-api-key"]);
+const SECRET_HEADERS = new Set([
+  "authorization",
+  "x-api-key",
+  "uspto-api-key",
+  // Half of EUIPO's credential. Useless alone, and still not something to log.
+  "x-ibm-client-id",
+]);
 
 /** Redacts credentials so a thrown error can be logged safely. */
 export function redactHeaders(headers: Record<string, string> = {}): Record<string, string> {
@@ -118,14 +128,25 @@ export async function requestJson<T>(url: string, options: RequestOptions = {}):
     let retryDelayMs: number;
 
     try {
+      /*
+       * A form body is its own encoding, not a JSON one. `JSON.stringify` on a
+       * URLSearchParams yields `{}` — a silently empty request that a token
+       * endpoint answers by rejecting the credential, which reads as a bad key
+       * rather than a bad body.
+       */
+      const form = body instanceof URLSearchParams;
       const response = await fetch(url, {
         method,
         headers: {
           accept: "application/json",
-          ...(body === undefined ? {} : { "content-type": "application/json" }),
+          ...(body === undefined
+            ? {}
+            : {
+                "content-type": form ? "application/x-www-form-urlencoded" : "application/json",
+              }),
           ...headers,
         },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: form ? body.toString() : JSON.stringify(body) }),
         signal: controller.signal,
       });
 
