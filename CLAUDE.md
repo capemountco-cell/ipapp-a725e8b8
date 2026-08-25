@@ -150,6 +150,33 @@ What each kind does, and the rules behind the awkward ones:
   reason, and the logo funnel states outright that a name written in the page
   beats a domain in the address bar. The typed-URL path never learned it. See
   § An article address, below.
+- **A NAME WITH A REGISTER NAMED AFTER IT** — "iPod design patents", "Nike
+  trademarks". The qualifier says WHAT SOMEBODY WANTS, not what the thing is
+  called, and prop searched the trademark register for a mark literally reading
+  "iPod design patents" — then reported, correctly and uselessly, that no US
+  mark has that name. The whole screen answered a question nobody asked, and
+  the one word that said so was sitting in the input the entire time.
+  `readAssetIntent` strips a TRAILING qualifier and the reading says what it
+  removed; `raw` is kept, so "search what I typed instead" still works. It stays
+  kind `entity` rather than becoming a kind of its own, because the search that
+  should run is the search for the name — a fifth branch is one more thing every
+  downstream check has to learn about, and this codebase has paid for that twice.
+  **PATENTS ARE REACHED THROUGH THE COMPANY**, never by free text: the ODP
+  endpoint prop uses searches `applicationMetaData.firstApplicantName` and there
+  is no title or subject search to offer, so the reading says so and points at
+  the entity list rather than implying a patent query ran.
+  Trailing only, because that is where the qualifier goes; a leading form
+  ("patents held by Apple") is left alone rather than guessed at. The modifier
+  run is stripped from the REMAINDER too — "design patents" matches at the
+  space and leaves "design" behind, and searching for a mark reading DESIGN is
+  the same confident wrong answer in a smaller hat.
+- **And `suggestable` is FALSE once an input has been reinterpreted**, which is
+  the rule it already applied to a URL arriving from a new direction. The
+  dropdown is absolutely positioned and covers the sentence under the box — the
+  documented failure from the Instagram case — and it would be asking the index
+  to suggest marks matching "iPod design patents", which is the category error
+  the reinterpretation exists to remove. One rule: suggestions only when prop
+  takes the text AS GIVEN.
 - **`serial`** (7–8 digits) — looked up as a record, not resolved as an entity.
 - **`registration`** — prop says it CANNOT open one and why. Verified against the
   index: `/trademark/{n}` resolves an APPLICATION serial only, and no `/search`

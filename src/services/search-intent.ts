@@ -187,6 +187,60 @@ const REGISTRATION = /^(?:reg(?:istration)?\.?\s*(?:no\.?|#)?\s*)(\d{6,8})$/i;
  * than applied silently: a list that quietly loses its tail is a partial answer
  * presented as a complete one.
  */
+/**
+ * Asset-type words somebody adds to say WHAT THEY WANT, not what it is called.
+ *
+ * "iPod design patents" is a request for patents, and prop searched the
+ * trademark register for a mark literally reading "iPod design patents" — then
+ * reported, correctly and uselessly, that no US mark has that name. The whole
+ * screen answered a question nobody asked, and the one word that said so
+ * ("patents") was sitting in the input the entire time.
+ *
+ * TRAILING ONLY, because that is where the qualifier actually goes. "Apple
+ * patents", "Nike trademarks", "iPod design patents" — the name comes first and
+ * the kind is appended. Leading forms ("patents held by Apple") are left alone
+ * rather than guessed at: a rule that fires on half the phrasings and misfires
+ * on the rest is worse than one that fires on the common one and says nothing
+ * about the others.
+ */
+const ASSET_TAIL =
+  /\s+(?:(?:design|utility|plant|us|u\.s\.|american|registered|granted)\s+)*(patents?|trade\s?marks?|service\s?marks?)$/i;
+
+/** The same modifiers, anchored so they can be peeled off what is left. */
+const ASSET_MODIFIER = /\s*\b(?:design|utility|plant|us|u\.s\.|american|registered|granted)$/i;
+
+export type AssetIntent = "patent" | "trademark";
+
+/**
+ * The name inside a phrase like "iPod design patents", and which register the
+ * qualifier named.
+ *
+ * `undefined` when there is no qualifier, and — deliberately — also when
+ * stripping it would leave nothing. "patents" alone is somebody searching for
+ * the word, and PATENT is a real mark; removing the only word in the box would
+ * turn a search into an empty one.
+ */
+export function readAssetIntent(text: string): { term: string; asset: AssetIntent } | undefined {
+  const match = ASSET_TAIL.exec(text);
+  if (!match?.[1]) return undefined;
+
+  /*
+   * The modifier run is stripped from the REMAINDER too, not just consumed by
+   * the tail. "design patents" matches at the space, leaving "design" behind —
+   * and "design" is a modifier, not a company. Without this the phrase became a
+   * search for a mark reading DESIGN, which is the same class of confident
+   * wrong answer the whole rule exists to remove.
+   */
+  let term = text.slice(0, match.index).trim();
+  for (let previous = ""; term !== previous;) {
+    previous = term;
+    term = term.replace(ASSET_MODIFIER, "").trim();
+  }
+  if (!term) return undefined;
+
+  return { term, asset: /patent/i.test(match[1]) ? "patent" : "trademark" };
+}
+
 export const MAX_LIST_TERMS = 8;
 
 /**
@@ -305,6 +359,33 @@ export function readIntent(input: string): SearchIntent {
     }
   }
 
+  /*
+   * A NAME WITH A REGISTER NAMED AFTER IT.
+   *
+   * Handled as an ordinary `entity` with the qualifier stripped rather than as
+   * a kind of its own, because that is exactly what it is — the search that
+   * should run is the search for the name. A new kind would be a fifth branch
+   * every downstream check has to learn about, and this codebase has paid for
+   * that twice already.
+   *
+   * The reading says what was removed and why, `raw` keeps what was typed, and
+   * the screen still offers "search what I typed instead" — the same contract
+   * every other reinterpretation here honours.
+   */
+  const asset = readAssetIntent(text);
+  if (asset) {
+    return {
+      kind: "entity",
+      query: asset.term,
+      terms: [asset.term],
+      reading:
+        asset.asset === "patent"
+          ? `Read as a request for patents. prop reaches those through the company that holds them, so it is searching for “${asset.term}” — open the company below to see its patents.`
+          : `Read as a request for trade marks. Searching the register for “${asset.term}”.`,
+      raw,
+    };
+  }
+
   return {
     kind: "entity",
     query: text,
@@ -328,5 +409,21 @@ export function suggestable(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length < 2) return false;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return false;
-  return readIntent(trimmed).kind === "entity";
+
+  const intent = readIntent(trimmed);
+  /*
+   * AND NOT WHEN THE INPUT WAS REINTERPRETED, which is the same rule this
+   * function already applied to a URL, arriving from a new direction.
+   *
+   * "iPod design patents" is read as a search for "iPod", and the sentence
+   * saying so is printed under the box — under the dropdown, which is
+   * absolutely positioned and covers it. That is exactly the failure the URL
+   * case is documented against: a list of marks sitting on top of the one
+   * sentence explaining why the results are about something else. It would also
+   * be asking the index to suggest marks matching "iPod design patents", which
+   * is the same category error the reinterpretation exists to remove.
+   *
+   * So the rule is one rule: suggestions only when prop takes the text AS GIVEN.
+   */
+  return intent.kind === "entity" && intent.query === trimmed;
 }
