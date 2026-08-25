@@ -193,7 +193,15 @@ interface SourceStatusShape {
   trademarkIndex: boolean;
   trademarkIndexKeyed: boolean;
   logoVision: boolean;
-  visionProviders: string[];
+  /*
+    NO `visionProviders`. It was here, and it was read as
+    `status.visionProviders.join(", ")` — which threw on every real deployment
+    from the moment § vendor anonymity removed the field from `SourceStatus`,
+    because a diagnostic that crashes reports nothing at all. The check-suite
+    fixture still carried the old shape, so the tests agreed with a server that
+    no longer exists. `source-status.test.ts` asserts the field's ABSENCE; this
+    file is the other end of that same rule.
+  */
 }
 
 const mark = (on: boolean) => (on ? "yes" : "no ");
@@ -213,7 +221,7 @@ export function capabilityReport(
     `  ${mark(status.trademarkIndex)}  trademark index         open tier, no key needed`,
     `  ${mark(status.trademarkIndexKeyed)}  trademark index keyed   MARKBASE_API_KEY`,
     `  ${mark(status.logoVision)}  logo vision             ${
-      status.visionProviders.length > 0 ? status.visionProviders.join(", ") : "no vendor configured"
+      status.logoVision ? "a vendor key reached the server" : "no vendor configured"
     }`,
     `  ${mark(supabaseUrl !== undefined)}  Supabase                ${
       supabaseUrl ?? "PROP_SUPABASE_URL + PROP_SUPABASE_PUBLISHABLE_KEY"
