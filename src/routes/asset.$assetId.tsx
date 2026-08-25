@@ -169,19 +169,23 @@ function AssetPage() {
             "fetch one record by prop's canonical id" — so the obvious
             `/asset/{id}` is not a link that works on its own.
 
-            TWO DESTINATIONS, and the first is strictly better where it exists.
-            A US mark is keyed by its SERIAL, which `/mark/$serial` resolves
-            with no owner, no portfolio and no `?from=` — and that route loads
-            on the server, so the link previews with the mark's own words
-            instead of prop's front door. Everything else shares THIS path with
-            its `from`, which is the link that actually resolves. A share
+            THREE DESTINATIONS, AND THE FIRST TWO ARE STRICTLY BETTER. A record
+            is keyed by the number its own register uses — a mark by its SERIAL
+            at `/mark/$serial`, an application by its APPLICATION NUMBER at
+            `/patent/$applicationNumber` — and both routes resolve with no
+            owner, no portfolio and no `?from=`. Both load on the SERVER, so the
+            link previews with the record's own words instead of prop's front
+            door. Only a record carrying neither number falls back to THIS path
+            with its `from`, which is the link that still resolves. A share
             control that hands out a URL landing on "Record not found" would be
             worse than none.
           */}
           <ShareButton
             path={
-              asset.type === "trademark" && asset.applicationNumber
-                ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
+              asset.applicationNumber
+                ? asset.type === "trademark"
+                  ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
+                  : `/patent/${encodeURIComponent(asset.applicationNumber)}`
                 : `/asset/${encodeURIComponent(asset.id)}?from=${encodeURIComponent(asset.entityId)}`
             }
             label={`Share ${asset.title}`}

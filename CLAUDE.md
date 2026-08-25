@@ -2277,6 +2277,47 @@ no owner table — a serial lookup has no portfolio to resolve against — so
 and it links into entity resolution rather than asserting which company it
 means.
 
+#### `/patent/$applicationNumber`
+
+The mirror of `/mark/$serial`, and it exists because a patent had no address of
+its own: `/asset/{id}` resolves a record out of its owner's PROFILE, so a shared
+patent link had to carry a `?from=` — and that route has no loader, so every
+patent anybody sent previewed as "Record detail — prop". The application number
+is the patent's serial: the handle the register is keyed by, and what a link can
+carry.
+
+- **TWO ROUTES TO THE SAME RECORD, AND THE ORDER OF CONCLUSIONS IS THE POINT.**
+  `GET /patent/applications/{id}` mirrors the assignment endpoint the adapter
+  has called since it shipped, which is the strongest evidence available that
+  the collection is keyed by that identifier — and it could NOT be confirmed
+  from here. Probed without a key, every path under `/patent/applications/`
+  answers `401`, including a deliberately invalid one, so the gateway
+  authenticates before it routes and this file's own 401-means-exists rule
+  cannot discriminate at that depth. The verified search endpoint stands behind
+  it, and `absent` is claimed only when a request COMPLETED and found nothing:
+  a 404 from the direct route is not enough on its own, because that is also
+  what a route that does not exist returns. Both paths failing is `unavailable`.
+  Telling somebody a real filing does not exist is the one outcome worth a
+  second request to avoid.
+- **`not-configured` IS AN OUTCOME THE MARK PAGE NEVER NEEDED.** US trademarks
+  are live with no credential; patents need a key, so a deployment without one
+  has to say the register was never asked. Printed as "no such application" it
+  would be § Live sources rule 6 broken on a page somebody arrived at from a
+  link.
+- **A PATENT TITLE IS SET AS PROSE, NOT IN THE DISPLAY SERIF.** § Design puts
+  the serif on a mark because a mark IS a name — three words, the thing itself.
+  "Adaptive physical downlink control channel (PDCCH) monitoring" set that way
+  is five lines of decoration before a single fact. `link-preview-guards`
+  asserts the `h1` carries no `display` class.
+- **The next step it offers is the HOLDER, not the name.** A mark page offers
+  "every US mark reading this", because a mark is a name others may also hold; a
+  patent title describes one invention and searching the register for it answers
+  nothing. What a reader wants next is the rest of that applicant's portfolio.
+- **And a patent ROW now opens it.** Subject and owner-route rows link their
+  title to this page, where they previously had nowhere to send a reader —
+  the dead end § A patent subject search documents. The applicant still hands
+  off to entity resolution separately, the same shape as a landscape row.
+
 #### What a link preview shows
 
 **A SCRAPER DOES NOT RUN JAVASCRIPT, AND EVERY SHORT LINK PROP HAD EVER MINTED
@@ -2330,10 +2371,8 @@ obvious share would have handed somebody a URL landing on "Record not found".
   encoded owner key inside it contains a colon — the character `isShareablePath`
   exists to police — so `links.test.ts` pins both that it is accepted and that a
   scheme at the START is still refused.
-- **A patent's card is still the generic one**, because `/asset/$assetId` has no
-  loader and its head is static. Giving patents what `/mark/$serial` has means a
-  route keyed on the application number; until then the link works and the
-  preview is plain. A shared
+- **A patent shares `/patent/{applicationNumber}`**, which is the same move for
+  the same reason — see § `/patent/$applicationNumber`. A shared
   search RE-RUNS against the register — which is the honest destination, because
   prop holds no stored copy of what a search returned and a link claiming to be
   one would go stale silently.

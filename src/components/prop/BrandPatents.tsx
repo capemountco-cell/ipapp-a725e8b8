@@ -117,7 +117,27 @@ export function BrandPatents({
         <ul className="divide-y divide-border border-t border-border">
           {records.map((row) => (
             <li key={row.applicationNumber} className="p-4 sm:p-5">
-              <p className="text-sm font-medium leading-snug text-foreground">{row.title}</p>
+              {/*
+            THE TITLE OPENS THE RECORD, which it could not do until there was a
+            record page to open. A patent resolved out of its owner's profile
+            has no address of its own — the dead end this file used to document
+            — and `/patent/$applicationNumber` resolves one from the number
+            alone. Same shape as a landscape row: the record here, the applicant
+            handed to entity resolution below.
+          */}
+              <p className="text-sm font-medium leading-snug text-foreground">
+                {row.applicationNumber ? (
+                  <Link
+                    to="/patent/$applicationNumber"
+                    params={{ applicationNumber: row.applicationNumber }}
+                    className="underline-offset-2 hover:underline"
+                  >
+                    {row.title}
+                  </Link>
+                ) : (
+                  row.title
+                )}
+              </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {row.kind ? `${KIND_LABEL[row.kind] ?? row.kind} patent` : "Kind not stated"}
                 {row.filingDate ? (

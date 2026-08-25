@@ -1,0 +1,222 @@
+/**
+ * One patent record, at its own address.
+ *
+ * THE MIRROR OF `/mark/$serial`, AND IT EXISTS FOR THE SAME REASON THAT ONE
+ * DOES. A patent had no shareable page: `/asset/{id}` resolves a record out of
+ * its owner's PROFILE — no register offers "fetch one record by prop's
+ * canonical id" — so a shared patent link had to carry a `?from=`, and that
+ * route has no loader, so its preview card said "Record detail — prop" about
+ * every patent anybody ever sent. The application number is the patent's
+ * equivalent of a serial: the handle the register itself is keyed by, and
+ * exactly what a link can carry.
+ *
+ * A PATENT TITLE IS A SENTENCE, NOT A NAME, which is the one place this page
+ * departs from the mark page it otherwise copies. § Design puts the display
+ * serif on titles because a mark IS a name — three words, the thing itself —
+ * and "Adaptive physical downlink control channel (PDCCH) monitoring" set that
+ * way is five lines of decoration before a single fact. A specification title
+ * is prose and is set as prose.
+ *
+ * It renders the same `RecordedDetail` and `StatusHistory` as the sheet,
+ * `/asset/$assetId` and the mark page. Four surfaces, one copy.
+ */
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { AppShell } from "@/components/prop/AppShell";
+import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
+import { ShareButton } from "@/components/prop/ShareButton";
+import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
+import { statusLabel } from "@/components/prop/asset-view";
+import { usePatentRecord } from "@/hooks/use-ip-data";
+import { collapseRepeatedName } from "@/services/display";
+import { getPatentRecord } from "@/services/live/source-status";
+
+export const Route = createFileRoute("/patent/$applicationNumber")({
+  /*
+    LOADED ON THE SERVER, WHICH IS THE WHOLE POINT OF THE ROUTE. A message
+    preview is composed by a SCRAPER: it fetches the URL once and reads the
+    HTML, and never runs the page's JavaScript. Anything the browser fills in
+    afterwards reaches nobody deciding whether to tap.
+
+    The load is not extra work — `usePatentRecord` is seeded from it, so the
+    browser makes no second request for the record it was served with.
+  */
+  loader: ({ params }) => getPatentRecord({ data: params.applicationNumber }),
+
+  head: ({ params, loaderData }) => {
+    const asset = loaderData?.outcome === "found" ? loaderData.asset : undefined;
+
+    /*
+      NAMED BY THE INVENTION WHERE THERE IS ONE, AND BY THE NUMBER WHERE THERE
+      IS NOT. Inventing a name for a record prop could not read would be
+      asserting a value, which is the refusal governing every other figure here.
+    */
+    const title = asset?.title
+      ? `${asset.title} — US patent`
+      : `US patent application ${params.applicationNumber}`;
+
+    const facts = asset
+      ? [
+          loaderData?.owner ? collapseRepeatedName(loaderData.owner) : undefined,
+          `${statusLabel(asset.status).replace(/^./, (c) => c.toUpperCase())} · application ${params.applicationNumber}`,
+          asset.filingDate ? `filed ${asset.filingDate.slice(0, 4)}` : undefined,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "A US patent application as the register holds it: numbers, dates, recorded applicant, classifications, and its status history.";
+
+    return {
+      meta: [
+        { title: `${title} — prop` },
+        { name: "description", content: facts },
+        { property: "og:title", content: title },
+        { property: "og:description", content: facts },
+      ],
+    };
+  },
+
+  component: PatentPage,
+});
+
+/** What the screen says when there is nothing to show, per outcome. */
+const OUTCOME_NOTE: Record<"absent" | "unavailable" | "not-configured", string> = {
+  absent:
+    "The register holds no application under this number. That is the register answering rather than a failed request — the number may be mistyped, or belong to a different series.",
+  unavailable:
+    "That lookup did not complete, so nothing was retrieved for it — a gap, not a finding about the register. Reloading may be enough.",
+  /*
+    THE ONE OUTCOME A MARK PAGE NEVER HAS. US trademarks are live with no
+    credential; patents need a key, so a deployment without one has to say the
+    register was never asked. Printing that as "no such application" would tell
+    a recipient a real filing does not exist.
+  */
+  "not-configured":
+    "This deployment has no key for the US patent register, so the record was never looked up. That is a gap in what prop can reach here, not a statement about the application.",
+};
+
+function PatentPage() {
+  const { applicationNumber } = Route.useParams();
+  const loaded = Route.useLoaderData();
+  const query = usePatentRecord(applicationNumber, true, loaded);
+  const result = query.data ?? loaded;
+  const asset = result?.outcome === "found" ? result.asset : undefined;
+  const outcome = result?.outcome;
+  const owner = result?.owner ? collapseRepeatedName(result.owner) : undefined;
+
+  return (
+    <AppShell>
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="label-eyebrow">US patent record</p>
+            {/*
+              PROSE, NOT THE DISPLAY SERIF — see the note at the top of the
+              file. The number stands in until the record arrives, so the page
+              is never headed by nothing.
+            */}
+            <h1 className="mt-1 text-pretty text-xl leading-snug font-semibold text-foreground sm:text-2xl">
+              {asset?.title ?? (
+                <span className="num text-muted-foreground">{applicationNumber}</span>
+              )}
+            </h1>
+          </div>
+          {/*
+            The control travels WITH the record. Somebody who was sent this link
+            is the most likely person to send it on.
+          */}
+          <ShareButton path={`/patent/${applicationNumber}`} label="Share this record" />
+        </div>
+
+        {asset ? (
+          <>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <StatusPill status={asset.status} />
+              {asset.nativeStatuses[0]?.value ? (
+                <span className="text-xs text-muted-foreground">
+                  {asset.nativeStatuses[0].value}
+                </span>
+              ) : null}
+            </div>
+
+            <p className="mt-2 text-pretty text-xs leading-snug text-muted-foreground">
+              {owner ? (
+                <>
+                  {/*
+                    THE APPLICANT LINKS INTO ENTITY RESOLUTION rather than
+                    asserting which company it means — the same hand-off a
+                    landscape row makes for an owner. `collapseRepeatedName`
+                    because the register publishes "APPLE INC. APPLE INC." and
+                    a reader cannot tell prop's repetition from its source's.
+                  */}
+                  <Link
+                    to="/"
+                    search={{ q: owner }}
+                    className="underline-offset-2 hover:text-foreground hover:underline"
+                    title={`Resolve “${owner}” against the registers`}
+                  >
+                    {owner}
+                  </Link>
+                  {" · "}
+                </>
+              ) : null}
+              <span className="num">application {applicationNumber}</span>
+            </p>
+
+            <div className="mt-5 space-y-4">
+              <RecordedDetail asset={asset} />
+              <StatusHistory asset={asset} />
+
+              {/*
+                THE ONE THING A RECIPIENT CAN DO NEXT, and for a patent it is the
+                HOLDER rather than the name. A mark page offers "every US mark
+                reading this", because a mark is a name others may also hold; a
+                patent title is a description of one invention and searching the
+                register for it answers nothing. What a reader wants next is the
+                rest of this applicant's portfolio.
+              */}
+              {owner ? (
+                <Link
+                  to="/"
+                  search={{ q: owner }}
+                  className="focus-ring spring-snappy flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-panel transition-[border-color,transform] hover:border-border-strong active:scale-[0.995]"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-foreground">
+                      What else {owner} holds
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                      Resolve the applicant against the registers and open its portfolio.
+                    </span>
+                  </span>
+                  <span aria-hidden className="shrink-0 text-muted-foreground">
+                    →
+                  </span>
+                </Link>
+              ) : null}
+            </div>
+          </>
+        ) : query.isPending ? (
+          <PendingBar className="mt-6" label="Retrieving the register record…" />
+        ) : (
+          <Panel className="mt-5">
+            <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+              {
+                OUTCOME_NOTE[
+                  outcome === "absent" || outcome === "not-configured" ? outcome : "unavailable"
+                ]
+              }
+            </p>
+            <Link to="/" className="link mt-3 inline-block text-sm">
+              Search the register instead
+            </Link>
+          </Panel>
+        )}
+
+        <p className="mt-6 text-pretty text-[11px] leading-relaxed text-muted-foreground">
+          US application data from the USPTO Open Data Portal, retrieved just now. Shows what is
+          recorded — not whether a claim is valid, and not whether anything infringes anything else.
+          Normalized status: {asset ? statusLabel(asset.status) : "not yet retrieved"}.
+        </p>
+      </div>
+    </AppShell>
+  );
+}

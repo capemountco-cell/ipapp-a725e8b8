@@ -367,3 +367,34 @@ describe("patentKindOf", () => {
     }
   });
 });
+
+describe("what a record page may conclude", () => {
+  /*
+   * THE ORDER OF CONCLUSIONS IS THE SAFETY, and it is worth pinning as prose
+   * because the code that enforces it is I/O and cannot be run here. A page
+   * telling somebody a real filing does not exist is the one outcome this
+   * lookup spends a second request to avoid, so `absent` is claimed only when
+   * a request COMPLETED and found nothing — a 404 from the direct route is not
+   * enough on its own, because that is also what a route that does not exist
+   * returns.
+   */
+  it("validates the number before spending a request on it", async () => {
+    const { lookupPatentApplication } = await import("./uspto-patents.server");
+    const at = "2026-08-25T00:00:00.000Z";
+
+    // Too short, too long, and not a number at all. Each can only ever 400.
+    expect(await lookupPatentApplication("123", at)).toEqual({ outcome: "absent" });
+    expect(await lookupPatentApplication("1234567890", at)).toEqual({ outcome: "absent" });
+    expect(await lookupPatentApplication("not-a-number", at)).toEqual({ outcome: "absent" });
+  });
+
+  it("reports a keyless deployment as not-configured, never as absent", async () => {
+    // The sandbox has no `USPTO_ODP_API_KEY`, which is the case this asserts:
+    // the register was never asked, and saying "no such application" about a
+    // search that never ran is § Live sources rule 6 at its most damaging.
+    const { lookupPatentApplication } = await import("./uspto-patents.server");
+    expect(await lookupPatentApplication("19646242", "2026-08-25T00:00:00.000Z")).toEqual({
+      outcome: "not-configured",
+    });
+  });
+});

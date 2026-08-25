@@ -36,6 +36,9 @@ import {
 const BASE_URL = "https://api.uspto.gov/api/v1";
 const APPLICANT_FIELD = "applicationMetaData.firstApplicantName";
 
+/** The application number, which sits at the WRAPPER level rather than in the metadata. */
+const APPLICATION_FIELD = "applicationNumberText";
+
 /**
  * Caps, because this API is rate-limited and a research job must not fan out
  * unboundedly. A portfolio larger than this is truncated, and the caller is
@@ -323,6 +326,109 @@ export async function searchBrandPatents(
     unknownKind,
     truncated: totalAvailable > LIMITS.applications,
   };
+}
+
+/* ---------- one application, by its number ---------- */
+
+/**
+ * FOUR OUTCOMES, LIKE THE MARK LOOKUP, because three of them are not "no
+ * record". A 404 is the register ANSWERING; anything else is the request not
+ * completing, and printing the second as the first is § Live sources rule 6
+ * broken where a reader can least afford it — on a page they arrived at from a
+ * link somebody sent them.
+ *
+ * `not-configured` is its own state rather than an error: with no key the
+ * register was never asked, and a page that says "no such application" about a
+ * search it did not run is the failure this codebase keeps meeting.
+ */
+export type PatentRecordOutcome =
+  | { outcome: "found"; record: SourceRecord }
+  | { outcome: "absent" }
+  | { outcome: "unavailable"; reason: string }
+  | { outcome: "not-configured" };
+
+/**
+ * One US patent application, retrieved by its application number.
+ *
+ * TWO ROUTES TO THE SAME RECORD, AND THAT IS NOT BELT-AND-BRACES. The direct
+ * `GET /patent/applications/{id}` mirrors the assignment endpoint this adapter
+ * has been calling since it shipped — `/{id}/assignment` — which is the
+ * strongest evidence available that the collection is keyed by this identifier.
+ * It could not be CONFIRMED from here: probed without a key, every path under
+ * `/patent/applications/` answers `401`, including a deliberately invalid one,
+ * so the gateway authenticates before it routes and the 401-means-exists rule
+ * this codebase relies on cannot discriminate at that depth.
+ *
+ * So the search endpoint — the one shape prop has verified end to end — stands
+ * behind it, and the ORDER OF CONCLUSIONS is what keeps a wrong guess safe:
+ * `absent` is claimed only when a request COMPLETED and found nothing, and a
+ * 404 from the direct route is not enough on its own, because a 404 is also
+ * what a route that does not exist returns. Both paths failing is `unavailable`
+ * — a gap — never "no such application". A page telling somebody a real filing
+ * does not exist is the one outcome worth two requests to avoid.
+ */
+export async function lookupPatentApplication(
+  applicationNumber: string,
+  retrievedAt: string,
+  signal?: AbortSignal | undefined,
+): Promise<PatentRecordOutcome> {
+  const number = applicationNumber.replace(/[^0-9]/g, "");
+  // A US application number is 7-8 digits behind a two-digit series code.
+  // Refusing anything else saves a request that can only ever 400.
+  if (!/^\d{7,8}$/.test(number)) return { outcome: "absent" };
+  const headers = usptoOdpHeaders();
+  if (!headers) return { outcome: "not-configured" };
+
+  const asOutcome = (response: OdpSearchResponse): PatentRecordOutcome | undefined => {
+    /*
+      NO ENTITY YET. The record is mapped under the applicant's own live entity
+      id, so the page can open the company that holds it — unlike a subject
+      search, whose records carry a synthetic id precisely because the applicant
+      is not resolved. `toSourceRecords` needs the id up front, so it is derived
+      from the applicant the response carries.
+    */
+    const applicant =
+      response.patentFileWrapperDataBag?.[0]?.applicationMetaData?.firstApplicantName?.trim();
+    const entityId = applicant ? liveEntityId(applicant) : "patent-record";
+    const record = toSourceRecords(response, entityId, retrievedAt).records[0];
+    return record ? { outcome: "found", record } : undefined;
+  };
+
+  /** True when the request completed and the register simply held nothing. */
+  let answeredEmpty = false;
+  let reason = "the request did not complete";
+
+  try {
+    const direct = await requestJson<OdpSearchResponse>(
+      `${BASE_URL}/patent/applications/${encodeURIComponent(number)}`,
+      { headers, timeoutMs: 20_000, signal },
+    );
+    const found = asOutcome(direct);
+    if (found) return found;
+    answeredEmpty = true;
+  } catch (error) {
+    const status = (error as { status?: number }).status;
+    // A 404 here is ambiguous — no such application, or no such route — so it
+    // is carried to the search rather than concluded on.
+    if (status !== 404 && error instanceof Error) reason = error.message;
+  }
+
+  try {
+    const searched = await search(
+      {
+        q: `${APPLICATION_FIELD}:${asPhraseValue(number)}`,
+        pagination: { offset: 0, limit: 1 },
+      },
+      signal,
+    );
+    const found = asOutcome(searched);
+    if (found) return found;
+    answeredEmpty = true;
+  } catch (error) {
+    if (error instanceof Error) reason = error.message;
+  }
+
+  return answeredEmpty ? { outcome: "absent" } : { outcome: "unavailable", reason };
 }
 
 /* ---------- assignments ---------- */
