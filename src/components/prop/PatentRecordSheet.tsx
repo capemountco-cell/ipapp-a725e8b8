@@ -1,0 +1,174 @@
+/**
+ * One application's register record, slid up over the screen that listed it.
+ *
+ * THE MIRROR OF `RecordSheet`, AND IT EXISTS FOR THE SAME REASON. A patent row
+ * had nowhere to go at all, then it got a link to `/patent/$applicationNumber`
+ * — a correct destination and the wrong gesture. Somebody reading down a
+ * hundred of an applicant's filings is comparing them against each other, and
+ * navigating away costs them their place in a list they cannot cheaply
+ * re-reach. That is precisely the argument the mark sheet already makes against
+ * opening TSDR in a tab.
+ *
+ * THE HEADER RENDERS FROM THE ROW, NOT FROM THE FETCH. The panel already
+ * retrieved the title, the applicant, the status and the filing date; making
+ * them wait on a second request would blank the sheet for a beat and show
+ * nothing the reader had not just tapped. A lookup that FAILS therefore still
+ * leaves a sheet stating what the list knows, rather than an empty box.
+ *
+ * A PATENT TITLE IS SET AS PROSE, which is the one place this departs from the
+ * sheet it copies. § Design puts the display serif on a mark because a mark IS
+ * a name; a specification title is a description of an invention and reads as
+ * decoration in a serif.
+ */
+import { Link } from "@tanstack/react-router";
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { PendingBar, StatusPill } from "./primitives";
+import { RecordedDetail, StatusHistory } from "./RecordDetail";
+import { ShareButton } from "./ShareButton";
+import { usePatentRecord } from "@/hooks/use-ip-data";
+import { collapseRepeatedName } from "@/services/display";
+import type { PatentSubjectRow } from "@/services/live/source-status";
+
+/**
+ * What the sheet says when the lookup added nothing.
+ *
+ * FOUR OUTCOMES, FOUR SENTENCES, because the reader can act on the difference.
+ * "The register holds nothing under this number" is a statement about the
+ * register; "that lookup did not complete" is a statement about prop, and
+ * § Live sources rule 6 forbids printing the second as the first — here it
+ * would tell somebody an application listed on the screen behind the sheet does
+ * not exist.
+ */
+const OUTCOME_NOTE: Record<"absent" | "unavailable" | "not-configured", string> = {
+  absent:
+    "The register returned no application under this number. That is the register answering rather than a failed request — what is above came from the search that listed it.",
+  unavailable:
+    "That lookup did not complete, so nothing further was retrieved — a gap, not a finding about the register. What is above came from the search that listed this application.",
+  "not-configured":
+    "This deployment has no key for the US patent register, so no further detail was looked up. What is above came from the search that listed this application.",
+};
+
+export function PatentRecordSheet({
+  row,
+  open,
+  onOpenChange,
+}: {
+  row: PatentSubjectRow | undefined;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const number = row?.applicationNumber;
+  const query = usePatentRecord(number, open);
+  const asset = query.data?.outcome === "found" ? query.data.asset : undefined;
+  const applicant = row?.applicant ? collapseRepeatedName(row.applicant) : undefined;
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      {/*
+        `max-h` plus a scrolling body, not `h-auto`: a record with eight CPC
+        classifications and a dozen status events is taller than a phone, and a
+        sheet that grows past the viewport pushes its own header off the screen.
+      */}
+      <DrawerContent className="max-h-[88svh] rounded-t-2xl">
+        {row ? (
+          <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col overflow-hidden">
+            <div className="shrink-0 px-4 pb-3 pt-4 sm:px-6">
+              <p className="label-eyebrow">Patent record</p>
+
+              {/*
+                The share control sits beside the title, in the header that is
+                pinned while the panels scroll. A sheet is opened from a list of
+                a hundred; a control below the fold would mean closing the
+                record to pass it on.
+              */}
+              <div className="flex items-start justify-between gap-3">
+                <DrawerTitle asChild>
+                  <h2 className="mt-1 min-w-0 text-pretty text-lg font-semibold leading-snug tracking-tight text-foreground">
+                    {row.title}
+                  </h2>
+                </DrawerTitle>
+                {number ? (
+                  <ShareButton
+                    path={`/patent/${number}`}
+                    label={`Share the record for ${row.title}`}
+                    className="-mr-1.5 mt-0.5"
+                  />
+                ) : null}
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {/*
+                  The normalized status once the record is in hand; the
+                  register's own words until then. Never absent and never a
+                  guess — the row already showed the native status, and the
+                  record only ever sharpens it.
+                */}
+                {asset ? <StatusPill status={asset.status} /> : null}
+                {row.status ? (
+                  <span className="text-xs text-muted-foreground">{row.status}</span>
+                ) : null}
+              </div>
+
+              <p className="mt-2 text-pretty text-xs leading-snug text-muted-foreground">
+                {applicant ? (
+                  /*
+                    The same hand-off the row itself makes: deciding which
+                    company a string means was never possible from the string,
+                    and offering the register's own answer is. The sheet closes
+                    on the way out, because leaving it open over a page that is
+                    navigating away is a sheet with nothing behind it.
+                  */
+                  <Link
+                    to="/"
+                    search={{ q: applicant }}
+                    onClick={() => onOpenChange(false)}
+                    className="link"
+                    title={`Resolve “${applicant}” against the registers`}
+                  >
+                    {applicant}
+                  </Link>
+                ) : (
+                  "applicant not recorded"
+                )}
+                {number ? <> · application {number}</> : null}
+              </p>
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 sm:px-6">
+              {query.isPending && number ? (
+                // Indeterminate, like every other open request in prop: one
+                // round trip that reports no milestones.
+                <PendingBar label="Retrieving the register record…" />
+              ) : asset ? (
+                <>
+                  <RecordedDetail asset={asset} />
+                  <StatusHistory asset={asset} />
+                </>
+              ) : (
+                <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+                  {number
+                    ? OUTCOME_NOTE[
+                        query.data?.outcome === "absent" || query.data?.outcome === "not-configured"
+                          ? query.data.outcome
+                          : "unavailable"
+                      ]
+                    : "No application number is recorded for this row, and the register is keyed by that number — so there is no record to retrieve."}
+                </p>
+              )}
+            </div>
+
+            {/* The whole footer is the control — see `RecordSheet`. */}
+            <DrawerClose asChild>
+              <button
+                type="button"
+                className="focus-ring spring-snappy flex h-14 w-full shrink-0 items-center justify-center rounded-b-2xl border-t border-border text-[15px] font-medium text-foreground transition-colors hover:bg-accent active:bg-accent"
+              >
+                Close
+              </button>
+            </DrawerClose>
+          </div>
+        ) : null}
+      </DrawerContent>
+    </Drawer>
+  );
+}

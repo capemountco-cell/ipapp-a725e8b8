@@ -2313,10 +2313,30 @@ carry.
   "every US mark reading this", because a mark is a name others may also hold; a
   patent title describes one invention and searching the register for it answers
   nothing. What a reader wants next is the rest of that applicant's portfolio.
-- **And a patent ROW now opens it.** Subject and owner-route rows link their
-  title to this page, where they previously had nowhere to send a reader —
-  the dead end § A patent subject search documents. The applicant still hands
-  off to entity resolution separately, the same shape as a landscape row.
+- **AND A PATENT ROW OPENS A SHEET, NOT THIS PAGE.** `PatentRecordSheet` is the
+  mirror of `RecordSheet`, for the mirror of its reason: a link here is a
+  correct destination and the wrong gesture, because somebody reading down a
+  hundred of an applicant's filings is comparing them against each other and
+  navigating away costs them their place in a list they cannot cheaply
+  re-reach. That is the correction the mark landscape already made against
+  opening TSDR in a tab. This page is still where the sheet's share control
+  points, so nothing about the shareable address changes.
+  - **The header renders from the ROW, the panels from the fetch**, so a lookup
+    that fails still leaves a sheet stating what the list knows.
+  - **One sheet per PANEL, not per row.** A hundred rows would mount a hundred
+    portals to have at most one open; the open row is kept while the sheet
+    closes so it is not emptied mid-slide.
+  - **`not-configured` is one of its four sentences**, which the mark sheet has
+    no equivalent of — a keyless deployment says the register was never asked
+    rather than that the application does not exist.
+  - Stretched-target pattern: the title is the control and its `::after` covers
+    the row, so the accessibility tree sees one per row and the applicant sits
+    on `z-10`, because nesting a link inside a button is invalid.
+- **THE KIND APPEARS ONLY WHEN THE REGISTER STATED ONE.** "Kind not stated" was
+  printed on every row of a hundred — an ungranted application outside series 29
+  names none, which is the ORDINARY case — so a column said nothing a hundred
+  times over. The panel's coverage line already counts how many could not be
+  told apart.
 
 #### What a link preview shows
 
