@@ -968,10 +968,21 @@ A segmented `Both | Patents | Trade marks` under the box, from `start()`.
   checked" about a request prop had chosen not to make — this codebase's oldest
   failure in its exact original form, reading here as the patent register being
   unreachable.
-- **The landscape never disappears, even under `Patents`.** The sentence above
-  the patents rests on it, so hiding it would leave prop asserting a link to a
-  company with the evidence off the screen. It renders `compact` there — the
-  verdict and the counts, which is exactly what that sentence cites.
+- **The landscape FOLDS under `Patents`; it never disappears.** Somebody who
+  typed "iPod patents" asked about patents, and a full landscape above the rows
+  answers the wrong question first — measured, 4,298px against 1,814px on a
+  390px screen. But the sentence naming the company rests entirely on those
+  marks, so taking them off the screen would leave prop asserting a link with
+  the evidence gone. `MarkLandscape`'s `collapsed` prop wraps it in the same
+  `CollapsiblePanel` the dead marks use, and THE COUNT STAYS ON THE HEADER —
+  "54 marks · 18 live" is the whole verdict in the space of an eyebrow. A fold
+  may move an answer, never hide one.
+- **And the term is printed ONCE.** Collapsed, the disclosure header names it,
+  so the panel's own eyebrow is suppressed rather than repeating it eight
+  pixels below — the profile header's duplicate-name bug arriving in a new
+  panel. The header row switches to `justify-end` with it gone, because
+  `justify-between` with one child would push the share control to the left,
+  which is the masthead's documented trap.
 - **It narrows what is SHOWN, never a verdict.** Same rule the Nice-class
   filter follows: "is this name taken" is a whole-register question.
 

@@ -1260,13 +1260,15 @@ function Home() {
           THE LANDSCAPE NEVER DISAPPEARS, even under Patents, and that is not a
           hedge. The sentence above the patents — "APPLE INC. is recorded as
           owner on 25 of the 54 US marks reading iPod" — rests entirely on it,
-          so hiding it would leave prop asserting a link to a company with the
-          evidence taken off the screen. Under Patents it renders COMPACT: the
-          verdict and the counts, which is exactly what that sentence cites.
+          so taking it off the screen would leave prop asserting a link to a
+          company with the evidence gone. Under Patents it FOLDS: one tap away,
+          with the count still on the header, because somebody who typed "iPod
+          patents" asked about patents and a full landscape above the rows
+          answers the wrong question first.
         */}
         {landscape ? (
           <section className="mt-8">
-            <MarkLandscape landscape={landscape} compact={registers === "patent"} />
+            <MarkLandscape landscape={landscape} collapsed={registers === "patent"} />
           </section>
         ) : null}
 
