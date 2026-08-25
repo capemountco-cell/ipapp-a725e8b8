@@ -223,6 +223,37 @@ export interface ApplicantGroup {
  * separate facet values for one company, and separate companies that merely
  * share a word stay separate.
  */
+/**
+ * Patents whose TITLE contains a phrase.
+ *
+ * WHY A TITLE SEARCH EXISTS AT ALL. prop only ever asked this endpoint one
+ * question — who is the applicant — so "secure communication of network
+ * traffic" could not be searched, and a query naming a subject came back as a
+ * trademark landscape for a mark reading that whole sentence. The endpoint was
+ * never the limit: `q` is a field-scoped query and `inventionTitle` is one of
+ * the fields it indexes.
+ *
+ * AND ITS CEILING IS WORTH KNOWING BEFORE ANYONE RELIES ON IT. A US design
+ * patent is titled by the ARTICLE, not the product — 37 CFR 1.153 requires it —
+ * so Apple's iPod design patents are called "Electronic device" and contain the
+ * word iPod nowhere. A title search for a PRODUCT NAME will find little, and
+ * that is the register being consistent rather than prop failing. Subject
+ * phrases are what this answers; product names are what the applicant route
+ * answers, which is why prop runs both and says so.
+ */
+export const titleQuery = (term: string): string => `${TITLE_FIELD}:${asPhraseValue(term)}`;
+
+/** The field, and the escaping, shared with the applicant search. */
+export const TITLE_FIELD = "applicationMetaData.inventionTitle";
+
+/**
+ * Escapes a value for the ODP query syntax and wraps it as a phrase.
+ *
+ * A phrase, not loose words: "secure communication" as bare terms matches any
+ * title carrying either, which is most of the register.
+ */
+export const asPhraseValue = (value: string): string => `"${value.replace(/["\\]/g, " ").trim()}"`;
+
 export function groupApplicants(response: OdpSearchResponse): ApplicantGroup[] {
   const facet = response.facets?.["applicationMetaData.firstApplicantName"] ?? [];
   const groups = new Map<string, ApplicantGroup>();

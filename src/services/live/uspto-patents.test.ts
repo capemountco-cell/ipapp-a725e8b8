@@ -11,13 +11,16 @@ import assignmentFixture from "./__fixtures__/uspto-patent-assignment.json";
 import searchFixture from "./__fixtures__/uspto-patent-search.json";
 import type { OdpAssignmentResponse, OdpSearchResponse } from "./uspto-patents";
 import {
+  TITLE_FIELD,
   UNCHECKED_ASSET_TYPES,
+  asPhraseValue,
   groupApplicants,
   isLiveEntityId,
   liveEntityId,
   toAssignmentEvents,
   toCandidates,
   toSourceRecords,
+  titleQuery,
 } from "./uspto-patents";
 import { canonicalize } from "../canonicalize";
 import { dedupKey, normalizeOwnerName, normalizeStatus } from "../normalize";
@@ -282,5 +285,26 @@ describe("what the adapter does not search", () => {
 
   it("never emits a trademark record", () => {
     expect(mapped.records.every((r) => r.assetType === "patent")).toBe(true);
+  });
+});
+
+describe("the title query", () => {
+  /*
+   * A PHRASE, NEVER LOOSE WORDS. "secure communication" as bare terms matches
+   * any title carrying either word, which is most of the register — the same
+   * failure `matchTerm` paid for once and the EUIPO term is quoted against.
+   */
+  it("asks the title field for a phrase", () => {
+    expect(titleQuery("secure communication")).toBe(`${TITLE_FIELD}:"secure communication"`);
+  });
+
+  /*
+   * A quote or a backslash inside the value would end the phrase early and
+   * leave the rest of the term as loose query syntax — an input that changes
+   * what field is searched rather than what is searched for.
+   */
+  it("cannot be escaped out of by a quote or a backslash", () => {
+    expect(asPhraseValue('iPod" OR x:')).toBe('"iPod  OR x:"');
+    expect(asPhraseValue("back\\slash")).toBe('"back slash"');
   });
 });

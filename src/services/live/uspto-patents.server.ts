@@ -23,7 +23,9 @@ import type {
 } from "./uspto-patents";
 import {
   applicantKeyFromEntityId,
+  asPhraseValue,
   groupApplicants,
+  titleQuery,
   toAssignmentEvents,
   toSourceRecords,
 } from "./uspto-patents";
@@ -43,6 +45,8 @@ export const LIMITS = {
   assignmentLookups: 20,
   /** Concurrent assignment requests. */
   assignmentConcurrency: 4,
+  /** Rows returned by a subject search. A page, not a corpus. */
+  subjectResults: 50,
 } as const;
 
 export class UsptoNotConfiguredError extends Error {
@@ -58,8 +62,12 @@ function headers(): Record<string, string> {
   return auth;
 }
 
-/** Escapes a value for the ODP query syntax and wraps it as a phrase. */
-const asPhrase = (value: string): string => `"${value.replace(/["\\]/g, " ").trim()}"`;
+/*
+  One escaper, shared with the title query in the pure module. Two copies of
+  "how a value becomes a phrase" is one place for them to disagree about a
+  quote character.
+*/
+const asPhrase = asPhraseValue;
 
 /**
  * The search endpoint answers a query that matches nothing with
@@ -150,6 +158,69 @@ export async function fetchApplicantPortfolio(
     ...mapped,
     totalAvailable,
     truncated: totalAvailable > LIMITS.applications,
+  };
+}
+
+/* ---------- subject search ---------- */
+
+export interface PatentSubjectSearch {
+  records: SourceRecord[];
+  /** The register's own total, which may exceed what was retrieved. */
+  totalAvailable: number;
+  truncated: boolean;
+  /** Rows the mapper dropped for want of an essential field. */
+  skipped: number;
+}
+
+/**
+ * Patents whose TITLE contains a phrase.
+ *
+ * The endpoint was never limited to applicant search — `q` is field-scoped and
+ * `inventionTitle` is indexed. prop simply never asked, so a query naming a
+ * SUBJECT came back as a trademark landscape for a mark reading that whole
+ * sentence.
+ *
+ * `undefined` means no credential, which the caller reports as `not-checked`.
+ * An unconfigured register answering "no patents" is § Live sources rule 6
+ * broken where it does the most damage — the reader asked specifically for
+ * patents, so an empty answer reads as a finding rather than a gap.
+ *
+ * A search matching nothing answers `404`, which `search()` already absorbs as
+ * a legitimately empty result rather than an error.
+ */
+export async function searchPatentSubject(
+  term: string,
+  retrievedAt: string,
+  signal?: AbortSignal | undefined,
+): Promise<PatentSubjectSearch | undefined> {
+  const phrase = term.trim();
+  if (phrase.length < 2) return undefined;
+  if (!usptoOdpHeaders()) return undefined;
+
+  const response = await search(
+    {
+      q: titleQuery(phrase),
+      pagination: { offset: 0, limit: LIMITS.subjectResults },
+    },
+    signal,
+  );
+
+  /*
+    NO ENTITY, so the records carry a synthetic id rather than a profile's.
+    Deliberately NOT namespaced `usp:` — that prefix tells a route it can
+    resolve a profile from the id, and there is no profile here. Same shape as
+    the landscape's `tm-landscape`, and the same consequence: a row links to
+    its APPLICANT through prop's own entity resolution rather than to a page
+    that would answer "record not found".
+  */
+  const mapped = toSourceRecords(response, "patent-subject", retrievedAt);
+  const totalAvailable = response.count ?? mapped.records.length;
+
+  return {
+    records: mapped.records,
+    skipped: mapped.skipped,
+    totalAvailable,
+    truncated: totalAvailable > LIMITS.subjectResults,
   };
 }
 

@@ -17,6 +17,7 @@ import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
   MarkRecordResult,
+  PatentSubjectResult,
   SourceStatus,
 } from "@/services/live/source-status";
 import {
@@ -26,6 +27,7 @@ import {
   getMarkRecord,
   getSourceStatus,
   runAdvancedSearch,
+  searchPatentSubject,
   rankArticleSubject,
   searchLiveCandidates,
   searchMarkLandscape,
@@ -160,6 +162,26 @@ export function useMarkLandscape(term: string) {
     queryKey: ["mark-landscape", term],
     queryFn: () => searchMarkLandscape({ data: term }),
     enabled: term.trim().length >= 2,
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Patents whose title contains a phrase.
+ *
+ * Runs only when the input NAMED patents — "iPod design patents" — because a
+ * subject search on every ordinary name search would spend a rate-limited call
+ * per keystroke-completed query to answer a question nobody asked. The reading
+ * under the box already says the qualifier was seen; this is prop acting on it.
+ *
+ * `null` from the server is "prop could not look", which the panel states as
+ * such rather than as an empty result.
+ */
+export function usePatentSubject(term: string, enabled: boolean) {
+  return useQuery<PatentSubjectResult | null>({
+    queryKey: ["patent-subject", term],
+    queryFn: () => searchPatentSubject({ data: term }),
+    enabled: enabled && term.trim().length >= 2,
     staleTime: 60_000,
   });
 }

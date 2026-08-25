@@ -13,6 +13,7 @@ import { partitionCandidates, restLabel } from "@/components/prop/candidate-view
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
 import { Panel, PendingBar, SectionHeading, Wordmark } from "@/components/prop/primitives";
+import { PatentSubject } from "@/components/prop/PatentSubject";
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ import {
   useMarkLandscape,
   useMarkLandscapes,
   useMarkSuggestions,
+  usePatentSubject,
   useSourceStatus,
 } from "@/hooks/use-ip-data";
 import { recordSearchEvent } from "@/services/admin/admin";
@@ -278,6 +280,18 @@ function Home() {
     submitted && (submitted.kind === "entity" || submitted.kind === "url") ? submitted.query : "";
   const { data: candidates, isFetching } = useCandidates(entityQuery);
   const { data: landscape } = useMarkLandscape(entityQuery);
+
+  /*
+    A SUBJECT SEARCH, but only when the input NAMED patents. The reading under
+    the box already says the qualifier was seen; this is prop acting on it
+    rather than only explaining it. Running it on every name search would spend
+    a rate-limited call to answer a question nobody asked.
+  */
+  const patentTerm = submitted?.asset === "patent" ? submitted.query : "";
+  const { data: patentSubject, isPending: patentsPending } = usePatentSubject(
+    patentTerm,
+    patentTerm.length >= 2,
+  );
 
   /*
     A comma list is several searches, each keeping its own result. Merging them
@@ -1109,6 +1123,18 @@ function Home() {
           because a term can legitimately be both a mark and a company and prop
           does not have to guess which was meant.
         */}
+        {/*
+          THE PATENT ANSWER LEADS, when patents are what was asked for. The
+          landscape still renders below it — a word can be a subject and a mark
+          at once, and prop does not have to choose — but leading with the marks
+          after somebody typed "patents" answers the wrong question first.
+        */}
+        {patentTerm ? (
+          <section className="mt-8">
+            <PatentSubject term={patentTerm} result={patentSubject} isPending={patentsPending} />
+          </section>
+        ) : null}
+
         {landscape ? (
           <section className="mt-8">
             <MarkLandscape landscape={landscape} />
