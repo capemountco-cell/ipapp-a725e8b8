@@ -22,6 +22,7 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
+import { PatentDrawingPanel } from "@/components/prop/PatentDrawing";
 import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
@@ -162,6 +163,14 @@ function PatentPage() {
             </p>
 
             <div className="mt-5 space-y-4">
+              {/*
+                THE DRAWING LEADS HERE TOO. This is the page a shared patent
+                link opens, so it is often the first thing a recipient has ever
+                seen of the invention — and a title, a number and three dates
+                say less in a glance than the figure does.
+              */}
+              <PatentDrawingPanel publicationNumber={asset.publicationNumber} />
+
               <RecordedDetail asset={asset} />
               <StatusHistory asset={asset} />
 

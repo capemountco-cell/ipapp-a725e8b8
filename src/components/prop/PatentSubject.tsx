@@ -20,6 +20,7 @@ import { splitByRecordedOwner } from "@/services/live/brand-owner";
 import { normalizeOwnerName } from "@/services/normalize";
 import { Panel, PendingBar } from "./primitives";
 import { PatentRecordSheet } from "./PatentRecordSheet";
+import { PatentRows } from "./PatentRows";
 
 export function PatentSubject({
   term,
@@ -124,7 +125,7 @@ export function PatentSubject({
             applicant either normalizes to the brand owner's key or it does not
             — so there is no ranking here to disagree with and no request spent.
           */}
-            {held.length > 0 ? <PatentRows rows={held} onOpen={openRecord} /> : null}
+            {held.length > 0 ? <PatentRows rows={held} onOpen={openRecord} showApplicant /> : null}
             {others.length > 0 ? (
               <>
                 {held.length > 0 ? (
@@ -138,7 +139,7 @@ export function PatentSubject({
                     name a product it does not belong to.
                   </p>
                 ) : null}
-                <PatentRows rows={others} onOpen={openRecord} />
+                <PatentRows rows={others} onOpen={openRecord} showApplicant />
               </>
             ) : null}
           </>
@@ -146,69 +147,5 @@ export function PatentSubject({
       </Panel>
       {sheet}
     </>
-  );
-}
-
-function PatentRows({
-  rows,
-  onOpen,
-}: {
-  rows: PatentSubjectRow[];
-  onOpen: (row: PatentSubjectRow) => void;
-}) {
-  return (
-    <ul className="divide-y divide-border border-t border-border">
-      {rows.map((row) => (
-        /*
-          THE ROW OPENS A SHEET, NOT A PAGE, and that is the same correction the
-          mark landscape already made. A link to `/patent/$applicationNumber` is
-          a correct destination and the wrong gesture: somebody reading down a
-          hundred of an applicant's filings is comparing them against each
-          other, and navigating away costs them their place in a list they
-          cannot cheaply re-reach. The page still exists — it is what the
-          sheet's share control points at.
-
-          Stretched-target pattern, like a landscape row: the TITLE is the
-          control and its `::after` covers the row, so the accessibility tree
-          sees one per row, and the applicant sits on `z-10` because nesting a
-          link inside a button is invalid.
-        */
-        <li key={row.applicationNumber} className="relative p-4 sm:p-5">
-          <p className="text-sm font-medium leading-snug text-foreground">
-            {row.applicationNumber ? (
-              <button
-                type="button"
-                onClick={() => onOpen(row)}
-                className="focus-ring rounded-sm text-left underline-offset-2 after:absolute after:inset-0 hover:underline"
-              >
-                {row.title}
-              </button>
-            ) : (
-              row.title
-            )}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {/*
-              The applicant hands off to prop's own entity resolution, the same
-              move a landscape row makes for an owner. A subject search has no
-              profile to link to — the records carry the synthetic
-              `patent-subject` id — so `/asset/{id}` would land on "record not
-              found".
-            */}
-            <Link to="/" search={{ q: row.applicant }} className="link relative z-10">
-              {row.applicant}
-            </Link>
-            {row.filingDate ? (
-              <>
-                {" · filed "}
-                <span className="tabular-nums">{row.filingDate.slice(0, 4)}</span>
-              </>
-            ) : null}
-            {row.status ? ` · ${row.status}` : ""}
-          </p>
-          <p className="num mt-0.5 text-[11px] text-muted-foreground">{row.applicationNumber}</p>
-        </li>
-      ))}
-    </ul>
   );
 }

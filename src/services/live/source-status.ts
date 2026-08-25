@@ -130,6 +130,17 @@ export interface PatentSubjectRow {
   status: string;
   filingDate?: string | undefined;
   url: string;
+  /**
+   * The PUBLISHED document's number — a grant number where there is one, the
+   * pre-grant publication otherwise. It travels on the row because the drawing
+   * endpoint is keyed by it and by nothing else: without it a thumbnail would
+   * have to fetch the whole record first, which is a second round trip per row
+   * to learn a field the search already returned.
+   *
+   * Absent means the application has not published, and an unpublished
+   * application has no drawing to show. That is the register, not a gap.
+   */
+  publicationNumber?: string | undefined;
 }
 
 export interface PatentSubjectResult {
@@ -202,6 +213,7 @@ export const searchBrandPatents = createServerFn({ method: "GET" })
           status: record.nativeStatus,
           filingDate: record.filingDate,
           url: record.url,
+          publicationNumber: record.publicationNumber,
           kind: patentKindOf(record),
         })),
         retrieved: found.retrieved,
@@ -340,6 +352,7 @@ export const searchPatentSubject = createServerFn({ method: "GET" })
           status: record.nativeStatus,
           filingDate: record.filingDate,
           url: record.url,
+          publicationNumber: record.publicationNumber,
         })),
         totalAvailable: found.totalAvailable,
         truncated: found.truncated,
@@ -679,6 +692,70 @@ export const getPatentRecord = createServerFn({ method: "GET" })
       console.error("patent record lookup failed", error);
       // A throw is the request not completing. It is never an empty register.
       return { outcome: "unavailable", applicationNumber: id };
+    }
+  });
+
+/**
+ * A patent's first drawing sheet, as a picture.
+ *
+ * NO CREDENTIAL IS INVOLVED, WHICH IS WHY THIS CAN BE OFFERED AT ALL. The
+ * document endpoint is public — the same standing TSDR's mark drawings have,
+ * which prop already shows — so the drawing appears even where the record
+ * beside it could not be reached. The two are separate answers to separate
+ * requests and the screen never implies one from the other.
+ *
+ * `null` IS SILENT, DELIBERATELY, and it is the one place in prop where a
+ * source that could not be reached prints nothing at all. Every other
+ * not-checked answer stands where a NUMBER would go, and § Live sources rule 6
+ * is about refusing to show a gap as a zero. A drawing is not a figure: an
+ * application that never published has no sheet, most rows in a hundred-row
+ * list have nothing worth a caption, and "the drawing could not be retrieved"
+ * repeated down a list is noise about prop's plumbing rather than a fact about
+ * the register — see § What a reader is never told. The record's own coverage
+ * lines still say what was and was not retrieved.
+ *
+ * A DATA URL RATHER THAN BYTES, because the wire format server functions use
+ * encodes a `Uint8Array` element by element. Base64 costs a third more bytes
+ * and is what an `<img>` takes without a blob URL to create and revoke.
+ */
+export interface PatentDrawing {
+  dataUrl: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * `maxEdge` is the caller's, and it is CLAMPED here rather than trusted.
+ * Every caller is anonymous; an unbounded edge would decode one sheet into an
+ * arbitrarily large PNG on request.
+ */
+const DRAWING_EDGE = { min: 64, max: 1200 } as const;
+
+export const getPatentDrawing = createServerFn({ method: "GET" })
+  .inputValidator((input: { publicationNumber: string; maxEdge: number }) => input)
+  .handler(async ({ data }): Promise<PatentDrawing | null> => {
+    const maxEdge = Math.min(
+      DRAWING_EDGE.max,
+      Math.max(DRAWING_EDGE.min, Math.round(data.maxEdge) || DRAWING_EDGE.min),
+    );
+
+    try {
+      const { drawingPng } = await import("./patent-drawing.server");
+      const drawn = await drawingPng(data.publicationNumber, maxEdge);
+      if (!drawn) return null;
+
+      // `btoa` over a binary string: the runtime has no Buffer, and the PNG is
+      // a few kilobytes, so the intermediate string costs nothing worth saving.
+      let binary = "";
+      for (const byte of drawn.png) binary += String.fromCharCode(byte);
+      return {
+        dataUrl: `data:image/png;base64,${btoa(binary)}`,
+        width: drawn.width,
+        height: drawn.height,
+      };
+    } catch (error) {
+      console.error("patent drawing failed", error);
+      return null;
     }
   });
 

@@ -18,6 +18,7 @@ import type {
   AdvancedSearchOutcome,
   BrandPatentResult,
   MarkRecordResult,
+  PatentDrawing,
   PatentRecordResult,
   PatentSubjectResult,
   SourceStatus,
@@ -27,6 +28,7 @@ import {
   findDesignMatches,
   getLiveProfile,
   getMarkRecord,
+  getPatentDrawing,
   getPatentRecord,
   getSourceStatus,
   runAdvancedSearch,
@@ -362,6 +364,39 @@ export function usePatentRecord(
     staleTime: 10 * 60_000,
     retry: 1,
     ...(initialData ? { initialData } : {}),
+  });
+}
+
+/**
+ * A patent's first drawing sheet.
+ *
+ * TWO CONSUMERS, ONE CACHE, AND THE EDGE IS PART OF THE KEY. A row asks for a
+ * thumbnail and the sheet above it asks for something worth looking at; both
+ * are the same document read once per size. `staleTime: Infinity` because a
+ * published drawing does not change — it is the picture USPTO printed.
+ *
+ * `retry: false` IS DELIBERATE AND IS NOT THE USUAL CAUTION. Retrieving one
+ * drawing pulls the whole published document — measured at 965 KB for a
+ * sixteen-page application, because the endpoint offers no way to ask for one
+ * page. A retry is therefore another megabyte for a picture nobody asked twice
+ * for, and the answer prop shows either way is the same silence.
+ *
+ * ENABLED IS WHAT BOUNDS A LIST. A hundred rows each pulling a megabyte is not
+ * a feature, so a row passes `false` until it is actually on screen — see
+ * `PatentDrawingThumb`. Nothing here fires on a search.
+ */
+export function usePatentDrawing(
+  publicationNumber: string | undefined,
+  maxEdge: number,
+  enabled: boolean,
+) {
+  return useQuery<PatentDrawing | null>({
+    queryKey: ["patent-drawing", publicationNumber ?? "", maxEdge],
+    queryFn: () =>
+      getPatentDrawing({ data: { publicationNumber: publicationNumber ?? "", maxEdge } }),
+    enabled: enabled && !!publicationNumber?.trim(),
+    staleTime: Infinity,
+    retry: false,
   });
 }
 
