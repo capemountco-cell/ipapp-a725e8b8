@@ -115,7 +115,7 @@ export function CoverageNote({
       <summary className="cursor-pointer list-none text-center transition-colors hover:text-foreground">
         {status.usptoPatents
           ? "US trademarks and patents, live from USPTO."
-          : "US trademarks, live from USPTO. Patents not configured."}{" "}
+          : "US trademarks, live from USPTO. Patents unavailable just now."}{" "}
         <span className="underline decoration-border underline-offset-4 group-open:hidden">
           What is covered
         </span>
@@ -161,7 +161,7 @@ export function SourceDisclosure({
         {incomplete ? "Partial coverage." : "Live register data."}
       </strong>{" "}
       {incomplete
-        ? "Trademarks are live; patents are not configured, so patent records cannot be retrieved at all. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."
+        ? "Trademarks are live; the patent register could not be reached, so no patent records were retrieved. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."
         : "Every record shown was retrieved from a register and links back to it. Anything missing below is a gap in coverage, not a finding. Nothing here is legal advice."}
       {status.notes.length ? (
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4">

@@ -46,7 +46,7 @@ export function PortfolioReadingPanel({ profile }: { profile: IpProfile }) {
               why:
                 outcome.attempts.length > 0
                   ? `No reading: ${outcome.attempts.join(", ")}.`
-                  : "No model is configured on this deployment, so no reading could be made.",
+                  : "A reading could not be produced just now. Try again in a moment.",
             },
       );
     } catch {

@@ -133,7 +133,7 @@ const refusalMessage = (reason: AllowanceState["reason"]): string => {
      * nothing is wrong with the counter, there isn't one.
      */
     case "unconfigured":
-      return "Not run — this deployment has no database configured, so there is no allowance to claim and nothing was spent. A configuration gap, not a finding about the image.";
+      return "Not run — the logo search could not start, so nothing was spent. A gap on prop\u2019s side rather than a finding about the image; try again in a moment.";
     default:
       return "Not run — the allowance could not be checked, so nothing was spent. A precaution, not a finding about the image.";
   }

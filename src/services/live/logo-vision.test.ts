@@ -143,13 +143,21 @@ describe("saying why an image could not be read", () => {
     );
   });
 
-  it("names a deployment with no provider as a configuration gap", () => {
-    // Previously indistinguishable from a vendor outage, which sent four
-    // rounds of investigation at the wrong layer.
+  /*
+   * IT IS STILL THE FOUR-WAY DISTINCTION, JUST NOT IN PROP'S OWN TERMS. This
+   * once read "no vision provider configured", which told a reader something
+   * about prop's billing rather than about their image — and they can do
+   * nothing with it. What has to survive is that the picture is not blamed and
+   * that trying again is offered; § operator detail guards the rest.
+   */
+  it("puts an unreachable reader on prop rather than on the image", () => {
     const message = describeUnreadable(failure({ unreadable: "no-vendor" }));
 
-    expect(message).toMatch(/no vision provider configured/i);
+    expect(message).toMatch(/unavailable just now/i);
     expect(message).toMatch(/not a finding about the mark/);
+    expect(message).toMatch(/try again/i);
+    // And never in prop's own terms — that is the whole correction.
+    expect(message).not.toMatch(/configured|credential|api key/i);
   });
 
   it("repeats what each vendor said, in order", () => {

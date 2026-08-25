@@ -101,13 +101,11 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
     return (
       <div className="mt-4 rounded-md border border-warning/30 bg-warning/8 p-3 text-xs leading-relaxed text-warning-foreground">
         <p>
-          Reading an image needs a vision credential, and this deployment has none set. Nothing was
-          run and nothing was spent — this says the logo search is switched off here, not that your
-          {images.length === 1 ? " image" : " images"} could not be read.
+          Image reading is unavailable just now, so nothing was run and nothing was spent — this
+          says the logo search could not start, not that your
+          {images.length === 1 ? " image" : " images"} could not be read. Try again in a moment.
         </p>
-        <p className="mt-1.5">
-          Every other search on prop is unaffected: the registers need no credential for this.
-        </p>
+        <p className="mt-1.5">Every other search on prop is unaffected.</p>
       </div>
     );
   }

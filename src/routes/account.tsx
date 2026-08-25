@@ -152,10 +152,11 @@ function AccountPage() {
     return (
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 text-center">
-          <h1 className="display text-xl text-foreground">Accounts are not configured here</h1>
+          <h1 className="display text-xl text-foreground">Accounts are unavailable</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            This deployment has no account service attached, so saved research stays in this
-            browser. Everything else — search, research and profiles — works exactly the same.
+            Signing in is not available just now, so saved research stays in this browser.
+            Everything else — search, research and profiles — works exactly the same. Try again
+            later.
           </p>
         </div>
       </AppShell>

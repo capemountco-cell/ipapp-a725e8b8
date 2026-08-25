@@ -84,9 +84,9 @@ function AccountItem() {
     return (
       <DropdownMenuItem
         onSelect={() =>
-          toast("Accounts are not configured here", {
+          toast("Accounts are unavailable just now", {
             description:
-              "This deployment has no account service attached, so saved research stays in this browser. Search, research and profiles are unaffected.",
+              "Accounts are unavailable just now, so saved research stays in this browser. Search, research and profiles are unaffected \u2014 try again later.",
           })
         }
       >
@@ -386,7 +386,7 @@ export function AppShell({
                     <Wordmark className="text-xs" />{" "}
                     {patentsLive
                       ? "· US trademarks and patents, live from USPTO. Nothing here is legal advice."
-                      : "· US trademarks live from USPTO; patents not configured. Nothing here is legal advice."}{" "}
+                      : "· US trademarks live from USPTO; patents unavailable just now. Nothing here is legal advice."}{" "}
                     <span className="underline decoration-border underline-offset-4 group-open:hidden">
                       What is covered
                     </span>

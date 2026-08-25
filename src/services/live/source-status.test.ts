@@ -42,11 +42,17 @@ describe("source disclosure", () => {
     }
   });
 
-  it("describes patents by whether the key is actually configured", () => {
+  it("describes patents by whether they were actually reached", () => {
     expect(all(caps({ usptoPatents: true }))).toMatch(/live from the USPTO Open Data Portal/i);
-    expect(all(caps({ usptoPatents: false }))).toMatch(/not configured/i);
+    expect(all(caps({ usptoPatents: false }))).toMatch(/could not be reached/i);
     // And says what a zero means, so it cannot be read as a finding.
     expect(all(caps({ usptoPatents: false }))).toMatch(/not checked, not none/i);
+    /*
+      NEVER IN PROP'S OWN TERMS. "USPTO patent search is not configured" told a
+      reader about prop's plumbing, which they can neither act on nor should be
+      shown — see § operator detail. The gap is stated; the reason is not.
+    */
+    expect(all(caps({ usptoPatents: false }))).not.toMatch(/not configured|api key|credential/i);
   });
 
   it("never claims a non-US register was searched", () => {
@@ -66,9 +72,11 @@ describe("source disclosure", () => {
   });
 
   it("states the patent gap plainly when nothing at all can be searched", () => {
-    // No key and no seeded data: the screen would otherwise be silently empty.
+    // Nothing retrieved and no seeded data: the screen would otherwise be
+    // silently empty, which is the failure rule 6 exists to prevent.
     const text = all(caps({ usptoPatents: false }));
-    expect(text).toMatch(/no patent records can be retrieved/i);
+    expect(text).toMatch(/no patent records were retrieved/i);
+    expect(text).toMatch(/try again/i);
   });
 
   /*
