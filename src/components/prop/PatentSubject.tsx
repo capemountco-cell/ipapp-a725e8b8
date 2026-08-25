@@ -14,15 +14,28 @@
  * is the route that answers that question.
  */
 import { Link } from "@tanstack/react-router";
-import type { PatentSubjectResult } from "@/services/live/source-status";
+import type { PatentSubjectResult, PatentSubjectRow } from "@/services/live/source-status";
+import { splitByRecordedOwner } from "@/services/live/brand-owner";
+import { normalizeOwnerName } from "@/services/normalize";
 import { Panel, PendingBar } from "./primitives";
 
 export function PatentSubject({
   term,
+  owner,
   result,
   isPending,
 }: {
   term: string;
+  /**
+   * The company the trademark register records as owning this brand, when one
+   * dominates. Their filings lead; everyone else's move below a divider.
+   *
+   * WITHOUT IT THE LIST LED WITH A STRANGER. 42 US applications carry "iPod" in
+   * their title and the first on screen was MODALITY, LLC's — a real record, a
+   * correct hit, and not what anybody typing "iPod patents" meant. The fact
+   * that says so was already on the page.
+   */
+  owner?: string | undefined;
   /** `null` means prop could not look — never "there are no patents". */
   result: PatentSubjectResult | null | undefined;
   isPending: boolean;
@@ -55,6 +68,7 @@ export function PatentSubject({
   }
 
   const { records, totalAvailable, truncated } = result;
+  const { held, others } = splitByRecordedOwner(records, owner, normalizeOwnerName);
 
   return (
     <Panel {...(records.length ? { className: "p-0" } : {})}>
@@ -81,42 +95,70 @@ export function PatentSubject({
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               US patent applications whose title contains “{term}”
-              {truncated ? `, showing the first ${String(records.length)}` : ""}. A title search
-              finds subjects, not product names — a design patent is titled by the article it
-              covers.
+              {truncated ? `, showing the first ${String(records.length)}` : ""}.{" "}
+              {held.length > 0
+                ? `${String(held.length)} ${held.length === 1 ? "is" : "are"} the brand owner's own. `
+                : ""}
+              A title search finds subjects, not product names — a design patent is titled by the
+              article it covers.
             </p>
           </div>
-          <ul className="divide-y divide-border border-t border-border">
-            {records.map((row) => (
-              <li key={row.applicationNumber} className="p-4 sm:p-5">
-                <p className="text-sm font-medium leading-snug text-foreground">{row.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          {/*
+            THE OWNER'S OWN FILINGS LEAD. Sorting is all this needed — an
+            applicant either normalizes to the brand owner's key or it does not
+            — so there is no ranking here to disagree with and no request spent.
+          */}
+          {held.length > 0 ? <PatentRows rows={held} /> : null}
+          {others.length > 0 ? (
+            <>
+              {held.length > 0 ? (
+                <p className="border-t border-border bg-secondary/40 px-4 py-2 text-[11px] leading-relaxed text-muted-foreground sm:px-5">
                   {/*
-                    The applicant hands off to prop's own entity resolution, the
-                    same move a landscape row makes for an owner. A subject
-                    search has no profile to link to — the records carry the
-                    synthetic `patent-subject` id — so `/asset/{id}` would land
-                    on "record not found".
+                    KEPT, NOT HIDDEN, and said plainly. A third party filing
+                    around somebody's brand is one of the more decision-relevant
+                    records this product can surface.
                   */}
-                  <Link to="/" search={{ q: row.applicant }} className="link">
-                    {row.applicant}
-                  </Link>
-                  {row.filingDate ? (
-                    <>
-                      {" · filed "}
-                      <span className="tabular-nums">{row.filingDate.slice(0, 4)}</span>
-                    </>
-                  ) : null}
-                  {row.status ? ` · ${row.status}` : ""}
+                  Other applicants with “{term}” in a title — {others.length} of them. A title can
+                  name a product it does not belong to.
                 </p>
-                <p className="num mt-0.5 text-[11px] text-muted-foreground">
-                  {row.applicationNumber}
-                </p>
-              </li>
-            ))}
-          </ul>
+              ) : null}
+              <PatentRows rows={others} />
+            </>
+          ) : null}
         </>
       )}
     </Panel>
+  );
+}
+
+function PatentRows({ rows }: { rows: PatentSubjectRow[] }) {
+  return (
+    <ul className="divide-y divide-border border-t border-border">
+      {rows.map((row) => (
+        <li key={row.applicationNumber} className="p-4 sm:p-5">
+          <p className="text-sm font-medium leading-snug text-foreground">{row.title}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {/*
+              The applicant hands off to prop's own entity resolution, the same
+              move a landscape row makes for an owner. A subject search has no
+              profile to link to — the records carry the synthetic
+              `patent-subject` id — so `/asset/{id}` would land on "record not
+              found".
+            */}
+            <Link to="/" search={{ q: row.applicant }} className="link">
+              {row.applicant}
+            </Link>
+            {row.filingDate ? (
+              <>
+                {" · filed "}
+                <span className="tabular-nums">{row.filingDate.slice(0, 4)}</span>
+              </>
+            ) : null}
+            {row.status ? ` · ${row.status}` : ""}
+          </p>
+          <p className="num mt-0.5 text-[11px] text-muted-foreground">{row.applicationNumber}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
