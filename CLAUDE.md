@@ -956,6 +956,152 @@ there wasn't one.
   are counted and reported rather than swept into the majority. Narrowing at
   the query is the next improvement and needs a key to verify.
 
+### The picture USPTO printed
+
+`patent-drawing.ts` is pure — the number rules, the PDF reading, the page
+choice, the crop and the PNG; `patent-drawing.server.ts` makes the one request
+and drives the decoder; `PatentDrawing.tsx` puts it on screen. It leads on the
+record sheet and on `/patent/$applicationNumber`, and it is a thumbnail on
+every patent row.
+
+**A TRADEMARK RECORD IS A NAME AND READS AS ONE; A PATENT RECORD IS A TITLE, A
+NUMBER AND THREE DATES.** Nothing in that tells a reader in a second what the
+invention is, which is why the front page of every published US patent carries
+a figure. A hundred rows of an applicant's filings were a hundred four-line
+blocks of grey text distinguishable only by reading them.
+
+**THERE IS NO DRAWING ENDPOINT, AND THAT WAS ESTABLISHED BY PROBING.** TSDR
+serves a mark's drawing as a PNG per serial with no credential; the Open Data
+Portal has no equivalent — every document and image route under it answers
+`403 Missing Authentication Token`, which is what an unmatched route returns,
+while `{id}` and `{id}/assignment` answer `401`. Google's image host needs a
+path only a scrape of its page would give, and § Out of scope forbids that.
+
+**WHAT IS REACHABLE IS THE WHOLE PUBLISHED DOCUMENT, AS A PDF, WITH NO
+CREDENTIAL** — USPTO's public search print endpoint. So a drawing appears on a
+deployment whose patent key is missing entirely, and the record beside it may be
+unavailable while the picture is not: two requests to two places, and the screen
+never implies one from the other.
+
+**AND IT IS AN UNUSUALLY EASY PDF, WHICH IS THE ONLY REASON THIS IS POSSIBLE.**
+PDF 1.2, a classic cross-reference table, no object streams — and every page is
+ONE bitonal image, `CCITTFaxDecode` with `/K -1`, which IS TIFF's Group 4
+compression. So a page is found by reading the file's own object dictionaries
+and turned into an image by putting about two hundred bytes of TIFF header in
+front of bytes the PDF already holds. Nothing here parses PDF in general; it
+reads the one shape USPTO emits and says so when it meets another. Rasterising
+a PDF is not possible on the deploy target at all; decoding one Group 4 strip
+is, because the strip was already an image and only its container had to change.
+
+- **THE NUMBER IS THE PUBLISHED DOCUMENT'S, NEVER THE APPLICATION'S**, and every
+  spelling rule in `printNumber` was probed because getting one wrong is silent.
+  `D900000` answers 200 and `900000` answers 400 — a design grant cannot be
+  found without its `D`. `D0900000` and `011000000` both 404, so padding must
+  go. `US11000000B2` is a 400, so the country and kind codes must go. A 404 is
+  indistinguishable downstream from a patent with no drawings, which is how a
+  spelling bug would present as a fact about the register.
+- **THE DRAWINGS COME FIRST, AND THAT IS A RULE RATHER THAN A HABIT.** 37 CFR
+  1.77 orders a published application: drawings precede the specification. So
+  the answer is usually page two and the whole question is whether page two is
+  really a drawing.
+- **A SIZE RULE ANSWERED THAT AND ANSWERED IT WRONG TWICE.** The first version
+  compared each page's COMPRESSED LENGTH against the document's median and took
+  the sparsest — line art compresses to a tenth of body text, so on an ordinary
+  utility patent the separation is an order of magnitude and it costs no pixels
+  at all. On **US D900,000** it returned FIG. 8: a design patent is ALL
+  drawings, its ten pages ran 27–74 KB with no text population anywhere in them,
+  so the median was itself a drawing and "sparsest" picked the emptiest sheet.
+  FIG. 1, the perspective view a reader recognises the article from, was on page
+  two the whole time. And on **US 11,000,000** the sparsest page was the
+  REFERENCES CITED continuation — fourteen lines of citations on an otherwise
+  empty sheet, compressing smaller than any drawing in the document.
+- **SO A PAGE IS READ RATHER THAN WEIGHED, AND THE TEST IS THE ONE THING TYPE
+  CANNOT DO: RUN VERTICALLY.** Measured over 47 pages of five real documents —
+  a publication, a utility grant, a design grant, a plant patent and a reissue —
+  the longest unbroken column of ink was **34–37px on all sixteen text pages**,
+  a four-pixel band, because the bound on a text page is the height of a line of
+  type and USPTO sets the type. Drawings ran to 2,395. `LINE_RATIO` states "half
+  again a line of type" as a share of the SHEET, so it survives a document
+  scanned at another resolution.
+- **THE INK TEST IS THE FALLBACK, AND THE DOCUMENT'S OWN FRONT PAGE IS THE
+  REFERENCE SPECIMEN.** Three of those 24 drawings had no long vertical stroke
+  either — a plant patent's stippled illustration measured 36px, inside the text
+  band. Every published US patent begins with a bibliographic front page, and it
+  is a KNOWN MIXTURE of dense text and a representative figure, so it sits
+  between the two populations by construction rather than by tuning: front
+  3.7–5.9%, drawings 0.4–5.0%, description 6.1–7.8%. Together the two tests are
+  five for five, including both cases the size rule got wrong.
+- **`PHOTO_RATIO` BOUNDS THE COST WITHOUT DECODING ANYTHING.** Reading a page
+  costs about 400ms, so the correction is typically two decodes — the front page
+  and page two. A page more than three times the front page's compressed size is
+  a HALFTONE, which line art never is: measured, it skips a plant patent's
+  colour photographs (3.8x and 4.9x, over a second each) and nothing else.
+- **ONE PAGE IS HELD IN MEMORY AT A TIME.** A letter sheet decodes to 8.4M bytes
+  and the decoder's own intermediate is four times that, so keeping every
+  candidate to save a re-decode would be tens of megabytes to spare 400ms. The
+  page selection settles on is usually the last one profiled, so the re-decode is
+  paid only on the ink fallback.
+- **PHOTOMETRIC IS STATED, NEVER DEFAULTED.** PDF writes a 0 bit for black
+  unless `BlackIs1` says otherwise; TIFF calls that `WhiteIsZero` only at
+  photometric 0. Getting it wrong decodes PERFECTLY into a negative — 96% ink
+  where there should be 4% — which reads as a broken image rather than an
+  inverted one.
+- **A DRAWING SHEET IS MOSTLY MARGIN, SO IT IS CROPPED TO ITS INK** — and the
+  running head is excluded from the box, because "Patent Application
+  Publication · Sheet 1 of 7 · US 2026/0244279 A1" runs edge to edge and a box
+  that counts it is always the full width of the sheet. `HEADER_BAND` is 0.1
+  and the FIRST NUMBER WAS MEASURED WRONG: 0.06 looked like a generous allowance
+  for a line of type an inch down a letter sheet and changed nothing, because
+  the head starts at y=230 of 3299, which is seven percent. Printed and read
+  rather than assumed; the box went from 1872x2124 to 636x1386.
+- **BOX AVERAGING RATHER THAN SAMPLING**, because the source is BITONAL:
+  dropping pixels turns a one-pixel line into a dashed one and loses thin leader
+  lines entirely. The grey it produces is what makes a shrunken engineering
+  drawing readable at all.
+- **ORIENTATION IS LEFT ALONE.** Much US drawing artwork is landscape on a
+  portrait sheet and reads sideways. Rotating it would be a guess that is wrong
+  on every sheet that is genuinely portrait, and prop shows what the register
+  printed.
+
+**ABSENT IS SILENT, AND IT IS THE ONE PLACE IN PROP WHERE AN UNREACHED SOURCE
+PRINTS NOTHING AT ALL.** Every other not-checked answer stands where a NUMBER
+would go, and § Live sources rule 6 is about refusing to show a gap as a zero. A
+drawing is not a figure: an unpublished application has no document, a chemical
+patent may publish no sheet, and "the drawing could not be retrieved" repeated
+down a hundred rows is noise about prop's plumbing rather than a fact about the
+register — § What a reader is never told. The record's own coverage lines still
+say what was and was not retrieved.
+
+**A HUNDRED ROWS EACH PULL A MEGABYTE, WHICH IS WHAT BOUNDS THE THUMBNAILS.**
+The endpoint sends no `Accept-Ranges` and answers a `Range` request with the
+full 200, so one drawing costs the entire publication — fine once, on demand,
+and not a hundred times because a list rendered. `PatentDrawingThumb` requests
+nothing until an `IntersectionObserver` says the row is on screen, a screen
+early so the picture arrives before the reader does. Nothing fires on a search.
+
+**THE DRAWING COLUMN IS A DECISION FOR THE WHOLE LIST, NOT PER ROW.** Measured
+on a mixed list, rendering it per row produced THREE different left edges — one
+title indented behind artwork, one indented behind nothing, one flush with the
+panel — which a reader cannot tell from a broken layout. It is reserved for
+every row when ANY row carries a publication number and dropped entirely when
+none does, decided from data the search already returned, so nothing reflows
+when a picture lands or fails to.
+
+**AND IT IS CAPPED AT 60svh, because a drawing sheet is taller than a phone.**
+Rendered at its own proportions one publication came to 693px on a 390px
+screen, pushing the record's own facts entirely below the fold — which is
+exactly what `LongText` had to fix for a goods-and-services recitation.
+`object-contain` letterboxes rather than cropping: a figure prop cannot fit
+whole is one it should still show whole.
+
+**`PatentRows.tsx` IS THE SINGLE COPY OF A PATENT LIST.** `PatentSubject` and
+`BrandPatents` each carried their own, identical but for one line, and they had
+drifted before the drawing was added — § One logo runner, not two, arriving at
+the patent panels. The two callers still differ in exactly one thing and it is
+real: a SUBJECT search returns filings from many applicants, so each row names
+its own; a BRAND panel is one applicant's portfolio, so naming them per row
+would print the same company a hundred times.
+
 ### Which registers a search answers from
 
 A segmented `Both | Patents | Trade marks` under the box, from `start()`.

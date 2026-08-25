@@ -18,6 +18,7 @@ import { Link } from "@tanstack/react-router";
 import type { BrandPatentResult, PatentSubjectRow } from "@/services/live/source-status";
 import { Panel, PendingBar } from "./primitives";
 import { PatentRecordSheet } from "./PatentRecordSheet";
+import { PatentRows } from "./PatentRows";
 
 const KIND_LABEL: Record<string, string> = {
   design: "Design",
@@ -129,61 +130,7 @@ export function BrandPatents({
             </Link>
           </p>
         </div>
-        {records.length > 0 ? (
-          <ul className="divide-y divide-border border-t border-border">
-            {records.map((row) => (
-              /*
-              THE ROW OPENS A SHEET, NOT A PAGE. A link to
-              `/patent/$applicationNumber` is a correct destination and the wrong
-              gesture: somebody reading down a hundred of an applicant's filings
-              is comparing them against each other, and navigating away costs
-              them their place in a list they cannot cheaply re-reach. That is
-              the correction the mark landscape already made against opening
-              TSDR in a tab. The page still exists — it is what the sheet's
-              share control points at.
-            */
-              <li key={row.applicationNumber} className="relative p-4 sm:p-5">
-                <p className="text-sm font-medium leading-snug text-foreground">
-                  {row.applicationNumber ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        openRecord(row);
-                      }}
-                      className="focus-ring rounded-sm text-left underline-offset-2 after:absolute after:inset-0 hover:underline"
-                    >
-                      {row.title}
-                    </button>
-                  ) : (
-                    row.title
-                  )}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {/*
-                  THE KIND APPEARS ONLY WHEN THE REGISTER STATED ONE. "Kind not
-                  stated" was printed on every row of a hundred — an ungranted
-                  application outside the design series names none, which is the
-                  ordinary case — so the column said nothing a hundred times
-                  over. The panel's own coverage line already counts how many
-                  could not be told apart; a reader does not need it repeated
-                  per row.
-                */}
-                  {row.kind ? `${KIND_LABEL[row.kind] ?? row.kind} patent · ` : ""}
-                  {row.filingDate ? (
-                    <>
-                      {"filed "}
-                      <span className="tabular-nums">{row.filingDate.slice(0, 4)}</span>
-                    </>
-                  ) : null}
-                  {row.status ? `${row.filingDate ? " · " : ""}${row.status}` : ""}
-                </p>
-                <p className="num mt-0.5 text-[11px] text-muted-foreground">
-                  {row.applicationNumber}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        {records.length > 0 ? <PatentRows rows={records} onOpen={openRecord} /> : null}
       </Panel>
       {sheet}
     </>

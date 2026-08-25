@@ -22,6 +22,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { PatentDrawingPanel } from "./PatentDrawing";
 import { PendingBar, StatusPill } from "./primitives";
 import { RecordedDetail, StatusHistory } from "./RecordDetail";
 import { ShareButton } from "./ShareButton";
@@ -135,6 +136,18 @@ export function PatentRecordSheet({
             </div>
 
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 sm:px-6">
+              {/*
+                THE DRAWING LEADS, AND IT DOES NOT WAIT ON THE RECORD. Two
+                separate requests to two separate places — the document endpoint
+                needs no credential and the register lookup does — so the
+                picture arrives whether or not the record beside it does, and a
+                sheet whose lookup failed still shows the reader what the
+                invention looks like. It is asked for only while the sheet is
+                OPEN: the list behind it holds a hundred rows and each drawing
+                costs a whole published document.
+              */}
+              <PatentDrawingPanel publicationNumber={row.publicationNumber} enabled={open} />
+
               {query.isPending && number ? (
                 // Indeterminate, like every other open request in prop: one
                 // round trip that reports no milestones.
