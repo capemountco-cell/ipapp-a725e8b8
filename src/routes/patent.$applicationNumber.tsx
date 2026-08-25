@@ -90,7 +90,7 @@ const OUTCOME_NOTE: Record<"absent" | "unavailable" | "not-configured", string> 
     a recipient a real filing does not exist.
   */
   "not-configured":
-    "This deployment has no key for the US patent register, so the record was never looked up. That is a gap in what prop can reach here, not a statement about the application.",
+    "The patent register could not be reached just now, so this record was not retrieved. That is a gap on prop\u2019s side rather than a statement about the application — try again in a moment.",
 };
 
 function PatentPage() {

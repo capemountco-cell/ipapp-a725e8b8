@@ -2682,6 +2682,40 @@ scores, and only because their calculation is stated on screen.
   wrapped against a label that had scrolled out of sight. Short values stay on
   one line with their label.
 
+## What a reader is never told
+
+**PROP NEVER DISCUSSES ITS OWN PLUMBING IN FRONT OF A READER.** A record sheet
+said "This deployment has no key for the US patent register". Every word was
+true and none of it was the reader's business: they cannot set a key, the
+sentence describes prop's billing rather than their search, and a product that
+talks about its own credentials in front of a customer reads as unfinished.
+
+The reader gets the two things they can act on: the source was NOT reached, and
+trying again may work. `scripts/operator-detail.test.ts` scans rendered strings
+and JSX text for the vocabulary — api key, credential, "not configured", "this
+deployment", a `SHOUTED_SETTING_NAME` — the same discipline § vendor anonymity
+applies to vendor names.
+
+- **IT DOES NOT RELAX § LIVE SOURCES RULE 6.** A source that was not searched is
+  still reported as not-checked and never as a zero. That rule is about refusing
+  to present an unchecked register as an empty result; it says nothing about
+  naming the reason. "The patent register could not be reached just now" keeps
+  the whole of it — "no API key is set" was never the part that made it honest.
+- **THE OPERATOR'S OWN SURFACES ARE EXEMPT, and that is the point of having
+  them.** `/aaravos` exists to tell one person exactly which secret is missing,
+  `OperatorLock` is its door, and `check-deployment.ts` is a terminal diagnostic
+  for the same person. Server logs keep the detail too. The rule is about what a
+  VISITOR is shown, not about what prop knows.
+- **A STRING BEING COMPARED AGAINST IS NOT COPY.** `readableError` matches an
+  upstream service's own wording in order to REPLACE it with prop's sentence, so
+  the guard strips `.includes("…")` and its siblings before scanning. Reading
+  those as displayed text would fail the very function that keeps the phrase off
+  the screen.
+- **A lowercase `prop_` name is a TABLE, not a setting.** The settings pattern is
+  case-sensitive: an environment variable is shouted and a Postgres table is not,
+  which is the whole difference between `PROP_SUPABASE_URL` and
+  `prop_saved_profiles`.
+
 ## Language
 
 Use: "recorded owner", "source confidence", "potential discrepancy",

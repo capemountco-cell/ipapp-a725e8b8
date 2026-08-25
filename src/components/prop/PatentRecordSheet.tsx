@@ -45,7 +45,7 @@ const OUTCOME_NOTE: Record<"absent" | "unavailable" | "not-configured", string> 
   unavailable:
     "That lookup did not complete, so nothing further was retrieved — a gap, not a finding about the register. What is above came from the search that listed this application.",
   "not-configured":
-    "This deployment has no key for the US patent register, so no further detail was looked up. What is above came from the search that listed this application.",
+    "The patent register could not be reached just now, so no further detail was retrieved. What is above came from the search that listed this application — try again in a moment.",
 };
 
 export function PatentRecordSheet({

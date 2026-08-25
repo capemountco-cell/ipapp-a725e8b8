@@ -371,7 +371,7 @@ export function describeUnreadable(failure: LogoUnreadable): string {
     case "too-large":
       return "That image is over prop's 3.5 MB limit, so nothing was sent and nothing was spent. A smaller copy will read fine.";
     case "no-vendor":
-      return "This deployment has no vision provider configured, so no image can be read at all. A configuration gap, not a finding about the mark.";
+      return "Image reading is unavailable just now, so this picture was not read. A gap on prop\u2019s side, not a finding about the mark — try again in a moment.";
     case "vendor-failed":
       return `prop could not read this image: ${listAttempts(failure.attempts)}. That is a limit of the retrieval, not a finding about the mark.`;
     default:

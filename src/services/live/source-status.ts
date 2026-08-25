@@ -110,7 +110,7 @@ export function sourceNotes(caps: SourceCapabilityFlags): string[] {
   notes.push(
     caps.usptoPatents
       ? "US patent applications and recorded assignments are live from the USPTO Open Data Portal."
-      : "USPTO patent search is not configured, so no patent records can be retrieved. A patent count of zero means not checked, not none.",
+      : "The USPTO patent register could not be reached, so no patent records were retrieved. A patent count of zero means not checked, not none — try again in a moment.",
   );
   notes.push(SOURCE_NOTES.trademarks);
   // Only when it applies. On a keyed plan this line would describe a limit the

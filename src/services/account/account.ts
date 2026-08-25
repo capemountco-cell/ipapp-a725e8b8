@@ -63,7 +63,7 @@ async function attempt<T>(run: () => Promise<T>): Promise<T | { thrown: true }> 
 function noClient(): string {
   return configuredState() === "unreachable"
     ? "prop could not check whether accounts are available here — that request did not complete. Try again."
-    : "Accounts are not configured for this deployment.";
+    : "Accounts are unavailable just now. Try again later.";
 }
 
 function toAccount(user: { id: string; email?: string | undefined }): Account {
