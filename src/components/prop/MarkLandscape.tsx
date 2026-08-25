@@ -71,6 +71,7 @@ type ClassFilter = string | undefined;
 export function MarkLandscape({
   landscape,
   compact = false,
+  collapsed = false,
 }: {
   landscape: LandscapeResult;
   /**
@@ -89,6 +90,21 @@ export function MarkLandscape({
    * the single-name search.
    */
   compact?: boolean;
+  /**
+   * FOLDED AWAY, BEHIND A HEADER THAT STILL STATES THE ANSWER.
+   *
+   * Somebody who typed "iPod patents" asked about patents. The marks still
+   * belong on the screen — they are the evidence for the sentence naming the
+   * company whose patents these are, and a term is legitimately a mark and a
+   * subject at once — but leading with them answers the wrong question first,
+   * and on a phone the patent rows were below a full landscape.
+   *
+   * The COUNT stays on the closed header, the same rule the dead-marks
+   * disclosure follows: a fold may move an answer, never hide one. So the
+   * collapsed state still says "54 marks · 18 live", which is the whole verdict
+   * in the space of an eyebrow.
+   */
+  collapsed?: boolean;
 }) {
   const [classFilter, setClassFilter] = useState<ClassFilter>(undefined);
 
@@ -145,7 +161,7 @@ export function MarkLandscape({
 
   if (total === 0 && landscape.excluded === 0) return null;
 
-  return (
+  const body = (
     <div className="space-y-4">
       {/* ---------- the answer ---------- */}
       <Panel>
@@ -155,10 +171,25 @@ export function MarkLandscape({
           about that name" — and a search is shareable by its own `?q=`, which
           re-runs the same reading rather than pointing at a stored snapshot.
         */}
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            Marks reading “{landscape.term}”
-          </p>
+        <div
+          className={cn(
+            "flex items-start gap-3",
+            /*
+              A REPEATED FACT IS ONE FACT. Collapsed, the disclosure header
+              already names the term, so printing it again eight pixels below
+              is the profile header's "Media Temple, Inc. (legal) · MEDIA
+              TEMPLE, INC. (legal)" arriving in a different panel. `justify-end`
+              rather than `justify-between`, which with one child would push the
+              share control to the left — the masthead's documented trap.
+            */
+            collapsed ? "justify-end" : "justify-between",
+          )}
+        >
+          {collapsed ? null : (
+            <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              Marks reading “{landscape.term}”
+            </p>
+          )}
           {/*
             THE LANDSCAPE SHARES A PICTURE, and it is the only surface that
             does. This card IS an answer — two lines and a proportion — so it
@@ -441,6 +472,29 @@ export function MarkLandscape({
         </>
       )}
     </div>
+  );
+
+  if (!collapsed) return body;
+
+  /*
+    `flush`, because the body is a stack of panels rather than prose — inside
+    the disclosure's own padding they would sit in a box within a box. The
+    hairline under the header is what says they are in this panel rather than
+    beneath it.
+  */
+  return (
+    <CollapsiblePanel
+      flush
+      defaultOpen={false}
+      title={<>Marks reading “{landscape.term}”</>}
+      meta={(open) =>
+        open
+          ? "Hide"
+          : `${String(total)} mark${total === 1 ? "" : "s"} · ${String(landscape.live)} live`
+      }
+    >
+      <div className="p-3 sm:p-4">{body}</div>
+    </CollapsiblePanel>
   );
 }
 
