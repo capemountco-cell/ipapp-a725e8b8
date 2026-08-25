@@ -19,6 +19,7 @@ import {
   liveEntityId,
   toAssignmentEvents,
   toCandidates,
+  patentKindOf,
   toSourceRecords,
   titleQuery,
 } from "./uspto-patents";
@@ -306,5 +307,63 @@ describe("the title query", () => {
   it("cannot be escaped out of by a quote or a backslash", () => {
     expect(asPhraseValue('iPod" OR x:')).toBe('"iPod  OR x:"');
     expect(asPhraseValue("back\\slash")).toBe('"back slash"');
+  });
+});
+
+describe("patentKindOf", () => {
+  /*
+   * Series 29 is the one code that identifies itself. USPTO assigns it to
+   * design applications, so "only the design patents" is answerable from an
+   * application number prop already stores — no extra field, no extra request,
+   * and nothing behind a key that cannot be tested here.
+   */
+  it("reads a design application from its series code", () => {
+    expect(patentKindOf({ applicationNumber: "29123456" })).toBe("design");
+    expect(patentKindOf({ applicationNumber: "29/123,456" })).toBe("design");
+  });
+
+  it("reads design and plant off a granted number", () => {
+    expect(patentKindOf({ publicationNumber: "D1023456" })).toBe("design");
+    expect(patentKindOf({ publicationNumber: "PP34567" })).toBe("plant");
+  });
+
+  it("calls an all-numeric grant utility", () => {
+    expect(patentKindOf({ applicationNumber: "18123456", publicationNumber: "12664279" })).toBe(
+      "utility",
+    );
+  });
+
+  /*
+   * UNDEFINED IS A REAL ANSWER. An application that has not granted carries no
+   * grant number, and a non-29 series says utility rather than proving it.
+   * Guessing here would file records under a kind nobody asked for, which is
+   * the same class of error as bucketing an unknown status as dead.
+   */
+  it("claims nothing about an unpublished application outside series 29", () => {
+    expect(patentKindOf({ applicationNumber: "18123456" })).toBeUndefined();
+    expect(patentKindOf({})).toBeUndefined();
+  });
+
+  /*
+   * `toSourceRecords` puts the GRANT number in this slot when there is one and
+   * the pre-grant publication when there is not, so the two cannot be told
+   * apart downstream — and they do not need to be. A design application is not
+   * published before grant and a granted design is numbered `D…`, so an
+   * all-numeric value in that slot means the record is not a design either way.
+   */
+  it("reads an all-numeric pre-grant publication the same way, and is right to", () => {
+    expect(patentKindOf({ applicationNumber: "17999999", publicationNumber: "20250123456" })).toBe(
+      "utility",
+    );
+  });
+
+  it("does not read a foreign two-letter prefix as a design patent", () => {
+    expect(patentKindOf({ publicationNumber: "DE102004" })).toBeUndefined();
+  });
+
+  it("agrees with the captured fixture, which is all utility", () => {
+    for (const record of mapped.records) {
+      expect(patentKindOf(record)).not.toBe("design");
+    }
   });
 });

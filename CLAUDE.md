@@ -877,10 +877,11 @@ spending a call on every name search.
   is the register being consistent rather than prop failing. The panel states
   it and points at the company below, which is the route that does answer it.
 - **So it ADDS a channel rather than replacing one.** Title search finds
-  SUBJECTS ("secure communication of network traffic"); the applicant route
-  finds PRODUCTS through the company that holds them. prop runs both and says
-  which is which — the same shape as the landscape rendering above entity
-  resolution instead of choosing between them.
+  SUBJECTS ("secure communication of network traffic"); the OWNER route finds
+  PRODUCTS through the company that holds them — see § A brand's patents,
+  through its recorded owner, which is what actually answers the input this was
+  built for. prop runs both and says which is which — the same shape as the
+  landscape rendering above entity resolution instead of choosing between them.
 - **A subject row links to `/?q=<applicant>`, not to `/asset/{id}`.** These
   records carry the synthetic entity id `patent-subject` and have no profile,
   which is exactly the dead end a landscape row already documents. It is
@@ -890,6 +891,89 @@ spending a call on every name search.
   key is absent or the request failed, and the panel prints "Not checked" with
   the reason — § Live sources rule 6, where a zero would read as "Apple holds no
   patents with this in the title" on a screen that asked for patents by name.
+
+### A brand's patents, through its recorded owner
+
+`brand-owner.ts` (pure), `searchBrandPatents` in `uspto-patents.server.ts`,
+`BrandPatents.tsx` on screen. This is the channel that actually answers "iPod
+design patents", and it exists because the previous answer was to explain why
+there wasn't one.
+
+- **THE CEILING WAS REAL AND THE DEAD END WAS NOT.** A title search finds
+  SUBJECTS, and 37 CFR 1.153 titles a design patent by the ARTICLE, so Apple's
+  iPod design patents are called "Electronic device". prop stated that
+  correctly, pointed at the company list, and left the reader to walk the last
+  step by hand — on a screen that already held everything needed to walk it.
+- **THE LINK BETWEEN THE TWO REGISTERS IS A FILING, NOT A RECOLLECTION.** The
+  US trademark register records APPLE INC. on the marks reading IPOD; measured
+  live, 25 of the 54 marks the landscape counts. A model asked "who makes the
+  iPod" reaches the same answer from memory, which is what the logo prompt and
+  the portfolio prompt each forbid by name — it stops reading the evidence, and
+  it fails silently for exactly the unknown brands this is worth having for.
+- **IT READS THE LANDSCAPE, NOT THE INDEX.** `MarkLandscape.owners` is already
+  counted over marks that pass `matchTerm` across the whole paged walk, so the
+  denominator is the number printed further down the same screen, the fuzzy
+  tail is already excluded, and the owner costs no request at all. Going back
+  to `/search` would have given a share of one page and called it a share of
+  the register.
+- **A MAJORITY IS THE WRONG BAR, AND MEASURING IT IS WHAT SHOWED WHY.** 54 US
+  marks read IPOD across about twenty parties; Apple holds 25 and the next
+  holder has 2. A majority rule abstains at 46% on a word where the register
+  could hardly point harder — long fragmented tails are normal. So `MARGIN`
+  (the leader holds at least 3x the runner-up: clear of the field, not merely
+  first) and `FLOOR` (at least a quarter: a substantial part of the word's
+  presence, so three marks against a tail of singletons does not "dominate" a
+  word nobody holds). Both are judgement and neither is hidden —
+  `describeBrandOwner` always prints the two counts it acted on.
+- **AND THE LANDSCAPE WAS SPLITTING ONE COMPANY IN TWO.** `owners` was keyed on
+  the RAW string, so "APPLE INC." (16 marks) and "Apple Inc." (8) were two
+  owners of one company and the largest holder of the word appeared as two
+  mid-sized ones. That is invariant 5 and the oldest premise in this product.
+  Keyed on `normalizeOwnerName` now, first-recorded spelling surviving.
+- **A ROW OPENS A REAL PROFILE.** The owner resolves to a `usp:` entity, unlike
+  a subject row whose synthetic id has none, so the panel links to the company
+  rather than handing off to a search for its own name.
+- **THE KIND FILTER NARROWS A PAGE, AND THE PANEL SAYS SO.** `patentKindOf`
+  reads series 29 and the `D`/`PP` grant prefixes off identifiers prop already
+  retrieves — no new field, no unverified query syntax — but it therefore
+  filters what was RETRIEVED rather than the register. `retrieved` and
+  `totalAvailable` both travel with the result, because "3 design patents" and
+  "3 among the 100 prop read of 20,431" are different claims. `undefined` is a
+  real kind: an ungranted application outside series 29 names none, and those
+  are counted and reported rather than swept into the majority. Narrowing at
+  the query is the next improvement and needs a key to verify.
+
+### Which registers a search answers from
+
+A segmented `Both | Patents | Trade marks` under the box, from `start()`.
+
+- **IT TURNS A GUESS INTO A STATEMENT.** `readAssetIntent` reads an intention
+  out of a trailing word, which works for the phrasings it knows and says
+  nothing about the rest — "patents held by Apple" is deliberately left alone.
+  The control removes the parsing problem for anyone willing to press it.
+- **THE TYPED QUALIFIER MOVES THE CONTROL RATHER THAN BYPASSING IT**, so a
+  reinterpretation the reader could only READ becomes a state they can flip
+  back. Set in `start()`, which is the single place a search begins — a `?q=`
+  arrival routes through it too.
+- **BOTH IS THE DEFAULT**, because "show both and do not decide" is the rule the
+  landscape already follows by rendering above entity resolution instead of
+  choosing. A default of one register would be prop making exactly the choice
+  it refuses to make everywhere else.
+- **Only `Patents` runs the TITLE search.** It is the speculative channel — it
+  answers a subject, and a product name appears in no title — so under `Both` it
+  would buy an empty panel for a rate-limited call on most searches. `Both`
+  runs the owner route, which is one natural answer from each register.
+- **AND THE PANEL IS RENDERED ONLY WHEN ITS SEARCH RAN.** Gated on `patentTerm`
+  it appeared under `Both` too, where the query is disabled, and printed "Not
+  checked" about a request prop had chosen not to make — this codebase's oldest
+  failure in its exact original form, reading here as the patent register being
+  unreachable.
+- **The landscape never disappears, even under `Patents`.** The sentence above
+  the patents rests on it, so hiding it would leave prop asserting a link to a
+  company with the evidence off the screen. It renders `compact` there — the
+  verdict and the counts, which is exactly what that sentence cites.
+- **It narrows what is SHOWN, never a verdict.** Same rule the Nice-class
+  filter follows: "is this name taken" is a whole-register question.
 
 ### EUIPO, the EU register
 

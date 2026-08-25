@@ -12,8 +12,16 @@ import {
 import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
-import { Panel, PendingBar, SectionHeading, Wordmark } from "@/components/prop/primitives";
+import {
+  Panel,
+  PendingBar,
+  SectionHeading,
+  SegmentedControl,
+  Wordmark,
+} from "@/components/prop/primitives";
+import { BrandPatents } from "@/components/prop/BrandPatents";
 import { PatentSubject } from "@/components/prop/PatentSubject";
+import { describeBrandOwner, readBrandOwner } from "@/services/live/brand-owner";
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +34,7 @@ import {
   useMarkLandscape,
   useMarkLandscapes,
   useMarkSuggestions,
+  useBrandPatents,
   usePatentSubject,
   useSourceStatus,
 } from "@/hooks/use-ip-data";
@@ -153,6 +162,23 @@ const EXAMPLES = [
 ] as const;
 
 /** Stable identity, so an unused multi-term query never re-subscribes. */
+/**
+ * Which registers a search answers from.
+ *
+ * `both` runs the mark landscape and the OWNER route into the patent register
+ * — one natural answer from each. `patent` additionally runs the TITLE search,
+ * which is the speculative channel: it finds subjects rather than names, so it
+ * is worth a rate-limited call when somebody has said "patents" and not on
+ * every search. `trademark` spends nothing on patents at all.
+ */
+type RegisterChoice = "both" | "patent" | "trademark";
+
+const REGISTER_OPTIONS = [
+  { value: "both", label: "Both" },
+  { value: "patent", label: "Patents" },
+  { value: "trademark", label: "Trade marks" },
+] as const satisfies ReadonlyArray<{ value: RegisterChoice; label: string }>;
+
 const NO_TERMS: string[] = [];
 const NO_CHECKS: OpenSearch[] = [];
 
@@ -220,6 +246,21 @@ function Home() {
   const navigate = useNavigate();
   const { q } = Route.useSearch();
   const [query, setQuery] = useState(q ?? "");
+
+  /*
+    WHICH REGISTERS TO ANSWER FROM — a statement, where the qualifier was a
+    guess. "iPod design patents" is prop reading an intention out of a trailing
+    word, which works for the phrasings it knows and says nothing about the
+    rest: "patents held by Apple" is deliberately left alone. A control removes
+    the parsing problem entirely, and it turns a reinterpretation the reader
+    could only READ into one they can flip back.
+
+    BOTH IS THE DEFAULT, because "show both and do not decide" is the rule the
+    landscape already follows by rendering above entity resolution rather than
+    instead of it. A default of one register would be prop making exactly the
+    choice it refuses to make everywhere else.
+  */
+  const [registers, setRegisters] = useState<RegisterChoice>("both");
   const [submitted, setSubmitted] = useState<SearchIntent | undefined>(
     /*
       A link that carries a query runs it. Landing on a box someone has to press
@@ -287,10 +328,39 @@ function Home() {
     rather than only explaining it. Running it on every name search would spend
     a rate-limited call to answer a question nobody asked.
   */
-  const patentTerm = submitted?.asset === "patent" ? submitted.query : "";
+  const wantsPatents = registers !== "trademark" && entityQuery.length > 0;
+  const patentTerm = wantsPatents ? entityQuery : "";
+
+  /*
+    THE TITLE SEARCH IS THE SPECULATIVE CHANNEL, so it runs only when patents
+    were actually asked for. It answers a SUBJECT — "secure communication of
+    network traffic" — and a product name usually appears in no title at all,
+    so spending a rate-limited call on it under `both` would buy an empty panel
+    on most searches.
+  */
+  const subjectTerm = registers === "patent" ? patentTerm : "";
   const { data: patentSubject, isPending: patentsPending } = usePatentSubject(
-    patentTerm,
-    patentTerm.length >= 2,
+    subjectTerm,
+    subjectTerm.length >= 2,
+  );
+
+  /*
+    AND THE OTHER CHANNEL, WHICH IS THE ONE THAT ACTUALLY ANSWERS THE QUERY.
+    A title search finds SUBJECTS; "iPod" is a PRODUCT, and a design patent is
+    titled by the article it covers, so no title carries the word. The owner
+    route goes around that — and the owner is read from the landscape already
+    in the cache, so it costs no request and every figure in the sentence prop
+    prints is one printed again further down the page.
+
+    `readBrandOwner` returns nothing when no owner dominates, and that is prop
+    declining to decide which company a word means rather than a failure.
+  */
+  const brandOwner = landscape && patentTerm ? readBrandOwner(landscape) : undefined;
+  const brandOwnerName = brandOwner?.leading?.name;
+  const brandBasis = brandOwner ? describeBrandOwner(brandOwner, patentTerm) : undefined;
+  const { data: brandPatents, isPending: brandPatentsPending } = useBrandPatents(
+    brandOwnerName,
+    submitted?.patentKind,
   );
 
   /*
@@ -422,6 +492,16 @@ function Home() {
     // Set BEFORE navigating, so the effect below recognises its own write and
     // does not run every side effect a second time.
     appliedQuery.current = intent.raw.trim();
+    /*
+      THE TYPED QUALIFIER MOVES THE CONTROL RATHER THAN BYPASSING IT, so the
+      reinterpretation is visible as a state somebody can change instead of a
+      sentence they can only read. `start` is the single place a search begins —
+      a `?q=` arrival routes through it too — so this is the one place it needs
+      to happen.
+    */
+    setRegisters(
+      intent.asset === "patent" ? "patent" : intent.asset === "trademark" ? "trademark" : "both",
+    );
     if (syncUrl) void navigate({ to: "/", search: { q: intent.raw }, replace: true });
 
     /*
@@ -853,6 +933,22 @@ function Home() {
                 {typing.reading}
               </p>
             ) : null}
+
+            {/*
+              It appears once a search is on screen, not before. Empty, the
+              landing page is a box and a wordmark; a control offering to narrow
+              a search nobody has run yet is a decision asked for too early.
+            */}
+            {searching ? (
+              <div className="mt-3 flex justify-center">
+                <SegmentedControl
+                  value={registers}
+                  options={REGISTER_OPTIONS}
+                  onChange={setRegisters}
+                  label="Which registers to search"
+                />
+              </div>
+            ) : null}
           </form>
 
           {/*
@@ -1130,14 +1226,47 @@ function Home() {
           after somebody typed "patents" answers the wrong question first.
         */}
         {patentTerm ? (
-          <section className="mt-8">
-            <PatentSubject term={patentTerm} result={patentSubject} isPending={patentsPending} />
+          <section className="mt-8 space-y-4">
+            {/*
+              THE OWNER ROUTE FIRST, because it is the one that answers a
+              PRODUCT name. Title search answers a SUBJECT, and the two are
+              shown together rather than chosen between — the same shape as the
+              landscape rendering above entity resolution.
+            */}
+            {brandOwnerName && brandBasis ? (
+              <BrandPatents
+                term={patentTerm}
+                basis={brandBasis}
+                kind={submitted?.patentKind}
+                result={brandPatents}
+                isPending={brandPatentsPending}
+              />
+            ) : null}
+            {/*
+              ONLY WHEN THE TITLE SEARCH ACTUALLY RAN. Rendered on `patentTerm`
+              it appeared under Both as well, where the query is disabled — so
+              the panel printed "Not checked" about a request prop had chosen
+              not to make. That is this codebase's oldest failure in its exact
+              original form: a search that never ran, presented as a finding,
+              and here it would read as the patent register being unreachable.
+            */}
+            {subjectTerm ? (
+              <PatentSubject term={subjectTerm} result={patentSubject} isPending={patentsPending} />
+            ) : null}
           </section>
         ) : null}
 
+        {/*
+          THE LANDSCAPE NEVER DISAPPEARS, even under Patents, and that is not a
+          hedge. The sentence above the patents — "APPLE INC. is recorded as
+          owner on 25 of the 54 US marks reading iPod" — rests entirely on it,
+          so hiding it would leave prop asserting a link to a company with the
+          evidence taken off the screen. Under Patents it renders COMPACT: the
+          verdict and the counts, which is exactly what that sentence cites.
+        */}
         {landscape ? (
           <section className="mt-8">
-            <MarkLandscape landscape={landscape} />
+            <MarkLandscape landscape={landscape} compact={registers === "patent"} />
           </section>
         ) : null}
 

@@ -261,6 +261,30 @@ describe("buildLandscape", () => {
     expect(landscape.owners[0]).toEqual({ name: "GOOGLE LLC", marks: 2 });
   });
 
+  /*
+   * ONE COMPANY IS ONE OWNER, HOWEVER THE REGISTER SPELLS IT. Keyed on the raw
+   * string this listed a company twice and halved its count — measured on IPOD,
+   * where "APPLE INC." carries 16 marks and "Apple Inc." another 8, so the
+   * largest holder of the word appeared as two mid-sized ones. That is
+   * invariant 5, and the reason `normalizeOwnerName` exists at all. The
+   * first-recorded spelling survives, per invariant 6.
+   */
+  it("collapses one company recorded under several spellings", () => {
+    const collapsed = buildLandscape(
+      "iPod",
+      [
+        mark("IPOD", { owner: "APPLE INC." }),
+        mark("IPOD TOUCH", { owner: "Apple Inc." }),
+        mark("IPOD NANO", { owner: "apple inc" }),
+        mark("IPODZ", { owner: "Ipodz Worldwide Entertainment Inc." }),
+      ],
+      (a) => a.recordedOwnerId,
+    );
+
+    expect(collapsed.owners[0]).toEqual({ name: "APPLE INC.", marks: 3 });
+    expect(collapsed.owners).toHaveLength(2);
+  });
+
   it("orders filing years oldest first and omits marks with no filing date", () => {
     expect(landscape.years).toEqual([
       { year: 2011, marks: 1 },

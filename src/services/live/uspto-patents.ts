@@ -161,6 +161,52 @@ export function toSourceRecords(
   return { records, skipped };
 }
 
+/* ---------- which kind of patent ---------- */
+
+/**
+ * Design, plant or utility — read off the identifiers prop already retrieves.
+ *
+ * NO NEW FIELD AND NO NEW REQUEST. USPTO assigns design applications the SERIES
+ * CODE 29 and numbers granted design patents `D…`; plant patents are `PP…`.
+ * Those are the first two characters of `applicationNumberText` and of the
+ * grant number this adapter already stores, so "only the design patents" is a
+ * question answerable from data in hand. The ODP schema may also carry an
+ * application-type field; it is not in any response captured here, and building
+ * on one that might not exist would put a filter behind a key nobody can test.
+ *
+ * `undefined` IS A REAL ANSWER and the reason this is not a boolean. An
+ * application that has not granted carries no grant number, and its series
+ * code says utility rather than proving it — series 29 is the only one of the
+ * three that identifies itself. A filter built on this therefore KEEPS what it
+ * can name and says how many it could not, rather than quietly reclassifying
+ * the remainder as the kind nobody asked for.
+ */
+export type PatentKind = "design" | "plant" | "utility";
+
+export function patentKindOf(record: {
+  applicationNumber?: string | undefined;
+  publicationNumber?: string | undefined;
+}): PatentKind | undefined {
+  const application = record.applicationNumber?.replace(/[^0-9A-Za-z]/g, "") ?? "";
+  // `publicationNumber` carries the GRANT number when there is one — see
+  // `toSourceRecords`, which prefers it over the pre-grant publication.
+  const grant = record.publicationNumber?.replace(/[^0-9A-Za-z]/g, "").toUpperCase() ?? "";
+
+  if (application.startsWith("29")) return "design";
+  if (grant.startsWith("PP")) return "plant";
+  // A single D, never `DE` or another two-letter prefix a foreign number uses.
+  if (/^D\d/.test(grant)) return "design";
+  /*
+   * All-numeric means GRANTED or PUBLISHED, and a design is neither: it is not
+   * published before grant, and a granted one is numbered `D…`. So this slot
+   * carrying digits rules design out however it was filled — which is what
+   * matters, since `toSourceRecords` collapses grant and pre-grant publication
+   * into it and nothing downstream can tell them apart.
+   */
+  if (/^\d+$/.test(grant)) return "utility";
+  return undefined;
+}
+
 /* ---------- assignments ---------- */
 
 /**

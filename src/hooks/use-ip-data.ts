@@ -16,6 +16,7 @@ import type { ArticleSubjectOutcome } from "@/services/live/article-subject";
 import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
+  BrandPatentResult,
   MarkRecordResult,
   PatentSubjectResult,
   SourceStatus,
@@ -27,6 +28,7 @@ import {
   getMarkRecord,
   getSourceStatus,
   runAdvancedSearch,
+  searchBrandPatents,
   searchPatentSubject,
   rankArticleSubject,
   searchLiveCandidates,
@@ -182,6 +184,33 @@ export function usePatentSubject(term: string, enabled: boolean) {
     queryKey: ["patent-subject", term],
     queryFn: () => searchPatentSubject({ data: term }),
     enabled: enabled && term.trim().length >= 2,
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * The patents held by the company the register records as owning a brand.
+ *
+ * THE CHANNEL THAT ANSWERS "IPOD DESIGN PATENTS". A title search cannot: a US
+ * design patent is titled by the article it covers, so Apple's are called
+ * "Electronic device". The owner route goes around that, and the link it
+ * follows is a filing — the trademark register records APPLE INC. on the marks
+ * reading IPOD — rather than a model's recollection of who makes an iPod.
+ *
+ * THE OWNER COMES FROM THE LANDSCAPE ALREADY IN CACHE. `readBrandOwner` is
+ * pure, so the caller decides whether one owner dominates and passes the name;
+ * resolving it server-side would re-run a paged index walk for a figure the
+ * reader can already see on the same screen. `enabled` is therefore false
+ * whenever no owner dominates, which is prop declining to pick a company.
+ */
+export function useBrandPatents(
+  owner: string | undefined,
+  kind: "design" | "plant" | "utility" | undefined,
+) {
+  return useQuery<BrandPatentResult | null>({
+    queryKey: ["brand-patents", owner ?? "", kind ?? ""],
+    queryFn: () => searchBrandPatents({ data: { owner: owner ?? "", ...(kind ? { kind } : {}) } }),
+    enabled: (owner ?? "").trim().length > 0,
     staleTime: 60_000,
   });
 }
