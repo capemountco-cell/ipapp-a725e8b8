@@ -22,6 +22,7 @@ import type {
 import { summarizeProvenance } from "@/domain/types";
 import { canonicalize } from "../canonicalize";
 import { normalizeOwnerName } from "../normalize";
+import { collapseRepeatedName } from "../display";
 import {
   computeMetrics,
   coverage,
@@ -318,7 +319,13 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     .filter((a) => a.assetIds.length > 0)
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
 
-  const displayName = applicantName;
+  /*
+    The register sometimes publishes the applicant's name twice — "APPLE INC.
+    APPLE INC." — and prop printed it verbatim on the back link, the button and
+    the header. The source-native string stays on the owner (invariant 6); only
+    what a reader sees is collapsed. See § display.ts.
+  */
+  const displayName = collapseRepeatedName(applicantName);
   const entity: Entity = {
     id: entityId,
     displayName,
@@ -327,6 +334,12 @@ export async function buildLiveProfile(entityId: string): Promise<IpProfile | un
     jurisdictionOfFormation: "United States",
     aliases: owners
       .flatMap((o) => [o.name, ...o.aliases])
+      /*
+        Collapsed BEFORE de-duplication, or the doubled spelling survives as an
+        alias and the header prints "APPLE INC." above "APPLE INC. APPLE INC."
+        — the same repetition one line further down.
+      */
+      .map(collapseRepeatedName)
       .filter((value, index, all) => all.indexOf(value) === index && value !== displayName)
       .map((value) => ({ value, kind: "legal" as const })),
     relationships: [],

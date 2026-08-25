@@ -135,6 +135,45 @@ export function canonicalAdds(displayName: string, canonicalName: string): boole
   return normalizeOwnerName(displayName) !== normalizeOwnerName(canonicalName);
 }
 
+/**
+ * "APPLE INC. APPLE INC." → "Apple Inc." — a name the register printed twice.
+ *
+ * USPTO's `firstApplicantName` sometimes carries the applicant's name doubled,
+ * and prop passed it straight through: the patent record page read "Back to
+ * APPLE INC. APPLE INC." above a button reading "View APPLE INC. APPLE INC.".
+ * That is § A repeated fact is one fact, arriving from the register rather than
+ * from prop's own layout — but a reader cannot tell the difference, and one of
+ * the two copies is noise either way.
+ *
+ * COLLAPSED FOR DISPLAY ONLY. The doubled string is what the register actually
+ * published, so invariant 6 keeps it on `SourceRecord.nativeOwnerName` and on
+ * the owner; this is `display.ts` deciding how an already-recorded value READS,
+ * which is the one thing this module is for.
+ *
+ * THE HALVES ARE COMPARED NORMALIZED AND THE FIRST SPELLING SURVIVES, the same
+ * two rules `visibleAliases` follows: "Apple Inc. APPLE INC." is one doubling
+ * in two spellings, and what appears on screen is still a string some register
+ * printed rather than a normalized reconstruction.
+ *
+ * DELIBERATELY CONSERVATIVE — at least two words a side. "Hubba Hubba" is a
+ * real name and a plausible mark; "APPLE INC. APPLE INC." is not a company.
+ * The cost is that a doubled ONE-word applicant ("Google Google") is left
+ * alone, which is the right way round: showing a register's own oddity is a
+ * blemish, and truncating a real company's name is a wrong answer.
+ */
+export function collapseRepeatedName(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 4 || words.length % 2 !== 0) return name.trim();
+
+  const half = words.length / 2;
+  const first = words.slice(0, half).join(" ");
+  const second = words.slice(half).join(" ");
+
+  const key = normalizeOwnerName(first);
+  if (!key || key !== normalizeOwnerName(second)) return name.trim();
+  return first;
+}
+
 export interface VisibleAliases {
   /** Aliases that survive de-duplication, in their first-recorded spelling. */
   values: string[];
