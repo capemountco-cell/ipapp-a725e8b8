@@ -140,6 +140,82 @@ export interface PatentSubjectResult {
   truncated: boolean;
 }
 
+/** One row of a brand's patent holding. Flattened, like a subject row. */
+export interface BrandPatentRow extends PatentSubjectRow {
+  /** Which kind the identifiers settled, when they could. */
+  kind?: "design" | "plant" | "utility" | undefined;
+}
+
+export interface BrandPatentResult {
+  /** The live entity the owner resolved to — a real profile to open. */
+  entityId: string;
+  ownerName: string;
+  records: BrandPatentRow[];
+  /**
+   * Applications retrieved before the kind filter, and the register's own total.
+   *
+   * BOTH TRAVEL, because the filter narrows a PAGE rather than the register.
+   * "3 design patents" and "3 among the 100 prop retrieved of 20,431" are
+   * different claims and only the second is one prop can make.
+   */
+  retrieved: number;
+  totalAvailable: number;
+  kind?: "design" | "plant" | "utility" | undefined;
+  /** Retrieved records whose kind the identifiers could not settle. */
+  unknownKind: number;
+  truncated: boolean;
+}
+
+/**
+ * The patents held by the company the register records as owning a brand.
+ *
+ * THE OWNER IS DECIDED ON THE CLIENT, FROM THE LANDSCAPE ALREADY ON SCREEN.
+ * `readBrandOwner` is pure and the landscape is already in the query cache, so
+ * resolving here would re-run a paged index walk to reach a figure the reader
+ * can already see. It also keeps the sentence above the panel honest: every
+ * number in it is one printed a few hundred pixels below.
+ *
+ * NULL IS "PROP COULD NOT LOOK", never "this company holds no patents".
+ */
+export const searchBrandPatents = createServerFn({ method: "GET" })
+  .inputValidator((input: { owner: string; kind?: "design" | "plant" | "utility" }) => input)
+  .handler(async ({ data }): Promise<BrandPatentResult | null> => {
+    const owner = data.owner.trim();
+    if (!owner) return null;
+
+    try {
+      const { searchBrandPatents: run } = await import("./uspto-patents.server");
+      const found = await run(owner, new Date().toISOString(), {
+        ...(data.kind ? { kind: data.kind } : {}),
+      });
+      if (!found) return null;
+
+      const { patentKindOf } = await import("./uspto-patents");
+
+      return {
+        entityId: found.entityId,
+        ownerName: found.ownerName,
+        records: found.records.map((record) => ({
+          applicationNumber: record.applicationNumber ?? "",
+          title: record.title,
+          applicant: record.nativeOwnerName,
+          status: record.nativeStatus,
+          filingDate: record.filingDate,
+          url: record.url,
+          kind: patentKindOf(record),
+        })),
+        retrieved: found.retrieved,
+        totalAvailable: found.totalAvailable,
+        ...(found.kind ? { kind: found.kind } : {}),
+        unknownKind: found.unknownKind,
+        truncated: found.truncated,
+      };
+    } catch (error) {
+      console.error("brand patent search failed", error);
+      return null;
+    }
+  });
+
 export const getSourceStatus = createServerFn({ method: "GET" }).handler(
   async (): Promise<SourceStatus> => {
     const { capabilities } = await import("./credentials.server");

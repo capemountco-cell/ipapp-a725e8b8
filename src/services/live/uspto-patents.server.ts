@@ -20,11 +20,14 @@ import type {
   MappedRecords,
   OdpAssignmentResponse,
   OdpSearchResponse,
+  PatentKind,
 } from "./uspto-patents";
 import {
   applicantKeyFromEntityId,
   asPhraseValue,
   groupApplicants,
+  liveEntityId,
+  patentKindOf,
   titleQuery,
   toAssignmentEvents,
   toSourceRecords,
@@ -221,6 +224,104 @@ export async function searchPatentSubject(
     skipped: mapped.skipped,
     totalAvailable,
     truncated: totalAvailable > LIMITS.subjectResults,
+  };
+}
+
+/* ---------- a brand's patents, through its recorded owner ---------- */
+
+export interface BrandPatentSearch {
+  /** The live entity the owner resolves to. A real profile, not a synthetic id. */
+  entityId: string;
+  /** The register's own spelling of the owner. */
+  ownerName: string;
+  /** Records answering the requested kind, or all of them when none was asked. */
+  records: SourceRecord[];
+  /** Applications retrieved before any kind filter. The honest denominator. */
+  retrieved: number;
+  /** The register's own total for this applicant, across every kind. */
+  totalAvailable: number;
+  /** Which kind was asked for, when the input said. */
+  kind?: PatentKind | undefined;
+  /**
+   * Retrieved records whose kind the identifiers could not settle.
+   *
+   * REPORTED RATHER THAN ABSORBED. An ungranted application outside series 29
+   * names no kind, so a filter cannot claim it either way — and a gap between
+   * "prop retrieved 100" and "prop is showing 3" is the silence this codebase
+   * keeps having to fix.
+   */
+  unknownKind: number;
+  /** True when `LIMITS.applications` bound the retrieval. */
+  truncated: boolean;
+}
+
+/**
+ * Every patent held by the company the register records as owning a BRAND.
+ *
+ * This is the channel that answers "iPod design patents". The title search
+ * cannot: a design patent is titled by the article it covers, so Apple's are
+ * called "Electronic device". The owner route goes around that, and the link
+ * it follows — IPOD is APPLE INC.'s mark — is a filing rather than a guess.
+ * `brand-owner.ts` decides whether one owner dominates enough to follow.
+ *
+ * THE KIND FILTER RUNS OVER WHAT WAS RETRIEVED, AND THE CALLER MUST SAY SO.
+ * `patentKindOf` reads series 29 and the `D` grant prefix off records prop
+ * already holds, so no new field and no unverified query syntax is involved —
+ * but it therefore narrows a PAGE rather than the register. `retrieved` and
+ * `totalAvailable` both travel with the result for exactly that reason: "3
+ * design patents" and "3 among the 100 prop retrieved of 20,431" are different
+ * claims and only the second is true. Narrowing at the query is the next
+ * improvement and needs a key to verify against the live endpoint.
+ *
+ * `undefined` means prop could not look — no credential — never "no patents".
+ */
+export async function searchBrandPatents(
+  ownerName: string,
+  retrievedAt: string,
+  options: { kind?: PatentKind | undefined; signal?: AbortSignal | undefined } = {},
+): Promise<BrandPatentSearch | undefined> {
+  const name = ownerName.trim();
+  if (!name) return undefined;
+  if (!usptoOdpHeaders()) return undefined;
+
+  /*
+    The entity id is the REAL one, `usp:`-namespaced, because this owner does
+    resolve to a profile — unlike a subject search, whose records carry a
+    synthetic id precisely because they have none. So a row here can open the
+    company rather than hand off to a search for its own name.
+  */
+  const entityId = liveEntityId(name);
+  const applicantKey = applicantKeyFromEntityId(entityId);
+  if (!applicantKey) return undefined;
+
+  const response = await search(
+    {
+      q: `${APPLICANT_FIELD}:${asPhrase(applicantKey)}`,
+      pagination: { offset: 0, limit: LIMITS.applications },
+    },
+    options.signal,
+  );
+
+  const mapped = toSourceRecords(response, entityId, retrievedAt);
+  const totalAvailable = response.count ?? mapped.records.length;
+  const kind = options.kind;
+
+  const records = kind
+    ? mapped.records.filter((record) => patentKindOf(record) === kind)
+    : mapped.records;
+  const unknownKind = kind
+    ? mapped.records.filter((record) => patentKindOf(record) === undefined).length
+    : 0;
+
+  return {
+    entityId,
+    ownerName: name,
+    records,
+    retrieved: mapped.records.length,
+    totalAvailable,
+    ...(kind ? { kind } : {}),
+    unknownKind,
+    truncated: totalAvailable > LIMITS.applications,
   };
 }
 

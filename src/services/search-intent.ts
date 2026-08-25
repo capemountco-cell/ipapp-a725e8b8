@@ -78,6 +78,8 @@ export interface SearchIntent {
    * screen can also run that search rather than only explaining the swap.
    */
   asset?: AssetIntent | undefined;
+  /** Which kind of patent, when the qualifier said. See `PatentKind`. */
+  patentKind?: PatentKind | undefined;
   /** The original text, unmodified, so a screen can offer to search it as-is. */
   raw: string;
 }
@@ -220,6 +222,34 @@ const ASSET_MODIFIER = /\s*\b(?:design|utility|plant|us|u\.s\.|american|register
 export type AssetIntent = "patent" | "trademark";
 
 /**
+ * Which KIND of patent the qualifier named, when it named one.
+ *
+ * A US design patent is a different instrument from a utility patent, and the
+ * modifier run already carried the word — "iPod design patents" — while
+ * `readAssetIntent` peeled it off and dropped it on the floor. Keeping it is
+ * what lets the search answer the question that was actually typed rather than
+ * a broader one, and it costs nothing: the word was already being matched in
+ * order to be removed.
+ *
+ * The other modifiers (`us`, `registered`, `granted`) say nothing about kind
+ * and are deliberately not represented here — a value for them would be a
+ * distinction prop could not act on.
+ */
+export type PatentKind = "design" | "utility" | "plant";
+
+const PATENT_KIND = /\b(design|utility|plant)\b/i;
+
+export interface AssetIntentReading {
+  term: string;
+  asset: AssetIntent;
+  /**
+   * Set only when the qualifier said which kind. Absent means "patents" with
+   * no narrowing, which is a real answer rather than a missing one.
+   */
+  patentKind?: PatentKind | undefined;
+}
+
+/**
  * The name inside a phrase like "iPod design patents", and which register the
  * qualifier named.
  *
@@ -228,7 +258,7 @@ export type AssetIntent = "patent" | "trademark";
  * the word, and PATENT is a real mark; removing the only word in the box would
  * turn a search into an empty one.
  */
-export function readAssetIntent(text: string): { term: string; asset: AssetIntent } | undefined {
+export function readAssetIntent(text: string): AssetIntentReading | undefined {
   const match = ASSET_TAIL.exec(text);
   if (!match?.[1]) return undefined;
 
@@ -246,7 +276,17 @@ export function readAssetIntent(text: string): { term: string; asset: AssetInten
   }
   if (!term) return undefined;
 
-  return { term, asset: /patent/i.test(match[1]) ? "patent" : "trademark" };
+  const asset: AssetIntent = /patent/i.test(match[1]) ? "patent" : "trademark";
+  if (asset !== "patent") return { term, asset };
+
+  /*
+   * The kind is read from what was REMOVED, which is everything after the name
+   * — both the run the tail consumed and the run peeled off the remainder. A
+   * mark can be called DESIGN, so the word only counts as a qualifier here
+   * because it sits inside the phrase this function has already decided is one.
+   */
+  const kind = PATENT_KIND.exec(text.trim().slice(term.length))?.[1]?.toLowerCase();
+  return kind ? { term, asset, patentKind: kind as PatentKind } : { term, asset };
 }
 
 export const MAX_LIST_TERMS = 8;
@@ -387,9 +427,10 @@ export function readIntent(input: string): SearchIntent {
       query: asset.term,
       terms: [asset.term],
       asset: asset.asset,
+      ...(asset.patentKind ? { patentKind: asset.patentKind } : {}),
       reading:
         asset.asset === "patent"
-          ? `Read as a request for patents. Searching patent titles for “${asset.term}”, and the register for the company that holds them.`
+          ? `Read as a request for ${asset.patentKind ?? ""}${asset.patentKind ? " " : ""}patents. Searching for “${asset.term}” — the company recorded as holding it, and patent titles.`
           : `Read as a request for trade marks. Searching the register for “${asset.term}”.`,
       raw,
     };

@@ -218,9 +218,44 @@ describe("companyFromDomain", () => {
 
 describe("readAssetIntent", () => {
   it("finds the name inside a request for patents", () => {
-    expect(readAssetIntent("iPod design patents")).toEqual({ term: "iPod", asset: "patent" });
     expect(readAssetIntent("Apple patents")).toEqual({ term: "Apple", asset: "patent" });
-    expect(readAssetIntent("Tesla utility patents")).toEqual({ term: "Tesla", asset: "patent" });
+  });
+
+  /*
+   * THE KIND IS KEPT, WHERE IT USED TO BE PEELED OFF AND DROPPED. "design" was
+   * matched only in order to be removed from the remainder, so the one word
+   * saying which instrument somebody wanted was thrown away by the function
+   * whose whole job is reading what they asked for.
+   */
+  it("keeps which kind of patent the qualifier named", () => {
+    expect(readAssetIntent("iPod design patents")).toEqual({
+      term: "iPod",
+      asset: "patent",
+      patentKind: "design",
+    });
+    expect(readAssetIntent("Tesla utility patents")).toEqual({
+      term: "Tesla",
+      asset: "patent",
+      patentKind: "utility",
+    });
+  });
+
+  it("claims no kind when the qualifier named none", () => {
+    // Absent is a real answer — "patents", unnarrowed — not a missing one.
+    expect(readAssetIntent("Apple patents")?.patentKind).toBeUndefined();
+    expect(readAssetIntent("Apple US patents")?.patentKind).toBeUndefined();
+  });
+
+  /*
+   * A mark really can be called DESIGN. The word counts as a qualifier only
+   * because it sits inside a phrase this function has already decided is one,
+   * and only when it sits AFTER the name.
+   */
+  it("does not read a kind out of the name itself", () => {
+    expect(readAssetIntent("Design Within Reach patents")).toEqual({
+      term: "Design Within Reach",
+      asset: "patent",
+    });
   });
 
   it("finds the name inside a request for marks", () => {

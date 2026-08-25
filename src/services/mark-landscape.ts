@@ -28,6 +28,7 @@
  * test — § Out of scope, and the screen says so.
  */
 import type { IpAsset, StatusBucket } from "@/domain/types";
+import { normalizeOwnerName } from "./normalize";
 
 /** One mark in the landscape, flattened for display and counting. */
 export interface LandscapeMark {
@@ -245,7 +246,17 @@ export function buildLandscape(
   const status = { ...EMPTY_STATUS };
   const byMatch: Record<TermMatch, number> = { exact: 0, contains: 0, prefix: 0 };
   const classes = new Map<string, number>();
-  const owners = new Map<string, number>();
+  /*
+    KEYED ON THE NORMALIZED OWNER, SPELLED THE WAY THE REGISTER DOES.
+    Keyed on the raw string, "APPLE INC." and "Apple Inc." were two owners of
+    one company — measured on IPOD, 16 marks and 8, so the largest holder of
+    the word appeared twice and neither row said how much it actually held.
+    That is invariant 5 and the oldest premise in this product: the register
+    genuinely carries a company under several spellings, and collapsing them is
+    the whole reason `normalizeOwnerName` exists. The first-seen native
+    spelling survives, per invariant 6.
+  */
+  const owners = new Map<string, { name: string; marks: number }>();
   const years = new Map<number, number>();
 
   for (const asset of assets) {
@@ -278,7 +289,12 @@ export function buildLandscape(
 
     status[asset.statusBucket] += 1;
     byMatch[match] += 1;
-    if (owner) owners.set(owner, (owners.get(owner) ?? 0) + 1);
+    if (owner) {
+      const key = normalizeOwnerName(owner) || owner;
+      const seen = owners.get(key);
+      if (seen) seen.marks += 1;
+      else owners.set(key, { name: owner, marks: 1 });
+    }
     // A mark filed in three classes is one mark in each of them, so these
     // deliberately do NOT sum to the mark count — the screen says so.
     for (const code of asset.niceClasses ?? []) {
@@ -313,7 +329,7 @@ export function buildLandscape(
     live: status.active + status.pending,
     byMatch,
     classes: rank(classes).map(([code, count]) => ({ code, marks: count })),
-    owners: rank(owners).map(([name, count]) => ({ name, marks: count })),
+    owners: [...owners.values()].sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name)),
     years: [...years].sort((a, b) => a[0] - b[0]).map(([year, count]) => ({ year, marks: count })),
     excluded,
     nearMisses: [...nearMisses].sort((a, b) => LIVE_ORDER[a.status] - LIVE_ORDER[b.status]),
