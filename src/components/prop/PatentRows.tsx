@@ -36,19 +36,25 @@ export function PatentRows({
   showApplicant?: boolean;
 }) {
   /*
-    THE DRAWING COLUMN IS A DECISION FOR THE WHOLE LIST, NOT PER ROW, AND
-    RENDERING IT PER ROW LOOKED LIKE A BUG. Measured on a mixed list: a row with
-    a picture, a row whose published document had no drawing, and an unpublished
-    application produced THREE different left edges — one title indented behind
-    artwork, one indented behind nothing, one flush with the panel. A reader
-    cannot tell that from a broken layout.
+    THE COLUMN IS NOT RESERVED FOR ROWS THAT CANNOT FILL IT, AND THE FIRST RULE
+    HERE HAD THAT BACKWARDS. It reserved the slot for EVERY row as soon as ANY
+    row carried a publication number, to keep one left edge — measured on a
+    four-row mixed list, where rendering it per row gave three different left
+    edges and read as a broken layout.
 
-    So the column is reserved for every row when ANY row could carry a drawing,
-    and dropped entirely when none can — which is a fact the search already
-    returned, decided before the first request goes out, so nothing reflows when
-    a picture lands or fails to.
+    Measured instead on a real portfolio it is the worse failure by a long way.
+    An applicant's filings come back newest first, and a recently filed
+    application has not published, so it has no document and can never have a
+    picture: Apple's list opened on a full phone screen of rows that were all
+    "Docketed New Case", every one of them indented behind 56px of nothing,
+    because one row somewhere below them did carry a publication number. A
+    ragged edge looks like a layout that slipped; a column of white looks like
+    a feature that broke.
+
+    So the slot belongs to the ROW, and `PatentDrawingThumb` gives it up the
+    moment it knows there is nothing to put in it — see there for why it holds
+    the space while the answer is still open.
   */
-  const drawings = rows.some((row) => row.publicationNumber?.trim());
 
   return (
     <ul className="divide-y divide-border border-t border-border">
@@ -70,19 +76,20 @@ export function PatentRows({
             sees one per row, and the applicant sits on `z-10` because nesting a
             link inside a button is invalid.
           */
-          <li
-            key={row.applicationNumber}
-            className={drawings ? "relative flex gap-3 p-4 sm:gap-4 sm:p-5" : "relative p-4 sm:p-5"}
-          >
+          /*
+            `gap` costs nothing when the thumbnail renders nothing: a flex
+            container with one child has no gap to apply, so a row with no
+            picture sits flush against the panel's own padding.
+          */
+          <li key={row.applicationNumber} className="relative flex gap-3 p-4 sm:gap-4 sm:p-5">
             {/*
               THE DRAWING FIRST, WHERE A READER'S EYE LANDS. It is what
               separates one four-line block of grey text from the next in a list
               of a hundred filings, and it is the one thing here that says what
-              the invention IS. It renders nothing when there is no published
-              document, and it takes its space from the publication number
-              rather than from the answer — see `PatentDrawingThumb`.
+              the invention IS — and it takes no space at all on a row that has
+              nothing to show, which is most of a recent portfolio.
             */}
-            {drawings ? <PatentDrawingThumb publicationNumber={row.publicationNumber} /> : null}
+            <PatentDrawingThumb publicationNumber={row.publicationNumber} />
 
             {/*
               `min-w-0`, because a flex item will not shrink below its content
