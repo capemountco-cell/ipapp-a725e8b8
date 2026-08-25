@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { resolveOrigin } from "@/services/og/origin";
+import { resolveOriginAndPath } from "@/services/og/origin";
 
 function NotFoundComponent() {
   return (
@@ -115,20 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     client-reachable and a static import would pull the request API into the
     browser bundle.
   */
-  loader: async (): Promise<{ origin: string; path: string }> => {
-    const origin = await resolveOrigin();
-    if (!import.meta.env.SSR) {
-      return { origin, path: typeof window === "undefined" ? "/" : window.location.pathname };
-    }
-    const { getRequestUrl } = await import("@tanstack/react-start/server");
-    let path = "/";
-    try {
-      path = new URL(getRequestUrl()).pathname;
-    } catch {
-      path = "/";
-    }
-    return { origin, path };
-  },
+  loader: (): Promise<{ origin: string; path: string }> => resolveOriginAndPath(),
 
   head: ({ loaderData }) => {
     const origin = loaderData?.origin ?? "";

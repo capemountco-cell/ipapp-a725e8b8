@@ -24,7 +24,7 @@
  * spends three separate checks preventing, and one grep-able rule is cheaper
  * than deciding each time that a given case is harmless.
  */
-import { getRequestHost, getRequestProtocol } from "@tanstack/react-start/server";
+import { getRequestHost, getRequestProtocol, getRequestUrl } from "@tanstack/react-start/server";
 
 /**
  * A hostname, optionally with a port. No scheme, no path, no credentials, no
@@ -57,5 +57,25 @@ export function requestOrigin(): string {
     // Outside a request there is no origin to report, and an invented one would
     // be worse than a relative URL.
     return "";
+  }
+}
+
+/**
+ * The path of the request being rendered, for `og:url`.
+ *
+ * IT LIVES HERE RATHER THAN IN THE ROUTE, and that is not tidiness — it is the
+ * only place it is allowed to live. `__root.tsx` read it with a dynamic
+ * `import("@tanstack/react-start/server")`, which the framework's own
+ * import-protection DENIES from a client-reachable module even when the import
+ * is dynamic and guarded by `import.meta.env.SSR`: the landing page died with
+ * "Import denied in client environment" and rendered an error overlay over the
+ * whole app. § Live sources rule 2 is written about credentials, and this is
+ * the same rule enforced by the framework about the request API.
+ */
+export function requestPath(): string {
+  try {
+    return new URL(getRequestUrl()).pathname || "/";
+  } catch {
+    return "/";
   }
 }

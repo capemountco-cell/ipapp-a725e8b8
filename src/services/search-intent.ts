@@ -26,10 +26,23 @@
  */
 import type { SearchSubject } from "@/domain/types";
 import { readArticleUrl } from "./article-intent";
+import { printNumber } from "./live/patent-drawing";
 
 export type IntentKind =
   /** 7–8 digits: a USPTO application serial number. Looked up directly. */
   | "serial"
+  /**
+   * A granted US patent, by its own number. `RE47,533`, `D900,000`, `11,000,000`.
+   *
+   * ITS OWN KIND BECAUSE THE NUMBER IS NOT A NAME, and reading it as one is how
+   * this arrived: pasted "AAA Internet Publishing Inc.'s US Patent No.
+   * RE47,533" from a news story, prop split it on the comma and ran two mark
+   * landscapes — one for "…US Patent No. RE47" and one for "533" — and reported
+   * that no US mark reads either. A patent citation is the single most precise
+   * thing anybody can hand this product, and it was the one input that reached
+   * the least useful answer on the screen.
+   */
+  | "patent"
   /** A registration number. Fewer digits, and only when explicitly marked. */
   | "registration"
   /** A web address. The domain names a company; prop searches for that. */
@@ -187,6 +200,26 @@ export function companyFromDomain(domain: string): string | undefined {
   return cleaned.length >= 2 ? cleaned : undefined;
 }
 
+/**
+ * A GRANTED PATENT NUMBER, out of a bare input or out of a sentence citing one.
+ *
+ * TWO WAYS IN, and both are deterministic. A CITATION says so in words — "US
+ * Patent No. RE47,533", "Pat. No. 11,000,000" — which is how a patent appears
+ * in every news story, court filing and press release, and is exactly what
+ * somebody pastes. A BARE NUMBER qualifies only when it carries a series
+ * prefix: `RE` reissue, `D` design, `PP` plant.
+ *
+ * A BARE RUN OF DIGITS IS LEFT AS A TRADEMARK SERIAL, deliberately. `11000000`
+ * is a plausible serial and a real utility patent and nothing in the string
+ * decides which, so prop keeps the reading it already had rather than swapping
+ * one confident guess for another. The citation form is what resolves it: with
+ * "Patent No." in front of it the ambiguity is gone, and the words came from
+ * whoever typed them.
+ */
+const PATENT_CITATION =
+  /\b(?:u\.?s\.?\s*)?(?:patent|pat\.)\s*(?:no\.?|number|#)?\s*((?:RE|D|PP)?\s?\d[\d,]*)/i;
+const PATENT_BARE = /^(RE|D|PP)\s?(\d[\d,]*)$/i;
+
 const SERIAL = /^\d{7,8}$/;
 const REGISTRATION = /^(?:reg(?:istration)?\.?\s*(?:no\.?|#)?\s*)(\d{6,8})$/i;
 
@@ -292,6 +325,9 @@ export function readAssetIntent(text: string): AssetIntentReading | undefined {
 
 export const MAX_LIST_TERMS = 8;
 
+/** Every comma except one sitting directly between two digits. */
+const LIST_SEPARATOR = /(?<!\d),|,(?!\d)/;
+
 /**
  * Reads a typed input.
  *
@@ -299,6 +335,32 @@ export const MAX_LIST_TERMS = 8;
  * serial number and nothing else, while almost anything can be a company name,
  * so `entity` is the fallback rather than a match.
  */
+/**
+ * The patent number in a string, normalised to the register's own spelling.
+ *
+ * `printed` keeps the commas, because that is how a patent is written and how
+ * a reader will check prop against the story they pasted from; `number` is what
+ * a request is keyed by. `printNumber` is the single copy of the spelling rules
+ * and every one of them was probed against the live document endpoint — a
+ * design grant needs its `D`, padding must go, a country and kind code must go.
+ */
+export function readPatentNumber(text: string): { number: string; printed: string } | undefined {
+  const bare = PATENT_BARE.exec(text);
+  const cited = bare ? undefined : PATENT_CITATION.exec(text);
+  const written = bare ? `${bare[1] ?? ""}${bare[2] ?? ""}` : cited?.[1];
+  if (!written) return undefined;
+
+  const number = printNumber(written.replace(/\s+/g, ""));
+  if (!number) return undefined;
+
+  /*
+    A CITATION IS ONLY TRUSTED WHEN THE WORDS ARE THERE OR THE SERIES IS. A bare
+    run of digits stays a trademark serial — see `PATENT_CITATION` — so the
+    prefix-less form has to have been introduced by "Patent No.".
+  */
+  return { number, printed: written.trim().toUpperCase() };
+}
+
 export function readIntent(input: string): SearchIntent {
   const raw = input;
   const text = input.trim();
@@ -314,6 +376,25 @@ export function readIntent(input: string): SearchIntent {
       query: registration[1],
       terms: [registration[1]],
       reading: `Read as US registration number ${registration[1]}.`,
+      raw,
+    };
+  }
+
+  /*
+    A GRANTED PATENT, BEFORE ANYTHING ELSE LOOKS AT THE STRING.
+
+    Ahead of the list rule because a citation carries a comma, and ahead of the
+    URL rule because "Pat. No. 11,000,000" contains no scheme but a sentence
+    around it might. It is deliberately BEHIND the registration rule, which is
+    an explicit trademark form and cannot collide.
+  */
+  const patent = readPatentNumber(text);
+  if (patent) {
+    return {
+      kind: "patent",
+      query: patent.number,
+      terms: [patent.number],
+      reading: `Read as US patent ${patent.printed}. Opening that patent directly.`,
       raw,
     };
   }
@@ -386,11 +467,26 @@ export function readIntent(input: string): SearchIntent {
     }
   }
 
-  // A list, but only when the separators produce more than one real term. A
-  // trailing comma is a typo, not a request for a batch.
+  /*
+    A list, but only when the separators produce more than one real term. A
+    trailing comma is a typo, not a request for a batch.
+
+    A COMMA BETWEEN DIGITS IS A THOUSANDS SEPARATOR, NOT A DELIMITER, and that
+    is the whole of `LIST_SEPARATOR`. US patent numbers are written with one —
+    `RE47,533`, `D900,000`, `11,000,000` — so a plain `split(",")` turned one
+    patent citation into two names and checked the register for marks reading
+    "533". Every other comma still separates: `aim, icq` splits on the space
+    that follows, and `1,000 Islands, Nike` keeps the number whole and splits
+    on the second comma.
+
+    A SPACE IS WHAT DISAMBIGUATES the one genuinely ambiguous case. Two serial
+    numbers written `12345678,87654321` read as one term, because that is
+    indistinguishable from a badly formatted number; written with the space
+    anybody would actually type, they are two.
+  */
   if (text.includes(",")) {
     const terms = text
-      .split(",")
+      .split(LIST_SEPARATOR)
       .map((term) => term.trim())
       .filter(Boolean);
     if (terms.length > 1) {
@@ -488,7 +584,8 @@ export function suggestable(text: string): boolean {
  */
 export function searchSubject(intent: SearchIntent): SearchSubject {
   if (intent.kind === "list") return "check";
-  if (intent.kind === "serial") return "record";
+  // A patent number is a record lookup, exactly like a serial.
+  if (intent.kind === "serial" || intent.kind === "patent") return "record";
   if (intent.asset === "patent") return "patents";
   if (intent.asset === "trademark") return "marks";
   return "both";

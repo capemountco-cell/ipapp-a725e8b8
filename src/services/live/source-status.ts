@@ -10,6 +10,7 @@
  * Nothing here returns a secret — only booleans and human-readable labels.
  */
 import { createServerFn } from "@tanstack/react-start";
+import { printNumber } from "./patent-drawing";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
@@ -661,7 +662,17 @@ export interface PatentRecordResult {
 export const getPatentRecord = createServerFn({ method: "GET" })
   .inputValidator((applicationNumber: string) => applicationNumber)
   .handler(async ({ data: applicationNumber }): Promise<PatentRecordResult> => {
-    const id = applicationNumber.replace(/[^0-9]/g, "");
+    /*
+      THE SERIES PREFIX SURVIVES, and stripping it was a silent wrong answer.
+      This dropped every non-digit before the lookup, so `RE47,533` — the way a
+      patent is cited in every news story and filing — arrived as `47533`, which
+      is not an application number and not a grant number, and the page reported
+      "the register holds no application under this number" about a patent with
+      a 22-page published document. `printNumber` keeps `RE`, `D` and `PP`; a
+      plain application number still reduces to its digits.
+    */
+    const grant = printNumber(applicationNumber);
+    const id = grant ?? applicationNumber.replace(/[^0-9]/g, "");
     if (!id) return { outcome: "absent", applicationNumber: applicationNumber.trim() };
 
     const retrievedAt = new Date().toISOString();

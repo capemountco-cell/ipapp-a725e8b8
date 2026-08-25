@@ -589,6 +589,20 @@ function Home() {
     setSuggestOpen(false);
 
     if (intent.kind === "serial") runSerialLookup(intent.query);
+
+    /*
+      A PATENT NUMBER OPENS THE PATENT, rather than being answered on this
+      screen. Every other kind here is a SEARCH — a landscape, a candidate list,
+      a subject sweep — and this one is a single record with a page of its own
+      that already loads on the server, shows the published drawing and shares
+      as a link. Answering it inline would be a second copy of that page.
+    */
+    if (intent.kind === "patent") {
+      void navigate({
+        to: "/patent/$applicationNumber",
+        params: { applicationNumber: intent.query },
+      });
+    }
   }
 
   /*
@@ -1411,8 +1425,16 @@ function Home() {
           {/*
             History is ephemeral, so it is a bare list under day headings —
             nothing here is an object a reader keeps.
+
+            `min-w-0` BECAUSE A GRID ITEM WILL NOT SHRINK BELOW ITS CONTENT.
+            § Design names this trap and it had landed here: a search recorded
+            as "AAA Internet Publishing Inc.'s US Patent No. RE47,533" made this
+            section 481px wide inside a 358px column, and the whole PAGE scrolled
+            sideways — 497px against a 390px screen. The rows underneath already
+            truncate, but `truncate` needs a bounded width and `min-width: auto`
+            is the absence of one, so the guard has to be on the grid item.
           */}
-          <section>
+          <section className="min-w-0">
             <SectionHeading
               title="Recent research"
               hint={
@@ -1444,7 +1466,8 @@ function Home() {
             The one durable object on this page, so it is the one card. On a
             warm ground a white card is separation enough — see § Design.
           */}
-          <section>
+          {/* Same guard, same reason — a saved entity name is unbounded too. */}
+          <section className="min-w-0">
             <SectionHeading
               title="Saved profiles"
               hint="Pinned for a quick re-query."

@@ -15,6 +15,7 @@
 import type { AssignmentEvent, SourceRecord } from "@/domain/types";
 import { usptoOdpHeaders } from "./credentials.server";
 import { requestJson } from "./http.server";
+import { printNumber } from "./patent-drawing";
 import type {
   ApplicantGroup,
   MappedRecords,
@@ -38,6 +39,16 @@ const APPLICANT_FIELD = "applicationMetaData.firstApplicantName";
 
 /** The application number, which sits at the WRAPPER level rather than in the metadata. */
 const APPLICATION_FIELD = "applicationNumberText";
+/**
+ * The GRANT number, which is a different series from the application number.
+ *
+ * A patent is cited by this and never by its application number — "US Patent
+ * No. RE47,533" is what a news story, a filing and a press release all print —
+ * so a lookup that only knew application numbers answered "the register holds
+ * no application under this number" about a patent that plainly exists. That is
+ * the register being contradicted, not consulted.
+ */
+const PATENT_NUMBER_FIELD = "applicationMetaData.patentNumber";
 
 /**
  * Caps, because this API is rate-limited and a research job must not fan out
@@ -372,10 +383,20 @@ export async function lookupPatentApplication(
   retrievedAt: string,
   signal?: AbortSignal | undefined,
 ): Promise<PatentRecordOutcome> {
-  const number = applicationNumber.replace(/[^0-9]/g, "");
-  // A US application number is 7-8 digits behind a two-digit series code.
-  // Refusing anything else saves a request that can only ever 400.
-  if (!/^\d{7,8}$/.test(number)) return { outcome: "absent" };
+  /*
+    TWO KINDS OF NUMBER REACH THIS, and they are different series. An
+    APPLICATION number is 7-8 digits behind a two-digit series code; a GRANT
+    number may carry `RE`, `D` or `PP`, and is what anybody citing a patent
+    actually writes. `printNumber` holds the spelling rules, every one of them
+    probed against the live document endpoint.
+  */
+  const grant = printNumber(applicationNumber);
+  const digits = applicationNumber.replace(/[^0-9]/g, "");
+  const isApplication = /^\d{7,8}$/.test(digits);
+  // Neither shape — a request that could only ever 400.
+  if (!isApplication && !grant) return { outcome: "absent" };
+  const number = digits;
+
   const headers = usptoOdpHeaders();
   if (!headers) return { outcome: "not-configured" };
 
@@ -398,19 +419,47 @@ export async function lookupPatentApplication(
   let answeredEmpty = false;
   let reason = "the request did not complete";
 
-  try {
-    const direct = await requestJson<OdpSearchResponse>(
-      `${BASE_URL}/patent/applications/${encodeURIComponent(number)}`,
-      { headers, timeoutMs: 20_000, signal },
-    );
-    const found = asOutcome(direct);
-    if (found) return found;
-    answeredEmpty = true;
-  } catch (error) {
-    const status = (error as { status?: number }).status;
-    // A 404 here is ambiguous — no such application, or no such route — so it
-    // is carried to the search rather than concluded on.
-    if (status !== 404 && error instanceof Error) reason = error.message;
+  if (isApplication) {
+    try {
+      const direct = await requestJson<OdpSearchResponse>(
+        `${BASE_URL}/patent/applications/${encodeURIComponent(number)}`,
+        { headers, timeoutMs: 20_000, signal },
+      );
+      const found = asOutcome(direct);
+      if (found) return found;
+      answeredEmpty = true;
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      // A 404 here is ambiguous — no such application, or no such route — so it
+      // is carried to the search rather than concluded on.
+      if (status !== 404 && error instanceof Error) reason = error.message;
+    }
+  }
+
+  /*
+    BY GRANT NUMBER FIRST WHEN THAT IS WHAT WAS HANDED OVER. A number carrying
+    `RE`, `D` or `PP` is unambiguously a grant, and asking the application field
+    for it can only ever answer nothing.
+  */
+  if (grant) {
+    try {
+      const byGrant = await search(
+        {
+          q: `${PATENT_NUMBER_FIELD}:${asPhraseValue(grant)}`,
+          pagination: { offset: 0, limit: 1 },
+        },
+        signal,
+      );
+      const found = asOutcome(byGrant);
+      if (found) return found;
+      answeredEmpty = true;
+    } catch (error) {
+      if (error instanceof Error) reason = error.message;
+    }
+  }
+
+  if (!isApplication) {
+    return answeredEmpty ? { outcome: "absent" } : { outcome: "unavailable", reason };
   }
 
   try {

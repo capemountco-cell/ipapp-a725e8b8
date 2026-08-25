@@ -177,6 +177,27 @@ What each kind does, and the rules behind the awkward ones:
   to suggest marks matching "iPod design patents", which is the category error
   the reinterpretation exists to remove. One rule: suggestions only when prop
   takes the text AS GIVEN.
+- **`patent`** — a GRANTED patent, by its own number. Pasted "AAA Internet
+  Publishing Inc.'s US Patent No. RE47,533" from a news story, prop split it on
+  the comma and ran two mark landscapes — one for "…US Patent No. RE47" and one
+  for "533" — and reported that no US mark reads either. A patent citation is
+  the most precise thing anybody can hand this product and it reached the least
+  useful answer on the screen. TWO WAYS IN, both deterministic: a CITATION says
+  so in words ("US Patent No. …", "Pat. No. …"), which is how a patent appears
+  in every story, filing and press release; a BARE number qualifies only with a
+  series prefix — `RE`, `D`, `PP`. **A bare run of digits stays a serial**,
+  because `11000000` is a plausible trademark serial and a real utility patent
+  and nothing in the string decides which; the words are what resolve it. It
+  opens `/patent/{number}` rather than answering inline — that page already
+  loads on the server, shows the published drawing and shares as a link.
+- **A COMMA BETWEEN DIGITS IS A THOUSANDS SEPARATOR, NOT A DELIMITER.**
+  `LIST_SEPARATOR` is every comma except one sitting directly between two
+  digits, because US patent numbers are written with one. `aim, icq` still
+  splits on the space that follows; `1,000 Islands, Nike` keeps the number whole
+  and splits on the second comma. A SPACE is what disambiguates the one
+  genuinely ambiguous case — `12345678,87654321` reads as one term, because
+  that is indistinguishable from a badly formatted number, and written with the
+  space anybody would actually type they are two.
 - **`serial`** (7–8 digits) — looked up as a record, not resolved as an entity.
 - **`registration`** — prop says it CANNOT open one and why. Verified against the
   index: `/trademark/{n}` resolves an APPLICATION serial only, and no `/search`
@@ -782,7 +803,16 @@ Rules that must not be relaxed:
 1. **Only `*.server.ts` modules read credentials.** `credentials.server.ts` is
    the single place an API key is read, and it never exports a secret value —
    only assembled headers and booleans.
-2. **Never statically import a `*.server` module from client-reachable code.**
+2. **Never import a `*.server` module — or `@tanstack/react-start/server` — from
+   client-reachable code.** The framework enforces its own request API the same
+   way and more strictly: its import-protection plugin DENIES
+   `@tanstack/react-start/server` in a client environment even when the import
+   is DYNAMIC and even behind an `import.meta.env.SSR` guard. `__root.tsx`
+   reached for it to read the request URL and the landing page died with
+   "Import denied in client environment" — a full-screen error overlay, from a
+   line that only ever runs on the server. It lives behind
+   `site-origin.server.ts` now, and `server-only.test.ts` checks both.
+   For prop's own modules the rule is about STATIC imports specifically:
    Use a dynamic `import()` inside a server-function handler. A static import
    pulls the credential path into the client bundle; the app still builds and
    runs, so the failure is silent. `scripts/server-only.test.ts` guards this.
@@ -2471,6 +2501,26 @@ carry.
   what a route that does not exist returns. Both paths failing is `unavailable`.
   Telling somebody a real filing does not exist is the one outcome worth a
   second request to avoid.
+- **IT TAKES A GRANT NUMBER AS WELL AS AN APPLICATION NUMBER, and the two are
+  DIFFERENT SERIES.** A patent is cited by its grant number and never by its
+  application number, so a lookup that only knew the latter answered "the
+  register holds no application under this number" about a patent with a
+  22-page published document — the register contradicted rather than consulted.
+  Worse, `getPatentRecord` stripped every non-digit before the lookup saw it, so
+  `RE47,533` arrived as `47533`, which is neither. `printNumber` keeps `RE`, `D`
+  and `PP`; the ODP search asks `applicationMetaData.patentNumber` for a grant
+  and `applicationNumberText` for an application.
+- **THE PICTURE DOES NOT WAIT ON THE RECORD.** The published document is served
+  by a different endpoint from the register lookup, so a page reached by a
+  patent NUMBER shows the figure whether or not the register answered. A page
+  that had the drawing in reach and printed only a sentence about a failed
+  request would be describing its own plumbing where a reader wanted the
+  invention.
+- **THE NUMBER PRINTS AS IT IS CITED.** `RE47533` in the address is `RE47,533`
+  in every citation of it, so `citedNumber` groups the digits back in threes
+  after the series prefix — and calls it a "patent" rather than an
+  "application", because printing one as the other is a small lie a reader
+  checking prop against a news story catches immediately.
 - **`not-configured` IS AN OUTCOME THE MARK PAGE NEVER NEEDED.** US trademarks
   are live with no credential; patents need a key, so a deployment without one
   has to say the register was never asked. Printed as "no such application" it
@@ -3123,6 +3173,14 @@ Two layout traps this codebase has already hit twice — see
 
 - A grid or flex item defaults to `min-width: auto` and will not shrink below
   its content, so one long string widens the page. `min-w-0` opts out.
+  **IT HAS NOW LANDED THREE TIMES**, most recently on the landing page: a search
+  recorded as "AAA Internet Publishing Inc.'s US Patent No. RE47,533" made the
+  recent-research column 481px wide inside a 358px grid cell, and the whole page
+  scrolled sideways — 497px against a 390px screen, with the wordmark cut off
+  the left edge. The rows inside already truncated, and that is not enough and
+  never could be: `truncate` needs a bounded width and `min-width: auto` is
+  precisely the absence of one, so the guard belongs on the ITEM rather than on
+  the text.
 - A flex item that _may_ shrink to zero will do that rather than force its
   sibling to wrap. Give it a `basis-*` when it must keep a usable width.
 
