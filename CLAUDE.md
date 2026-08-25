@@ -1932,6 +1932,15 @@ long, and all four are now encoded in the script:
   `fromJSON` throws on it; `fromCrossJSON` reads it. The distinction that
   matters is `null` versus `undefined` — they are different constants on the
   wire, and `getSupabasePublicConfig` returning `null` IS the diagnosis.
+- **THE FIXTURE IS A LIVE CAPTURE, AND KEEPING IT ONE IS LOAD-BEARING.** The
+  report read `status.visionProviders.join(", ")` long after § vendor anonymity
+  removed that field from `SourceStatus` — so the script threw on every real
+  deployment while its tests passed against a fixture that still carried it.
+  A diagnostic that crashes reports nothing at all, which is the worst version
+  of this codebase's recurring failure: a check that never ran. Re-capture off
+  the deployed app rather than editing the payload by hand, and assert the
+  report over the DECODED capture so a field the server stopped sending fails
+  here instead of in a terminal.
 - **`getSourceStatus` and `getSupabasePublicConfig` are the only handlers it may
   call.** Both take no argument, change nothing and cost nothing. `readLogo` and
   `compareLogo` spend a metered vision call and claim a slice of the shared

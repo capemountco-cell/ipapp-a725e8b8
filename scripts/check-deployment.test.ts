@@ -11,13 +11,15 @@ import { describe, expect, it } from "vitest";
 import { capabilityReport, decodeEnvelope, parseResolverManifest } from "./check-deployment";
 
 /**
- * Captured 2026-08-22 from https://iprop.lovable.app.
+ * Captured 2026-08-25 from https://ip.kazaa.cc, the deployed app.
  *
- * This is the failure the check exists for: every other source configured, and
- * `result: null` from `getSupabasePublicConfig` because the two Supabase
- * secrets had not reached the published server.
+ * RE-CAPTURED, AND THE RE-CAPTURE IS THE POINT. The previous fixture carried a
+ * `visionProviders` array, which § vendor anonymity had already removed from
+ * `SourceStatus` — so the tests agreed with a server that no longer exists
+ * while the real script threw on `undefined.join`. A hand-edited fixture would
+ * have hidden that for as long as anyone was willing to keep editing it.
  */
-const LIVE_SOURCE_STATUS = `{"t":10,"i":0,"p":{"k":["result","error","context"],"v":[{"t":10,"i":1,"p":{"k":["usptoPatents","usptoTrademarkStatus","entityResolution","trademarkIndex","trademarkIndexKeyed","logoVision","visionProviders","notes"],"v":[{"t":2,"s":2},{"t":2,"s":3},{"t":2,"s":3},{"t":2,"s":2},{"t":2,"s":2},{"t":2,"s":2},{"t":9,"i":2,"a":[{"t":1,"s":"OpenAI"},{"t":1,"s":"Google"}],"o":0},{"t":9,"i":3,"a":[{"t":1,"s":"US patent applications and recorded assignments are live from the USPTO Open Data Portal."}],"o":0}]},"o":0},{"t":2,"s":1},{"t":11,"i":4,"p":{"k":[],"v":[]},"o":0}]},"o":0}`;
+const LIVE_SOURCE_STATUS = `{"t":10,"i":0,"p":{"k":["result","error","context"],"v":[{"t":10,"i":1,"p":{"k":["usptoPatents","usptoTrademarkStatus","entityResolution","trademarkIndex","trademarkIndexKeyed","logoVision","notes"],"v":[{"t":2,"s":2},{"t":2,"s":3},{"t":2,"s":3},{"t":2,"s":2},{"t":2,"s":2},{"t":2,"s":2},{"t":9,"i":2,"a":[{"t":1,"s":"US patent applications and recorded assignments are live from the USPTO Open Data Portal."},{"t":1,"s":"US trademarks are searched through a third-party index of the USPTO register, because USPTO publishes no owner-name trademark search of its own. Each mark links to TSDR for verification, and completeness depends on that index — the count is a floor, not a guaranteed total."},{"t":1,"s":"EUIPO, UKIPO and WIPO are not connected. Only US records are searched, so cross-border counterparts are invisible here rather than absent."},{"t":1,"s":"Entities are resolved from owners recorded on US patents and trademarks, including by mark text — so searching a brand can find the company behind it. A company with no US filings of either kind will not appear."}],"o":0}]},"o":0},{"t":2,"s":1},{"t":11,"i":3,"p":{"k":[],"v":[]},"o":0}]},"o":0}`;
 
 const LIVE_SUPABASE_CONFIG_NULL = `{"t":10,"i":0,"p":{"k":["result","error","context"],"v":[{"t":2,"s":0},{"t":2,"s":1},{"t":11,"i":1,"p":{"k":[],"v":[]},"o":0}]},"o":0}`;
 
@@ -28,7 +30,6 @@ const configured = {
   trademarkIndex: true,
   trademarkIndexKeyed: true,
   logoVision: true,
-  visionProviders: ["OpenAI", "Google"],
 };
 
 describe("decodeEnvelope", () => {
@@ -39,7 +40,6 @@ describe("decodeEnvelope", () => {
       usptoPatents: true,
       trademarkIndexKeyed: true,
       logoVision: true,
-      visionProviders: ["OpenAI", "Google"],
     });
   });
 
@@ -138,14 +138,33 @@ describe("capabilityReport", () => {
     expect(lines.join("\n")).not.toContain("cannot");
   });
 
-  it("says which vendor would read an image, and says when none would", () => {
-    expect(capabilityReport(configured, "x.supabase.co").join("\n")).toContain("OpenAI, Google");
+  /*
+   * It says WHETHER an image can be read, never by whom. § vendor anonymity is
+   * about what a READER sees, and the operator's own terminal is not that —
+   * but the label is no longer on `SourceStatus` to print, and reading a field
+   * the server stopped sending is what broke this script silently.
+   */
+  it("says whether an image can be read, and names the key when it cannot", () => {
+    expect(capabilityReport(configured, "x.supabase.co").join("\n")).toContain(
+      "a vendor key reached the server",
+    );
 
-    const none = capabilityReport(
-      { ...configured, logoVision: false, visionProviders: [] },
-      "x.supabase.co",
-    ).join("\n");
+    const none = capabilityReport({ ...configured, logoVision: false }, "x.supabase.co").join("\n");
     expect(none).toContain("no vendor configured");
     expect(none).toContain("OPENAI_API_KEY");
+  });
+
+  /*
+   * THE REGRESSION THIS FILE MISSED. The report must survive a status carrying
+   * only the keys the server actually sends — the old version read
+   * `visionProviders.join()` and threw on every real deployment while these
+   * tests passed against a fixture that still had the field.
+   */
+  it("renders from the live payload itself, not from a hand-written shape", () => {
+    const { result } = decodeEnvelope(LIVE_SOURCE_STATUS);
+    const lines = capabilityReport(result as Parameters<typeof capabilityReport>[0], undefined);
+
+    expect(lines.join("\n")).toContain("USPTO patents");
+    expect(lines.join("\n")).toContain("PROP_SUPABASE_URL");
   });
 });
