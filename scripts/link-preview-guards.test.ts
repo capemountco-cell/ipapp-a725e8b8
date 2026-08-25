@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { cardUrl } from "../src/services/og/origin";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(path.join(root, rel), "utf8");
@@ -79,7 +80,7 @@ describe("a shared record", () => {
     // trip on the one page built to be opened from a message.
     const source = read("src/routes/mark.$serial.tsx");
     expect(source).toContain("Route.useLoaderData()");
-    expect(source).toMatch(/useMarkRecord\(serial, true, loaded\)/);
+    expect(source).toMatch(/useMarkRecord\(serial, true, loaded\.record\)/);
   });
 });
 
@@ -116,7 +117,7 @@ describe("a shared patent", () => {
   it("does not fetch the record twice", () => {
     const source = read("src/routes/patent.$applicationNumber.tsx");
     expect(source).toContain("Route.useLoaderData()");
-    expect(source).toMatch(/usePatentRecord\(applicationNumber, true, loaded\)/);
+    expect(source).toMatch(/usePatentRecord\(applicationNumber, true, loaded\.record\)/);
   });
 
   /*
@@ -143,5 +144,71 @@ describe("a shared search", () => {
     expect(head, "and a bare landing page keeps the product's own card").toContain(
       "prop — research and quantify intellectual property",
     );
+  });
+});
+
+/*
+ * THE CARD'S PICTURE.
+ *
+ * Every link prop had ever minted previewed with NO IMAGE AT ALL, measured on
+ * the deployment: `og:image` was emitted as the ROOT-RELATIVE `/og.png`,
+ * because `VITE_SITE_URL` is substituted at BUILD time and this deployment
+ * supplies configuration as RUNTIME secrets, so it resolved to an empty string
+ * on a project that looked correctly configured. iMessage, WhatsApp and Slack
+ * all refuse a relative `og:image`. The file's own comment had guessed that
+ * "most — but not all — crawlers resolve" one; the guess was wrong for every
+ * client this product is actually shared in.
+ */
+describe("a card's picture", () => {
+  it("is absolute, or it is not claimed at all", () => {
+    expect(cardUrl("https://example.test", "/og/mark/99897981.png")).toBe(
+      "https://example.test/og/mark/99897981.png",
+    );
+    // Never a relative URL: that is the bug, and returning one would restore it
+    // quietly instead of falling back to the root's own card.
+    expect(cardUrl("", "/og/mark/99897981.png")).toBeUndefined();
+    expect(cardUrl(undefined, "/og/mark/99897981.png")).toBeUndefined();
+  });
+
+  it("comes from the request rather than from a build-time setting", () => {
+    const source = read("src/routes/__root.tsx");
+    // The origin is resolved per request; a build variable cannot carry it.
+    expect(source).toContain("resolveOrigin");
+    /*
+      The CODE, not the prose. This file explains the bug it fixes and names the
+      variable while doing so — the same distinction § What a reader is never
+      told draws between a string being compared against and a string being
+      printed. `site-origin.server.ts` still honours the variable as an override
+      where a build genuinely carried one; what must never come back is this
+      file deciding an origin from it.
+    */
+    expect(source).not.toMatch(/import\.meta\.env\.VITE_SITE_URL/);
+  });
+
+  /*
+   * THE ENDPOINT TAKES TWO SHAPES AND NOTHING ELSE. A loose pattern here would
+   * let any path ending `.png` reach a fetch of somebody else's choosing —
+   * the open-redirect shape § Sharing a result spends three separate checks
+   * preventing. None of these may be answered; they fall through to the router.
+   */
+  it("answers only the two paths it defines", async () => {
+    const { serveOgImage } = await import("../src/lib/og-image.server");
+    const hostile = [
+      "https://prop.test/og/mark/evil.png",
+      "https://prop.test/og/mark/../../secret.png",
+      "https://prop.test/og/mark/999999999999.png",
+      "https://prop.test/og/mark/1234567.png.jpg",
+      "https://prop.test/og/patent/;rm.png",
+      "https://prop.test/og/patent/.png",
+      "https://prop.test/ogx/mark/12345678.png",
+      "https://prop.test/og.png",
+    ];
+    for (const url of hostile) {
+      expect(await serveOgImage(new Request(url)), url).toBeUndefined();
+    }
+    // And a write is never an image request.
+    expect(
+      await serveOgImage(new Request("https://prop.test/og/mark/12345678.png", { method: "POST" })),
+    ).toBeUndefined();
   });
 });

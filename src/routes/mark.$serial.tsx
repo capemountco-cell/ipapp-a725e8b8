@@ -24,6 +24,7 @@ import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
 import { statusLabel } from "@/components/prop/asset-view";
 import { useMarkRecord } from "@/hooks/use-ip-data";
 import { getMarkRecord } from "@/services/live/source-status";
+import { cardUrl, resolveOrigin } from "@/services/og/origin";
 
 export const Route = createFileRoute("/mark/$serial")({
   /*
@@ -45,10 +46,16 @@ export const Route = createFileRoute("/mark/$serial")({
     The load is not extra work: `useMarkRecord` is seeded from it, so the
     browser makes no second request for the record it was served with.
   */
-  loader: ({ params }) => getMarkRecord({ data: params.serial }),
+  loader: async ({ params }) => ({
+    record: await getMarkRecord({ data: params.serial }),
+    // Resolved here, not read off the root match: a child route's `matches`
+    // carries no loader data — see `services/og/origin.ts`.
+    origin: await resolveOrigin(),
+  }),
 
   head: ({ params, loaderData }) => {
-    const asset = loaderData?.outcome === "found" ? loaderData.asset : undefined;
+    const record = loaderData?.record;
+    const asset = record?.outcome === "found" ? record.asset : undefined;
 
     /*
       NAMED BY THE MARK WHERE THERE IS ONE, AND BY THE SERIAL WHERE THERE IS
@@ -66,7 +73,7 @@ export const Route = createFileRoute("/mark/$serial")({
     */
     const facts = asset
       ? [
-          loaderData?.owner,
+          record?.owner,
           // Capitalised here and nowhere else: `statusLabel` is lowercase because
           // it sits inside sentences everywhere else in the app, and this is the
           // one place it stands as a phrase of its own.
@@ -77,12 +84,35 @@ export const Route = createFileRoute("/mark/$serial")({
           .join(" · ")
       : "A US trademark record as the register holds it: numbers, dates, recorded owner, goods and services, and its status history.";
 
+    /*
+      THE CARD CARRIES THE MARK'S OWN DRAWING. A record sent in a message is
+      decided on from its preview, and the preview showed prop's front door —
+      so the one thing a mark actually looks like was missing from the one
+      place most recipients ever see. `/og/mark/{serial}.png` is USPTO's own
+      drawing on a card-shaped field; it falls back to prop's card when the
+      register has no drawing on file, so a card never loses its picture.
+
+      Only when the record was FOUND: a serial the index does not hold is one
+      TSDR has no drawing for either, and asking would spend a request to be
+      told so. The origin comes from the root loader — see `__root.tsx` for why
+      an absolute URL is the whole point.
+    */
+    const card = asset ? cardUrl(loaderData?.origin, `/og/mark/${params.serial}.png`) : undefined;
+
     return {
       meta: [
         { title: `${title} — prop` },
         { name: "description", content: facts },
         { property: "og:title", content: title },
         { property: "og:description", content: facts },
+        ...(card
+          ? [
+              { property: "og:image", content: card },
+              { property: "og:image:alt", content: `The drawing recorded for ${title}` },
+              { name: "twitter:image", content: card },
+              { name: "twitter:image:alt", content: `The drawing recorded for ${title}` },
+            ]
+          : []),
       ],
     };
   },
@@ -105,8 +135,8 @@ function MarkPage() {
   const loaded = Route.useLoaderData();
   // Seeded from the loader, so the record the server already fetched is not
   // fetched again the moment the page hydrates.
-  const query = useMarkRecord(serial, true, loaded);
-  const result = query.data ?? loaded;
+  const query = useMarkRecord(serial, true, loaded.record);
+  const result = query.data ?? loaded.record;
   const asset = result?.outcome === "found" ? result.asset : undefined;
   const outcome = result?.outcome;
 
