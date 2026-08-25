@@ -519,14 +519,24 @@ function RegisterPage() {
                     key={asset.id}
                     className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"
                   >
-                    <a
-                      href={`https://tsdr.uspto.gov/#caseNumber=${asset.applicationNumber}&caseType=SERIAL_NO&searchType=statusSearch`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-foreground underline-offset-4 hover:underline"
-                    >
-                      {asset.title}
-                    </a>
+                    {/*
+                      THE RECORD OPENS HERE. This sent the reader to USPTO's own
+                      status search — the control `RecordSheet` already removed
+                      for the same reason, and the only thing on this screen
+                      that told anybody to go and search somewhere else.
+                      `/mark/{serial}` resolves a mark from the serial alone.
+                    */}
+                    {asset.applicationNumber ? (
+                      <Link
+                        to="/mark/$serial"
+                        params={{ serial: asset.applicationNumber }}
+                        className="text-foreground underline-offset-4 hover:underline"
+                      >
+                        {asset.title}
+                      </Link>
+                    ) : (
+                      <span className="text-foreground">{asset.title}</span>
+                    )}
                     <span className="num text-xs text-muted-foreground">
                       {asset.status} · {asset.jurisdiction} · class{" "}
                       {(asset.niceClasses ?? []).join(", ") || "—"}

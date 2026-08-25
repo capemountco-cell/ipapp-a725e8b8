@@ -15,7 +15,8 @@
  * second one is true.
  */
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 
 import { CollapsiblePanel } from "@/components/prop/primitives";
 import { cn } from "@/lib/utils";
@@ -127,15 +128,27 @@ function MatchRow({ match }: { match: DesignMatch }) {
         <SharedCodes shared={match.shared} />
       </div>
 
-      <a
-        href={`https://tsdr.uspto.gov/#caseNumber=${match.serialNumber}&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch`}
-        target="_blank"
-        rel="noreferrer"
-        className="spring-snappy shrink-0 rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
-        aria-label={`Open serial ${match.serialNumber} on USPTO TSDR`}
+      {/*
+        THE RECORD OPENS HERE, NOT ON TSDR. This was an external-link glyph
+        sending the reader to USPTO's own status search — which is the exact
+        control `RecordSheet` already removed, for the same reason: somebody
+        comparing a row of matches against their own logo is comparing them
+        against each other, and a trip to another site costs them their place
+        in the list. It was also the only thing on these screens that told a
+        reader to go and search somewhere else.
+
+        `/mark/{serial}` did not exist when this was written and does now: it
+        resolves a mark from the serial alone, needs no owner and no portfolio,
+        and renders the same record detail as every other surface.
+      */}
+      <Link
+        to="/mark/$serial"
+        params={{ serial: match.serialNumber }}
+        className="focus-ring spring-snappy shrink-0 rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={`Open the record for serial ${match.serialNumber}`}
       >
-        <ExternalLink aria-hidden className="size-3.5" />
-      </a>
+        <ArrowRight aria-hidden className="size-3.5" />
+      </Link>
     </li>
   );
 }

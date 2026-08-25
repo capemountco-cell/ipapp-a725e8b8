@@ -67,7 +67,7 @@ function ShortLinkPage() {
             letters i, l, o and u for exactly that reason — or it may never have been created.
           </p>
           <Link to="/" className="link mt-3 inline-block text-sm">
-            Search the register instead
+            Start a new search
           </Link>
         </Panel>
       </div>
