@@ -122,6 +122,24 @@ export function sourceNotes(caps: SourceCapabilityFlags): string[] {
   return notes;
 }
 
+/** One patent row on a subject search. Flattened: the screen needs no asset. */
+export interface PatentSubjectRow {
+  applicationNumber: string;
+  title: string;
+  applicant: string;
+  status: string;
+  filingDate?: string | undefined;
+  url: string;
+}
+
+export interface PatentSubjectResult {
+  term: string;
+  records: PatentSubjectRow[];
+  /** The register's own count, which may exceed what was retrieved. */
+  totalAvailable: number;
+  truncated: boolean;
+}
+
 export const getSourceStatus = createServerFn({ method: "GET" }).handler(
   async (): Promise<SourceStatus> => {
     const { capabilities } = await import("./credentials.server");
@@ -214,6 +232,44 @@ export const searchMarkLandscape = createServerFn({ method: "GET" })
       // empty landscape would read as "nothing is registered", which is the
       // most misleading thing this particular screen could say.
       console.error("mark landscape search failed", error);
+      return null;
+    }
+  });
+
+/**
+ * Patents whose title contains a phrase.
+ *
+ * NULL IS "PROP COULD NOT LOOK", never "there are no patents". A reader who
+ * typed "… patents" asked this question specifically, so an empty answer from
+ * an unconfigured or failing source reads as a finding rather than a gap —
+ * § Live sources rule 6 at its most damaging. The screen states the two apart.
+ */
+export const searchPatentSubject = createServerFn({ method: "GET" })
+  .inputValidator((term: string) => term)
+  .handler(async ({ data: term }): Promise<PatentSubjectResult | null> => {
+    const phrase = term.trim();
+    if (phrase.length < 2) return null;
+
+    try {
+      const { searchPatentSubject: run } = await import("./uspto-patents.server");
+      const found = await run(phrase, new Date().toISOString());
+      if (!found) return null;
+
+      return {
+        term: phrase,
+        records: found.records.map((record) => ({
+          applicationNumber: record.applicationNumber ?? "",
+          title: record.title,
+          applicant: record.nativeOwnerName,
+          status: record.nativeStatus,
+          filingDate: record.filingDate,
+          url: record.url,
+        })),
+        totalAvailable: found.totalAvailable,
+        truncated: found.truncated,
+      };
+    } catch (error) {
+      console.error("patent subject search failed", error);
       return null;
     }
   });

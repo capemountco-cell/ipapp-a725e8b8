@@ -161,10 +161,10 @@ What each kind does, and the rules behind the awkward ones:
   kind `entity` rather than becoming a kind of its own, because the search that
   should run is the search for the name — a fifth branch is one more thing every
   downstream check has to learn about, and this codebase has paid for that twice.
-  **PATENTS ARE REACHED THROUGH THE COMPANY**, never by free text: the ODP
-  endpoint prop uses searches `applicationMetaData.firstApplicantName` and there
-  is no title or subject search to offer, so the reading says so and points at
-  the entity list rather than implying a patent query ran.
+  **AND IT RUNS A PATENT SEARCH, WHICH FOR A WHILE IT ONLY EXPLAINED.** The
+  first version reinterpreted the input, said so, and then ran a trademark
+  landscape anyway — a screen that had correctly read the word "patents" and
+  answered about marks. See § A patent subject search.
   Trailing only, because that is where the qualifier goes; a leading form
   ("patents held by Apple") is left alone rather than guessed at. The modifier
   run is stripped from the REMAINDER too — "design patents" matches at the
@@ -768,7 +768,16 @@ from the live API when a schema changes rather than editing it by hand.
 
 US trademarks are live with no credential at all; US patents go live when
 `USPTO_ODP_API_KEY` is set. With no key, patents are reported as **not checked**
-— never as zero. Rules that must not be relaxed:
+— never as zero.
+
+**THE DEPLOYED APP HAS `USPTO_ODP_API_KEY` SET.** Confirmed by the operator, so
+the patent path is live in production and a patent result that fails to appear
+there is a bug rather than a missing credential — do not ask again, and do not
+diagnose an empty patent panel as "no key". Note the sandbox a session runs in
+usually has NO key, so a patent call cannot be exercised locally: build against
+the documented request shape and verify on the deployment.
+
+Rules that must not be relaxed:
 
 1. **Only `*.server.ts` modules read credentials.** `credentials.server.ts` is
    the single place an API key is read, and it never exports a secret value —
@@ -813,8 +822,9 @@ Verified by probing: a `401` means the route exists, `403 Missing Authentication
 Token` means it does not.
 
 - **Patents: implemented.** `POST api.uspto.gov/api/v1/patent/applications/search`
-  by applicant name; `/{id}/assignment` returns chain of title, one application
-  per call — hence `LIMITS` and the coverage notes that state what was capped.
+  by applicant name AND by `applicationMetaData.inventionTitle` — see § A patent
+  subject search; `/{id}/assignment` returns chain of title, one application per
+  call — hence `LIMITS` and the coverage notes that state what was capped.
 - **Entity resolution: implemented**, from that endpoint's
   `firstApplicantName` facet grouped by owner key. Real IP holders, ranked by
   the register's own counts.
@@ -838,6 +848,48 @@ Token` means it does not.
     live registrations containing no word that says so. Skipping this reported
     66% of a real portfolio as status-undetermined. Any adapter whose source
     publishes a status CODE must set it.
+
+### A patent subject search
+
+`titleQuery` in `uspto-patents.ts` (pure), `searchPatentSubject` in
+`uspto-patents.server.ts`, `PatentSubject.tsx` on screen. It runs ONLY when the
+input named patents — the qualifier `readAssetIntent` already stripped — so it
+is prop acting on a reinterpretation it has told the reader about, rather than
+spending a call on every name search.
+
+- **THE ENDPOINT WAS NEVER THE LIMIT; PROP'S QUESTION WAS.** This file used to
+  state in capitals that patents are reachable only through the company,
+  "because the ODP endpoint prop uses searches
+  `applicationMetaData.firstApplicantName`". That was true of the QUERY prop
+  sent and not of the API: `q` is a field-scoped query and
+  `applicationMetaData.inventionTitle` is one of the fields it indexes. A
+  documented limit that is really a description of one's own code is the worst
+  kind, because it stops anyone looking.
+- **A PHRASE, NEVER LOOSE WORDS.** `asPhraseValue` quotes the term, because
+  "secure communication" as bare terms matches any title carrying either — most
+  of the register. Same reason `matchTerm` is a phrase rule and the EUIPO term
+  is quoted into RSQL.
+- **AND THE CEILING IS THE REGISTER'S, WHICH THE PANEL SAYS OUT LOUD.** A US
+  design patent is titled by the ARTICLE, not the product — 37 CFR 1.153
+  requires it — so Apple's iPod design patents are called "Electronic device"
+  and contain the word iPod nowhere. "iPod design patents", the input this was
+  built for, therefore returns little or nothing from a title search, and that
+  is the register being consistent rather than prop failing. The panel states
+  it and points at the company below, which is the route that does answer it.
+- **So it ADDS a channel rather than replacing one.** Title search finds
+  SUBJECTS ("secure communication of network traffic"); the applicant route
+  finds PRODUCTS through the company that holds them. prop runs both and says
+  which is which — the same shape as the landscape rendering above entity
+  resolution instead of choosing between them.
+- **A subject row links to `/?q=<applicant>`, not to `/asset/{id}`.** These
+  records carry the synthetic entity id `patent-subject` and have no profile,
+  which is exactly the dead end a landscape row already documents. It is
+  deliberately NOT namespaced `usp:`, because `isLiveEntityId` promises a route
+  that an id can be resolved as a live PROFILE and this one cannot.
+- **`null` means prop could not look.** The server function returns it when the
+  key is absent or the request failed, and the panel prints "Not checked" with
+  the reason — § Live sources rule 6, where a zero would read as "Apple holds no
+  patents with this in the title" on a screen that asked for patents by name.
 
 ### EUIPO, the EU register
 

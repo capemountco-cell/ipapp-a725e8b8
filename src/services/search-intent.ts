@@ -70,6 +70,14 @@ export interface SearchIntent {
    * cannot correct.
    */
   reading: string;
+  /**
+   * Set when a trailing qualifier named a register — "iPod design patents".
+   *
+   * The KIND stays `entity`, because the search that runs is still the search
+   * for the name; this says which register the person asked about, so the
+   * screen can also run that search rather than only explaining the swap.
+   */
+  asset?: AssetIntent | undefined;
   /** The original text, unmodified, so a screen can offer to search it as-is. */
   raw: string;
 }
@@ -378,9 +386,10 @@ export function readIntent(input: string): SearchIntent {
       kind: "entity",
       query: asset.term,
       terms: [asset.term],
+      asset: asset.asset,
       reading:
         asset.asset === "patent"
-          ? `Read as a request for patents. prop reaches those through the company that holds them, so it is searching for “${asset.term}” — open the company below to see its patents.`
+          ? `Read as a request for patents. Searching patent titles for “${asset.term}”, and the register for the company that holds them.`
           : `Read as a request for trade marks. Searching the register for “${asset.term}”.`,
       raw,
     };

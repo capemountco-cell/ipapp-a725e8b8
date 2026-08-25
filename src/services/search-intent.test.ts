@@ -259,6 +259,13 @@ describe("readIntent, for a request naming a register", () => {
     expect(intent.query).toBe("iPod");
     expect(intent.terms).toEqual(["iPod"]);
     expect(intent.reading).toContain("patents");
+    /*
+     * The kind stays `entity` — the search that runs is still the search for
+     * the name — so `asset` is the only thing carrying "they asked about
+     * patents" to the screen. Drop it and the panel silently stops rendering
+     * while every other assertion here still passes.
+     */
+    expect(intent.asset).toBe("patent");
     // What was typed survives, so "search what I typed instead" still works.
     expect(intent.raw).toBe("iPod design patents");
   });
