@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canonicalAdds,
+  collapseRepeatedName,
   dayBucket,
   exactTime,
   groupByDay,
@@ -168,5 +169,45 @@ describe("visibleAliases", () => {
       values: [],
       sharedKind: undefined,
     });
+  });
+});
+
+/**
+ * A name the REGISTER printed twice, not one prop's layout repeated.
+ *
+ * USPTO's applicant field carries the doubling, and prop passed it through to
+ * a back link and a button that both read "APPLE INC. APPLE INC.".
+ */
+describe("collapseRepeatedName", () => {
+  it("collapses a name the register doubled", () => {
+    expect(collapseRepeatedName("APPLE INC. APPLE INC.")).toBe("APPLE INC.");
+    expect(collapseRepeatedName("Microsoft Corporation Microsoft Corporation")).toBe(
+      "Microsoft Corporation",
+    );
+  });
+
+  it("compares the halves normalized, and keeps the FIRST spelling", () => {
+    // One doubling in two spellings. Invariant 6: what survives is a string
+    // some register actually printed, not a normalized reconstruction.
+    expect(collapseRepeatedName("Apple Inc. APPLE INC.")).toBe("Apple Inc.");
+  });
+
+  it("leaves a real name alone", () => {
+    expect(collapseRepeatedName("Halcyon Tech, Inc.")).toBe("Halcyon Tech, Inc.");
+    expect(collapseRepeatedName("Deux Deux Ltd")).toBe("Deux Deux Ltd");
+    // Two words that happen to repeat is a plausible brand, so it is not
+    // touched — at least two words a side is what makes this safe.
+    expect(collapseRepeatedName("Hubba Hubba")).toBe("Hubba Hubba");
+  });
+
+  it("does not collapse two DIFFERENT companies that happen to sit together", () => {
+    expect(collapseRepeatedName("Apple Inc. Beats Electronics")).toBe(
+      "Apple Inc. Beats Electronics",
+    );
+  });
+
+  it("trims without otherwise changing the value", () => {
+    expect(collapseRepeatedName("  Halcyon Tech, Inc.  ")).toBe("Halcyon Tech, Inc.");
+    expect(collapseRepeatedName("")).toBe("");
   });
 });

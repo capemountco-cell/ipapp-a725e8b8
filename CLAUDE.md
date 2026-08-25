@@ -430,6 +430,21 @@ Three things it settles, each of which shipped wrong first.
   only when the two differ. A refresh from a profile has no idea what was typed
   to get there, so `pushRecent` restores the prior row's query rather than
   overwriting it with the entity's own name.
+- **AND SOMETIMES THE REGISTER IS THE ONE REPEATING ITSELF.** USPTO's
+  `firstApplicantName` carries a doubled applicant name — "APPLE INC. APPLE
+  INC." — and prop printed it verbatim, so a patent record read "Back to APPLE
+  INC. APPLE INC." above a button saying "View APPLE INC. APPLE INC.". Same
+  rule as above, arriving from the source rather than from prop's layout, and a
+  reader cannot tell the two apart. `collapseRepeatedName` is display ONLY: the
+  doubled string is what the register published, so invariant 6 keeps it on
+  `nativeOwnerName` and on the owner, and only what a reader sees collapses.
+  It compares the halves NORMALIZED and keeps the first spelling, the two rules
+  `visibleAliases` already follows, and it collapses BEFORE de-duplication or
+  the doubled spelling survives as an alias — the same repetition one line
+  further down. Deliberately conservative at two words a side: "Hubba Hubba" is
+  a plausible mark and "APPLE INC. APPLE INC." is not a company, so a doubled
+  ONE-word applicant is left alone. Showing a register's own oddity is a
+  blemish; truncating a real company's name is a wrong answer.
 - **A repeated fact is one fact.** The profile header printed the entity name,
   then "Canonical / legal name: `<the same string>`" under it, then "Media
   Temple, Inc. (legal) · MEDIA TEMPLE, INC. (legal)" under that. `canonicalAdds`
