@@ -2875,6 +2875,53 @@ to `total` exactly — and names the reasons. Three things hold it up:
   dashed marker and a neutral chip, and its reason takes the place of the result
   rather than sitting under a number that does not exist.
 
+**EVERY SEARCH LEAVES A ROW THAT SAYS WHAT IT WAS AND HOW FAR IT GOT.** Only
+one kind of search used to leave anything with a state: an entity job, created
+when somebody picks a company out of the candidate list, rendered as an
+`OpenJobCard`. A mark landscape, a patent search, a serial lookup and a bulk
+name check all landed in the history as a name and a date — so a session of
+real work showed one card and six inert lines, which reads as the feature being
+broken rather than as it meaning something narrower than its heading.
+
+- **THE JOIN WAS WRITTEN FROM THE BEGINNING AND READ BY NOTHING.**
+  `RecentSearch.researchId` is set by `startResearch` and no screen ever looked
+  at it, so the card and the row were two views of one search and neither knew
+  about the other. `RecentResearchList` takes the jobs and joins on it.
+- **`RecentSearch.subject` records WHICH REGISTERS were asked about**, derived
+  by `searchSubject` from the reading `start()` already has — so it costs a
+  field and no new judgement, the same argument `prop_events` makes for storing
+  the intent kind. `both` is the ORDINARY case rather than a fallback: an
+  unqualified name runs the landscape and the owner route into the patent
+  register.
+- **THE TYPE IS A GLYPH AND A WORD, NOT A HUE, AND THAT IS A DELIBERATE ANSWER
+  TO THE OBVIOUS DESIGN.** Colour-coding rows by IP type collides with the rule
+  this palette holds hardest — a colour here encodes a register fact or nothing.
+  Green, yellow, black and grey already mean registered, pending, dead and
+  undetermined in every landscape on the same screen, and yellow and red already
+  mean outstanding and failed on this very row. Two more hues that mean neither
+  leaves six competing, and the one a reader must not miss — a failed step —
+  stops being the only red thing on the page. Type takes the shape; hue stays
+  with state.
+- **A ROW KEEPS WHAT THE NEXT WRITE DOES NOT KNOW.** Two writers reach one row
+  from different directions: `pushRecent` runs on SUBMIT with the subject and no
+  job, then again when a candidate is picked with the job and no subject. A
+  straight replace dropped whichever half arrived first — and losing
+  `researchId` put the list straight back to being inert. Only an ABSENT field
+  falls back; a new value always wins.
+- **A TRACK APPEARS ONLY WHERE THERE ARE STEPS.** A term search is one answer,
+  complete on arrival, and giving it a bar would be the "0 of 0 steps"
+  measurement this card already had to remove once. A settled job has no tone at
+  all — colouring history is what made six abandoned rows read as six alarms.
+- **AND THE CARD NO LONGER REPEATS THE ROW.** With the state on the row, an
+  `OpenJobCard` for the same job put one fact on screen twice about 200px apart.
+  The region keeps what the history cannot show: a job whose row has aged out of
+  the eight kept rows, and open name checks — which is where the clear-all and
+  the swipe still live.
+- **The register's own repetition is collapsed HERE too.** A row stored before
+  `collapseRepeatedName` existed still holds "APPLE INC. APPLE INC.", so the
+  collapse is applied at display where invariant 6 wants it, rather than as a
+  migration of somebody's history.
+
 **`/saved` AND THE LANDING SHOW THE SAME THREE LISTS, FROM THE SAME
 COMPONENTS.** They were built twice, so every defect corrected on the landing
 stayed on `/saved`: rows labelled by the typed QUERY (so "Pixate" appeared twice

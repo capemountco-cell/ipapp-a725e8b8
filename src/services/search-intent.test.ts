@@ -4,6 +4,7 @@ import {
   MAX_LIST_TERMS,
   companyFromDomain,
   readIntent,
+  searchSubject,
   registrableDomain,
   readAssetIntent,
   suggestable,
@@ -333,5 +334,28 @@ describe("suggestable, once an input has been reinterpreted", () => {
   it("still offers them when prop takes the text as given", () => {
     expect(suggestable("iPod")).toBe(true);
     expect(suggestable("Patagonia")).toBe(true);
+  });
+});
+
+describe("searchSubject", () => {
+  /*
+   * The reading already decided this and the history row threw it away, so a
+   * list of seven searches said nothing about which was a mark check and which
+   * was a patent question. Recording it costs a field and no new judgement.
+   */
+  it("names the registers each kind of input asks about", () => {
+    expect(searchSubject(readIntent("iPod design patents"))).toBe("patents");
+    expect(searchSubject(readIntent("Nike trademarks"))).toBe("marks");
+    expect(searchSubject(readIntent("98029846"))).toBe("record");
+    expect(searchSubject(readIntent("icq, aim, orkut"))).toBe("check");
+  });
+
+  /*
+   * `both` is the ORDINARY case rather than a fallback: an unqualified name
+   * runs the mark landscape and the owner route into the patent register.
+   */
+  it("calls an unqualified name both, because both run", () => {
+    expect(searchSubject(readIntent("Halcyon Tech"))).toBe("both");
+    expect(searchSubject(readIntent("buc-ees.com"))).toBe("both");
   });
 });

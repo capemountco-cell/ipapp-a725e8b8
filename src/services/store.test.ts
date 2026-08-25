@@ -198,3 +198,42 @@ describe("open name checks", () => {
     expect(left[0]?.id).toBe(b?.id);
   });
 });
+
+describe("a row keeps what the next write does not know", () => {
+  /*
+   * TWO WRITERS REACH ONE ROW FROM DIFFERENT DIRECTIONS. `pushRecent` runs on
+   * SUBMIT carrying the subject and no job, and again when a candidate is
+   * picked carrying the job and no subject — so a straight replace dropped
+   * whichever half arrived first. The row then lost `researchId`, which is the
+   * only thing that lets it find the research it started, and the list went
+   * back to being inert.
+   */
+  it("keeps the research link when a later write has none", () => {
+    pushRecent({ query: "Apple Inc", at: "2026-08-25T09:00:00.000Z", subject: "both" });
+    pushRecent({
+      query: "Apple Inc",
+      displayName: "APPLE INC.",
+      entityId: "usp:apple",
+      at: "2026-08-25T09:01:00.000Z",
+      researchId: "job-1",
+    });
+    // A refresh from the profile, which knows neither what was typed nor why.
+    pushRecent({
+      query: "APPLE INC.",
+      displayName: "APPLE INC.",
+      entityId: "usp:apple",
+      at: "2026-08-25T10:00:00.000Z",
+    });
+
+    const row = listRecent().find((r) => r.entityId === "usp:apple");
+    expect(row?.researchId).toBe("job-1");
+    expect(row?.query).toBe("Apple Inc");
+  });
+
+  it("does not resurrect a subject the reader has moved on from", () => {
+    // A NEW value always wins; only an ABSENT one falls back to what was there.
+    pushRecent({ query: "Spots", at: "2026-08-25T09:00:00.000Z", subject: "marks" });
+    pushRecent({ query: "Spots", at: "2026-08-25T09:05:00.000Z", subject: "patents" });
+    expect(listRecent().find((r) => r.query === "Spots")?.subject).toBe("patents");
+  });
+});
