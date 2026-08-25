@@ -113,14 +113,19 @@ function AssetPage() {
       <BackLink to={`/profile/${asset.entityId}`} label={`Back to ${entity.displayName}`} />
 
       {/*
-        `basis-72` is the fix from CLAUDE.md § Design: a flex item that may
-        shrink to zero will do exactly that rather than force its sibling to
-        wrap. The title block was being squeezed to roughly a chip's width by
-        the "View entity" button, which stacked the three chips one per line and
-        broke the mark name across four. A basis makes the button wrap instead.
+        THE SHARE CONTROL SITS TOP RIGHT, LEVEL WITH THE EYEBROW, which is where
+        `/mark/$serial` and `/patent/$applicationNumber` already put it. It was
+        under the status chip beside a "View entity" button — a different place
+        on the one page a reader reaches those other two from, for no reason
+        other than what happened to be in the row already.
+
+        And that row no longer needs a `basis-72`. It carried one because the
+        "View entity" button squeezed the title block to roughly a chip's width,
+        stacking the chips one per line and breaking the mark name across four.
+        A 36px glyph cannot do that, so the guard for it goes with the button.
       */}
-      <header className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 basis-72">
+      <header className="mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <p className="label-eyebrow">
             {asset.type === "trademark" ? "Trademark record" : "Patent record"}
           </p>
@@ -161,43 +166,33 @@ function AssetPage() {
             {isNotableProvenance(provenance) ? <SourceBadge provenance={provenance} /> : null}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {/*
-            THE ONE RECORD SURFACE THAT NEVER GOT A SHARE CONTROL, and the
-            reason it was skipped is the reason it needs one most: this page
-            resolves an asset out of its OWNER'S PROFILE — no register offers
-            "fetch one record by prop's canonical id" — so the obvious
-            `/asset/{id}` is not a link that works on its own.
+        {/*
+          THIS PAGE RESOLVES AN ASSET OUT OF ITS OWNER'S PROFILE — no register
+          offers "fetch one record by prop's canonical id" — so the obvious
+          `/asset/{id}` is not a link that works on its own, which is why this
+          was the one record surface with no share control at all.
 
-            THREE DESTINATIONS, AND THE FIRST TWO ARE STRICTLY BETTER. A record
-            is keyed by the number its own register uses — a mark by its SERIAL
-            at `/mark/$serial`, an application by its APPLICATION NUMBER at
-            `/patent/$applicationNumber` — and both routes resolve with no
-            owner, no portfolio and no `?from=`. Both load on the SERVER, so the
-            link previews with the record's own words instead of prop's front
-            door. Only a record carrying neither number falls back to THIS path
-            with its `from`, which is the link that still resolves. A share
-            control that hands out a URL landing on "Record not found" would be
-            worse than none.
-          */}
-          <ShareButton
-            path={
-              asset.applicationNumber
-                ? asset.type === "trademark"
-                  ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
-                  : `/patent/${encodeURIComponent(asset.applicationNumber)}`
-                : `/asset/${encodeURIComponent(asset.id)}?from=${encodeURIComponent(asset.entityId)}`
-            }
-            label={`Share ${asset.title}`}
-          />
-          {entity.id ? (
-            <Button asChild size="sm" variant="outline">
-              <Link to="/profile/$entityId" params={{ entityId: asset.entityId }}>
-                View {entity.displayName}
-              </Link>
-            </Button>
-          ) : null}
-        </div>
+          THREE DESTINATIONS, AND THE FIRST TWO ARE STRICTLY BETTER. A record is
+          keyed by the number its own register uses — a mark by its SERIAL at
+          `/mark/$serial`, an application by its APPLICATION NUMBER at
+          `/patent/$applicationNumber` — and both routes resolve with no owner,
+          no portfolio and no `?from=`. Both load on the SERVER, so the link
+          previews with the record's own words instead of prop's front door.
+          Only a record carrying neither number falls back to THIS path with its
+          `from`, which is the link that still resolves. A share control that
+          hands out a URL landing on "Record not found" would be worse than none.
+        */}
+        <ShareButton
+          className="-mr-1.5 -mt-1"
+          path={
+            asset.applicationNumber
+              ? asset.type === "trademark"
+                ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
+                : `/patent/${encodeURIComponent(asset.applicationNumber)}`
+              : `/asset/${encodeURIComponent(asset.id)}?from=${encodeURIComponent(asset.entityId)}`
+          }
+          label={`Share ${asset.title}`}
+        />
       </header>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
