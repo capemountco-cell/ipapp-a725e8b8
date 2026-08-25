@@ -16,6 +16,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as AssetAssetIdRouteImport } from './routes/asset.$assetId'
 import { Route as MarkSerialRouteImport } from './routes/mark.$serial'
+import { Route as PatentApplicationNumberRouteImport } from './routes/patent.$applicationNumber'
 import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
 import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
 import { Route as SCodeRouteImport } from './routes/s.$code'
@@ -56,6 +57,11 @@ const MarkSerialRoute = MarkSerialRouteImport.update({
   path: '/mark/$serial',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PatentApplicationNumberRoute = PatentApplicationNumberRouteImport.update({
+  id: '/patent/$applicationNumber',
+  path: '/patent/$applicationNumber',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileEntityIdRoute = ProfileEntityIdRouteImport.update({
   id: '/profile/$entityId',
   path: '/profile/$entityId',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
+  '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
+  '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
+  '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/asset/$assetId'
     | '/mark/$serial'
+    | '/patent/$applicationNumber'
     | '/profile/$entityId'
     | '/research/$researchId'
     | '/s/$code'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/asset/$assetId'
     | '/mark/$serial'
+    | '/patent/$applicationNumber'
     | '/profile/$entityId'
     | '/research/$researchId'
     | '/s/$code'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/asset/$assetId'
     | '/mark/$serial'
+    | '/patent/$applicationNumber'
     | '/profile/$entityId'
     | '/research/$researchId'
     | '/s/$code'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   AssetAssetIdRoute: typeof AssetAssetIdRoute
   MarkSerialRoute: typeof MarkSerialRoute
+  PatentApplicationNumberRoute: typeof PatentApplicationNumberRoute
   ProfileEntityIdRoute: typeof ProfileEntityIdRoute
   ResearchResearchIdRoute: typeof ResearchResearchIdRoute
   SCodeRoute: typeof SCodeRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarkSerialRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/patent/$applicationNumber': {
+      id: '/patent/$applicationNumber'
+      path: '/patent/$applicationNumber'
+      fullPath: '/patent/$applicationNumber'
+      preLoaderRoute: typeof PatentApplicationNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile/$entityId': {
       id: '/profile/$entityId'
       path: '/profile/$entityId'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   AssetAssetIdRoute: AssetAssetIdRoute,
   MarkSerialRoute: MarkSerialRoute,
+  PatentApplicationNumberRoute: PatentApplicationNumberRoute,
   ProfileEntityIdRoute: ProfileEntityIdRoute,
   ResearchResearchIdRoute: ResearchResearchIdRoute,
   SCodeRoute: SCodeRoute,

@@ -615,6 +615,74 @@ export const getMarkRecord = createServerFn({ method: "GET" })
   });
 
 /**
+ * One patent record, resolved from its application number alone.
+ *
+ * WHY THIS EXISTS AT ALL: A PATENT HAD NO SHAREABLE PAGE. `/asset/{id}`
+ * resolves a record out of its owner's PROFILE — no register offers "fetch one
+ * record by prop's canonical id" — so a shared patent link had to carry a
+ * `?from=`, and the route has no loader, so its preview card said "Record
+ * detail — prop" about every patent anybody ever sent. A mark had `/mark/
+ * $serial` for exactly this reason; the application number is the patent's
+ * equivalent handle, and the register is keyed by it.
+ *
+ * FOUR OUTCOMES, LIKE THE MARK LOOKUP. `not-configured` is the one this page
+ * needs most: with no key the register was never asked, and a page telling a
+ * recipient "no such application" about a search that never ran is the failure
+ * § Live sources rule 6 exists to prevent.
+ */
+export interface PatentRecordResult {
+  outcome: "found" | "absent" | "unavailable" | "not-configured";
+  applicationNumber: string;
+  asset?: IpAsset | undefined;
+  /**
+   * The applicant AS THE REGISTER SPELLS IT, carried beside the asset for the
+   * same reason `MarkRecordResult.owner` is: `canonicalize` runs here with no
+   * owner table, so `recordedOwnerId` never lands.
+   */
+  owner?: string | undefined;
+  /** The live entity the applicant resolves to, when one could be derived. */
+  entityId?: string | undefined;
+  retrievedAt?: string | undefined;
+}
+
+export const getPatentRecord = createServerFn({ method: "GET" })
+  .inputValidator((applicationNumber: string) => applicationNumber)
+  .handler(async ({ data: applicationNumber }): Promise<PatentRecordResult> => {
+    const id = applicationNumber.replace(/[^0-9]/g, "");
+    if (!id) return { outcome: "absent", applicationNumber: applicationNumber.trim() };
+
+    const retrievedAt = new Date().toISOString();
+    try {
+      const { lookupPatentApplication } = await import("./uspto-patents.server");
+      const { canonicalize } = await import("../canonicalize");
+
+      const found = await lookupPatentApplication(id, retrievedAt);
+      if (found.outcome !== "found") return { outcome: found.outcome, applicationNumber: id };
+
+      const { assets } = canonicalize({
+        sourceRecords: [found.record],
+        owners: [],
+        assignments: [],
+      });
+      const asset = assets[0];
+      return asset
+        ? {
+            outcome: "found",
+            applicationNumber: id,
+            asset,
+            owner: found.record.nativeOwnerName || undefined,
+            entityId: found.record.entityId,
+            retrievedAt,
+          }
+        : { outcome: "absent", applicationNumber: id };
+    } catch (error) {
+      console.error("patent record lookup failed", error);
+      // A throw is the request not completing. It is never an empty register.
+      return { outcome: "unavailable", applicationNumber: id };
+    }
+  });
+
+/**
  * Marks resembling a proposed one, for the registration flow's preliminary
  * summary.
  *

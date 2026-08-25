@@ -83,6 +83,54 @@ describe("a shared record", () => {
   });
 });
 
+describe("a shared patent", () => {
+  /*
+   * THE SAME THREE GUARANTEES AS THE MARK PAGE, on the route built to close the
+   * gap it left. A patent had no address of its own — `/asset/{id}` resolves a
+   * record out of its owner's profile and has no loader — so every shared
+   * patent link previewed as "Record detail — prop".
+   */
+  it("loads on the server so its card can name the invention", () => {
+    const source = read("src/routes/patent.$applicationNumber.tsx");
+
+    expect(source, "the record must be fetched before the head is written").toContain("loader:");
+    expect(source, "and the head must actually read it").toContain("loaderData");
+    expect(source, "og:title is what a card shows — a bare title is not enough").toContain(
+      "og:title",
+    );
+  });
+
+  it("names the invention where there is one and the number where there is not", () => {
+    const source = read("src/routes/patent.$applicationNumber.tsx");
+    const head = source.slice(
+      source.indexOf("head: ({ params, loaderData })"),
+      source.indexOf("component: PatentPage"),
+    );
+
+    expect(head, "the invention's own title leads").toContain("asset?.title");
+    expect(head, "and the number stands in rather than a name prop never read").toContain(
+      "params.applicationNumber",
+    );
+  });
+
+  it("does not fetch the record twice", () => {
+    const source = read("src/routes/patent.$applicationNumber.tsx");
+    expect(source).toContain("Route.useLoaderData()");
+    expect(source).toMatch(/usePatentRecord\(applicationNumber, true, loaded\)/);
+  });
+
+  /*
+   * A PATENT TITLE IS A SENTENCE, NOT A NAME. § Design puts the display serif
+   * on a mark because a mark IS a name; a specification title set that way runs
+   * to five lines of decoration before a single fact.
+   */
+  it("sets the title as prose rather than in the display serif", () => {
+    const source = read("src/routes/patent.$applicationNumber.tsx");
+    const h1 = source.slice(source.indexOf("<h1"), source.indexOf("</h1>"));
+    expect(h1).not.toContain("display");
+  });
+});
+
 describe("a shared search", () => {
   it("is titled by its term rather than by the product", () => {
     const source = read("src/routes/index.tsx");

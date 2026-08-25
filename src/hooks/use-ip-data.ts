@@ -18,6 +18,7 @@ import type {
   AdvancedSearchOutcome,
   BrandPatentResult,
   MarkRecordResult,
+  PatentRecordResult,
   PatentSubjectResult,
   SourceStatus,
 } from "@/services/live/source-status";
@@ -26,6 +27,7 @@ import {
   findDesignMatches,
   getLiveProfile,
   getMarkRecord,
+  getPatentRecord,
   getSourceStatus,
   runAdvancedSearch,
   searchBrandPatents,
@@ -334,6 +336,29 @@ export function useMarkRecord(
     queryKey: ["mark-record", serial ?? ""],
     queryFn: () => getMarkRecord({ data: serial ?? "" }),
     enabled: enabled && !!serial?.trim(),
+    staleTime: 10 * 60_000,
+    retry: 1,
+    ...(initialData ? { initialData } : {}),
+  });
+}
+
+/**
+ * One patent record by its application number, seeded from the route loader.
+ *
+ * The mirror of `useMarkRecord`, for the same reason: `/patent/
+ * $applicationNumber` loads the record during SSR so its link-preview card can
+ * name the invention, and without seeding the page would fetch the same record
+ * again the instant it hydrated.
+ */
+export function usePatentRecord(
+  applicationNumber: string | undefined,
+  enabled: boolean,
+  initialData?: PatentRecordResult,
+) {
+  return useQuery<PatentRecordResult>({
+    queryKey: ["patent-record", applicationNumber ?? ""],
+    queryFn: () => getPatentRecord({ data: applicationNumber ?? "" }),
+    enabled: enabled && !!applicationNumber?.trim(),
     staleTime: 10 * 60_000,
     retry: 1,
     ...(initialData ? { initialData } : {}),
