@@ -2372,7 +2372,19 @@ obvious share would have handed somebody a URL landing on "Record not found".
   exists to police — so `links.test.ts` pins both that it is accepted and that a
   scheme at the START is still refused.
 - **A patent shares `/patent/{applicationNumber}`**, which is the same move for
-  the same reason — see § `/patent/$applicationNumber`. A shared
+  the same reason — see § `/patent/$applicationNumber`.
+- **THE CONTROL SITS TOP RIGHT, LEVEL WITH THE EYEBROW**, which is where
+  `/mark/$serial` and `/patent/$applicationNumber` already put it. It arrived
+  under the status chip beside a "View entity" button — a different place on the
+  one page a reader reaches those two FROM, for no reason other than what
+  happened to be in that row already.
+- **AND THE "VIEW ENTITY" BUTTON IS GONE, because the back link is the same
+  control.** `← Back to FITSTAR PRO INC.` and `View FITSTAR PRO INC.` sat about
+  100px apart and went to the same profile: a repeated fact, and the wordier
+  copy of it. Its removal takes the `basis-72` guard with it — that existed
+  because the button squeezed the title block to roughly a chip's width,
+  stacking the chips one per line and breaking the mark name across four, and a
+  36px glyph cannot do that. A shared
   search RE-RUNS against the register — which is the honest destination, because
   prop holds no stored copy of what a search returned and a link claiming to be
   one would go stale silently.
