@@ -3,7 +3,14 @@
  * behalf, so the tests are about when it REFUSES to.
  */
 import { describe, expect, it } from "vitest";
-import { FLOOR, MARGIN, describeBrandOwner, readBrandOwner } from "./brand-owner";
+import {
+  FLOOR,
+  MARGIN,
+  describeBrandOwner,
+  readBrandOwner,
+  splitByRecordedOwner,
+} from "./brand-owner";
+import { normalizeOwnerName } from "../normalize";
 
 const landscape = (owners: Array<[string, number]>, marks: number) => ({
   owners: owners.map(([name, count]) => ({ name, marks: count })),
@@ -166,5 +173,48 @@ describe("describeBrandOwner", () => {
 
   it("says nothing when there is nothing to say", () => {
     expect(describeBrandOwner({ matched: 4 }, "Spots")).toBeUndefined();
+  });
+});
+
+describe("splitByRecordedOwner", () => {
+  const rows = [
+    { applicant: "MODALITY, LLC", title: "…audio, image, and text data on an iPod" },
+    { applicant: "Apple Inc.", title: "Media player with acceleration" },
+    { applicant: "APPLE INC.", title: "iPod accessory protocol" },
+    { applicant: "Belkin International, Inc.", title: "Case for an iPod" },
+  ];
+  const split = (owner?: string) => splitByRecordedOwner(rows, owner, normalizeOwnerName);
+
+  /*
+   * THE ROW IN THE SCREENSHOT. A title search for "iPod" returns 42 real US
+   * applications and led with a stranger's, because nothing told the list that
+   * the trademark register already names who the brand belongs to.
+   */
+  it("leads with the brand owner's own filings", () => {
+    const { held, others } = split("APPLE INC.");
+    expect(held.map((r) => r.applicant)).toEqual(["Apple Inc.", "APPLE INC."]);
+    expect(others.map((r) => r.applicant)).toEqual(["MODALITY, LLC", "Belkin International, Inc."]);
+  });
+
+  it("collapses the register's spellings of one company", () => {
+    // "Apple Inc." and "APPLE INC." are one applicant. Invariant 5, again.
+    expect(split("Apple, Inc.").held).toHaveLength(2);
+  });
+
+  /*
+   * KEPT, NOT HIDDEN. A third party filing around somebody's brand is one of
+   * the more decision-relevant things this product can surface; it moves below
+   * the owner's records rather than disappearing.
+   */
+  it("keeps every other applicant, in the order the register returned them", () => {
+    expect(split("APPLE INC.").others).toHaveLength(2);
+    expect(split("APPLE INC.").held.length + split("APPLE INC.").others.length).toBe(rows.length);
+  });
+
+  it("claims nothing when no owner dominated", () => {
+    // Nobody to lead with, so the list stays exactly as the register ordered it.
+    expect(split(undefined).held).toEqual([]);
+    expect(split(undefined).others).toHaveLength(rows.length);
+    expect(split("   ").others).toHaveLength(rows.length);
   });
 });

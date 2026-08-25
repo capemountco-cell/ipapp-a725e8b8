@@ -882,6 +882,19 @@ spending a call on every name search.
   through its recorded owner, which is what actually answers the input this was
   built for. prop runs both and says which is which — the same shape as the
   landscape rendering above entity resolution instead of choosing between them.
+- **THE OWNER'S OWN FILINGS LEAD, AND SORTING WAS THE WHOLE FIX.** A title
+  search for "iPod" returns 42 real US applications and the first one on screen
+  was MODALITY, LLC's "System and method for linking and managing audio, image,
+  and text data on an iPod" — a correct hit, and not what anybody typing "iPod
+  patents" meant. The pool was never wrong; those 42 ARE every application
+  whose title carries the word. They only needed sorting by a fact already on
+  the page: the trademark register records APPLE INC. on the marks reading
+  IPOD. `splitByRecordedOwner` compares on the normalized owner key, so there
+  is no ranking to disagree with and no request spent.
+- **The rest are KEPT, below a labelled divider.** A third party filing around
+  somebody's brand is among the more decision-relevant records this product can
+  surface — it is how you learn Belkin is filing cases for your product. It
+  moves down, it never disappears.
 - **A subject row links to `/?q=<applicant>`, not to `/asset/{id}`.** These
   records carry the synthetic entity id `patent-subject` and have no profile,
   which is exactly the dead end a landscape row already documents. It is

@@ -1251,7 +1251,12 @@ function Home() {
               and here it would read as the patent register being unreachable.
             */}
             {subjectTerm ? (
-              <PatentSubject term={subjectTerm} result={patentSubject} isPending={patentsPending} />
+              <PatentSubject
+                term={subjectTerm}
+                owner={brandOwnerName}
+                result={patentSubject}
+                isPending={patentsPending}
+              />
             ) : null}
           </section>
         ) : null}

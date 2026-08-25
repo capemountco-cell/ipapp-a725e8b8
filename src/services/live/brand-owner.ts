@@ -122,3 +122,49 @@ export function describeBrandOwner(reading: BrandOwnerReading, term: string): st
 
   return `${owner.name} is recorded as owner on ${of} reading “${term}”.`;
 }
+
+/* ---------- whose patent is it ---------- */
+
+/**
+ * Splits retrieved patent rows into the brand owner's and everyone else's.
+ *
+ * WHY THIS IS THE FIX AND A MODEL IS NOT. Searching patent TITLES for "iPod"
+ * returns 42 US applications, and the first one on screen was MODALITY, LLC's
+ * "System and method for linking and managing audio, image, and text data on an
+ * iPod". That is a real record and a correct hit — it is simply not what
+ * somebody typing "iPod patents" meant, and the thing that says so was already
+ * on the page: the trademark register records APPLE INC. as the owner of the
+ * marks reading IPOD.
+ *
+ * So the pool was never the problem. The 42 rows ARE the right pool — every US
+ * application whose title carries the word — and they only needed sorting by a
+ * fact prop already held. No extra request, no ranking, nothing to disagree
+ * with: an applicant either normalizes to the brand owner's key or it does not.
+ *
+ * THE REST ARE KEPT, NOT HIDDEN. A patent titled IPOD held by somebody else is
+ * exactly the kind of record this product exists to surface — it is how you
+ * find out a third party is filing around your brand. It moves below the
+ * owner's, labelled, rather than being dropped.
+ */
+export interface OwnerSplit<T> {
+  /** Rows whose applicant normalizes to the brand owner's key. */
+  held: T[];
+  /** Everything else the search returned, in the order it arrived. */
+  others: T[];
+}
+
+export function splitByRecordedOwner<T extends { applicant: string }>(
+  rows: readonly T[],
+  ownerName: string | undefined,
+  normalize: (value: string) => string,
+): OwnerSplit<T> {
+  const key = ownerName ? normalize(ownerName) : "";
+  if (!key) return { held: [], others: [...rows] };
+
+  const held: T[] = [];
+  const others: T[] = [];
+  for (const row of rows) {
+    (normalize(row.applicant) === key ? held : others).push(row);
+  }
+  return { held, others };
+}
