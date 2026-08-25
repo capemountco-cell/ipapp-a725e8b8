@@ -1079,28 +1079,39 @@ and not a hundred times because a list rendered. `PatentDrawingThumb` requests
 nothing until an `IntersectionObserver` says the row is on screen, a screen
 early so the picture arrives before the reader does. Nothing fires on a search.
 
-**A ROW NEVER HOLDS SPACE IT CANNOT FILL, AND THE FIRST RULE HERE HAD THAT
-BACKWARDS.** It reserved the slot for EVERY row as soon as ANY row carried a
-publication number, on the argument that one left edge beats three — measured
-on a four-row mixed list, where rendering per row gave a title indented behind
-artwork, one indented behind nothing, and one flush with the panel.
+**NOTHING IS RESERVED FOR A PICTURE THAT IS NOT THERE, AND THAT RULE COST THREE
+ATTEMPTS.** Each held space for a different reason and each is worth keeping.
 
-Measured on a REAL PORTFOLIO that is the worse trade by a long way. An
-applicant's filings come back newest first and a recently filed application has
-not published, so it has no document and can never carry a picture: Apple's
-list opened on a full phone screen of "Docketed New Case" rows, every one
-indented behind 56px of nothing, because one row somewhere below them did have
-a publication number. **A ragged edge looks like a layout that slipped; a
-column of white looks like a feature that broke.**
+The FIRST reserved a slot on every row as soon as ANY row carried a publication
+number, to keep one left edge across the list — measured on a four-row mixed
+list, where rendering per row gave a title indented behind artwork, one indented
+behind nothing, and one flush with the panel. On a real portfolio that is a full
+phone screen of white: filings come back newest first, and a recently filed
+application has not published, so it has no document and can never carry a
+picture. **A ragged edge looks like a layout that slipped; a column of white
+looks like a feature that broke.**
 
-So the slot belongs to the ROW. `PatentDrawingThumb` renders nothing when there
-is no publication number, and gives the space back the moment a lookup returns
-nothing — but it HOLDS it while the question is still open, because collapsing
-a row only to push it open again when the picture lands is a reflow under the
-reader's thumb. `isFetched` is the test rather than `!isPending`: a row below
-the fold has not been enabled yet and is neither, so testing pending would
-collapse every row the observer has not reached and reflow the list as somebody
-scrolled into it.
+The SECOND reserved it only for rows that COULD carry one and gave the space
+back once a lookup came back empty. Better, and still wrong twice over: a row
+below the fold has not been ASKED yet, so it held a gap indefinitely waiting for
+an observer that had not reached it — and a row being fetched held one for as
+long as the document took, which is a megabyte of PDF and up to the request
+timeout.
+
+So the slot appears only when there is a drawing in it. **The reflow that argued
+for reserving turns out to be small**: a thumbnail is 56px and the text beside it
+is taller than that in every row measured, so a picture arriving does not change
+the row's HEIGHT — it indents the title — and the request starts a screen and a
+half early, so it has usually landed before the row is visible at all. Measured
+across the five-row mix that produced the complaint: every title at 33px while
+nothing has loaded, and 33px afterwards on all but the one row that actually has
+a drawing.
+
+**THE OBSERVER STILL NEEDS SOMETHING TO OBSERVE**, which is what the one-pixel
+sentinel is for — and it is ABSOLUTELY POSITIONED, which is the whole trick. An
+absolutely positioned child is not a flex item, so it takes no space AND draws
+no `gap`. A zero-width flex item would still have pushed the title over by the
+gap width, which is this bug in miniature.
 
 **AND IT IS CAPPED AT 60svh, because a drawing sheet is taller than a phone.**
 Rendered at its own proportions one publication came to 693px on a 390px

@@ -150,64 +150,69 @@ export function PatentDrawingPanel({
 /**
  * The drawing beside a row in a list.
  *
+ * IT OCCUPIES NO SPACE UNLESS THERE IS A PICTURE IN IT. That rule has now cost
+ * three attempts and each one held space for a different reason, so it is worth
+ * writing down what was wrong with each.
+ *
+ * The FIRST reserved a slot on every row as soon as ANY row carried a
+ * publication number, to keep one left edge across the list. On a real
+ * portfolio that is a full phone screen of white: filings come back newest
+ * first, and a recently filed application has not published, so it has no
+ * document and can never carry a picture.
+ *
+ * The SECOND reserved it only for rows that COULD carry one, and gave the space
+ * back once a lookup came back empty. Better, and still wrong twice over: a row
+ * below the fold has not been asked yet, so it held a gap indefinitely waiting
+ * for an observer that had not reached it; and a row being fetched held one for
+ * as long as the document took, which is a megabyte of PDF and up to the
+ * request timeout.
+ *
+ * SO NOTHING IS RESERVED AT ALL, and the reflow that argued for reserving turns
+ * out to be small. A thumbnail is 56px and the text beside it is taller than
+ * that in every row measured, so a picture arriving does not change the row's
+ * HEIGHT — it indents the title. And `useOnScreen` starts the request a screen
+ * and a half early, so the picture has usually landed before the row is
+ * visible at all.
+ *
+ * THE OBSERVER STILL NEEDS SOMETHING TO OBSERVE, which is what the sentinel is
+ * for: one absolutely positioned pixel. An absolutely positioned child is not a
+ * flex item, so it takes no space AND draws no `gap` — a zero-width flex item
+ * would still have pushed the title over by the gap width, which is the bug in
+ * miniature.
+ *
  * IT IS DECORATION-FREE ON PURPOSE: no border, no frame, no placeholder glyph.
- * A row that has no drawing must look like a row, not like a row with a broken
+ * A row with no drawing must look like a row, not like a row with a broken
  * picture in it.
- *
- * AND IT TAKES NO SPACE IT CANNOT FILL. The first version held the slot open
- * whatever the answer, so the whole list would keep one left edge. Measured on
- * a real portfolio that is the worse trade by a long way: an applicant's
- * filings come back newest first and a recently filed application has not
- * published, so Apple's list opened on a full phone screen of rows indented
- * behind 56px of nothing. A ragged edge looks like a layout that slipped; a
- * column of white looks like a feature that broke.
- *
- * THE ONE THING IT STILL HOLDS SPACE FOR IS AN OPEN QUESTION. While the
- * document is being retrieved the answer is genuinely unknown, and collapsing
- * the row only to push it open again when the picture lands is a reflow under
- * the reader's thumb. So: nothing before there is anything to ask about,
- * space while it is being asked, and nothing again once the answer is no.
  */
 export function PatentDrawingThumb({
   publicationNumber,
 }: {
   publicationNumber: string | undefined;
 }) {
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLSpanElement>(null);
   const onScreen = useOnScreen(box);
-  const published = !!publicationNumber?.trim();
   const query = usePatentDrawing(publicationNumber, EDGE.thumb, onScreen);
 
-  // No publication, no document, no question to hold space for. An application
-  // that has not published is the ordinary case in a recent portfolio, not an
-  // exception worth a gap.
-  if (!published) return null;
+  // No publication number, no document, nothing to ask about.
+  if (!publicationNumber?.trim()) return null;
 
   const drawing = query.data;
-  /*
-    `isFetched` rather than `!isPending`: a query that has not been enabled yet
-    is neither pending nor fetched, and that is exactly the state a row below
-    the fold is in — the observer has not reached it. Collapsing there would
-    mean the list reflowed as the reader scrolled into it.
-  */
-  if (query.isFetched && !drawing) return null;
 
   return (
-    <div
-      ref={box}
-      aria-hidden={!drawing}
-      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden sm:h-16 sm:w-16"
-    >
+    <>
+      <span ref={box} aria-hidden className="pointer-events-none absolute left-0 top-0 h-px w-px" />
       {drawing ? (
-        <img
-          src={drawing.dataUrl}
-          width={drawing.width}
-          height={drawing.height}
-          alt=""
-          loading="lazy"
-          className="max-h-full max-w-full object-contain"
-        />
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden sm:h-16 sm:w-16">
+          <img
+            src={drawing.dataUrl}
+            width={drawing.width}
+            height={drawing.height}
+            alt=""
+            loading="lazy"
+            className="max-h-full max-w-full object-contain"
+          />
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }

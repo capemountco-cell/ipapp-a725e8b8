@@ -36,24 +36,12 @@ export function PatentRows({
   showApplicant?: boolean;
 }) {
   /*
-    THE COLUMN IS NOT RESERVED FOR ROWS THAT CANNOT FILL IT, AND THE FIRST RULE
-    HERE HAD THAT BACKWARDS. It reserved the slot for EVERY row as soon as ANY
-    row carried a publication number, to keep one left edge — measured on a
-    four-row mixed list, where rendering it per row gave three different left
-    edges and read as a broken layout.
-
-    Measured instead on a real portfolio it is the worse failure by a long way.
-    An applicant's filings come back newest first, and a recently filed
-    application has not published, so it has no document and can never have a
-    picture: Apple's list opened on a full phone screen of rows that were all
-    "Docketed New Case", every one of them indented behind 56px of nothing,
-    because one row somewhere below them did carry a publication number. A
-    ragged edge looks like a layout that slipped; a column of white looks like
-    a feature that broke.
-
-    So the slot belongs to the ROW, and `PatentDrawingThumb` gives it up the
-    moment it knows there is nothing to put in it — see there for why it holds
-    the space while the answer is still open.
+    NOTHING IS RESERVED FOR A PICTURE THAT IS NOT THERE, and that rule cost
+    three attempts — `PatentDrawingThumb` carries the account of each. The short
+    of it: an applicant's filings come back newest first and a recently filed
+    application has not published, so most rows in a real portfolio can never
+    carry a drawing at all. Reserving a column for them put a full phone screen
+    of white down the left of the list, which reads as a feature that broke.
   */
 
   return (
