@@ -143,8 +143,18 @@ export async function signUp(username: string, password: string): Promise<AuthRe
    * signup appears to succeed and then nothing works.
    */
   if (!data.session) {
+    /*
+      THE DETAIL GOES TO THE LOG, NOT TO THE SCREEN. This message used to name
+      the setting — "this project still requires email confirmation" — which is
+      true, useful to exactly one person, and not something the visitor holding
+      the phone can do anything about. § What a reader is never told; the
+      operator keeps the whole diagnosis.
+    */
+    console.error(
+      "sign-up returned a user with no session: the Supabase project still has Confirm email on, which prop cannot satisfy because it collects no email address",
+    );
     return failure(
-      "Accounts are not fully configured: this project still requires email confirmation, which prop cannot satisfy because it collects no email address.",
+      "That account could not be finished just now. Nothing is wrong with what you entered — try again in a little while.",
     );
   }
   return { ok: true, account: toAccount(data.user) };

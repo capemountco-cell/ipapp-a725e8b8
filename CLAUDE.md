@@ -3355,6 +3355,32 @@ applies to vendor names.
   `OperatorLock` is its door, and `check-deployment.ts` is a terminal diagnostic
   for the same person. Server logs keep the detail too. The rule is about what a
   VISITOR is shown, not about what prop knows.
+- **AND A LEXICON OF PHRASINGS ALWAYS MISSES ONE, WHICH THIS GUARD PROVED BY
+  MISSING THREE AT ONCE.** The footer told every visitor "US patents are not
+  [searched], because no USPTO patent key is configured", on every interior
+  screen, and every rule that should have caught it was a word away: `not
+configured` did not match "…key IS configured", because the negation sat
+  thirty characters earlier in "no"; `no key\b` did not match "NO USPTO patent
+  KEY", because two words sat between them; and `USPTO_ODP\w*` did not match
+  "USPTO patent key", which names the same secret without the underscores.
+  `account.ts` slipped the same way on "not FULLY configured". The rules match
+  the SHAPE of the claim now — a key that is or is not set up, and a state of
+  configuration in either polarity — and tightening them turned up two further
+  leaks nobody had noticed: `/account` said accounts "may well be configured
+  here", and a research step said "no live WIPO, EUIPO or UKIPO adapter is
+  configured". Both now say what was not searched and stop.
+- **THREE THINGS ARE NOT COPY, and each one cost a false positive.** A bare
+  lowercase word is a STATE TOKEN — `"unconfigured"` is a union member
+  `logo-quota` switches on, and prose is a sentence. An INTERPOLATION is an
+  expression: `USPTO status ${key}` reads a variable called `key` and looks
+  exactly like a sentence about a credential. And JSX text may not span a
+  SEMICOLON — `useState<AccountRecord | undefined>(undefined);` puts a `>` and a
+  `<` either side of real code, so the naive match read a variable declaration
+  as prose. A guard that fails on clean files is one somebody switches off.
+- **A TEST MAY NOT PIN THE WORDING EITHER.** `research.test.ts` asserted the
+  phrase "adapter is configured" — so the copy this rule forbids was being held
+  in place by a test. It asserts the FACT now: that the step names the registers
+  and says they were not searched.
 - **A STRING BEING COMPARED AGAINST IS NOT COPY.** `readableError` matches an
   upstream service's own wording in order to REPLACE it with prop's sentence, so
   the guard strips `.includes("…")` and its siblings before scanning. Reading

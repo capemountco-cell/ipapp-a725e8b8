@@ -397,7 +397,7 @@ export function AppShell({
                   <p className="mt-2 max-w-3xl">
                     {patentsLive
                       ? "Every record comes from a live register — US trademarks through a third-party index of the USPTO register, US patents and their recorded assignments from the USPTO Open Data Portal. Non-US registers are not searched, so their absence is a coverage gap rather than a finding. Register data may lag the register itself."
-                      : "Every record comes from a live register. US trademarks are searched; US patents are not, because no USPTO patent key is configured — so a patent count of zero means not checked. Non-US registers are not searched either."}
+                      : "Every record comes from a live register. US trademarks are searched; the US patent register could not be reached just now, so a patent count of zero there means not checked rather than none. Non-US registers are not searched either."}
                   </p>
 
                   {/*
