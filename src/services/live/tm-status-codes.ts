@@ -149,7 +149,7 @@ export function resolveTrademarkStatusCode(code: string | undefined): ResolvedTr
    * tells a maintainer what to do about it.
    */
   return {
-    label: `USPTO status ${key} — not mapped by prop`,
+    label: `USPTO status ${key} — not mapped by Bird`,
     status: "unknown",
     derived: false,
     unrecognised: true,

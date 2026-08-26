@@ -28,12 +28,12 @@ const NO_CHECKS: OpenSearch[] = [];
 export const Route = createFileRoute("/saved")({
   head: () => ({
     meta: [
-      { title: "Saved research — prop" },
+      { title: "Saved research — Bird" },
       {
         name: "description",
         content: "Saved IP profiles, in-progress research jobs and recent searches on this device.",
       },
-      { property: "og:title", content: "Saved research — prop" },
+      { property: "og:title", content: "Saved research — Bird" },
       {
         property: "og:description",
         content: "Pin IP profiles, resume research jobs and re-run refreshes.",

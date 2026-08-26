@@ -47,7 +47,7 @@ export function LogoSearch() {
     <Panel>
       <SectionHeading
         title="Check a logo against the register"
-        hint="Drop an image and prop finds registered marks classified under the same design elements. Drop several, or a ZIP of them, and each is searched on its own."
+        hint="Drop an image and Bird finds registered marks classified under the same design elements. Drop several, or a ZIP of them, and each is searched on its own."
       />
 
       {/*

@@ -21,7 +21,7 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          That page isn&apos;t part of prop. Start a new search to research an entity.
+          That page isn&apos;t part of Bird. Start a new search to research an entity.
         </p>
         <div className="mt-6">
           <Link
@@ -55,7 +55,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           This page didn&apos;t load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          prop hit an unexpected error rendering this screen. Try again, or head back to search.
+          Bird hit an unexpected error rendering this screen. Try again, or head back to search.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -84,7 +84,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-const TITLE = "prop — research and quantify intellectual property";
+const TITLE = "Bird — research and quantify intellectual property";
 const DESCRIPTION =
   "Search a company, brand, product, trademark or patent and get a normalized, quantified IP profile where every number is traceable to the records behind it.";
 
@@ -127,11 +127,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { title: TITLE },
         { name: "description", content: DESCRIPTION },
-        { name: "author", content: "prop" },
+        { name: "author", content: "Bird" },
 
-        { name: "apple-mobile-web-app-title", content: "prop" },
+        { name: "apple-mobile-web-app-title", content: "Bird" },
 
-        { property: "og:site_name", content: "prop" },
+        { property: "og:site_name", content: "Bird" },
         { property: "og:title", content: TITLE },
         { property: "og:description", content: DESCRIPTION },
         { property: "og:type", content: "website" },
@@ -150,7 +150,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "prop — research and quantify intellectual property",
+          content: "Bird — research and quantify intellectual property",
         },
 
         // summary_large_image requires an image; without one the card renders bare.
@@ -160,11 +160,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:image", content: image },
         {
           name: "twitter:image:alt",
-          content: "prop — research and quantify intellectual property",
+          content: "Bird — research and quantify intellectual property",
         },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
+        /*
+          THE TWO FACES, AND THE PRECONNECTS THAT MAKE THEM ARRIVE IN TIME.
+          A webfont blocks first paint on a cold cache unless the browser is
+          told where it is going a round trip early; `gstatic` needs the
+          crossorigin flag because the font files themselves are CORS requests
+          and a preconnect without it opens a connection the fetch cannot use.
+        */
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap",
+        },
         // SVG first for browsers that support it; .ico is the universal fallback.
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
@@ -189,8 +202,8 @@ function RootShell({ children }: { children: ReactNode }) {
           media-scoped tags into one and leaves light-mode browsers wearing the
           dark chrome colour.
         */}
-        <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0d0f15" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#f2f2ea" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#152b0c" media="(prefers-color-scheme: dark)" />
         <HeadContent />
       </head>
       <body>

@@ -44,20 +44,41 @@ export const CARD = { width: 1200, pad: 72, minHeight: 660 } as const;
  * colour string, and `var(--positive)` means nothing to it. They are the same
  * values `styles.css` resolves to — re-resolve rather than eyeball if those
  * move, which is the rule `brand-assets.ts` already follows.
+ *
+ * A SECOND COPY OF A PALETTE GOES STALE SILENTLY, AND THIS ONE DID. These
+ * stayed on the retired greyscale-and-neon values through the rebrand, so a
+ * shared verdict card carried a palette the app had stopped using — and
+ * nothing said so, because a card is drawn once, sent, and never seen beside
+ * the screen it came from.
  */
 export const BUCKET_FILL: Record<StatusBucket, string> = {
-  active: "#35ea52",
-  pending: "#f0cc00",
-  inactive: "#1c1a17",
-  undetermined: "#7c7871",
+  active: "#2e7d3a",
+  pending: "#96700a",
+  inactive: "#1c3810",
+  undetermined: "#77806a",
 };
 
 export const INK = {
-  foreground: "#1c1a17",
-  muted: "#7c7871",
-  border: "#e5e2dc",
-  track: "#f2f0ec",
-  card: "#ffffff",
+  foreground: "#1c3810",
+  muted: "#5e6a48",
+  border: "#e2e2d6",
+  track: "#e4e4da",
+  card: "#fbfbf5",
+  /*
+    THE GROUND, AND IT IS ON THIS CARD ONLY TO SEPARATE THE BAR'S SEGMENTS.
+
+    Measured on the shipped tokens, every segment clears the 3:1 a graphical
+    object needs against the TRACK it sits in (3.2:1 to 10.1:1) and no adjacent
+    PAIR does — active against pending is 1.12:1, pending against undetermined
+    1.10:1. On the old palette the four tones were far enough apart in value to
+    abut; on bone they are not, and a bar drawn without separation reads as one
+    block whose proportions cannot be seen.
+
+    The painter used to overlap the segments by a pixel on purpose, so rounding
+    could never leave a seam of track showing through. That was right then and
+    is exactly backwards now: the seam is what makes the bar readable.
+  */
+  ground: "#f2f2ea",
 } as const;
 
 export interface CardSegment {

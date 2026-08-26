@@ -32,13 +32,13 @@ export const Route = createFileRoute("/asset/$assetId")({
   },
   head: () => ({
     meta: [
-      { title: "Record detail — prop" },
+      { title: "Record detail — Bird" },
       {
         name: "description",
         content:
           "Register record detail: numbers, dates, recorded owner, assignment chain, classifications, contributing source records, confidence and discrepancies.",
       },
-      { property: "og:title", content: "Record detail — prop" },
+      { property: "og:title", content: "Record detail — Bird" },
       {
         property: "og:description",
         content: "Full recorded detail and provenance for a single trademark or patent record.",
@@ -78,7 +78,7 @@ function AssetPage() {
       <AppShell>
         <EmptyState
           title="Record not found"
-          body="This record could not be resolved. Open it from a profile so prop knows which portfolio it belongs to."
+          body="This record could not be resolved. Open it from a profile so Bird knows which portfolio it belongs to."
           action={
             <Button asChild size="sm">
               <Link to="/">Back to search</Link>

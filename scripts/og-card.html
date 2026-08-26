@@ -3,25 +3,37 @@
   Source for public/og.png — the 1200x630 link-preview card.
 
   Rendered to PNG by scripts/generate-assets.mjs. Colours are the resolved
-  sRGB values of the design tokens in src/styles.css, and the type stack is the
-  same system stack the app itself uses, so the card matches the
-  product rather than introducing a second visual language.
+  sRGB values of the design tokens in src/styles.css and the two faces are the
+  app's own, so the card matches the product rather than introducing a second
+  visual language. Re-resolve rather than eyeballing if those tokens move.
 
-  Deliberately carries NO figures. Every number in prop is demo data, and a
-  share card cannot show its own "demo data" context the way a screen can, so
-  the card states capabilities only — never counts.
+  Deliberately carries NO figures. Every number in Bird is retrieved for one
+  search, and a share card cannot show what it was retrieved FOR the way a
+  screen can, so the card states capabilities only — never counts.
+
+  The webfonts are fetched over the network; generate-assets.mjs waits for
+  `networkidle` before it screenshots, so a cold run picks them up. Both stacks
+  fall back to the system faces the app falls back to, so a run with no network
+  produces a card in the right colours and the wrong type rather than nothing.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+    />
     <style>
       :root {
-        --background: #f7f6f3;
-        --foreground: #11141a;
-        --surface: #f5f6f8;
-        --muted-foreground: #656971;
-        --border: #e2e4e7;
-        --primary: #3755b1;
+        --background: #f2f2ea;
+        --foreground: #1c3810;
+        --surface: #ececdf;
+        --muted-foreground: #5e6a48;
+        --border: #e2e2d6;
+        --primary: #34502c;
+        --highlight: #ddebae;
       }
 
       * {
@@ -44,6 +56,7 @@
         background: var(--background);
         color: var(--foreground);
         font-family:
+          "Hanken Grotesk",
           ui-sans-serif,
           -apple-system,
           "Segoe UI",
@@ -64,20 +77,24 @@
         height: 76px;
       }
 
+      /* The wordmark is the thing itself, so it is set in the display serif —
+         the same rule the app follows for a mark. */
       .wordmark {
-        font-size: 68px;
-        font-weight: 700;
-        letter-spacing: -0.04em;
+        font-family: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+        font-size: 72px;
+        font-weight: 400;
+        letter-spacing: -0.015em;
         line-height: 1;
       }
 
       h1 {
+        font-family: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
         margin-top: 52px;
         max-width: 21ch;
-        font-size: 54px;
-        font-weight: 700;
-        letter-spacing: -0.028em;
-        line-height: 1.1;
+        font-size: 60px;
+        font-weight: 400;
+        letter-spacing: -0.012em;
+        line-height: 1.08;
         text-wrap: balance;
       }
 
@@ -106,7 +123,11 @@
         color: var(--muted-foreground);
       }
 
-      /* Restrained indigo accent, the one brand colour, as a base rule. */
+      /*
+        The base rule is the accent as INK, not the pale chartreuse: that fill
+        sits at 1.05:1 on bone and would render as a band nobody can see — the
+        same measurement that keeps it out of the status bar in the app.
+      */
       .rule {
         height: 8px;
         margin: 0 -80px;
@@ -118,13 +139,20 @@
     <div>
       <div class="lockup">
         <svg class="mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-          <rect width="64" height="64" rx="13" fill="#3755b1" />
-          <g fill="none" stroke="#f7f6f3" stroke-width="8">
-            <path d="M21 12V52" />
-            <circle cx="32" cy="27" r="11" />
+          <rect width="64" height="64" rx="13" fill="#1c3810" />
+          <g transform="translate(0.8 3.2) scale(3.2)">
+            <path
+              d="M3 12.5c0-3.6 2.6-6.5 6-6.5 1.6 0 2.7.5 3.7 1.4L17 4.6l-1 3.6c.6 1 .9 2.1.9 3.3 0 3.4-2.8 5.5-6 5.5H3.6c-.4 0-.6-.4-.4-.7L5 14"
+              fill="none"
+              stroke="#f2f2ea"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="12.4" cy="9.1" r="0.95" fill="#f2f2ea" />
           </g>
         </svg>
-        <span class="wordmark">prop</span>
+        <span class="wordmark">Bird</span>
       </div>
 
       <h1>Research and quantify intellectual property.</h1>

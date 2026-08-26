@@ -14,7 +14,24 @@
 import { encode } from "uqr";
 import { CARD, BUCKET_FILL, INK, RHYTHM, layoutShareCard, type ShareCard } from "./card";
 
-const FONT = 'ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+const FONT =
+  '"Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+/*
+  THE WORDMARK IS THE THING ITSELF, SO IT IS SET IN THE DISPLAY SERIF — the
+  same rule every other surface follows. The card is painted in the browser
+  with the app's stylesheet already active, so the loaded webfont is available
+  to the canvas; the stack falls back the way the app's does, and a card set in
+  Georgia is still a serif wordmark rather than a different one.
+*/
+const DISPLAY_FONT = '"Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif';
+
+/*
+  The gap between two bar segments, in card pixels. Two at 1200px wide, which
+  is one pixel at the ~600px a thread thumbnail shows and still separates the
+  tones there. It is a SEPARATOR rather than a unit of the layout, so it is not
+  in `RHYTHM`: nothing measures against it and nothing else moves when it does.
+*/
+const SEGMENT_GAP = 2;
 
 /** The card is a fixed 1200 wide whatever screen drew it; its height is measured. */
 export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void {
@@ -82,12 +99,24 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
     round(ctx, pad, y, inner, RHYTHM.bar, RHYTHM.bar / 2);
     ctx.clip();
     let x = pad;
-    for (const segment of drawn) {
+    for (const [index, segment] of drawn.entries()) {
       const w = inner * segment.fraction;
       ctx.fillStyle = BUCKET_FILL[segment.bucket];
-      // A hair of overlap, so rounding between segments cannot leave a seam of
-      // track showing through a bar that is meant to be continuous.
       ctx.fillRect(x, y, w + 1, RHYTHM.bar);
+      /*
+        A HAIRLINE OF GROUND BETWEEN SEGMENTS, NOT A HAIR OF OVERLAP.
+
+        This used to draw the segments a pixel wide so rounding could never
+        leave a seam of track showing through. On a palette whose four tones
+        were far apart in value that was right; on bone no adjacent pair
+        reaches the 3:1 two touching graphical objects need — active against
+        pending is 1.12:1 — so a continuous bar is one block whose proportions
+        cannot be read. See `INK.ground`.
+      */
+      if (index < drawn.length - 1) {
+        ctx.fillStyle = INK.ground;
+        ctx.fillRect(x + w, y, SEGMENT_GAP, RHYTHM.bar);
+      }
       x += w;
     }
     ctx.restore();
@@ -137,9 +166,9 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
 
   const midline = bandTop + (RHYTHM.footer + 28) / 2;
 
-  ctx.font = `700 38px ${FONT}`;
+  ctx.font = `400 46px ${DISPLAY_FONT}`;
   ctx.fillStyle = INK.foreground;
-  ctx.fillText("prop", pad, midline);
+  ctx.fillText("Bird", pad, midline);
 
   /*
     THE QR IS THE ADDRESS, NOT A DECORATION. A picture is forwarded, screenshot

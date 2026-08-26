@@ -26,7 +26,7 @@ import { adminSignOut, getAdminStatus, type AdminStatus } from "@/services/admin
 
 export const Route = createFileRoute("/aaravos")({
   head: () => ({
-    meta: [{ title: "prop" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: "Bird" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: AdminPage,
 });
@@ -71,7 +71,7 @@ function AdminPage() {
         <SectionHeading title="Not available" />
         <Panel>
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-            This panel could not be reached just now, so prop cannot tell whether it has an operator
+            This panel could not be reached just now, so Bird cannot tell whether it has an operator
             — a gap rather than an answer. Reloading may be enough.
           </p>
         </Panel>

@@ -191,7 +191,7 @@ export const READING_SCHEMA = {
  * So: transcribe what is written, never supply what is not. The same model does
  * both, and the difference is whether the characters are visibly there.
  */
-export const READING_PROMPT = `You are reading an uploaded image so prop can look up what it shows in the US trademark register.
+export const READING_PROMPT = `You are reading an uploaded image so Bird can look up what it shows in the US trademark register.
 
 FIRST, say what the image IS, in "kind":
 - "mark" — a logo or mark drawing on its own, with nothing else around it.
@@ -206,7 +206,7 @@ THEN transcribe, exactly as written and only when the characters are visibly pre
 - any web address shown in a browser bar, watermark or footer, into "sourceUrl"
  This is transcription, not recognition: put a name there only because the characters are visibly present. Never add one because you recognise the subject. Leave the arrays empty if nothing is legible.
 
-If "kind" is anything other than "mark", that is all that matters — leave "elements" empty and set isFigurative false. prop searches the register by NAME for those images; design codes do not apply to a screenshot.
+If "kind" is anything other than "mark", that is all that matters — leave "elements" empty and set isFigurative false. Bird searches the register by NAME for those images; design codes do not apply to a screenshot.
 
 The rest applies only when "kind" is "mark". Describe ONLY what you can see drawn:
 
@@ -367,15 +367,15 @@ export const isReadingResult = (outcome: LogoReadingOutcome): outcome is LogoRea
 export function describeUnreadable(failure: LogoUnreadable): string {
   switch (failure.unreadable) {
     case "unsupported-type":
-      return "prop reads PNG, JPEG, GIF and WebP images. That file is none of them, so nothing was sent and nothing was spent.";
+      return "Bird reads PNG, JPEG, GIF and WebP images. That file is none of them, so nothing was sent and nothing was spent.";
     case "too-large":
-      return "That image is over prop's 3.5 MB limit, so nothing was sent and nothing was spent. A smaller copy will read fine.";
+      return "That image is over Bird's 3.5 MB limit, so nothing was sent and nothing was spent. A smaller copy will read fine.";
     case "no-vendor":
-      return "Image reading is unavailable just now, so this picture was not read. A gap on prop\u2019s side, not a finding about the mark — try again in a moment.";
+      return "Image reading is unavailable just now, so this picture was not read. A gap on Bird\u2019s side, not a finding about the mark — try again in a moment.";
     case "vendor-failed":
-      return `prop could not read this image: ${listAttempts(failure.attempts)}. That is a limit of the retrieval, not a finding about the mark.`;
+      return `Bird could not read this image: ${listAttempts(failure.attempts)}. That is a limit of the retrieval, not a finding about the mark.`;
     default:
-      return "prop could not read this image. That is a limit of the retrieval, not a finding about the mark.";
+      return "Bird could not read this image. That is a limit of the retrieval, not a finding about the mark.";
   }
 }
 

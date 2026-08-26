@@ -124,7 +124,7 @@ export function WatchButton({
       void queryClient.invalidateQueries({ queryKey: ["watches"] });
       toast.success(
         state === "on"
-          ? "Watching. prop will tell you when the register moves this record."
+          ? "Watching. Bird will tell you when the register moves this record."
           : "No longer watching this record.",
       );
     },
@@ -136,7 +136,7 @@ export function WatchButton({
       */
       const message =
         error.message === "needs-install"
-          ? "On iPhone, add prop to your Home Screen first — notifications only work from there."
+          ? "On iPhone, add Bird to your Home Screen first — notifications only work from there."
           : error.message === "denied"
             ? "Notifications are blocked for this site. Turn them back on in your browser settings."
             : error.message === "unsupported"

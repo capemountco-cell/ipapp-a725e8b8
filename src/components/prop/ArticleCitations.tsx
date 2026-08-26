@@ -58,7 +58,7 @@ export function ArticleCitations({
             : `${result.unchecked} register numbers are cited in this page, and could not be checked just now.`}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          prop shows a cited number only once a register has confirmed it. Trying again may be
+          Bird shows a cited number only once a register has confirmed it. Trying again may be
           enough.
         </p>
       </Panel>

@@ -116,7 +116,7 @@ const slug = (value: string) =>
 /** Exports the CURRENTLY FILTERED asset list, not the whole portfolio. */
 export function exportProfile(profile: IpProfile, assets: IpAsset[], format: "csv" | "json") {
   const { mode } = profile.provenance;
-  const name = `prop-${mode === "demo" ? "demo" : "export"}-${slug(profile.entity.displayName)}`;
+  const name = `Bird-${mode === "demo" ? "demo" : "export"}-${slug(profile.entity.displayName)}`;
 
   if (format === "csv") {
     downloadFile(`${name}.csv`, assetsToCsv(assets, profile.owners), "text/csv;charset=utf-8");

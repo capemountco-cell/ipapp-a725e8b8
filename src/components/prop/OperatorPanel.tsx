@@ -110,7 +110,7 @@ function Engagement({
         <p className="mt-3 border-t border-border pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
           <SourceChip source="prop_events" reachable={recorded} />{" "}
           {recorded
-            ? "One row per search, carrying the reading prop already made of the input. No identifier of any kind is stored with it."
+            ? "One row per search, carrying the reading Bird already made of the input. No identifier of any kind is stored with it."
             : "The events store could not be read, so this is a gap rather than a quiet day. A dash, not a zero."}
         </p>
       </Panel>
@@ -160,7 +160,7 @@ function Engagement({
 
       {recorded && kindTotal > 0 ? (
         <>
-          <Eyebrow>How prop read the input</Eyebrow>
+          <Eyebrow>How Bird read the input</Eyebrow>
           <Panel>
             {/*
               A grey ramp, not a hue wheel. § Design keeps colour for status, and
@@ -208,7 +208,7 @@ function Engagement({
               ))}
             </ul>
             <p className="mt-3 border-t border-border pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
-              The reading prop printed under the box before it searched. Recording the label it
+              The reading Bird printed under the box before it searched. Recording the label it
               chose costs a column and no new judgement.
             </p>
           </Panel>

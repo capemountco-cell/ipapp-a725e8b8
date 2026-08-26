@@ -426,7 +426,7 @@ export function readIntent(input: string): SearchIntent {
           kind: "unsupported",
           query: "",
           terms: [],
-          reading: `That address names ${platform}, not the company whose page it is — prop cannot tell those apart from a URL. Search the brand or company name instead.`,
+          reading: `That address names ${platform}, not the company whose page it is — Bird cannot tell those apart from a URL. Search the brand or company name instead.`,
           raw,
         };
       }

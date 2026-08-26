@@ -66,7 +66,7 @@ export function PortfolioReadingPanel({ profile }: { profile: IpProfile }) {
         rests on. Who derived them is prop; what derived them is prop's business.
       */}
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        prop reads the records on this page and describes them. It does not score them, and every
+        Bird reads the records on this page and describes them. It does not score them, and every
         observation cites the figures it rests on.
       </p>
 

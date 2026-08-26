@@ -292,7 +292,7 @@ export function normalizeReadingResult(raw: unknown): PortfolioReading | undefin
  * complete one.
  */
 export const FALLBACK_LIMIT =
-  "Based on the registers prop searched. Unregistered rights, actual use in commerce and non-US counterparts are not visible here.";
+  "Based on the registers Bird searched. Unregistered rights, actual use in commerce and non-US counterparts are not visible here.";
 
 /** The sentence shown under every reading, in prop's own words rather than a model's. */
 export const READING_DISCLAIMER =

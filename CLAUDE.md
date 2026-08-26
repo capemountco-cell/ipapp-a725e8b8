@@ -1,11 +1,23 @@
-# CLAUDE.md — prop
+# CLAUDE.md — Bird
 
 Guidance for Claude Code sessions working in this repository.
 
 ## Product
 
-**prop** (always lowercase, never "Prop Intel" or "Lovable App") is an
+**Bird** — capitalised, one word, never "the Bird app" or "Lovable App" — is an
 intellectual-property **research and quantification** product.
+
+**IT WAS CALLED `prop` UNTIL THE REBRAND, AND THAT NAME SURVIVES IN EXACTLY THE
+PLACES WHERE CHANGING IT WOULD BREAK SOMETHING.** Every one of them is an
+identifier that something outside this repository already holds: the `prop_`
+Postgres tables, the `PROP_` environment variables, the `prop.*` localStorage
+keys, `capemount@prop.internal` (the derived address every existing account
+signs in with), the `prop-admin-password` / `prop-admin-pin` PBKDF2 labels (the
+claimed operator credential was derived under them and cannot be re-derived),
+`src/components/prop/`, and the `x-prop-sweep` header. Renaming any of those is
+a migration, not a rename, and none of them is on a screen. Older commentary in
+this file and in the source uses `prop` as the product's name in prose; read it
+as Bird.
 
 One promise: search a company, person, brand, product, trademark or patent, and
 get back a normalized, quantified IP profile where every number is traceable to
@@ -40,7 +52,7 @@ Before finishing any change: `bun run format && bun run lint && bun run typechec
 ```
 src/domain/
   types.ts          Domain models. SourceRecord vs IpAsset is the key distinction.
-  registers.ts      The registers prop cites, with their public search URLs.
+  registers.ts      The registers Bird cites, with their public search URLs.
 
 src/services/
   ports.ts          Typed integration interfaces. Every external source enters here.
@@ -95,7 +107,7 @@ src/components/ui/         shadcn/Radix primitives — treat as vendored.
 
 Data flow: `live adapter → canonicalize → quantify → useProfile → route`.
 
-**There is no seeded dataset.** Every record prop displays was retrieved from a
+**There is no seeded dataset.** Every record Bird displays was retrieved from a
 register and links back to it. A source that cannot be reached is reported as
 unchecked; nothing fills the gap.
 
@@ -138,21 +150,21 @@ argue with.
 What each kind does, and the rules behind the awkward ones:
 
 - **`entity`** — the ordinary case. Register-derived entity resolution.
-- **`url`** — the registrable domain names a company; prop searches for that.
+- **`url`** — the registrable domain names a company; Bird searches for that.
   `buc-ees.com` → `buc ees` → Buc-ee's, Ltd. Hyphens become spaces because a
   domain cannot hold one and a company name usually does.
 - **`article`** — the address points at ONE STORY, so the domain is the wrong
-  answer. Pasting a TechCrunch link made prop announce "Searching the register
+  answer. Pasting a TechCrunch link made Bird announce "Searching the register
   for `techcrunch`, the company the domain names" for a piece about **Fizz**
   suing Instacart and Partiful over the FIZZ mark: the publisher is the one
-  company on that page nobody was asking about. prop already held this rule in
+  company on that page nobody was asking about. Bird already held this rule in
   two other places — `PLATFORMS` refuses an Instagram profile for the same
   reason, and the logo funnel states outright that a name written in the page
   beats a domain in the address bar. The typed-URL path never learned it. See
   § An article address, below.
 - **A NAME WITH A REGISTER NAMED AFTER IT** — "iPod design patents", "Nike
   trademarks". The qualifier says WHAT SOMEBODY WANTS, not what the thing is
-  called, and prop searched the trademark register for a mark literally reading
+  called, and Bird searched the trademark register for a mark literally reading
   "iPod design patents" — then reported, correctly and uselessly, that no US
   mark has that name. The whole screen answered a question nobody asked, and
   the one word that said so was sitting in the input the entire time.
@@ -175,10 +187,10 @@ What each kind does, and the rules behind the awkward ones:
   dropdown is absolutely positioned and covers the sentence under the box — the
   documented failure from the Instagram case — and it would be asking the index
   to suggest marks matching "iPod design patents", which is the category error
-  the reinterpretation exists to remove. One rule: suggestions only when prop
+  the reinterpretation exists to remove. One rule: suggestions only when Bird
   takes the text AS GIVEN.
 - **`patent`** — a GRANTED patent, by its own number. Pasted "AAA Internet
-  Publishing Inc.'s US Patent No. RE47,533" from a news story, prop split it on
+  Publishing Inc.'s US Patent No. RE47,533" from a news story, Bird split it on
   the comma and ran two mark landscapes — one for "…US Patent No. RE47" and one
   for "533" — and reported that no US mark reads either. A patent citation is
   the most precise thing anybody can hand this product and it reached the least
@@ -199,7 +211,7 @@ What each kind does, and the rules behind the awkward ones:
   that is indistinguishable from a badly formatted number, and written with the
   space anybody would actually type they are two.
 - **`serial`** (7–8 digits) — looked up as a record, not resolved as an entity.
-- **`registration`** — prop says it CANNOT open one and why. Verified against the
+- **`registration`** — Bird says it CANNOT open one and why. Verified against the
   index: `/trademark/{n}` resolves an APPLICATION serial only, and no `/search`
   filter takes a registration number (`registration_number`, `reg_number`,
   `registration` all answer "provide q or at least one filter"; the number as
@@ -209,7 +221,7 @@ What each kind does, and the rules behind the awkward ones:
 - **`list`** — one MARK LANDSCAPE per term, each keeping its own count, capped
   at `MAX_LIST_TERMS` with the cap stated. Never merged: a mark reading one of
   the names says nothing about the others. See § A list of names, below.
-- **`unsupported`** — prop read it and will not search it, and says why. Its own
+- **`unsupported`** — Bird read it and will not search it, and says why. Its own
   kind rather than an empty `entity`, which is what it was first: collapsing "I
   cannot name a company from this" into the ordinary case made every downstream
   check treat a refusal as a normal name search, and a pasted Instagram link
@@ -220,7 +232,7 @@ What each kind does, and the rules behind the awkward ones:
 
 ### A list of names
 
-`icq, America online, aim` is somebody checking three brand names, and prop
+`icq, America online, aim` is somebody checking three brand names, and Bird
 answered with three lists of COMPANIES.
 
 **A LIST IS A MARK SEARCH, AND THE LIST BRANCH NEVER LEARNED IT.** The single
@@ -235,7 +247,7 @@ Same shape as `useLogoBatch` and `research-lists` — a second path built beside
 the first and left behind by every fix the first one got.
 
 - **Owner resolution is OFFERED, never run.** A name can be a company as well as
-  a mark and prop still does not decide which was meant, so each term carries a
+  a mark and Bird still does not decide which was meant, so each term carries a
   link into its own full search. Running eight owner searches to answer a
   question nobody asked is what this branch was doing wrong; one tap is the
   hand-off.
@@ -259,7 +271,7 @@ the first and left behind by every fix the first one got.
   a NAME. Bending `ResearchJob` around that would put an empty `entityId` and a
   fake step list into a type whose whole value is that neither is ever empty.
 - **It closes when it is DISMISSED**, not on a timer and not on arrival. A job
-  can settle by itself because prop knows when the research finished; only the
+  can settle by itself because Bird knows when the research finished; only the
   person checking the names knows when they are done with them.
 - **De-duplicated on the SET of names**, so `aim, icq` after `icq, aim` is one
   card. `createdAt` is not refreshed on a repeat — it is what the card reports
@@ -293,13 +305,13 @@ direction the rule already points: reading the address stays a regex, and only
   `/about-us` is two words and stays below the bar.
 - **THE ADDRESS IS READ, AND THE PAGE IS READ FOR IDENTIFIERS ONLY.** This said
   "READ, NEVER FETCHED — retrieving the page would be scraping, which § Out of
-  scope forbids", and it was half right for a year. It was right that prop must
+  scope forbids", and it was half right for a year. It was right that Bird must
   not lift claims, parties or conclusions out of somebody's prose. It was wrong
   that reading the address was enough: measured on a Bloomberg Law story about a
   patent suit, the URL named the DEFENDANT and nothing else, while the plaintiff
   and **US Patent No. RE47,533** were in the body — so the one fact a reader
-  came for was the one prop refused to look at. See § What an article cites.
-- **prop extracts CANDIDATES and refuses to choose.** Measured on that URL the
+  came for was the one Bird refused to look at. See § What an article cites.
+- **Bird extracts CANDIDATES and refuses to choose.** Measured on that URL the
   two obvious deterministic rules disagree: most-repeated picks `fizz`, which is
   right, and first-non-stopword picks `social`, which is not. A heuristic that
   is right on the example it was written for and wrong on the next one is worse
@@ -318,7 +330,7 @@ direction the rule already points: reading the address stays a regex, and only
   headline filler is a lexicon and a lexicon always misses a word — but because
   this module does not choose, a word it fails to drop is one extra chip the
   ranking puts last, not a wrong company searched. Do not grow the list against
-  examples. The half worth defending is prop's OWN subject vocabulary
+  examples. The half worth defending is Bird's OWN subject vocabulary
   (`trademark`, `infringement`, `sues`): an article reaching this product is
   usually about a lawsuit, so those words are nearly guaranteed to appear and
   nearly guaranteed not to be the brand.
@@ -326,9 +338,9 @@ direction the rule already points: reading the address stays a regex, and only
   updates on every keystroke and a network call cannot. `staleTime: Infinity` —
   the address is the entire input, so re-asking bills twice for one answer.
 - **A declining vendor loses the ranking, not the answer.** `fallbackSubject`
-  orders by repetition and the screen SAYS it is prop's own order. Without that
+  orders by repetition and the screen SAYS it is Bird's own order. Without that
   sentence the fallback looks exactly like a model's ranking, which is a
-  confidence prop did not earn.
+  confidence Bird did not earn.
 
 **THE WORDMARK IN THE TOP LEFT IS THE WAY BACK TO AN EMPTY SEARCH, and the
 landing page had none.** The minimal masthead was `justify-end` with only the
@@ -431,7 +443,7 @@ Three things it settles, each of which shipped wrong first.
   of one row, which reads as the feature being broken rather than as it meaning
   something narrower than its heading. `start()` is now where it is recorded,
   because that is every route into a search. `unsupported` is the one kind not
-  kept — prop has READ that address and refuses to search it, so the row would
+  kept — Bird has READ that address and refuses to search it, so the row would
   link to a refusal.
 - **A row has TWO destinations, and its `entityId` decides which.** With one,
   the row opens that profile. Without one, it re-runs itself through `?q=`,
@@ -444,7 +456,7 @@ Three things it settles, each of which shipped wrong first.
   unrecordable. A search that LATER reaches a company also clears the row it
   left on the way through, so one journey is one row rather than "orkut" sitting
   above "Okutake, Stacey".
-- **The row stores `raw`, not `query`** — what was typed, not what prop made of
+- **The row stores `raw`, not `query`** — what was typed, not what Bird made of
   it. `buc-ees.com` searches the register for "buc ees", so storing the derived
   term would label a row with words nobody typed, and `?q=buc ees` would re-run
   as an ordinary name search rather than as the URL reading that produced it.
@@ -458,9 +470,9 @@ Three things it settles, each of which shipped wrong first.
   overwriting it with the entity's own name.
 - **AND SOMETIMES THE REGISTER IS THE ONE REPEATING ITSELF.** USPTO's
   `firstApplicantName` carries a doubled applicant name — "APPLE INC. APPLE
-  INC." — and prop printed it verbatim, so a patent record read "Back to APPLE
+  INC." — and Bird printed it verbatim, so a patent record read "Back to APPLE
   INC. APPLE INC." above a button saying "View APPLE INC. APPLE INC.". Same
-  rule as above, arriving from the source rather than from prop's layout, and a
+  rule as above, arriving from the source rather than from Bird's layout, and a
   reader cannot tell the two apart. `collapseRepeatedName` is display ONLY: the
   doubled string is what the register published, so invariant 6 keeps it on
   `nativeOwnerName` and on the owner, and only what a reader sees collapses.
@@ -486,8 +498,8 @@ Three things it settles, each of which shipped wrong first.
 
 ## Searching a term, not a company
 
-**A brand word is usually a question about the MARK, and prop answered about
-the COMPANY.** Typing "Pixate" produced "Which entity should prop research?"
+**A brand word is usually a question about the MARK, and Bird answered about
+the COMPANY.** Typing "Pixate" produced "Which entity should Bird research?"
 and twenty candidates — Pixate, Inc., Pixatel Systems, and eighteen more
 including Pirate Mike's, Captain Sundae and AMPLIFY SNACK BRANDS, each
 captioned "appears on US register records matching Pixate". Somebody weighing
@@ -510,7 +522,7 @@ PIRATE'S BOOTY. Nothing of theirs matches "Pixate".
   word may be cut short by anything leaving three characters (PIXA, MEDIA
   TEMPL). Every word before the last must be present in full. PIXATEL and
   PIXATELL count; PIRATE and PILATES do not. Whether PIRATE is confusable with
-  PIXATE is a legal judgement on evidence prop does not hold, and folding
+  PIXATE is a legal judgement on evidence Bird does not hold, and folding
   phonetic neighbours into a count would publish that judgement as a number.
 - **A MULTI-WORD TERM IS WHERE THAT RULE WENT WRONG, AND THE FAILURE WAS TOTAL.**
   It used to match word by word: "the term begins with one of the mark's words"
@@ -526,7 +538,7 @@ PIRATE'S BOOTY. Nothing of theirs matches "Pixate".
   compared without spaces so `buc-ees.com` still reaches BUC-EE'S; runs are
   still built from whole words, so this is not a substring search.
 - **What was excluded is REPORTED, with examples.** An unexplained gap between
-  "the index returned thirty" and "prop counted four" is the same silence this
+  "the index returned thirty" and "Bird counted four" is the same silence this
   codebase keeps meeting from new directions.
 - **The walk stops on RELEVANCE, not on emptiness.** `searchPage` is exposed as
   a page so the landscape can stop at the first page producing no match; the
@@ -596,18 +608,18 @@ bare words. Two rules came out of that:
   returns PIRATE MIKE'S, which is registered and live — the single most
   decision-relevant row on the screen, and it was 11px grey text. They are
   shown with their status, live ones first, still uncounted and still labelled
-  as what the index returned rather than what prop matched.
+  as what the index returned rather than what Bird matched.
 - **The class filter narrows the LIST, never the verdict.** "Is this name
   taken" is a question about the whole register; "how crowded is my class" is
   the next one down, and answering the second in the headline would overstate
   how clear the name is.
 - **A row has TWO destinations, and neither is `/asset/{id}`.** That page
   resolves a record out of its owner's PROFILE — no register offers "fetch one
-  record by prop's canonical id" — and a landscape's marks are canonicalized
+  record by Bird's canonical id" — and a landscape's marks are canonicalized
   under the synthetic entity `tm-landscape`, which has no profile. So every mark
   in every landscape used to land on "Record not found", from a link that was
   fifteen characters of wordmark wide. The CARD opens the record SHEET (§ The
-  record sheet); the OWNER opens `/?q=`, prop's entity resolution, which is the
+  record sheet); the OWNER opens `/?q=`, Bird's entity resolution, which is the
   same hand-off the logo funnel already makes rather than deciding which company
   a string means. Stretched-target pattern — the wordmark is the control and its
   `::after` covers the card, so the accessibility tree still sees one per row,
@@ -706,11 +718,11 @@ because candidate resolution is a query and runs itself.
 
 **It shows both, and does not guess.** The landscape renders above entity
 resolution rather than instead of it: a term can legitimately be a mark and a
-company, and prop is not required to decide which was meant.
+company, and Bird is not required to decide which was meant.
 
 **It is not a clearance opinion and must never become one.** It counts what the
 register records and shows every row behind every number. The measured answer
-for "Pixate" is four marks, all dead — and prop says exactly that and stops.
+for "Pixate" is four marks, all dead — and Bird says exactly that and stops.
 "No live mark" is not "the name is free": unregistered and common-law rights
 never appear in this index, and `describeLandscape` is where that sentence
 lives.
@@ -817,7 +829,7 @@ Rules that must not be relaxed:
    "Import denied in client environment" — a full-screen error overlay, from a
    line that only ever runs on the server. It lives behind
    `site-origin.server.ts` now, and `server-only.test.ts` checks both.
-   For prop's own modules the rule is about STATIC imports specifically:
+   For Bird's own modules the rule is about STATIC imports specifically:
    Use a dynamic `import()` inside a server-function handler. A static import
    pulls the credential path into the client bundle; the app still builds and
    runs, so the failure is silent. `scripts/server-only.test.ts` guards this.
@@ -872,7 +884,7 @@ Token` means it does not.
     Extension-Granted" → _granted_, "Publication/Registration review complete" →
     _registered_. Both would promote a pending application to active.
     `tm-status-codes.test.ts` pins this and proves the traps are real.
-  - **prop filters owners, the index does not.** Owner search is a substring
+  - **Bird filters owners, the index does not.** Owner search is a substring
     match, so a query returns similarly-named companies. Keep a row only when
     its owner string normalizes to the researched entity's key, and report what
     was excluded. Never widen this to "close enough".
@@ -889,13 +901,13 @@ Token` means it does not.
 `titleQuery` in `uspto-patents.ts` (pure), `searchPatentSubject` in
 `uspto-patents.server.ts`, `PatentSubject.tsx` on screen. It runs ONLY when the
 input named patents — the qualifier `readAssetIntent` already stripped — so it
-is prop acting on a reinterpretation it has told the reader about, rather than
+is Bird acting on a reinterpretation it has told the reader about, rather than
 spending a call on every name search.
 
 - **THE ENDPOINT WAS NEVER THE LIMIT; PROP'S QUESTION WAS.** This file used to
   state in capitals that patents are reachable only through the company,
-  "because the ODP endpoint prop uses searches
-  `applicationMetaData.firstApplicantName`". That was true of the QUERY prop
+  "because the ODP endpoint Bird uses searches
+  `applicationMetaData.firstApplicantName`". That was true of the QUERY Bird
   sent and not of the API: `q` is a field-scoped query and
   `applicationMetaData.inventionTitle` is one of the fields it indexes. A
   documented limit that is really a description of one's own code is the worst
@@ -909,13 +921,13 @@ spending a call on every name search.
   requires it — so Apple's iPod design patents are called "Electronic device"
   and contain the word iPod nowhere. "iPod design patents", the input this was
   built for, therefore returns little or nothing from a title search, and that
-  is the register being consistent rather than prop failing. The panel states
+  is the register being consistent rather than Bird failing. The panel states
   it and points at the company below, which is the route that does answer it.
 - **So it ADDS a channel rather than replacing one.** Title search finds
   SUBJECTS ("secure communication of network traffic"); the OWNER route finds
   PRODUCTS through the company that holds them — see § A brand's patents,
   through its recorded owner, which is what actually answers the input this was
-  built for. prop runs both and says which is which — the same shape as the
+  built for. Bird runs both and says which is which — the same shape as the
   landscape rendering above entity resolution instead of choosing between them.
 - **THE OWNER'S OWN FILINGS LEAD, AND SORTING WAS THE WHOLE FIX.** A title
   search for "iPod" returns 42 real US applications and the first one on screen
@@ -935,7 +947,7 @@ spending a call on every name search.
   which is exactly the dead end a landscape row already documents. It is
   deliberately NOT namespaced `usp:`, because `isLiveEntityId` promises a route
   that an id can be resolved as a live PROFILE and this one cannot.
-- **`null` means prop could not look.** The server function returns it when the
+- **`null` means Bird could not look.** The server function returns it when the
   key is absent or the request failed, and the panel prints "Not checked" with
   the reason — § Live sources rule 6, where a zero would read as "Apple holds no
   patents with this in the title" on a screen that asked for patents by name.
@@ -949,7 +961,7 @@ there wasn't one.
 
 - **THE CEILING WAS REAL AND THE DEAD END WAS NOT.** A title search finds
   SUBJECTS, and 37 CFR 1.153 titles a design patent by the ARTICLE, so Apple's
-  iPod design patents are called "Electronic device". prop stated that
+  iPod design patents are called "Electronic device". Bird stated that
   correctly, pointed at the company list, and left the reader to walk the last
   step by hand — on a screen that already held everything needed to walk it.
 - **THE LINK BETWEEN THE TWO REGISTERS IS A FILING, NOT A RECOLLECTION.** The
@@ -982,11 +994,11 @@ there wasn't one.
   a subject row whose synthetic id has none, so the panel links to the company
   rather than handing off to a search for its own name.
 - **THE KIND FILTER NARROWS A PAGE, AND THE PANEL SAYS SO.** `patentKindOf`
-  reads series 29 and the `D`/`PP` grant prefixes off identifiers prop already
+  reads series 29 and the `D`/`PP` grant prefixes off identifiers Bird already
   retrieves — no new field, no unverified query syntax — but it therefore
   filters what was RETRIEVED rather than the register. `retrieved` and
   `totalAvailable` both travel with the result, because "3 design patents" and
-  "3 among the 100 prop read of 20,431" are different claims. `undefined` is a
+  "3 among the 100 Bird read of 20,431" are different claims. `undefined` is a
   real kind: an ungranted application outside series 29 names none, and those
   are counted and reported rather than swept into the majority. Narrowing at
   the query is the next improvement and needs a key to verify.
@@ -1006,9 +1018,9 @@ away.
   mark at all, so nothing dominated and no owner was derived.
 - **ENTITY RESOLUTION ALREADY HELD IT.** It searches the patent register BY
   APPLICANT, so a candidate's record hint is a count of that company's filings.
-  prop knew the number and did not show the records.
+  Bird knew the number and did not show the records.
 - **EXACTLY ONE STRONG CANDIDATE, AND THAT BOUND IS INVARIANT 8.** Two `high`
-  matches means two companies and prop does not choose between them. One exact
+  matches means two companies and Bird does not choose between them. One exact
   match on the owner name is not a choice, it is the answer — and the candidate
   list stays on screen underneath either way. It counts the HIGH matches only:
   a weaker candidate merely mentions the words, and one exact owner beside a
@@ -1128,7 +1140,7 @@ is, because the strip was already an image and only its container had to change.
   drawing readable at all.
 - **ORIENTATION IS LEFT ALONE.** Much US drawing artwork is landscape on a
   portrait sheet and reads sideways. Rotating it would be a guess that is wrong
-  on every sheet that is genuinely portrait, and prop shows what the register
+  on every sheet that is genuinely portrait, and Bird shows what the register
   printed.
 
 **ABSENT IS SILENT, AND IT IS THE ONE PLACE IN PROP WHERE AN UNREACHED SOURCE
@@ -1136,7 +1148,7 @@ PRINTS NOTHING AT ALL.** Every other not-checked answer stands where a NUMBER
 would go, and § Live sources rule 6 is about refusing to show a gap as a zero. A
 drawing is not a figure: an unpublished application has no document, a chemical
 patent may publish no sheet, and "the drawing could not be retrieved" repeated
-down a hundred rows is noise about prop's plumbing rather than a fact about the
+down a hundred rows is noise about Bird's plumbing rather than a fact about the
 register — § What a reader is never told. The record's own coverage lines still
 say what was and was not retrieved.
 
@@ -1185,7 +1197,7 @@ gap width, which is this bug in miniature.
 Rendered at its own proportions one publication came to 693px on a 390px
 screen, pushing the record's own facts entirely below the fold — which is
 exactly what `LongText` had to fix for a goods-and-services recitation.
-`object-contain` letterboxes rather than cropping: a figure prop cannot fit
+`object-contain` letterboxes rather than cropping: a figure Bird cannot fit
 whole is one it should still show whole.
 
 **`PatentRows.tsx` IS THE SINGLE COPY OF A PATENT LIST.** `PatentSubject` and
@@ -1210,7 +1222,7 @@ A segmented `Both | Patents | Trade marks` under the box, from `start()`.
   arrival routes through it too.
 - **BOTH IS THE DEFAULT**, because "show both and do not decide" is the rule the
   landscape already follows by rendering above entity resolution instead of
-  choosing. A default of one register would be prop making exactly the choice
+  choosing. A default of one register would be Bird making exactly the choice
   it refuses to make everywhere else.
 - **Only `Patents` runs the TITLE search.** It is the speculative channel — it
   answers a subject, and a product name appears in no title — so under `Both` it
@@ -1218,14 +1230,14 @@ A segmented `Both | Patents | Trade marks` under the box, from `start()`.
   runs the owner route, which is one natural answer from each register.
 - **AND THE PANEL IS RENDERED ONLY WHEN ITS SEARCH RAN.** Gated on `patentTerm`
   it appeared under `Both` too, where the query is disabled, and printed "Not
-  checked" about a request prop had chosen not to make — this codebase's oldest
+  checked" about a request Bird had chosen not to make — this codebase's oldest
   failure in its exact original form, reading here as the patent register being
   unreachable.
 - **The landscape FOLDS under `Patents`; it never disappears.** Somebody who
   typed "iPod patents" asked about patents, and a full landscape above the rows
   answers the wrong question first — measured, 4,298px against 1,814px on a
   390px screen. But the sentence naming the company rests entirely on those
-  marks, so taking them off the screen would leave prop asserting a link with
+  marks, so taking them off the screen would leave Bird asserting a link with
   the evidence gone. `MarkLandscape`'s `collapsed` prop wraps it in the same
   `CollapsiblePanel` the dead marks use, and THE COUNT STAYS ON THE HEADER —
   "54 marks · 18 live" is the whole verdict in the space of an eyebrow. A fold
@@ -1246,17 +1258,17 @@ A segmented `Both | Patents | Trade marks` under the box, from `start()`.
 `ArticleCitations.tsx` puts it above the names.
 
 **THE ADDRESS NAMED THE DEFENDANT.** Pasting a Bloomberg Law story headed
-"JPMorgan Chase Accused of Account Security Patent Infringement", prop offered
+"JPMorgan Chase Accused of Account Security Patent Infringement", Bird offered
 `jpmorgan`, `chase`, `banking`, `law`, `accused`, `account`, `security` — every
 word in the path — and the two things the piece was about were in none of them:
 the plaintiff, and **US Patent No. RE47,533**. A patent citation is the most
-precise thing a story can carry, and prop had a rule against looking at it.
+precise thing a story can carry, and Bird had a rule against looking at it.
 
 **SO IT READS THE PAGE, AND IT READS IT FOR IDENTIFIERS ONLY.** That narrowing
 IS the safety, and it is the whole of the bargain:
 
 - **Nothing here extracts a name.** Not a party, not a claim, not a sentence, not
-  a summary. A name lifted out of prose is an assertion prop cannot check, and
+  a summary. A name lifted out of prose is an assertion Bird cannot check, and
   § Language forbids exactly that kind of unchecked conclusion. A NUMBER is one
   it can check — that is the entire difference.
 - **Only an explicit citation counts.** "Patent No. RE47,533", "Serial No.
@@ -1277,7 +1289,7 @@ IS the safety, and it is the whole of the bargain:
   returns `firstApplicantName`; `lookupSerial` does the same for a mark. **The
   article supplied the number and nothing else.** Every word beside it —
   AAA INTERNET PUBLISHING INC., and the invention's title — came out of a
-  register record, so the bargain above is untouched: prop still lifts no name
+  register record, so the bargain above is untouched: Bird still lifts no name
   out of prose, it puts a number to USPTO and prints what USPTO answers.
 - **THE DOCUMENT ENDPOINT SURVIVES AS THE FALLBACK, and the ordering is the
   point.** It needs no credential where the register lookup does, so a
@@ -1292,18 +1304,18 @@ IS the safety, and it is the whole of the bargain:
   like two — the defect the landscape's `owners` map already paid for once.
   Invariant 5, arriving from a new direction.
 - **A HOLDER IS OFFERED AS A SEARCH, NEVER RESOLVED.** Each name links to
-  `/?q=`, which runs prop's own register-derived entity resolution and ranks the
+  `/?q=`, which runs Bird's own register-derived entity resolution and ranks the
   real candidates. Deciding which company a string means was never possible from
   the string; the hand-off is what every other surface here already makes.
 - **A REGISTRATION NUMBER IS MATCHED IN ORDER TO BE EXCLUDED**, which looks like
-  waste and is not. prop cannot look a mark up by one — § Markbase, verified —
+  waste and is not. Bird cannot look a mark up by one — § Markbase, verified —
   so it can never be confirmed and never reaches a screen. Matching it
   deliberately is what stops it being swept up by the serial rule and shown as a
   serial, which is a different mark or none at all.
 - **`unchecked` IS NOT `unconfirmed`.** "The register says no such patent" and
-  "prop could not ask" are different facts and § Live sources rule 6 is the rule
+  "Bird could not ask" are different facts and § Live sources rule 6 is the rule
   that they are never printed as one. A DENIED number was a bad parse and gets
-  silence; an UNCHECKED one is a real citation prop could not confirm, and the
+  silence; an UNCHECKED one is a real citation Bird could not confirm, and the
   panel says so — staying quiet there would have the screen claim the article
   cited nothing.
 - **Nothing is stored.** The page is fetched, scanned and dropped inside one
@@ -1326,11 +1338,11 @@ about. "The register records AAA INTERNET PUBLISHING INC. on the number this
 page cites" is the first line of the panel; the numbers follow, each carrying
 its own holder and title underneath — per row, because a page can cite two
 companies' filings and one sentence cannot say which is which. The phrasing is
-deliberately what the register RECORDS: prop is not saying who sued whom, and
+deliberately what the register RECORDS: Bird is not saying who sued whom, and
 the piece may name parties no register does.
 
 **AND MOST ARTICLES CITE NOTHING, so the panel is silent.** A notice on every
-paste saying no register number was found is noise about prop's plumbing on a
+paste saying no register number was found is noise about Bird's plumbing on a
 screen that already has an answer below it — § What a reader is never told. The
 names are the fallback and they are already there.
 
@@ -1359,7 +1371,7 @@ one place, which is most of what WIPO's captcha'd database would have given.
   independent settings would be two chances to pair a sandbox key with a
   production token endpoint, which fails as a 401 that blames the credential.
   The base URL defaults to SANDBOX because that subscription is approved first.
-- **`totalElements` IS A TRUE TOTAL, and prop has never had one before.**
+- **`totalElements` IS A TRUE TOTAL, and Bird has never had one before.**
   Markbase saturates at exactly 1000, so a US landscape can state what it
   counted and where it stopped but never the real denominator. Here "how many
   exist" and "how many were read" are both knowable, so `truncated` is a fact
@@ -1381,14 +1393,14 @@ one place, which is most of what WIPO's captcha'd database would have given.
   of the US path, where records are retrieved BY owner so one without is
   unattributable. There is an Authorization Code flow that identifies the user;
   whether it returns more is unmeasured.
-- **Nice classes arrive as INTEGERS and prop stores them zero-padded.** `[33]`
+- **Nice classes arrive as INTEGERS and Bird stores them zero-padded.** `[33]`
   becomes `["033"]`, because the class filter, the landscape chips and the
   design index all compare on the padded string. Skipping the pad would split
   one class into two columns, one of which matches nothing.
 - **The term is QUOTED into RSQL.** A mark can contain a space, a comma or a
   semicolon and all three are RSQL operators: unquoted, `HEY, YOU` parses as two
   alternatives rather than one phrase — the multi-word failure `matchTerm`
-  already paid for once. Retrieval is still a deliberate SUPERSET of what prop
+  already paid for once. Retrieval is still a deliberate SUPERSET of what Bird
   counts, so the pure phrase rule decides and one definition of "reads this
   name" holds across every jurisdiction.
 - **An EUTM keeps ONE number from application to registration**, so no
@@ -1438,13 +1450,13 @@ established by probing the live API.
   application serial only; `registration_number`, `reg_number` and `registration`
   are all rejected as `/search` filters, and the number as free text returns zero
   hits. A record CARRIES its registration number — it just cannot be found by
-  one. See § The universal input for why prop refuses rather than guessing.
+  one. See § The universal input for why Bird refuses rather than guessing.
 - **`POST /trademark/batch` is gated behind the Scale plan** and answers
   `{"error":"batch lookups require the Scale plan"}` below it. It takes serial
   NUMBERS, never mark text — searching by mark has no batch form at any plan, so
   a multi-mark search is one request per mark. `lookupSerials` degrades to
   individual lookups and reports which path ran and what it skipped.
-- **`/clearance` returns a `risk` label and prop drops it.** A vendor's
+- **`/clearance` returns a `risk` label and Bird drops it.** A vendor's
   three-bucket verdict on whether a mark is safe to file is a legal-risk score,
   which § Out of scope forbids. The similarity figure and the matched records
   survive, because both are things a reader can inspect.
@@ -1452,7 +1464,7 @@ established by probing the live API.
 **No register or index can be QUERIED by design code.** Markbase returns
 `design_search_codes` on a record but accepts no parameter to search by one, and
 `smcronin/uspto-cli` downloads a mark's drawing rather than searching by it. So
-so prop keeps its OWN index — see § The design index. USPTO's bulk catalogue
+so Bird keeps its OWN index — see § The design index. USPTO's bulk catalogue
 was queried directly and all eight trademark products are labelled
 "(No Images)", while patents get TIFF and PDF sets, so there is no corpus for an
 image model and none is used.
@@ -1483,15 +1495,15 @@ onto one. See § Reading an uploaded logo.
 in `markbase.server.ts` builds the pool. Four things are load-bearing.
 
 - **It ranks within a retrieved pool, never within the register.** With no
-  design-code parameter to search on, prop pulls marks from the subject's own
+  design-code parameter to search on, Bird pulls marks from the subject's own
   Nice class and ranks among those. `poolSize` and `poolWithCodes` travel with
   every result and the panel prints both, because "the closest marks to yours"
-  and "the closest of 120 prop looked at" are different claims and only the
+  and "the closest of 120 Bird looked at" are different claims and only the
   second is true.
 - **The pool is ORDERED, and that only started mattering at scale.** The search
   was `codes && wanted limit 200` with no ordering, so Postgres returned
   whichever 200 rows it reached first. At 961 indexed marks the cap rarely
-  bound; at 686,197 it binds hard — one upload matched **8,865** marks and prop
+  bound; at 686,197 it binds hard — one upload matched **8,865** marks and Bird
   ranked an arbitrary 2% of them, so the best candidates were usually never
   retrieved. It also returns the TRUE total, because the screen reported "200
   marks that share a design element" when 200 was the cap.
@@ -1533,7 +1545,7 @@ in `markbase.server.ts` builds the pool. Four things are load-bearing.
 - **Section rarity is multiplied by CATEGORY rarity.** Any one border code is
   individually uncommon — there are dozens — so section-only rarity still ranks
   it as informative. Its category is not uncommon, and that is the signal. This
-  is what avoids hardcoding which categories are decorative, which prop could
+  is what avoids hardcoding which categories are decorative, which Bird could
   not honestly ship: USPTO publishes the category names only through an
   application with no reachable data endpoint.
 - **Drawings are served from USPTO, not copied.** `tsdr.uspto.gov/img/{serial}/large`
@@ -1628,7 +1640,7 @@ Four steps, and each is shown to the reader.
 
 **AN IMAGE IS NOT ALWAYS A LOGO, and the funnel forks on that.** The commonest
 thing people paste is a SCREENSHOT. Dropped a TechCrunch article headed "Meta
-brings Pocket, an app that lets you vibe-code and share games", prop hunted for
+brings Pocket, an app that lets you vibe-code and share games", Bird hunted for
 design codes in a page of body text and reported that USPTO's manual had no code
 for what it saw — true, and an answer to a question nobody asked. The question
 the picture actually raises is written in it: does Meta hold a US mark reading
@@ -1640,7 +1652,7 @@ would otherwise spend a design search on the layout of a web page.
 **Two rules about names, and the line between them is the whole thing.** READ,
 always: a name written in the picture is data, and transcribing "Meta" and
 "Pocket" off a screen is OCR. INFER, never: a model that RECOGNISES a logo
-answers "the Buc-ee's beaver", which has prop searching for a conclusion it
+answers "the Buc-ee's beaver", which has Bird searching for a conclusion it
 already assumed. Transcribe what is written; never supply what is not.
 
 **The heading and any visible URL are transcribed too, and the URL is READ,
@@ -1652,7 +1664,7 @@ beats a domain in the address bar, because the domain names the PUBLISHER and
 the article is about somebody else. The page behind it is still not retrieved
 HERE, and now for a narrower reason than "scraping is forbidden": a URL read off
 a SCREENSHOT is a guess at a string — OCR can drop a character and there is no
-address bar to check it against — so prop would be fetching a page nobody
+address bar to check it against — so Bird would be fetching a page nobody
 actually handed it. A URL somebody PASTED is a different thing, and § What an
 article cites reads that one. Reverse image search was considered and rejected: a
 screenshot is a novel composite that no index holds, so it would usually miss,
@@ -1668,7 +1680,7 @@ owners in question, and the reader resolves it — the same rule entity resoluti
 already follows. Verified live: ten marks read POCKET and none is Meta's.
 
 **And the resolution is HANDED OVER rather than guessed.** Every recorded owner
-links to `/?q=<name>`, which runs prop's own register-derived entity resolution
+links to `/?q=<name>`, which runs Bird's own register-derived entity resolution
 and ranks the real candidates. Deciding which company a string means was never
 possible from the string; offering the register's answer is. That is what `?q=`
 on the home route is for, and it makes any search shareable as a side effect.
@@ -1697,18 +1709,18 @@ narrower set of Nice classes.
    - **The detour produced wrong codes anyway.** `?query=numeral` answers led by
      `27.01.02`, "Letters or numerals forming representations of ANIMALS",
      because every entry in category 27 contains the word. That was the first
-     code prop derived for a convenience-store logo. The rule prevented one KIND
+     code Bird derived for a convenience-store logo. The rule prevented one KIND
      of wrong code and quietly permitted another.
-   - **Selection is not invention, and the check is structural.** prop already
+   - **Selection is not invention, and the check is structural.** Bird already
      ships USPTO's complete manual. The model chooses from it and `selectCodes`
-     verifies every answer back against it, so a code prop never captured cannot
+     verifies every answer back against it, so a code Bird never captured cannot
      reach a search however confidently it was produced. The prompt asks; the
      validator enforces.
    - **USPTO does exactly this.** Its **Class ACT** tool assigns international
      classes, design search codes and pseudo marks to filings automatically —
      67,000 filings processed, "5 months into 5 seconds" — and those assignments
-     go on the record prop reads back. Its April 2026 AI image search exists for
-     the same reason prop's code search struggles: visually similar marks are
+     go on the record Bird reads back. Its April 2026 AI image search exists for
+     the same reason Bird's code search struggles: visually similar marks are
      hard to find by classification code alone.
 
    **Measured over the eight-image set: two of eight became five of eight**, and
@@ -1737,11 +1749,11 @@ narrower set of Nice classes.
    for `03.09.02` directly would be inventing register vocabulary, and a
    confidently wrong code is indistinguishable from a right one until someone
    checks. The prompt also forbids naming the brand: a model that recognises a
-   logo answers "the Buc-ee's beaver", which has prop searching for a conclusion
+   logo answers "the Buc-ee's beaver", which has Bird searching for a conclusion
    it already assumed and fails for exactly the unknown marks this exists to
    find.
 
-   **THE MANUAL'S ORDER IS NOT RELEVANCE, and prop used to keep the first three
+   **THE MANUAL'S ORDER IS NOT RELEVANCE, and Bird used to keep the first three
    hits.** It is a full-text search: `?query=bands` answers `26.17.08,
 20.01.25, 17.01.25, 02.01.24, 26.17.09, 26.17.06, 26.17.05, 26.17.01, …` —
    a rubber band, a WATCH band and a marching band UNIFORM ahead of the
@@ -1770,7 +1782,7 @@ narrower set of Nice classes.
    the two words USPTO's manual will not answer: "trapezoid" returns nothing at
    all, and "stripes" returns nothing in `dsc`.
 
-3. **prop's design index returns candidates** — see § The design index.
+3. **Bird's design index returns candidates** — see § The design index.
 4. **The model looks at both drawings.** Shared codes FIND candidates; a code
    only says two marks were each catalogued under "small mammals", which is not
    the claim "these look alike". The side-by-side is what separates a beaver
@@ -1803,14 +1815,14 @@ narrower set of Nice classes.
   IDF-weighted Jaccard and showed nothing about it, so row thirty looked exactly
   as considered as row one. It is a position and deliberately NOT a percentage:
   the ordering is over the indexed pool rather than the register, and a figure
-  would read as a similarity score prop has not earned.
+  would read as a similarity score Bird has not earned.
 
 **It reports a finding, never a verdict.** It shows both drawings, what they
 share, and the codes an examiner assigned. It never says a mark is too close to
 file, that anyone would be confused, or that anything infringes — a multi-factor
-legal test on evidence prop does not hold. § Out of scope still governs.
+legal test on evidence Bird does not hold. § Out of scope still governs.
 
-**The credential is capability, not permission.** This is the only place in prop
+**The credential is capability, not permission.** This is the only place in Bird
 that transmits something a user supplied rather than retrieving a public record,
 and an uploaded logo may be an unreleased brand. Consent is a step in the UI.
 
@@ -1820,12 +1832,12 @@ the vendors, read live off `SourceStatus.visionProviders` so the sentence could
 never go stale, on the argument that a notice naming the wrong company is worse
 than a vague one. That is a good instinct pointed at the wrong target — which
 company processes the image changes nothing about the decision a reader is
-making, and the identity is not prop's to publish.
+making, and the identity is not Bird's to publish.
 
 What SURVIVES is every fact the consent actually rests on: the image LEAVES
-prop, it goes to a third party, it is not stored, and artwork that cannot be
+Bird, it goes to a third party, it is not stored, and artwork that cannot be
 shared outside should not be dropped here. Registers are exempt and always will
-be — USPTO and TSDR are named for the same reason a citation is, and prop's
+be — USPTO and TSDR are named for the same reason a citation is, and Bird's
 whole promise is that a number traces back to a record.
 
 - **The boundary is STRUCTURAL, not editorial.** `SourceStatus` has no field for
@@ -1842,12 +1854,12 @@ whole promise is that a number traces back to a record.
   prompt files it would otherwise have skipped are the very files those two
   types are declared in. Text is one rule; shape is another.
 - **THE MACHINERY IS AS PRIVATE AS THE VENDOR.** A reader does not need to be
-  told that a judgement came from a model, and telling them describes prop's
+  told that a judgement came from a model, and telling them describes Bird's
   plumbing rather than their search — § What a reader is never told, arriving at
   the one thing that rule had not covered. "A model reads the records on this
-  page" is now "prop reads the records on this page": the honesty the sentence
+  page" is now "Bird reads the records on this page": the honesty the sentence
   carried is untouched, because what it has to establish is that the
-  observations are DERIVED rather than stated by the register, and prop is who
+  observations are DERIVED rather than stated by the register, and Bird is who
   derived them. `AI`, `LLM`, `machine learning`, `neural` and a bare "a model"
   are all guarded alongside the vendor names.
 - **A PROMPT IS EXEMPT, BECAUSE IT IS WRITTEN TO THE MACHINERY.** "You must not
@@ -1867,12 +1879,12 @@ whole promise is that a number traces back to a record.
 
 ### Which model reads the logo
 
-Reading an image is the only metered call in prop, so its price decides whether
+Reading an image is the only metered call in Bird, so its price decides whether
 the logo search can be offered at all. `vision.ts` (pure) holds the vendor
 order and the schema dialects; `vision.server.ts` makes the requests.
 
 - **The order is never stated on screen.** See the rule above: it is a cost
-  decision prop keeps to itself, and a failure names a position rather than a
+  decision Bird keeps to itself, and a failure names a position rather than a
   company.
 - **Cheapest first, and the order is the point.** Default `openai` then
   `google` — gpt-5-nano at $0.05/1M input against Gemini 2.5 Flash-Lite at
@@ -1893,7 +1905,7 @@ order and the schema dialects; `vision.server.ts` makes the requests.
     types (`["string","null"]` is `nullable: true`), and spells types in upper
     case. `toGeminiSchema` handles all three at every depth — a nested
     `additionalProperties` fails the request exactly as a top-level one does.
-  - OpenAI's `strict: true` requires EVERY property in `required`, which prop's
+  - OpenAI's `strict: true` requires EVERY property in `required`, which Bird's
     schema breaks by marking `note` optional. `toOpenAiStrictSchema` promotes
     them and makes the promoted ones nullable, so the meaning is unchanged.
 - **The registered drawing is fetched and inlined, not passed as a URL.** OpenAI
@@ -1904,14 +1916,14 @@ order and the schema dialects; `vision.server.ts` makes the requests.
   `vision.server.ts` asks for assembled headers and never reads a key. Each
   vendor's key is accepted under the spellings people actually use
   (`GEMINI_API_KEY` / `GOOGLE_API_KEY` / `GOOGLE_GENERATIVE_AI_API_KEY`),
-  because a key set under a name prop does not read looks exactly like no key at
+  because a key set under a name Bird does not read looks exactly like no key at
   all.
 - **The token cap covers REASONING, and the reasoning is spent first.**
   gpt-5-nano is a reasoning model: run the budget out and the call returns
   `200`, is billed, and carries EMPTY content with `finish_reason: "length"`.
   That is the failure that looks like success, and downstream it was
   indistinguishable from "the model looked at the logo and saw nothing" — which
-  is a finding prop must never invent. Two things guard it: `openAiModelFields`
+  is a finding Bird must never invent. Two things guard it: `openAiModelFields`
   sends `reasoning_effort: "minimal"` to the GPT-5 family ONLY, since an
   unrecognised field is a 400 rather than an ignored one and a deployment may
   pin another model; and the caller asks for far more room than the answer needs
@@ -1959,7 +1971,7 @@ checkable against the records on the same page; a number nobody defined is not.
 - **A headline with no observations is REFUSED**, not rendered. That shape — an
   assertion with nothing behind it — is exactly what the score was.
 - **`gaps` says what the records do not contain**, phrased as observation. Never
-  a recommendation: what to file is a decision on evidence prop does not hold,
+  a recommendation: what to file is a decision on evidence Bird does not hold,
   and the prompt forbids it by name.
 - **`limits` is never empty.** `FALLBACK_LIMIT` fills it when a model returns
   none, because the caveat is what keeps a partial-coverage reading from reading
@@ -1978,13 +1990,13 @@ prompt forbids all of them by name.
 ingest, with the service-role key. `0011_prop_marks.sql` is the schema and
 carries the reasoning per column.
 
-**It exists because the design index answered one question and prop asks
+**It exists because the design index answered one question and Bird asks
 several.** That table keeps the ~20% of the register carrying design codes,
 which is correct for "which marks look like this" and wrong for every other
 question — most of all the one the landscape asks. "How many US marks read this
 term?" cannot be answered from a fifth of the register, and until now it was not
 being answered from the register at all: it walked a third-party fuzzy search
-whose `total_hits` saturates at exactly 1000, so prop could state what it counted
+whose `total_hits` saturates at exactly 1000, so Bird could state what it counted
 and where it stopped but never a true total.
 
 Three things it unblocks, in order of how much they matter:
@@ -2001,11 +2013,11 @@ Three things it unblocks, in order of how much they matter:
 - **The descriptiveness signal.** `supplemental_register`, `section_2f` and the
   three flags beside them are USPTO recording that a mark was found merely
   descriptive. A mark sits on the Supplemental Register BECAUSE it was refused
-  the Principal one. prop counts those; it never decides that a term is
+  the Principal one. Bird counts those; it never decides that a term is
   descriptive, which § Out of scope forbids outright.
 - **Quota.** Owner search, mark search and serial lookup stop being metered.
 
-**A row here is a CACHE, and it is the first thing in prop that ever was.**
+**A row here is a CACHE, and it is the first thing in Bird that ever was.**
 Everything else the product displays was retrieved from a register during that
 request. `source_edition` and `retrieved_at` are on every row so a screen can
 date the claim and offer a live re-check; § Live sources rule 4 has been waiting
@@ -2083,7 +2095,7 @@ paid a 60 GB cost three times for data that was in hand on the first.
   that is the figure a landscape sentence rests on and it should not be derived
   on a screen.
 
-prop never decides that a term is descriptive — § Out of scope forbids it. It
+Bird never decides that a term is descriptive — § Out of scope forbids it. It
 counts how often the register already said so.
 
 ### The design index
@@ -2094,7 +2106,7 @@ GIN index, so `codes && array['030902']` is a millisecond lookup. Populated by
 key — see § Where the rows come from.
 
 It exists because **no public source can be QUERIED by design code** — the one
-question a logo search most needs to ask. Without it prop retrieved a pool by
+question a logo search most needs to ask. Without it Bird retrieved a pool by
 class and hoped the answer was inside; tested honestly, a 200-mark class pool
 contained no beaver at all.
 
@@ -2115,7 +2127,7 @@ contained no beaver at all.
   invents a Nice class that has never existed. Every search with the box left
   empty then filtered the index to class 000, matched nothing, and reported "no
   mark in the indexed set carries any of these design codes" — directly under a
-  hint reading "leave empty to search every class prop has indexed". It is this
+  hint reading "leave empty to search every class Bird has indexed". It is this
   codebase's recurring failure arriving from a new direction: a request that
   never really ran, presented as a finding. Here it was the worst version of it,
   because the finding was "nothing resembles your logo". The 1–45 range is
@@ -2217,8 +2229,8 @@ for the spine and for the same reason.
 
 ### Supabase
 
-prop shares the **Atom** project (`kbimweolbsmarywdtzqy`) with another
-application by explicit choice. Everything prop owns is prefixed `prop_` so it
+Bird shares the **Atom** project (`kbimweolbsmarywdtzqy`) with another
+application by explicit choice. Everything Bird owns is prefixed `prop_` so it
 can never collide, and RLS scopes every row. Identify the project by looking for
 `prop_saved_profiles`, not by its name.
 
@@ -2226,7 +2238,7 @@ can never collide, and RLS scopes every row. Identify the project by looking for
 under it.** This is the deployment fact to remember, because it is invisible
 from the code: `SUPABASE_URL` cannot be set, so instructing an operator to add
 one is advice they cannot follow — and the app stays dark while the setting
-looks correct. The name prop actually reads first is **`PROP_SUPABASE_URL`** and
+looks correct. The name Bird actually reads first is **`PROP_SUPABASE_URL`** and
 **`PROP_SUPABASE_PUBLISHABLE_KEY`**, matching the `PROP_` prefix already used
 for `PROP_VISION_ORDER` and friends. `SUPABASE_*`, `VITE_*` and `NEXT_PUBLIC_*`
 are all still read, because each is correct on some host.
@@ -2262,10 +2274,10 @@ counted is § Live sources rule 6 broken by a dashboard.
   different product on a tool with no login and nothing on screen about
   tracking. Counts answer every question the panel asks. Adding a column later
   is a decision somebody can make deliberately; un-collecting one is not.
-- **It holds the TERM, because that is the whole value.** On prop a search is
+- **It holds the TERM, because that is the whole value.** On Bird a search is
   usually a company checking whether a name is free, so "what are people
   checking" is the question an operator opens the panel to answer. The one
-  exception is `unsupported` — the branch prop takes when it has READ an address
+  exception is `unsupported` — the branch Bird takes when it has READ an address
   and refuses to search it, usually a social profile — where the refusal is
   counted and the address is not.
 - **`kind` is free.** `readIntent` already classifies every input
@@ -2276,12 +2288,12 @@ counted is § Live sources rule 6 broken by a dashboard.
   `isSettingKey` applies to the settings writer: reaching a handler must not be
   the same as being able to seed arbitrary categories into a table a screen
   groups by. An unknown kind becomes `other` rather than failing — losing the
-  row would understate a total that is a count of SEARCHES, not of searches prop
+  row would understate a total that is a count of SEARCHES, not of searches Bird
   could categorise. `events.test.ts` checks the SQL list against the TS one so
   the two cannot drift.
 - **Recording can never fail a search.** The server function swallows
   everything and the caller floats the promise. An events table is something
-  prop keeps for its own benefit; no failure of it may become a failure of the
+  Bird keeps for its own benefit; no failure of it may become a failure of the
   thing the visitor asked for.
 
 **THE WRITE AND THE READ USE DIFFERENT CREDENTIALS, and the asymmetry is the
@@ -2313,12 +2325,12 @@ lists them.
 **EVERY ANSWER PROP GIVES IS A SNAPSHOT.** A mark that is live today is
 cancelled in eight months, an application pending today registers next spring,
 an owner changes when a company is bought — and a reader who cared about one
-record had no way to hear about any of it short of searching again. prop already
+record had no way to hear about any of it short of searching again. Bird already
 normalizes exactly the fields that move, so it can tell.
 
 - **A WATCH IS A KIND AND A NUMBER, never an entity or a saved search.** A
   serial and a patent number are the handles the registers are keyed by and the
-  only things prop can re-ask with. A company's portfolio and a term's landscape
+  only things Bird can re-ask with. A company's portfolio and a term's landscape
   legitimately move every day; a notification for each would be noise.
 - **THE PUSH ENDPOINT IS THE IDENTITY, so watching needs no account.** A browser
   that grants permission hands over an endpoint carrying an unguessable token —
@@ -2331,11 +2343,11 @@ normalizes exactly the fields that move, so it can tell.
   Hashing everything fires on a reformatted field, a re-ordered array and the
   retrieval timestamp — which alone would report every record as changed every
   six hours. What is compared is the normalized status, the register's OWN
-  status wording (prop's five buckets deliberately collapse states USPTO
+  status wording (Bird's five buckets deliberately collapse states USPTO
   distinguishes — "Section 8 accepted" and "Renewed" are both `active` and are
   different events), the normalized owner, the identifiers and the dates.
 - **IT IS NOT A CACHE, AND THE DISTINCTION IS THE ONE § The register spine
-  DRAWS.** What is stored is a digest to COMPARE, never anything prop displays;
+  DRAWS.** What is stored is a digest to COMPARE, never anything Bird displays;
   a reader always sees the live record. It is deliberately readable rather than
   hashed, so an operator looking at a row that keeps firing can see which field
   is moving.
@@ -2349,16 +2361,16 @@ normalizes exactly the fields that move, so it can tell.
   not jam the queue behind it.
 - **THE SENTENCE NAMES THE FACT AND NEVER INTERPRETS IT.** "Status moved from
   pending to registered" is what USPTO published; "your mark is now protected"
-  is a legal conclusion on evidence prop does not hold. An owner change is
-  reported as _the recorded owner changed_ — prop compares normalized keys and
+  is a legal conclusion on evidence Bird does not hold. An owner change is
+  reported as _the recorded owner changed_ — Bird compares normalized keys and
   knows only that the register now records somebody else, not that anything was
   assigned. § Out of scope, arriving in a notification.
 - **THE PUSH CARRIES NO PAYLOAD, and that is the design rather than a
   shortcut.** A push travels through Apple's, Google's or Mozilla's service;
   even encrypted, a payload would route records about a reader's own brand
-  through a third party on a schedule. So prop sends a WAKE and the service
-  worker fetches the words from prop itself. It also avoids hand-writing ECDH +
-  HKDF + AES-128-GCM to buy something prop does not want.
+  through a third party on a schedule. So Bird sends a WAKE and the service
+  worker fetches the words from Bird itself. It also avoids hand-writing ECDH +
+  HKDF + AES-128-GCM to buy something Bird does not want.
 - **THE SERVICE WORKER CACHES NOTHING AND INTERCEPTS NOTHING.** It has no
   `fetch` handler at all. A cached answer would be a stored copy presented as a
   live one, which is the one thing § Live sources refuses outright — so the
@@ -2382,7 +2394,7 @@ normalizes exactly the fields that move, so it can tell.
   fifteen minutes, posting to an origin written by the first request that ever
   subscribed — `requestOrigin()` again, the same reason § The picture on the
   card stopped depending on a build-time setting. Not a Cloudflare cron trigger,
-  because prop does not own the worker configuration on this deploy target; not
+  because Bird does not own the worker configuration on this deploy target; not
   a GitHub Action, because that needs a credential in GitHub. It no-ops entirely
   until somebody subscribes.
 - **EACH PASS IS BOUNDED**, because it runs in one request on a runtime with a
@@ -2393,15 +2405,15 @@ normalizes exactly the fields that move, so it can tell.
   all moved gets one push and reads four changes out of it.
 - **TWO FAILED PUSHES PRUNE AN ENDPOINT; A REQUEST THAT DID NOT COMPLETE PRUNES
   NOTHING.** 404 and 410 are the push service ANSWERING that the browser dropped
-  the subscription; a timeout is prop's own network having a moment, and
+  the subscription; a timeout is Bird's own network having a moment, and
   treating it as death would quietly delete live watches.
-- **ON IPHONE IT NEEDS THE HOME SCREEN FIRST, and prop says so rather than
+- **ON IPHONE IT NEEDS THE HOME SCREEN FIRST, and Bird says so rather than
   refusing.** Apple exposes no `PushManager` in Safari until the site is
   installed, at which point it does. So the control STAYS VISIBLE on an iPhone
   where it would be hidden on a browser that genuinely cannot — hiding it there
-  would be prop deciding somebody is not interested rather than telling them the
+  would be Bird deciding somebody is not interested rather than telling them the
   one step. Four refusals, four sentences: no push at all, needs installing,
-  permission denied, and prop could not produce a key.
+  permission denied, and Bird could not produce a key.
 - **IT IS ON EVERY RECORD SURFACE, AND IT SHIPPED ON TWO OF FIVE.** The bell
   went onto `/mark/$serial` and `/patent/$applicationNumber` and onto neither
   record SHEET nor `/asset/$assetId` — so the screen a reader actually reaches
@@ -2437,7 +2449,7 @@ derivation and the claim rules; `credential.server.ts` puts them to Postgres;
 read `PROP_ADMIN_PASSWORD` and `PROP_ADMIN_PIN` out of the environment, so a
 deployment that had not set them rendered a screen naming both variables, saying
 neither is prefixed `VITE_`, and telling the reader to publish. Nothing else in
-prop asks that of anybody; the requirement is invisible from the code; and a
+Bird asks that of anybody; the requirement is invisible from the code; and a
 deployment that was working perfectly in every other respect sat dark behind it.
 The credential is CLAIMED now: the first person to open the panel sets a
 password and a PIN, and that pair is the operator from then on.
@@ -2485,7 +2497,7 @@ password and a PIN, and that pair is the operator from then on.
   such cap, and the guard checks it is not imported by anything the Worker runs.
 - **AND A DERIVATION FAILURE MUST NOT REPORT AS AN UNREACHABLE DATABASE.** The
   derivation sat OUTSIDE the try that distinguishes them, so the throw escaped
-  to the outer catch and the screen said prop could not reach Supabase about a
+  to the outer catch and the screen said Bird could not reach Supabase about a
   request that never went near it — which is what sent a whole investigation
   after a database that was working perfectly. `failed` is now its own outcome,
   and `/aaravos` names it: § What a reader is never told exempts the operator's
@@ -2525,7 +2537,7 @@ password and a PIN, and that pair is the operator from then on.
   `prop_admin_sessions` resumes nobody's session. The raw token exists only in
   the operator's cookie.
 - **THE PASSWORD IS REPEATED AT THE CLAIM, and there is no reset behind it.**
-  prop holds no address to mail one to and this is not an account, so a password
+  Bird holds no address to mail one to and this is not an account, so a password
   mistyped once here is a panel nobody can ever open again. § Accounts repeats a
   password for the same reason and has more recourse than this does, not less.
 - **`adminRotate` EXISTS BECAUSE THE CLAIM IS ONCE-ONLY.** Without it, changing
@@ -2596,7 +2608,7 @@ server compares in constant time against values only the deployment holds.
   bytes — where padding two raw strings to equal length is easy to write subtly
   wrong. Both factors are checked even when the first fails.
 - **UNREACHABLE IS A REFUSAL, AND IT IS NOT "UNCLAIMED".** With the database
-  unreachable prop cannot tell whether this panel has an owner, so it says that
+  unreachable Bird cannot tell whether this panel has an owner, so it says that
   and shows no form. § Live sources rule 6 at the front door, and the one place
   getting it wrong does real damage: rendering an unreachable database as
   "nobody has claimed this" is an invitation to a stranger. Every failure path
@@ -2636,7 +2648,7 @@ server compares in constant time against values only the deployment holds.
 
 ### Checking a deployment
 
-`bun run scripts/check-deployment.ts [host]` asks a DEPLOYED prop what its
+`bun run scripts/check-deployment.ts [host]` asks a DEPLOYED Bird what its
 server can actually reach, and prints one line per source.
 
 **A missing server secret is invisible from outside.** The build succeeds, every
@@ -2688,7 +2700,7 @@ are different claims, and this is what tells them apart.
 **SHARING DID NOT WORK, AND THE APP SAID SO OUT LOUD.** `createShare` wrote a
 token to `localStorage` and `/share/{token}` read it back from `localStorage`,
 so a link resolved only in the browser that created it — the toast under the
-button admitted it, and the empty state said "prop has no server-side share
+button admitted it, and the empty state said "Bird has no server-side share
 store yet". A link somebody cannot send to anybody is not a share link, and
 this is the one feature whose entire purpose is to leave the device.
 
@@ -2698,8 +2710,8 @@ this is the one feature whose entire purpose is to leave the device.
 
 - **A CODE MAPS TO A RELATIVE PATH INSIDE PROP, NEVER TO A URL, AND THAT RULE
   IS THE WHOLE SECURITY OF THE FEATURE.** A shortener that will store
-  `https://` or `//evil.tld` turns prop's own domain into an OPEN REDIRECT — a
-  link wearing prop's name that lands somewhere else, which is exactly how a
+  `https://` or `//evil.tld` turns Bird's own domain into an OPEN REDIRECT — a
+  link wearing Bird's name that lands somewhere else, which is exactly how a
   shortener becomes a phishing tool. The rule is enforced in THREE places on
   purpose: `isShareablePath`, so a bad path never leaves the client; inside
   `prop_create_share`, because every caller is anonymous and every argument is
@@ -2727,7 +2739,7 @@ this is the one feature whose entire purpose is to leave the device.
   operator alone may call is revoked BY NAME.
 - **A code that resolves to nothing says so and offers a search.** Never a
   redirect to the landing page: silently landing somebody on `/` after they
-  opened a link is prop pretending the link worked.
+  opened a link is Bird pretending the link worked.
 
 **ONE TAP MEANS THE OS SHARE SHEET, NOT A DIALOG PROP DRAWS.**
 `navigator.share` opens Messages, Mail, AirDrop — whatever the phone has — and
@@ -2739,13 +2751,13 @@ cancel puts a link they chose not to send onto it.
 
 **A LANDSCAPE SHARES A PICTURE, NOT A LINK.** "Is Spots taken?" is answered by
 two lines, and a URL puts a tap between the question and the answer — in a group
-thread most people never take it, so the finding prop worked out arrives as a
+thread most people never take it, so the finding Bird worked out arrives as a
 grey rectangle nobody opens. `card.ts` composes the verdict card and
 `card-canvas.ts` paints it at 1200px wide; the link travels WITH the image for
 anyone who wants the records behind the number.
 
 - **AN IMAGE IS A STORED COPY, AND THIS PRODUCT HAS A RULE ABOUT THOSE.** A
-  shared search re-runs against the register precisely because prop holds no
+  shared search re-runs against the register precisely because Bird holds no
   stored copy and a link claiming to be one would go stale silently. A picture
   cannot re-run. So it carries the DATE it was taken and the address that does,
   which is what makes it a snapshot rather than a claim about today — the same
@@ -2757,6 +2769,24 @@ anyone who wants the records behind the number.
   is `describeLandscape`. No rounding, no new metric, no score. If the card ever
   needs a number the panel does not show, the number is wrong rather than the
   card.
+- **THE COLOURS ARE A SECOND COPY OF THE PALETTE, AND IT WENT STALE.** A canvas
+  takes a colour string, so `BUCKET_FILL` and `INK` hold resolved sRGB where the
+  app holds `oklch()` tokens — and they stayed on the retired greyscale-and-neon
+  values right through the rebrand, so a shared card carried a palette the app
+  had stopped using. Nothing said so: a card is drawn once, sent, and never seen
+  beside the screen it came from. Re-resolve them whenever the tokens move.
+- **AND THE BAR'S SEGMENTS NOW NEED A GAP THAT THEY USED TO NEED CLOSED.** The
+  painter drew each segment a pixel wide on purpose, so rounding could never
+  leave a seam of track showing through a bar meant to be continuous. On bone
+  that is exactly backwards: every segment clears the 3:1 a graphical object
+  needs against the TRACK (3.2:1 to 10.1:1) and no adjacent PAIR does — active
+  against pending is 1.12:1 — so a continuous bar is one block whose
+  proportions cannot be read. A 2px hairline of the ground separates them,
+  which is the rule the app's own bar already follows.
+- **The wordmark is set in the DISPLAY SERIF**, like every other surface. The
+  card is painted in the browser with the app's stylesheet active, so the
+  loaded webfont is available to the canvas and the stack falls back the way
+  the app's does.
 - **The composition is PURE and the painting is thin.** `layoutShareCard` takes
   a MEASURER as an argument — text width is the one thing only a canvas knows —
   so the rhythm, the type sizes and the resulting height are all decided where
@@ -2772,7 +2802,7 @@ anyone who wants the records behind the number.
   order — one line is preferred and gets its own lower floor (48px), because
   fitting the whole verdict is worth some size but not unboundedly; below it the
   two sentences take a line each at their own floor (56px), and only there does
-  anything wrap. It wraps rather than clipping: a verdict prop cannot fit is one
+  anything wrap. It wraps rather than clipping: a verdict Bird cannot fit is one
   it should still show whole.
 - **THE ADDRESS CARRIES A QR, AND IT IS THE ADDRESS RATHER THAN A DECORATION.**
   A picture is forwarded, screenshotted and photographed off somebody's screen,
@@ -2816,7 +2846,7 @@ anyone who wants the records behind the number.
 - **`canShare({ files })` is the test, AND IT HAS TO BE ASKED ABOUT THE OBJECT
   ACTUALLY SHARED.** A platform that cannot attach a file rejects the WHOLE
   share rather than dropping the attachment, so offering the image blind would
-  break sharing on every desktop. But prop asked about `{ files }` and then
+  break sharing on every desktop. But Bird asked about `{ files }` and then
   shared `{ title, text, url, files }` — a different object — so a platform
   that takes a file BUT NOT ALONGSIDE A URL passed the test and then silently
   dropped the attachment. Observed on an iPhone: the sheet opened on the link,
@@ -2833,7 +2863,7 @@ anyone who wants the records behind the number.
   rather than merely undefined, because a key present and empty is still a key
   the sheet can prefer.
 - **A PICTURE THAT WAS ASKED FOR AND NEVER DREW IS SAID OUT LOUD.** Falling
-  through to the link silently leaves somebody unable to tell whether prop chose
+  through to the link silently leaves somebody unable to tell whether Bird chose
   that or whether the card broke. The share still happens — the link has never
   needed anything to work — and the toast says which of the two it was.
 
@@ -2901,7 +2931,7 @@ means.
 The mirror of `/mark/$serial`, and it exists because a patent had no address of
 its own: `/asset/{id}` resolves a record out of its owner's PROFILE, so a shared
 patent link had to carry a `?from=` — and that route has no loader, so every
-patent anybody sent previewed as "Record detail — prop". The application number
+patent anybody sent previewed as "Record detail — Bird". The application number
 is the patent's serial: the handle the register is keyed by, and what a link can
 carry.
 
@@ -2937,7 +2967,7 @@ carry.
   in every citation of it, so `citedNumber` groups the digits back in threes
   after the series prefix — and calls it a "patent" rather than an
   "application", because printing one as the other is a small lie a reader
-  checking prop against a news story catches immediately.
+  checking Bird against a news story catches immediately.
 - **`not-configured` IS AN OUTCOME THE MARK PAGE NEVER NEEDED.** US trademarks
   are live with no credential; patents need a key, so a deployment without one
   has to say the register was never asked. Printed as "no such application" it
@@ -3011,19 +3041,19 @@ variable is still honoured as an override; it is no longer needed.
 
 **AND THE CARD NOW SHOWS THE RECORD, WHICH IS THE POINT OF HAVING ONE.** A
 record sent in a message is decided on from its preview, so a card showing
-prop's front door said nothing about the mark or the invention it pointed at —
+Bird's front door said nothing about the mark or the invention it pointed at —
 the same argument § Sharing a result already makes for the landscape card. A
 mark's card is USPTO's own drawing; a patent's is the published figure.
 
 - **`/og/mark/{serial}.png` and `/og/patent/{number}.png` are REAL ENDPOINTS,
-  served from `src/server.ts` before the router.** Everything else prop asks of
+  served from `src/server.ts` before the router.** Everything else Bird asks of
   its server goes through `createServerFn`, which speaks JSON to code already
   running. A scraper runs no code: it reads `og:image` and makes one ordinary
   GET, so this has to be a URL that answers with image bytes.
 - **EVERY FAILURE STILL LEAVES A PICTURE.** A card whose image 404s renders with
   no image — the exact fault this fixes — so a mark with no drawing on file, an
   unpublished application and a source that could not be reached all redirect to
-  prop's own card. The redirect is cached for five minutes rather than a week:
+  Bird's own card. The redirect is cached for five minutes rather than a week:
   the reason is usually an unreachable source, which is worth retrying sooner
   than the picture itself.
 - **The card is 1200x630, always**, so the `og:image:width` and
@@ -3054,7 +3084,7 @@ copy existed. Three things about the decoder:
   61% of their pixels carry a hue — so flattening to grey would publish a brand
   in the wrong colours.
 - **The fixture uses all five row filters**, which is why it is a real capture:
-  a PNG written by prop's own encoder only ever uses filter 0, so a round trip
+  a PNG written by Bird's own encoder only ever uses filter 0, so a round trip
   through it would prove almost nothing. `tsdr-wordmark.png` carries 86 rows of
   Up, 15 of Paeth, 5 of Sub, one Average and one None.
 - **`resample` box-averages DOWN and interpolates UP**, and the boundary is
@@ -3069,7 +3099,7 @@ copy existed. Three things about the decoder:
 PREVIEWED AS THE FRONT DOOR.** `/s/{code}` resolved in the BROWSER and then
 navigated — correct for a person, invisible to everything else. iMessage, Slack,
 WhatsApp and Twitter each fetch the URL once and read the HTML, so they saw the
-resolver page and fell through to the root's `og:title`: "prop — research and
+resolver page and fell through to the root's `og:title`: "Bird — research and
 quantify intellectual property", whatever the link actually pointed at.
 Measured on the deployed app, `/s/fyqmqp` answered `200` carrying the landing
 page's own card.
@@ -3103,13 +3133,13 @@ landscape shares `/?q={term}`, and a profile shares `/profile/{id}`.
 **`/asset/$assetId` WAS THE ONE RECORD SURFACE WITH NO SHARE CONTROL, and the
 reason it was skipped is the reason it needed one most.** That page resolves an
 asset out of its OWNER'S PROFILE — no register offers "fetch one record by
-prop's canonical id" — so `/asset/{id}` alone is not a link that works, and the
+Bird's canonical id" — so `/asset/{id}` alone is not a link that works, and the
 obvious share would have handed somebody a URL landing on "Record not found".
 
 - **A US MARK SHARES `/mark/{serial}` INSTEAD, and that is strictly better where
   it exists.** The serial is the handle the index actually keys on, so that
   route needs no owner, no portfolio and no `?from=` — and it loads on the
-  SERVER, so the link previews with the mark's own words rather than prop's
+  SERVER, so the link previews with the mark's own words rather than Bird's
   front door. Verified: the trademark record page shares `/mark/99897981`.
 - **Everything else shares THIS path with its `from`**, which is the link that
   really resolves. It is the only shared path carrying a query string, and the
@@ -3131,7 +3161,7 @@ obvious share would have handed somebody a URL landing on "Record not found".
   stacking the chips one per line and breaking the mark name across four, and a
   36px glyph cannot do that. A shared
   search RE-RUNS against the register — which is the honest destination, because
-  prop holds no stored copy of what a search returned and a link claiming to be
+  Bird holds no stored copy of what a search returned and a link claiming to be
   one would go stale silently.
 
 **The old `/share/$token` route stays; `createShare` is gone.** Nothing mints a
@@ -3163,7 +3193,7 @@ pure rules, `account.ts` the four operations, `pin-vault.ts` the sealed session.
   signing up, and it looks like success. `signUp` checks for a user with no
   session and says exactly that.
 - **There is no password reset, and the screen says so BEFORE the password is
-  chosen.** Nothing can be mailed to somebody whose address prop does not hold.
+  chosen.** Nothing can be mailed to somebody whose address Bird does not hold.
   That is a real consequence of collecting no email and belongs above the fold,
   not in a support page after the fact.
 - **The PIN never leaves the device and reaches no server.** It seals the
@@ -3178,7 +3208,7 @@ pure rules, `account.ts` the four operations, `pin-vault.ts` the sealed session.
   — that session can never work again — but a request that did not COMPLETE must
   not, or a phone in a lift destroys a good PIN.
 
-Verified against the live project through prop's own derivation: signup issues a
+Verified against the live project through Bird's own derivation: signup issues a
 session (so confirmation is off), a duplicate answers `User already registered`,
 a wrong password answers `Invalid login credentials`, the refresh-token exchange
 behind a PIN unlock succeeds, a saved profile round-trips under RLS, and an
@@ -3201,7 +3231,7 @@ its final digit, and neither hides the other.
   which is a request that never ran wearing a different hat. It is hidden on the
   sign-up tab for the same reason.
 - **THE PASSWORD IS REPEATED ON SIGN-UP, AND CAN BE READ BACK.** Every other
-  product falls back to a reset mail; prop holds no address, so a password
+  product falls back to a reset mail; Bird holds no address, so a password
   mistyped once on a phone keyboard is an account locked before anyone reaches
   it. The confirmation field and the eye toggle are not friction here — between
   them they are the only correction the design leaves available. The rule
@@ -3211,7 +3241,7 @@ its final digit, and neither hides the other.
   They were separate and had already drifted — the operator's keys are 64px with
   the raised-control bezel and a spring press, the account screen's were ~52px,
   flat, with no press feedback — so § Design's rules about a pad were written for
-  one and simply absent from the other. The LENGTH is a prop, because four
+  one and simply absent from the other. The LENGTH is a Bird, because four
   digits for the operator and six for an account is the only difference either
   actually needed.
 - **NO WORDMARK ON THE PAGE, because the masthead already prints one.** All four
@@ -3264,11 +3294,11 @@ sentence telling somebody the product does not have accounts.
 ### The logo-search allowance
 
 `prop_logo_searches`, claimed before anything is spent. Every other search in
-prop reads a public register and costs nothing; this one spends a metered call
+Bird reads a public register and costs nothing; this one spends a metered call
 to read the image and another per comparison, so a ceiling is what makes it safe
 to offer.
 
-**No login, for the duration of the beta.** Nothing else in prop requires one,
+**No login, for the duration of the beta.** Nothing else in Bird requires one,
 and an account bounds the wrong thing anyway: it limits each PERSON, when what
 needs bounding is the TOTAL. So the ceiling is GLOBAL — a rolling 24-hour cap
 across everyone — which needs no identity to enforce. Accounts EXIST now (see
@@ -3278,7 +3308,7 @@ keeping saved research across devices, never for buying an allowance.
 **NOTHING LIMITS A VISITOR, and nothing on screen mentions a limit.** A soft
 per-browser cap of five sat under the global one as courtesy; it was reached in
 a single sitting of testing the feature, which is the wrong thing to happen on
-the screen prop is being shown for. It is removed, not raised. `client_key` is
+the screen Bird is being shown for. It is removed, not raised. `client_key` is
 still RECORDED so usage can be read back — it simply refuses nobody.
 
 **The one remaining ceiling is a runaway-bill backstop, not a ration**, and that
@@ -3334,7 +3364,7 @@ Also deferred: a production database. A server-side share store and
 authentication were both on this list and are now built — see § Sharing a result
 and § Accounts.
 
-**Do not reintroduce seeded data.** If a screen looks empty, that is prop
+**Do not reintroduce seeded data.** If a screen looks empty, that is Bird
 correctly reporting what the registers returned. Fix it by widening real
 coverage or by stating the gap — never by shipping records nobody filed.
 
@@ -3345,7 +3375,7 @@ automated signatures · payment collection or card handling · Mercury Agent Car
 automatic submission · an attorney marketplace · **subjective
 portfolio-strength, monetary-valuation, legal-risk or registrability scores**.
 
-Each turns on evidence prop does not hold, and each is a conclusion someone
+Each turns on evidence Bird does not hold, and each is a conclusion someone
 could be harmed by relying on. No amount of caveat makes "this mark is
 registrable" safe to compute here.
 
@@ -3430,18 +3460,18 @@ The first two now open `/mark/{serial}`, which did not exist when they were
 written: it resolves a mark from the serial alone, needs no owner and no
 portfolio, and renders the same record detail as every other surface. The third
 keeps the fact a reader can act on — a registered mark still carries the serial
-it was filed under, and that is what prop opens a record by.
+it was filed under, and that is what Bird opens a record by.
 
 **AND "SEARCH THE REGISTER INSTEAD" WAS THE SAME FAULT IN A LINK THAT NEVER
 LEFT.** Three failure panels — a patent whose lookup did not complete, a share
 code that resolved to nothing, a mark the index does not hold — offered it, and
-every one pointed at prop's own landing page. The destination was right and the
+every one pointed at Bird's own landing page. The destination was right and the
 words were wrong: "the register" is USPTO's and "instead" means elsewhere, so
 the one control on a dead-end screen read as advice to go and use a different
 product. It says "Start a new search".
 
 **WHAT SURVIVES IS THE CITATION.** The register is still NAMED everywhere,
-because prop's whole promise is that a number traces back to a record and naming
+because Bird's whole promise is that a number traces back to a record and naming
 the source is how a citation works. Naming it is not offering to take somebody
 there. A DRAWING is not a link either — `tsdr.uspto.gov/img/{serial}` is fetched
 as an IMAGE, which is why the guard checks `href` rather than every mention of
@@ -3460,7 +3490,7 @@ happens. `scripts/offsite-guards.test.ts` allows that URL and nothing else.
 **PROP NEVER DISCUSSES ITS OWN PLUMBING IN FRONT OF A READER.** A record sheet
 said "This deployment has no key for the US patent register". Every word was
 true and none of it was the reader's business: they cannot set a key, the
-sentence describes prop's billing rather than their search, and a product that
+sentence describes Bird's billing rather than their search, and a product that
 talks about its own credentials in front of a customer reads as unfinished.
 
 The reader gets the two things they can act on: the source was NOT reached, and
@@ -3478,7 +3508,7 @@ applies to vendor names.
   them.** `/aaravos` exists to tell one person exactly which secret is missing,
   `OperatorLock` is its door, and `check-deployment.ts` is a terminal diagnostic
   for the same person. Server logs keep the detail too. The rule is about what a
-  VISITOR is shown, not about what prop knows.
+  VISITOR is shown, not about what Bird knows.
 - **AND A LEXICON OF PHRASINGS ALWAYS MISSES ONE, WHICH THIS GUARD PROVED BY
   MISSING THREE AT ONCE.** The footer told every visitor "US patents are not
   [searched], because no USPTO patent key is configured", on every interior
@@ -3506,7 +3536,7 @@ configured` did not match "…key IS configured", because the negation sat
   in place by a test. It asserts the FACT now: that the step names the registers
   and says they were not searched.
 - **A STRING BEING COMPARED AGAINST IS NOT COPY.** `readableError` matches an
-  upstream service's own wording in order to REPLACE it with prop's sentence, so
+  upstream service's own wording in order to REPLACE it with Bird's sentence, so
   the guard strips `.includes("…")` and its siblings before scanning. Reading
   those as displayed text would fail the very function that keeps the phrase off
   the screen.
@@ -3525,9 +3555,9 @@ implying a live government search ran when it did not.
 
 ## Design
 
-A premium financial-research terminal simplified for a normal customer.
-Near-black text, a greyscale accent, hairline borders, generous spacing,
-tabular numerals for figures.
+A premium research terminal simplified for a normal customer. Forest ink on a
+warm bone ground, hairline borders, generous spacing, tabular numerals for
+figures.
 
 **THE ACCENT IS A VALUE, NOT A HUE, AND STATUS IS THE ONLY COLOUR LEFT.** It was
 indigo — a filled blue submit button, a blue focus ring, blue links, a blue
@@ -3535,12 +3565,34 @@ selection wash and blue chart bars — and every one of those competed with the
 green, yellow, black and red that MEAN something on the same screen. A colour
 here should encode a register fact or nothing.
 
-- **`--primary` is the accent AS INK**: `#494744`, 9.2:1 on a white card.
+**AND THE RULE SURVIVED A REBRAND INTO A GREEN PALETTE, WHICH IS THE ONLY
+REASON THE REBRAND WAS SAFE.** Bird's ink is a forest — `#1c3810`, 11.5:1 on
+the ground — and it clears `foreground`'s old contrast bracket, so it behaves
+as NEAR-BLACK and reads as ink rather than as "a green". That is what keeps the
+brand out of the status range: `--positive` still means REGISTERED and has to
+stay the only green on the screen that carries information. A brand colour a
+reader could mistake for a status would have broken the oldest rule in this
+palette on the day it arrived.
+
+- **`--primary` is the accent AS INK**: `#34502c` — a moss, 8.7:1 on a card.
   Deliberately BETWEEN the two neutrals already in use — darker than
-  `muted-foreground` (5.9:1) so a link outranks secondary text, lighter than
-  `foreground` (18.1:1) so it does not dissolve into body copy. With value
-  carrying the whole signal the three steps have to be far enough apart to read
-  as three. Links, a ranked bar, a progress band, the skip link's fill.
+  `muted-foreground` (`#5e6a48`, 5.1:1) so a link outranks secondary text,
+  lighter than `foreground` (11.5:1) so it does not dissolve into body copy.
+  With value carrying the whole signal the three steps have to be far enough
+  apart to read as three. Links, a ranked bar, a progress band, the skip link.
+- **A FAILURE IS THE ONE TONE THAT MUST NOT BE GREEN.** `--destructive` is a
+  terracotta (`#8f4322`), because a failure sitting in a green palette needs to
+  be unmistakably not-brand, and a terracotta is what sits with sage without
+  belonging to it.
+- **THE PALE CHARTREUSE IS A FILL, NEVER A SWATCH.** `--highlight` (`#ddebae`)
+  measures **1.04:1 against the bar track** — invisible as a graphic, which is
+  the exact defect the old grey `dead` segment was fixed for once already. It
+  is a badge or a primary action with forest on it (10.2:1) and nothing else.
+  `--undetermined` is the sage that took the fourth bar segment instead.
+- **AND THE BAR'S SEGMENTS DO NOT TOUCH.** On bone the four status swatches are
+  darker and closer together than they were on white, so a 1px hairline of the
+  ground runs between them: the adjacent-segment rule is satisfied by
+  SEPARATION rather than by four hues a light track cannot hold apart.
 - **A raised control is a BEZEL, and that is why it is not `bg-primary`.**
   `--control` / `--control-edge` are the two ends of a top-lit gradient, over a
   `border-strong` hairline and `shadow-control`. Three values; no single token
@@ -3575,12 +3627,27 @@ a white card, so `--ring` takes the accent's INK value, not its surface.
 - **The charts are a grey ramp.** Only two series are drawn, and adjacent
   segments of a stacked bar need 3:1 against EACH OTHER, not just against the
   card: 12.7:1 and 3.6:1 on the card, 3.5:1 between them.
-- **The brand mark keeps the indigo and did not follow.** It is in a browser tab
-  and a link preview, never beside a control — the one place a colour
-  identifies rather than competes. `brand-assets.test.ts` pins it so a later
-  sweep cannot quietly re-resolve it from a token that has moved.
+- **The brand mark USED to keep the indigo and not follow**, on the argument
+  that it appears in a browser tab and a link preview and never beside a
+  control — the one place a colour identifies rather than competes. That
+  argument survives the rebrand with its terms reversed: the brand IS a colour
+  now, so the mark takes the ink and the ground tokens themselves.
+  `brand-assets.test.ts` pins both, and pins them AS PIXELS — see § Brand
+  assets, where the old hex sat in a corner nobody looks at through a whole
+  rename.
 
-**The ground is a warm off-white and cards are pure white.** A card is separated
+**TWO FACES, AND THE FALLBACK STACK IS PART OF THE CHOICE.** Hanken Grotesk for
+everything, Instrument Serif for MARKS AND TITLES ONLY — the rule this product
+has always had, now with a face chosen rather than whatever `ui-serif` happened
+to resolve to (the same sentence set as New York on an iPhone and Times on
+Windows). Both fall back to the system stacks, both are linked with
+`display: swap`, and the preconnects are load-bearing: a webfont blocks first
+paint on a cold cache without them, and a register answer must never wait on a
+font. `fonts.gstatic.com` needs the `crossorigin` flag, because the font files
+are CORS requests and a preconnect without it opens a connection the fetch
+cannot use.
+
+**The ground is a warm bone and cards are LIGHTER than it.** A card is separated
 by its own value, not by a heavy border or shadow — that single relationship
 carries most of the surface design, and it is why panels can stay quiet. On a
 near-white ground a white card is invisible and every panel has to be outlined
@@ -3645,7 +3712,7 @@ EMPTY, on a panel whose entire finding is that those four marks exist. Grey said
 on the same track.
 
 The ladder now tracks CERTAINTY rather than importance: black is a settled fact,
-grey is a status prop could not resolve. That WIDENS the gap the dashed
+grey is a status Bird could not resolve. That WIDENS the gap the dashed
 `StatusPill` border already asserts — "we could not tell" must not look like
 "dead" — rather than narrowing it, and it survives dark mode, where `foreground`
 inverts to near-white: the strongest swatch the surface has, at either end.
@@ -3782,7 +3849,7 @@ band's markup inside `ResearchProgress`.
 
 **And a FINISHED job has no percentage either, which cost the more serious bug.**
 The figure came back once the request resolved, and it read **100% on every job
-prop has ever run** — including the ones that searched six sources of eight. A
+Bird has ever run** — including the ones that searched six sources of eight. A
 `not-checked` step is settled, correctly, because the job will never wait on it
 again; `stepProgress` counts it; and `international` is ALWAYS not-checked, since
 no WIPO, EUIPO or UKIPO adapter exists. So `settled / total` was 8/8 by
@@ -3796,7 +3863,7 @@ to `total` exactly — and names the reasons. Three things hold it up:
 - **No single figure can be honest here.** Any one number folds "we searched it"
   and "we could not" together, and that fold is the whole problem. The split
   reconciles by counting markers in the list underneath, like every other
-  headline number in prop.
+  headline number in Bird.
 - **The gap is a DISCLOSURE, not an alarm.** Nothing failed: what ran returned
   valid records and what did not was never configured. So the summary carries a
   dash, the same glyph the not-checked step markers use — never an exclamation
@@ -3867,7 +3934,7 @@ broken rather than as it meaning something narrower than its heading.
   printed "MARKS + PATENTS" over every row anybody had ever searched —
   including "iPod patents", the one row it was most obviously wrong about. That
   is § Live sources rule 6 arriving in a history list: an absent field is a
-  thing prop does not know, not a thing it may assume.
+  thing Bird does not know, not a thing it may assume.
 - **"Unfinished", not "Unfinished research".** The standalone card could afford
   the longer word because it was the only label on its line; beside the type it
   truncated the thing that says what the search WAS — "MARK… · UNFINISHED
@@ -3975,11 +4042,43 @@ mark) and `scripts/og-card.html` (the 1200×630 share card). Regenerate with
 not a `package.json` dependency. `scripts/brand-assets.test.ts` guards the
 output and runs with `bun run test`.
 
-- The mark is a geometric lowercase **p** — vector geometry, no font
-  dependency. Its bowl is 75% of the stem height; that ratio is what reads as
-  lowercase rather than a capital. Keep it.
+- The mark is a **bird**, drawn as vector geometry rather than set in a
+  typeface, so it renders identically everywhere with no font dependency. It
+  replaced a geometric lowercase "p" at the rename. **The eye is what still
+  reads as a bird rather than a leaf at 16px**, and it is the first thing a
+  well-meaning simplification removes; the test pins it.
 - Colours are the resolved sRGB values of the tokens in `styles.css`
-  (`#3755b1`, `#fdfdfe`). Re-resolve rather than eyeballing if the tokens move.
+  (`#1c3810` on `#f2f2ea`). Re-resolve rather than eyeballing if they move —
+  and unlike the old indigo, the mark and the interface now have to AGREE,
+  because the brand is a colour rather than a hue the interface gave up.
+
+**THE TOUCH ICON'S BACKDROP WAS A HEX WRITTEN INTO THE SCRIPT, AND IT SURVIVED
+THE WHOLE REBRAND.** iOS composites an app icon onto white, so
+`generate-assets.mjs` paints an opaque square behind the rounded tile — and
+that square stayed `#3755b1` while every other surface went forest, shipping a
+green icon with four indigo corners. **The maskable icon failed in the same
+place for the opposite reason**: its safe-zone scale was applied by matching
+`<g fill="none"` out of `favicon.svg`, a string the redrawn mark does not
+contain, so the inset silently stopped applying and the glyph went back to full
+size inside a crop margin. Both are invisible — the files are the right size
+and look plausible until they are beside the app.
+
+- **So the script splits the mark ONCE, on its TILE, and derives both from
+  it.** The tile is the one element every version of this mark has; the glyph
+  is whatever follows it, with no assumption at all about how the artwork is
+  drawn. A mark that stops carrying a filled tile throws rather than quietly
+  producing a wrong icon.
+- **AND THE GUARDS ARE PIXELS, NOT SOURCE.** `brand-assets.test.ts` decodes the
+  PNGs and asserts the touch icon's four corners are opaque and the mark's own
+  colour, and that the maskable icon bleeds while carrying no ink in its outer
+  10%. Measured against the pre-fix output, the ring check fails on it (ink
+  reached y=479 of 512) and passes on the shipped one with room (163..412), so
+  it is a real test rather than one that happens to be satisfied. It has its
+  own small RGBA reader because `src/services/image/png.ts` deliberately
+  refuses alpha — that codec reads USPTO drawings, which never carry any.
+- **The script names no colour of its own**, and a test says so. A hex there is
+  a second copy of a brand value with nothing to keep it in step, which is
+  exactly how the indigo corners survived.
 - **`favicon.svg` is XML: a comment may never contain a double hyphen.** Naming
   a CSS custom property in a comment breaks the file for every browser while
   still rasterising fine when inlined into HTML, so the breakage is silent. A
@@ -3987,9 +4086,18 @@ output and runs with `bun run test`.
 - Two `theme-color` tags live directly in `RootShell`'s `<head>`, not in
   `head.meta` — route meta is deduplicated by `name`, which would collapse the
   light and dark variants into one.
-- The share card carries **no figures**. Every number here is demo data and a
-  card cannot show its own demo context, so it states capabilities only.
-- Set `VITE_SITE_URL` in the deploy environment for absolute `og:image` URLs.
+- The share card carries **no figures**. Every number in Bird is retrieved for
+  one search and a card cannot show what it was retrieved FOR, so the card
+  states capabilities only.
+- **The card is set in the app's two webfonts, and `networkidle` does not
+  promise they arrived.** It settles when requests stop, which a stylesheet
+  satisfies before the woff2 files it names have been fetched and decoded — so
+  a cold run screenshots the fallback stack and produces a card in the right
+  colours and the wrong type, silently. `generate-assets.mjs` awaits
+  `document.fonts.ready` as well.
+- `og:image` no longer needs `VITE_SITE_URL`: `requestOrigin()` reads the host
+  the request arrived at — see § The picture on the card. The variable is still
+  honoured as an override.
 
 ## Housekeeping
 

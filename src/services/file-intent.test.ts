@@ -141,7 +141,7 @@ describe("readFileIntent", () => {
   it("says so when an archive holds nothing readable", async () => {
     const intent = await readFileIntent(asFile(archive({ "notes.pdf": PDF }), "docs.zip"));
     expect(intent.images).toEqual([]);
-    expect(intent.reading).toMatch(/no image prop can read/i);
+    expect(intent.reading).toMatch(/no image Bird can read/i);
   });
 
   it("names what it cannot take, rather than failing silently", async () => {

@@ -22,7 +22,7 @@ import { listWatches } from "@/services/watch/watch";
 import { currentEndpoint, needsHomeScreen, pushSupported } from "@/services/watch/subscribe";
 
 export const Route = createFileRoute("/watching")({
-  head: () => ({ meta: [{ title: "Watching — prop" }] }),
+  head: () => ({ meta: [{ title: "Watching — Bird" }] }),
   component: WatchingPage,
 });
 
@@ -55,7 +55,7 @@ function WatchingPage() {
       <div className="mx-auto w-full max-w-3xl">
         <SectionHeading
           title="Watching"
-          hint="Records this device asked to be told about. prop re-reads each one against the register and tells you when something moves."
+          hint="Records this device asked to be told about. Bird re-reads each one against the register and tells you when something moves."
         />
 
         {!checked ? (
@@ -74,7 +74,7 @@ function WatchingPage() {
             */}
             {needsHomeScreen() ? (
               <p className="mt-2 text-pretty text-xs leading-relaxed text-muted-foreground">
-                On iPhone, add prop to your Home Screen first — notifications only work from there.
+                On iPhone, add Bird to your Home Screen first — notifications only work from there.
               </p>
             ) : !pushSupported() ? (
               <p className="mt-2 text-pretty text-xs leading-relaxed text-muted-foreground">
@@ -161,7 +161,7 @@ function WatchingPage() {
         )}
 
         <p className="mt-6 text-pretty text-[11px] leading-relaxed text-muted-foreground">
-          prop compares the register's own status, recorded owner, identifiers and dates. It reports
+          Bird compares the register's own status, recorded owner, identifiers and dates. It reports
           what the register recorded — never whether anything is at risk, and never what to do about
           it.
         </p>

@@ -166,7 +166,7 @@ function coverageNotes(input: {
         kind: "coverage",
         severity: "info",
         summary: "Marks held by similarly-named companies excluded",
-        detail: `The index matches owner names as substrings, so ${tm.otherOwners} other owner${tm.otherOwners === 1 ? "" : "s"} matched this search and ${tm.otherOwners === 1 ? "was" : "were"} excluded: ${tm.otherOwnerNames.join(", ")}. prop never combines unrelated entities.`,
+        detail: `The index matches owner names as substrings, so ${tm.otherOwners} other owner${tm.otherOwners === 1 ? "" : "s"} matched this search and ${tm.otherOwners === 1 ? "was" : "were"} excluded: ${tm.otherOwnerNames.join(", ")}. Bird never combines unrelated entities.`,
         assetIds: [],
       });
     }
@@ -177,7 +177,7 @@ function coverageNotes(input: {
         kind: "coverage",
         severity: "info",
         summary: "Some trademark statuses could not be resolved",
-        detail: `${tm.unresolvedStatuses} mark${tm.unresolvedStatuses === 1 ? "" : "s"} carry a USPTO status code prop does not recognise. ${tm.unresolvedStatuses === 1 ? "It is" : "They are"} counted as status undetermined rather than assumed inactive — an unrecognised code says nothing about whether the right is alive.`,
+        detail: `${tm.unresolvedStatuses} mark${tm.unresolvedStatuses === 1 ? "" : "s"} carry a USPTO status code Bird does not recognise. ${tm.unresolvedStatuses === 1 ? "It is" : "They are"} counted as status undetermined rather than assumed inactive — an unrecognised code says nothing about whether the right is alive.`,
         assetIds: [],
       });
     }

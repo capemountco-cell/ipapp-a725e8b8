@@ -208,7 +208,7 @@ function statusDot(match: BatchMatch): string {
 const STEP_LABEL: Partial<Record<RowState, string>> = {
   queued: "Waiting its turn…",
   reading: "Reading the image…",
-  searching: "Searching prop’s design index…",
+  searching: "Searching Bird’s design index…",
   comparing: "Comparing drawings side by side…",
 };
 
@@ -225,7 +225,7 @@ function Holdings({ row }: { row: BatchRow }) {
 
   return (
     <div className="mt-3 rounded-md bg-muted/40 p-3">
-      <p className="label-eyebrow">What prop read, and who the register says holds it</p>
+      <p className="label-eyebrow">What Bird read, and who the register says holds it</p>
 
       {/*
         The heading and address prop transcribed, so a reader can confirm it
@@ -316,7 +316,7 @@ function Reading({ row }: { row: BatchRow }) {
   if (!row.reading) return null;
   return (
     <div className="mt-3 rounded-md bg-muted/40 p-3">
-      <p className="label-eyebrow">What prop read, and how USPTO codes it</p>
+      <p className="label-eyebrow">What Bird read, and how USPTO codes it</p>
       <ul className="mt-1.5 space-y-1">
         {row.reading.elements.map((element) => (
           <li key={element.term} className="text-xs leading-relaxed">
@@ -335,7 +335,7 @@ function Reading({ row }: { row: BatchRow }) {
         ))}
       </ul>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        prop describes the picture in plain words; every code comes back from USPTO&rsquo;s own
+        Bird describes the picture in plain words; every code comes back from USPTO&rsquo;s own
         Design Search Code Manual. If a word above is wrong, the codes under it are the ones to
         discount.
       </p>
@@ -415,7 +415,7 @@ function RowBlock({ row, showLabel }: { row: BatchRow; showLabel: boolean }) {
               className={cn("text-xs leading-relaxed text-muted-foreground", showLabel && "mt-0.5")}
             >
               No mark in the indexed set carries any of these design codes. That is a statement
-              about prop&rsquo;s index, not about the register.
+              about Bird&rsquo;s index, not about the register.
             </p>
           ) : null}
         </div>
