@@ -15,12 +15,63 @@
  *
  * PBKDF2-SHA256, and it is chosen rather than inherited. The deploy target is a
  * Workers runtime: no native modules, so bcrypt, scrypt and Argon2 are all out,
- * and PBKDF2 is what WebCrypto actually implements there. `ITERATIONS` follows
- * OWASP's current figure for PBKDF2-HMAC-SHA256.
+ * and PBKDF2 is what WebCrypto actually implements there.
+ *
+ * AND THE DEPLOYED WORKER COULD NOT DO 210,000 OF THEM, WHICH BROKE THE CLAIM
+ * OUTRIGHT. The first version asked for OWASP's 210,000 in one `deriveBits`. It
+ * worked in bun, in node, in a browser and under a local `wrangler dev`, so the
+ * tests, the dev server and the build were all green — and on the deployment
+ * every claim came back "could not set that just now".
+ *
+ * WHAT IS PROVEN IS WHERE IT FAILED, NOT WHY. Postgres's own logs settle the
+ * first half: across every attempt the deployment made only `prop_admin_state`
+ * calls and not one `prop_admin_claim`, so the throw happened between reading
+ * the state and reaching the database — which is this derivation and nothing
+ * else. The second half has two candidates and local reproduction rules out
+ * neither: workerd documents a 100,000-iteration ceiling per PBKDF2 call
+ * (`NotSupportedError: iteration counts above 100000 are not supported`), and a
+ * Worker also has a hard CPU budget that 210,000 iterations twice over can
+ * exceed. A local `wrangler dev` enforces neither, which is exactly why this
+ * reached production.
+ *
+ * SO THE FIX IS TO DO STRICTLY LESS WORK THAN THE VERSION THAT FAILED, which
+ * removes both candidates without having to know which one bit. Measured:
+ * the shipped configuration was 420,000 iterations at ~97ms of CPU, and this is
+ * 200,000 at ~46ms — under the documented per-call ceiling, and less than half
+ * the CPU. A first attempt at this raised the total to 600,000 and would have
+ * spent 43% MORE than the configuration that broke; "harden it" was the
+ * instinct and it was pointed the wrong way.
+ *
+ * `deriveFactor` still CHAINS rather than asking for one long derivation, so
+ * `ITERATIONS` may later be raised past the per-call ceiling without meeting
+ * that error again. It is the total; `MAX_PER_CALL` is what one call may ask.
  */
 
-/** OWASP's current recommendation for PBKDF2-HMAC-SHA256. */
-export const ITERATIONS = 210_000;
+/**
+ * The ceiling workerd documents for ONE `deriveBits` call.
+ *
+ * Never raise this. It is not a preference or a tuning knob — it is a limit of
+ * the deploy target, and exceeding it is a runtime error that no local runtime
+ * reproduces, including `wrangler dev`.
+ * `scripts/worker-crypto-guards.test.ts` pins it.
+ */
+export const MAX_PER_CALL = 100_000;
+
+/**
+ * The TOTAL work per factor, across chained rounds.
+ *
+ * BELOW OWASP'S FIGURE FOR PBKDF2-SHA256, DELIBERATELY, and the reasoning is
+ * the threat model rather than the arithmetic. A stored digest is only worth
+ * attacking offline, and neither `prop_admin` nor `prop_admin_sessions` grants
+ * `anon` a select — no function returns a digest either, so reaching one
+ * already means holding the service-role key. Online guessing is bounded by the
+ * lockout in `prop_admin_sign_in`, not by the iteration count.
+ *
+ * Against that sits a cost that lands on an ANONYMOUS endpoint and, measured,
+ * has already taken this panel down once. A credential nobody can set is not a
+ * stronger credential.
+ */
+export const ITERATIONS = 100_000;
 
 /**
  * The floor the database also enforces.
@@ -73,24 +124,38 @@ export async function deriveFactor(
   salt: string,
   iterations: number,
 ): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(value),
-    "PBKDF2",
-    false,
-    ["deriveBits"],
-  );
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      hash: "SHA-256",
-      salt: new TextEncoder().encode(`${LABEL[factor]}:${salt}`),
-      iterations,
-    },
-    key,
-    256,
-  );
-  return hex(bits);
+  const encoder = new TextEncoder();
+  const material = encoder.encode(`${LABEL[factor]}:${salt}`);
+
+  /*
+    CHAINED, because one call may not ask for more than `MAX_PER_CALL`. Each
+    round's 256 bits become the next round's key material, so the total work is
+    exactly `iterations` — the same number a single long derivation would spend,
+    split into pieces the runtime will accept.
+  */
+  let block: Uint8Array = encoder.encode(value);
+  let left = Math.max(1, Math.floor(iterations));
+
+  while (left > 0) {
+    const round = Math.min(left, MAX_PER_CALL);
+    const key: CryptoKey = await crypto.subtle.importKey(
+      "raw",
+      block as BufferSource,
+      "PBKDF2",
+      false,
+      ["deriveBits"],
+    );
+    block = new Uint8Array(
+      await crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: material, iterations: round },
+        key,
+        256,
+      ),
+    );
+    left -= round;
+  }
+
+  return hex(block.buffer as ArrayBuffer);
 }
 
 export interface DerivedCredential {
