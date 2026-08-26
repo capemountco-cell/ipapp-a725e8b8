@@ -138,7 +138,7 @@ function AccountPage() {
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             That request did not complete, so this is a gap rather than an answer — accounts may
-            well be configured here. Search, research and profiles are unaffected.
+            well be available here. Search, research and profiles are unaffected.
           </p>
           <Button size="sm" variant="outline" className="mt-1" onClick={recheck}>
             Try again

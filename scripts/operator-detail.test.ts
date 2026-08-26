@@ -48,8 +48,46 @@ function walk(dir: string): string[] {
  * every way of saying "somebody has not paid for or configured something",
  * which is the part a visitor can neither act on nor should be shown.
  */
-const PLUMBING_PROSE =
-  /\b(api[- ]?key|credential|not configured|isn't configured|is not set|no key\b|this deployment|env(?:ironment)? variable)/i;
+const PLUMBING_PROSE = /\b(api[- ]?key|credential|this deployment|env(?:ironment)? variable)/i;
+
+/**
+ * THE CONCEPT, NOT A LIST OF PHRASINGS — AND THE LIST IS WHY THIS EXISTS.
+ *
+ * The footer told every visitor "US patents are not [searched], because no
+ * USPTO patent key is configured", on every interior screen, and this guard
+ * passed it. Three near-misses at once, each one a word away from a rule that
+ * was already here:
+ *
+ *   * `not configured` did not match "…key **is** configured", because the
+ *     negation was carried thirty characters earlier by "no";
+ *   * `no key\b` did not match "**no** USPTO patent **key**", because two words
+ *     sat in between;
+ *   * `USPTO_ODP\w*` did not match "USPTO patent key", which names the same
+ *     secret without the underscores.
+ *
+ * A lexicon of exact phrasings always misses one — the lesson § An article
+ * address already draws about its noise list — and here a miss ships to every
+ * screen. So these match the SHAPE of the claim instead: a key that is or is
+ * not set up, and a state of configuration in either polarity. Prose about a
+ * source being unreachable does not use either.
+ */
+const PLUMBING_KEY =
+  /\bno\b[^.;!?\u2014]{0,40}\bkeys?\b|\bkeys?\b[^.;!?\u2014]{0,30}\b(?:configur\w+|is set|isn't set|missing|absent|required)/i;
+
+/**
+ * CONFIGURATION IN ANY POLARITY, because the negation may be anywhere.
+ *
+ * "is configured", "not configured", "not fully configured", "misconfigured" —
+ * a visitor cannot act on any of them. The second of those was already banned
+ * and `account.ts` still said "Accounts are not FULLY configured" to somebody
+ * trying to sign up, one adverb away from the rule.
+ *
+ * `ConfiguredState`, `isAccountsConfigured` and the `"not-configured"` outcome
+ * are IDENTIFIERS rather than copy, and `renderedText` only ever hands this
+ * literals and JSX text — but a quoted union member reads as a literal, so the
+ * hyphenated and camel spellings are excluded by shape rather than by name.
+ */
+const PLUMBING_CONFIG = /(?<![-\w])(?:un|mis)?configur(?:ed|ation|e|ing)\b(?!-)/i;
 
 /**
  * Settings names, matched CASE-SENSITIVELY on purpose.
@@ -100,13 +138,41 @@ function renderedText(source: string): string {
     as displayed text would fail the file that exists to keep the phrase off the
     screen, which is the opposite of the rule.
   */
-  const withoutComparisons = withoutImports.replace(
+  /*
+    AN INTERPOLATION IS CODE, NOT PROSE. `USPTO status ${key}` reads a variable
+    called `key` into a sentence, and left in place it looks exactly like a
+    sentence about a credential. Substituting a placeholder keeps the shape of
+    the copy and drops the identifier.
+  */
+  const withoutInterpolation = withoutImports.replace(/\$\{[^{}]*\}/g, "\u2026");
+
+  const withoutComparisons = withoutInterpolation.replace(
     /\.(?:includes|startsWith|endsWith|indexOf)\(\s*(?:"[^"\n]*"|'[^'\n]*'|`[^`]*`)/g,
     ".compare(",
   );
 
-  const literals = withoutComparisons.match(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g) ?? [];
-  const jsxText = withoutComparisons.match(/>[^<>{}]+</g) ?? [];
+  /*
+    A BARE STATE TOKEN IS NOT COPY. `"unconfigured"` is a union member that
+    `logo-quota` and `useLogoBatch` switch on; it is code identity a reader
+    never meets, and the same string as prose ("accounts are unconfigured")
+    would be a sentence. One lowercase word with no spaces is the shape of the
+    former and never of the latter.
+  */
+  const literals = (withoutComparisons.match(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g) ?? []).filter(
+    (literal) => !/^["'`][a-z][a-z0-9-]*["'`]$/.test(literal),
+  );
+
+  /*
+    AND JSX TEXT MAY NOT SPAN A STATEMENT. `useState<AccountRecord |
+    undefined>(undefined);` puts a `>` and a `<` on either side of real code, so
+    the naive match swallowed a variable declaration and read it as prose —
+    which failed a file whose copy was clean. Text between two tags carries no
+    semicolon and no assignment.
+  */
+  const jsxText = (withoutComparisons.match(/>[^<>{}]+</g) ?? []).filter(
+    (text) => !/[;=]/.test(text),
+  );
+
   return [...literals, ...jsxText].join("\n");
 }
 
@@ -120,6 +186,13 @@ describe("a reader is never shown prop's plumbing", () => {
     expect(text, "a settings name is for the one person who can set it").not.toMatch(
       PLUMBING_SETTING,
     );
+    expect(text, "a secret a reader cannot set is never the reason they are given").not.toMatch(
+      PLUMBING_KEY,
+    );
+    expect(
+      text,
+      "whether something is configured is the operator's business, in either polarity",
+    ).not.toMatch(PLUMBING_CONFIG);
   });
 
   /*

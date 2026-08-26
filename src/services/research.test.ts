@@ -39,7 +39,16 @@ describe("research jobs", () => {
     // A result line here would read as a finding about the register.
     expect(step.resultSummary).toBeUndefined();
     expect(step.detail).not.toMatch(/\b0\b/);
-    expect(step.detail).toMatch(/adapter is configured/i);
+    /*
+      NAMES THE REGISTERS AND SAYS THEY WERE NOT SEARCHED — which is the whole
+      of what a reader needs. It used to assert the phrase "adapter is
+      configured", pinning copy that described prop's own build to somebody
+      reading their research; `scripts/operator-detail.test.ts` now forbids
+      that, so this asserts the FACT the sentence has to carry instead of the
+      words it happened to carry it in.
+    */
+    expect(step.detail).toMatch(/WIPO/);
+    expect(step.detail).toMatch(/not searched/i);
   });
 
   it("reports trademarks as searched, because they are", () => {

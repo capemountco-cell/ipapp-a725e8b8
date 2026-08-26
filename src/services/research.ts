@@ -126,8 +126,15 @@ export function createResearchJob(
  * nothing about the register — the opposite of a zero result.
  */
 const UNAVAILABLE: Partial<Record<JobStepId, string>> = {
+  /*
+    NAMED AS A COVERAGE GAP, NOT AS A SETTING. This said "no live WIPO, EUIPO or
+    UKIPO adapter is configured", which describes prop's own build to somebody
+    reading their research — § What a reader is never told. What survives is the
+    half that is theirs: those registers were not searched, so an absence there
+    is a gap rather than a finding.
+  */
   international:
-    "No live WIPO, EUIPO or UKIPO adapter is configured, so cross-border counterparts were not searched.",
+    "WIPO, EUIPO and UKIPO are not searched, so cross-border counterparts were not retrieved.",
 };
 
 /** Real per-step results, read off the profile the job produced. */
