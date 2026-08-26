@@ -97,12 +97,22 @@ export function OperatorLock({
     mutationFn: (value: string) => adminClaim({ data: { password, confirm, pin: value } }),
     onSuccess: (result) => {
       if (result === "ok") return settled();
+      /*
+        THE OPERATOR'S OWN SCREEN MAY BE SPECIFIC, and § What a reader is never
+        told exempts it by name — this page exists to tell one person what is
+        wrong. `failed` and `unreachable` read as one message to a visitor and
+        are completely different to whoever has to fix it: one is prop throwing,
+        the other is the database not answering. Collapsing them is what sent a
+        whole investigation after a database that was working perfectly.
+      */
       refused(
         result === "taken"
           ? "This panel has just been claimed by somebody else."
           : result === "invalid"
             ? "That password and PIN were refused."
-            : "Could not set that just now — try again in a moment",
+            : result === "unreachable"
+              ? "The database did not answer — try again in a moment."
+              : "Setting the credential failed on prop's side. The server log has the reason.",
       );
     },
     onError: () => refused("Could not reach the server"),

@@ -2329,11 +2329,43 @@ password and a PIN, and that pair is the operator from then on.
   an operator who did not claim it themselves has to be able to see that.
 - **PBKDF2-SHA256, CHOSEN RATHER THAN INHERITED.** The deploy target is a
   Workers runtime: no native modules, so bcrypt, scrypt and Argon2 are all out
-  and PBKDF2 is what WebCrypto actually implements there. 210,000 iterations,
-  OWASP's current figure. The floor is checked in the TypeScript and again in
-  `prop_admin_claim`, because that function is reachable by any anonymous caller
-  and a weakened client must not be able to write a weakly-derived digest into
-  the one row standing between a stranger and the panel.
+  and PBKDF2 is what WebCrypto actually implements there. The floor is checked
+  in the TypeScript and again in `prop_admin_claim`, because that function is
+  reachable by any anonymous caller and a weakened client must not be able to
+  write a weakly-derived digest into the one row standing between a stranger
+  and the panel.
+- **AND 210,000 ITERATIONS BROKE THE CLAIM ON THE DEPLOYMENT AND NOWHERE ELSE.**
+  OWASP's figure, asked for in one `deriveBits`. bun, node, a browser and a
+  local `wrangler dev` all do it happily, so the tests, the dev server and the
+  build were green while every claim on the live panel came back "could not set
+  that just now". **Postgres's own logs are what settled it**: across every
+  attempt the deployment made only `prop_admin_state` calls and not one
+  `prop_admin_claim`, so the throw was between reading the state and reaching
+  the database — the derivation, and nothing else.
+- **WHAT IS PROVEN IS WHERE, NOT WHY, AND THE FIX DOES NOT DEPEND ON WHY.** Two
+  candidates and local reproduction rules out neither: workerd documents a
+  100,000-iteration ceiling per PBKDF2 call, and a Worker also has a CPU budget
+  that 210,000 iterations twice over can exceed. So the answer is to spend
+  strictly LESS than the configuration already known to fail — 100,000 a factor,
+  measured at ~46ms against the shipped ~97ms. **A first attempt raised the
+  total to 300,000 a factor and would have spent 43% MORE than the version that
+  broke**: "harden it" was the instinct and it was pointed the wrong way.
+  `deriveFactor` still CHAINS rounds under `MAX_PER_CALL`, so the total can be
+  raised later without meeting the per-call ceiling.
+- **A LOCAL RUNTIME IS NOT THE TARGET, and no amount of passing tests says
+  otherwise.** `scripts/worker-crypto-guards.test.ts` pins the per-call ceiling,
+  pins that the total stays under the number that failed, and reads the
+  `iterations:` argument out of server-reachable source — the value handed to
+  the call, not every literal in the file, because `ITERATIONS` is a legitimate
+  total. `pin-vault.ts` keeps its 600,000: it runs in the BROWSER, which has no
+  such cap, and the guard checks it is not imported by anything the Worker runs.
+- **AND A DERIVATION FAILURE MUST NOT REPORT AS AN UNREACHABLE DATABASE.** The
+  derivation sat OUTSIDE the try that distinguishes them, so the throw escaped
+  to the outer catch and the screen said prop could not reach Supabase about a
+  request that never went near it — which is what sent a whole investigation
+  after a database that was working perfectly. `failed` is now its own outcome,
+  and `/aaravos` names it: § What a reader is never told exempts the operator's
+  own surfaces, and this page exists to tell one person what is wrong.
 - **THE TWO FACTORS DERIVE UNDER DIFFERENT LABELS.** A single digest over
   `password + pin` would be one comparison and would behave identically for
   every legitimate sign-in — and a PIN of "1234" and a password of "1234" would

@@ -49,8 +49,17 @@ export interface AdminStatus {
  */
 export type SignInResult = "ok" | "rejected" | "locked" | "unreachable";
 
-/** A claim can fail because somebody else already made one. */
-export type ClaimResult = "ok" | "taken" | "invalid" | "unreachable";
+/**
+ * A claim can fail four ways, and telling two of them apart cost a live bug.
+ *
+ * `unreachable` USED TO COVER "the derivation threw" as well as "the database
+ * did not answer", because the derivation sat outside the try that distinguishes
+ * them. So the screen said prop could not reach the database about a request
+ * that never went near it, and the deployment's own Postgres log — no
+ * `prop_admin_claim` call, ever — was the only thing that said otherwise.
+ * `failed` is now its own answer: something on prop's side threw.
+ */
+export type ClaimResult = "ok" | "taken" | "invalid" | "unreachable" | "failed";
 
 /** The settings a visitor's page honours. Public, and it never fails. */
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
@@ -120,16 +129,20 @@ export const adminClaim = createServerFn({ method: "POST" })
       if (state.claimed) return "taken";
 
       const token = await claimAdmin(data.password, data.pin);
-      // A null here is almost always the insert losing a race with another
-      // claim, which is `taken` rather than a failure.
-      if (!token) return (await readAdminState()).claimed ? "taken" : "unreachable";
+      /*
+        A null here is either the insert losing a race with another claim — in
+        which case the panel is now claimed — or prop's own side failing. The
+        state read tells them apart, and it matters: one of them is somebody
+        else getting there first, and the other is a bug.
+      */
+      if (!token) return (await readAdminState()).claimed ? "taken" : "failed";
 
       const { holdSession } = await import("./session.server");
       holdSession(token);
       return "ok";
     } catch (error) {
       console.error("admin claim failed", error);
-      return "unreachable";
+      return "failed";
     }
   });
 
@@ -188,13 +201,13 @@ export const adminRotate = createServerFn({ method: "POST" })
 
       const { rotateAdmin } = await import("./credential.server");
       const token = await rotateAdmin(current, data.password, data.pin);
-      if (!token) return "unreachable";
+      if (!token) return "failed";
 
       holdSession(token);
       return "ok";
     } catch (error) {
       console.error("admin rotate failed", error);
-      return "unreachable";
+      return "failed";
     }
   });
 

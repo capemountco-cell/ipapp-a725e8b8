@@ -102,10 +102,16 @@ async function derive(
 ): Promise<{ derived: DerivedCredential; salt: string; iterations: number } | undefined> {
   const params = await kdfParams();
   if (!params) return undefined;
-  return {
-    derived: await deriveCredential(password, pin, params.salt, params.iterations),
-    ...params,
-  };
+  try {
+    return {
+      derived: await deriveCredential(password, pin, params.salt, params.iterations),
+      ...params,
+    };
+  } catch (error) {
+    // A stored iteration count this runtime will not honour — see `credential.ts`.
+    console.error("admin credential derivation failed", error);
+    return undefined;
+  }
 }
 
 /**
@@ -119,10 +125,20 @@ export async function claimAdmin(password: string, pin: string): Promise<string 
   const supabase = client();
   if (!supabase) return undefined;
 
-  const salt = newSalt();
-  const derived = await deriveCredential(password, pin, salt, ITERATIONS);
-
+  /*
+    THE DERIVATION IS INSIDE THE TRY, AND LEAVING IT OUTSIDE COST A LIVE BUG.
+    `deriveCredential` threw on the deploy target — workerd refuses a PBKDF2
+    call above 100,000 iterations — and the throw escaped to `adminClaim`'s
+    outer catch, which reports `unreachable`. So the screen said the database
+    could not be reached about a request that never went near it, and the one
+    number that would have said otherwise was in Postgres's logs: no
+    `prop_admin_claim` call, ever. A failure must be caught where it can still
+    be told apart from a different one.
+  */
   try {
+    const salt = newSalt();
+    const derived = await deriveCredential(password, pin, salt, ITERATIONS);
+
     const { data, error } = await supabase.rpc("prop_admin_claim", {
       p_salt: salt,
       p_iterations: ITERATIONS,
@@ -132,7 +148,10 @@ export async function claimAdmin(password: string, pin: string): Promise<string 
     });
     if (error) return undefined;
     return typeof data === "string" && data ? data : undefined;
-  } catch {
+  } catch (error) {
+    // Logged rather than swallowed: the one failure this hid was a runtime
+    // refusal that no test could reproduce, and the log is where it shows.
+    console.error("admin claim failed", error);
     return undefined;
   }
 }
@@ -175,10 +194,11 @@ export async function rotateAdmin(
   const supabase = client();
   if (!supabase) return undefined;
 
-  const salt = newSalt();
-  const derived = await deriveCredential(password, pin, salt, ITERATIONS);
-
   try {
+    // Inside the try for the reason `claimAdmin` documents above.
+    const salt = newSalt();
+    const derived = await deriveCredential(password, pin, salt, ITERATIONS);
+
     const { data, error } = await supabase.rpc("prop_admin_rotate", {
       p_token_hash: await tokenDigest(token),
       p_salt: salt,
