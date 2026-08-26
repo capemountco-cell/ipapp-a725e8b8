@@ -21,6 +21,7 @@ import {
 } from "@/components/prop/primitives";
 import { BrandPatents } from "@/components/prop/BrandPatents";
 import { PatentSubject } from "@/components/prop/PatentSubject";
+import { ArticleCitations } from "@/components/prop/ArticleCitations";
 import { describeBrandOwner, readBrandOwner } from "@/services/live/brand-owner";
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ import {
   useMarkLandscape,
   useMarkLandscapes,
   useMarkSuggestions,
+  useArticleIdentifiers,
   useBrandPatents,
   usePatentSubject,
   useSourceStatus,
@@ -448,6 +450,18 @@ function Home() {
       ? readArticleUrl(pathFrom(articleUrl), articlePublisher)
       : undefined;
   const articleCandidates = article ? [...article.candidates, article.publisher] : NO_TERMS;
+
+  /*
+    AND THE PAGE ITSELF, FOR IDENTIFIERS ONLY. The address named the DEFENDANT
+    in the story that produced this — the plaintiff and the patent number were
+    in the body — so prop reads the page for register numbers and confirms each
+    one. It never lifts a party or a claim out of prose: see
+    `article-identifiers.ts` for why that narrowing is the safety.
+  */
+  const { data: articleIds, isPending: articleIdsPending } = useArticleIdentifiers(
+    submitted?.kind === "article" ? submitted.raw.trim() : "",
+    submitted?.kind === "article",
+  );
   const { data: articleSubject, isPending: articlePending } = useArticleSubject(
     articleUrl,
     articleCandidates,
@@ -1131,21 +1145,29 @@ function Home() {
         {/* ---------- an article address: which name did they mean? ---------- */}
 
         {submitted?.kind === "article" && article ? (
-          <ArticlePick
-            reading={submitted.reading}
-            publisher={article.publisher}
-            outcome={articleSubject}
-            isPending={articlePending && articleCandidates.length > 1}
-            onPick={(term) =>
-              start({
-                kind: "entity",
-                query: term,
-                terms: [term],
-                reading: `Searching the register for “${term}”, from the address you pasted.`,
-                raw: submitted.raw,
-              })
-            }
-          />
+          <>
+            {/*
+              THE CITED NUMBERS LEAD. The names below come from the ADDRESS and
+              are a question; a confirmed patent number is an answer — see
+              `ArticleCitations`.
+            */}
+            <ArticleCitations result={articleIds} isPending={articleIdsPending} />
+            <ArticlePick
+              reading={submitted.reading}
+              publisher={article.publisher}
+              outcome={articleSubject}
+              isPending={articlePending && articleCandidates.length > 1}
+              onPick={(term) =>
+                start({
+                  kind: "entity",
+                  query: term,
+                  terms: [term],
+                  reading: `Searching the register for “${term}”, from the address you pasted.`,
+                  raw: submitted.raw,
+                })
+              }
+            />
+          </>
         ) : null}
 
         {/* ---------- something prop read but will not search ---------- */}

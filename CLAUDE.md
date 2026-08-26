@@ -291,9 +291,14 @@ direction the rule already points: reading the address stays a regex, and only
   segment or a long hyphenated slug is a regex, so no registry of news sites has
   to be maintained and every publication nobody has thought of yet is covered.
   `/about-us` is two words and stays below the bar.
-- **The address is READ, NEVER FETCHED.** Retrieving the page would be scraping,
-  which § Out of scope forbids. Everything derived is therefore a claim about
-  the URL and never about the article.
+- **THE ADDRESS IS READ, AND THE PAGE IS READ FOR IDENTIFIERS ONLY.** This said
+  "READ, NEVER FETCHED — retrieving the page would be scraping, which § Out of
+  scope forbids", and it was half right for a year. It was right that prop must
+  not lift claims, parties or conclusions out of somebody's prose. It was wrong
+  that reading the address was enough: measured on a Bloomberg Law story about a
+  patent suit, the URL named the DEFENDANT and nothing else, while the plaintiff
+  and **US Patent No. RE47,533** were in the body — so the one fact a reader
+  came for was the one prop refused to look at. See § What an article cites.
 - **prop extracts CANDIDATES and refuses to choose.** Measured on that URL the
   two obvious deterministic rules disagree: most-repeated picks `fizz`, which is
   right, and first-non-stopword picks `social`, which is not. A heuristic that
@@ -1234,6 +1239,67 @@ A segmented `Both | Patents | Trade marks` under the box, from `start()`.
 - **It narrows what is SHOWN, never a verdict.** Same rule the Nice-class
   filter follows: "is this name taken" is a whole-register question.
 
+### What an article cites
+
+`article-identifiers.ts` is pure — the citation rules and the HTML stripper;
+`article-text.server.ts` makes the one request and confirms what it found;
+`ArticleCitations.tsx` puts it above the names.
+
+**THE ADDRESS NAMED THE DEFENDANT.** Pasting a Bloomberg Law story headed
+"JPMorgan Chase Accused of Account Security Patent Infringement", prop offered
+`jpmorgan`, `chase`, `banking`, `law`, `accused`, `account`, `security` — every
+word in the path — and the two things the piece was about were in none of them:
+the plaintiff, and **US Patent No. RE47,533**. A patent citation is the most
+precise thing a story can carry, and prop had a rule against looking at it.
+
+**SO IT READS THE PAGE, AND IT READS IT FOR IDENTIFIERS ONLY.** That narrowing
+IS the safety, and it is the whole of the bargain:
+
+- **Nothing here extracts a name.** Not a party, not a claim, not a sentence, not
+  a summary. A name lifted out of prose is an assertion prop cannot check, and
+  § Language forbids exactly that kind of unchecked conclusion. A NUMBER is one
+  it can check — that is the entire difference.
+- **Only an explicit citation counts.** "Patent No. RE47,533", "Serial No.
+  88888888". The register's own words have to be there, because an article is
+  full of bare numbers — damages, case numbers, dockets, dates — and any of them
+  would parse as a serial. It is the discipline § The universal input already
+  applies to a typed patent number.
+- **Every identifier is confirmed before it is shown.** A patent by a HEAD
+  against the public document endpoint, which answers `200` for a published
+  patent and `404` for one that does not exist and downloads no body; a serial
+  through the index. A bad parse therefore produces NOTHING rather than a wrong
+  record.
+- **A REGISTRATION NUMBER IS MATCHED IN ORDER TO BE EXCLUDED**, which looks like
+  waste and is not. prop cannot look a mark up by one — § Markbase, verified —
+  so it can never be confirmed and never reaches a screen. Matching it
+  deliberately is what stops it being swept up by the serial rule and shown as a
+  serial, which is a different mark or none at all.
+- **`unchecked` IS NOT `unconfirmed`.** "The register says no such patent" and
+  "prop could not ask" are different facts and § Live sources rule 6 is the rule
+  that they are never printed as one. A DENIED number was a bad parse and gets
+  silence; an UNCHECKED one is a real citation prop could not confirm, and the
+  panel says so — staying quiet there would have the screen claim the article
+  cited nothing.
+- **Nothing is stored.** The page is fetched, scanned and dropped inside one
+  request. What survives the call is a list of numbers a register confirmed.
+- **Server-only, and not merely by convention.** A browser fetch would be
+  refused by CORS on most publications, and it would put the reader's own IP and
+  headers in front of the publisher — not something a search box should do on
+  their behalf.
+- **The stripper is deliberately crude.** Nothing downstream reads a sentence:
+  the only consumers are three regular expressions looking for the register's
+  words followed by digits, so tag soup and broken nesting cost nothing. A real
+  parser would be a dependency bought to raise a bar that is already high enough.
+
+**THE CITED NUMBERS LEAD THE PANEL**, above the names. The names come from the
+ADDRESS and are a QUESTION — which of these is the piece about? — while a
+confirmed patent number is an ANSWER, and every row opens the record.
+
+**AND MOST ARTICLES CITE NOTHING, so the panel is silent.** A notice on every
+paste saying no register number was found is noise about prop's plumbing on a
+screen that already has an answer below it — § What a reader is never told. The
+names are the fallback and they are already there.
+
 ### EUIPO, the EU register
 
 `euipo.ts` is pure — the wire shapes, the status table, the RSQL builder;
@@ -1549,8 +1615,12 @@ company through the same deterministic rule the search box uses for a typed one
 (`techcrunch.com` → `techcrunch`), which is one more candidate owner at no cost.
 It is a FALLBACK only, and the ordering is the point: a name written in the page
 beats a domain in the address bar, because the domain names the PUBLISHER and
-the article is about somebody else. Retrieving the page would be scraping, which
-§ Out of scope forbids. Reverse image search was considered and rejected: a
+the article is about somebody else. The page behind it is still not retrieved
+HERE, and now for a narrower reason than "scraping is forbidden": a URL read off
+a SCREENSHOT is a guess at a string — OCR can drop a character and there is no
+address bar to check it against — so prop would be fetching a page nobody
+actually handed it. A URL somebody PASTED is a different thing, and § What an
+article cites reads that one. Reverse image search was considered and rejected: a
 screenshot is a novel composite that no index holds, so it would usually miss,
 and the only real developer API is paid.
 
@@ -2942,7 +3012,9 @@ happened.
 International adapters are **not** implemented — EUIPO, UKIPO and WIPO. Every
 screen that would otherwise imply coverage says so instead. `ports.ts` defines
 the interfaces; `README.md § Integrations` records what each one needs. Do not
-add API keys to client code and do not add scraping.
+add API keys to client code, and do not add scraping — with the one bounded
+exception § What an article cites describes, which retrieves a page the reader
+pasted and takes REGISTER IDENTIFIERS out of it and nothing else.
 
 Also deferred: a production database. A server-side share store and
 authentication were both on this list and are now built — see § Sharing a result

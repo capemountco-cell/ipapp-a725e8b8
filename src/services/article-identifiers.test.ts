@@ -1,0 +1,107 @@
+/**
+ * The identifiers an article cites, against a REAL captured page.
+ *
+ * The fixture is a slice of Bloomberg Law's own story on the JPMorgan Chase
+ * suit — the page that produced this feature — trimmed around the citation and
+ * kept as the markup it actually served, script tag and all. § Test fixtures:
+ * an idealised page would agree with whatever the parser happens to do, and the
+ * whole risk here is a parser reading a page nobody wrote for it.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  MAX_IDENTIFIERS,
+  isVerifiable,
+  readCitedIdentifiers,
+  textFromHtml,
+} from "./article-identifiers";
+
+const page = readFileSync(
+  path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "__fixtures__/article-patent-citation.html",
+  ),
+  "utf8",
+);
+
+describe("a real article", () => {
+  /*
+   * THE ONE FACT THE READER CAME FOR. Pasting this story, prop offered
+   * `jpmorgan`, `chase`, `banking`, `law`, `accused`, `account`, `security` —
+   * the words in the ADDRESS — and the patent it is about was in none of them.
+   */
+  it("finds the patent it cites, and nothing else", () => {
+    const cited = readCitedIdentifiers(textFromHtml(page));
+    expect(cited).toEqual([{ kind: "patent", number: "RE47533", printed: "RE47,533" }]);
+  });
+
+  it("strips the markup it was served", () => {
+    const text = textFromHtml(page);
+    expect(text).not.toMatch(/<script|<\/p>|&nbsp;/i);
+    expect(text).toContain("RE47,533");
+  });
+});
+
+describe("readCitedIdentifiers", () => {
+  /*
+   * ONLY AN EXPLICIT CITATION COUNTS. An article is full of bare numbers —
+   * dollar amounts, case numbers, dockets, dates — and any of them would parse
+   * as a serial. Requiring the register's own vocabulary is what keeps a price
+   * out of the patent panel.
+   */
+  it("takes nothing from a bare number", () => {
+    expect(readCitedIdentifiers("The jury awarded 88888888 dollars in 2019.")).toEqual([]);
+    expect(readCitedIdentifiers("Case 1:24-cv-01234 was filed. RE47,533")).toEqual([]);
+    expect(readCitedIdentifiers("")).toEqual([]);
+  });
+
+  it("reads the forms a filing and a story actually print", () => {
+    const cited = readCitedIdentifiers(
+      "asserting U.S. Patent No. RE47,533 and Patent No. 11,000,000, and Serial No. 88888888.",
+    );
+    expect(cited.map((c) => `${c.kind}:${c.number}`)).toEqual([
+      "patent:RE47533",
+      "patent:11000000",
+      "serial:88888888",
+    ]);
+  });
+
+  it("keeps the spelling the article used, so a reader can match it", () => {
+    expect(readCitedIdentifiers("US Patent No. RE47,533")[0]?.printed).toBe("RE47,533");
+  });
+
+  it("says a thing once however often it is cited", () => {
+    const text = "Patent No. RE47,533 … the RE47,533 patent … U.S. Patent No. RE47,533 again.";
+    expect(readCitedIdentifiers(text)).toHaveLength(1);
+  });
+
+  /*
+   * A REGISTRATION NUMBER IS MATCHED IN ORDER TO BE EXCLUDED. prop cannot look
+   * a mark up by one — the index offers no such lookup — so it can never be
+   * confirmed and never reaches a screen. Matching it deliberately is what
+   * stops it being swept up by the serial rule and shown as a serial, which is
+   * a different mark or none at all.
+   */
+  it("never mistakes a registration number for a serial", () => {
+    const cited = readCitedIdentifiers("Reg. No. 5123456 and Registration No. 1234567.");
+    expect(cited.every((c) => c.kind === "registration")).toBe(true);
+    expect(cited.some((c) => isVerifiable(c.kind))).toBe(false);
+  });
+
+  it("stops rather than truncating silently", () => {
+    const many = Array.from({ length: 20 }, (_, i) => `Patent No. ${11000000 + i}`).join(", ");
+    expect(readCitedIdentifiers(many)).toHaveLength(MAX_IDENTIFIERS);
+  });
+
+  /*
+   * NOTHING HERE IS A NAME. The module extracts register handles and only
+   * register handles — a party lifted out of prose is an assertion prop cannot
+   * check, which is the whole bargain of reading the page at all.
+   */
+  it("takes no party out of the sentence around the number", () => {
+    const cited = readCitedIdentifiers("AAA Internet Publishing Inc.'s US Patent No. RE47,533");
+    expect(JSON.stringify(cited)).not.toMatch(/AAA|Internet|Publishing/);
+  });
+});
