@@ -17,15 +17,40 @@ import { DEFAULT_SETTINGS, type SiteSettings } from "./settings";
 import { NOT_RECORDED, periodFor, storableTerm, type OperatorEngagement } from "./events";
 
 export interface AdminStatus {
-  /** True only for a session this server sealed. */
+  /** True only for a session the database still holds. */
   signedIn: boolean;
-  /** False when the deployment has no operator credential at all. */
-  configured: boolean;
+  /**
+   * False when NOBODY has claimed this panel yet — the state a fresh deployment
+   * starts in, and the one the claim screen answers.
+   */
+  claimed: boolean;
+  /** When it was claimed, so the screen can say so rather than imply it. */
+  claimedAt?: string | undefined;
+  /** Set while the credential is locked out after consecutive misses. */
+  lockedUntil?: string | undefined;
+  /**
+   * FALSE MEANS PROP COULD NOT ASK. § Live sources rule 6 at the one screen
+   * where confusing it with `claimed: false` would invite a stranger to claim a
+   * panel that already has an owner.
+   */
+  reachable: boolean;
   /** False when settings can be read but not written — no service-role key. */
   writable: boolean;
 }
 
-export type SignInResult = "ok" | "rejected" | "not-configured";
+/**
+ * `locked` is not `rejected`, and `unreachable` is neither.
+ *
+ * A refusal never says which factor was wrong — telling somebody their password
+ * was right halves the work of guessing the pair. It DOES say when the
+ * credential is locked out, because that is a fact about the deployment rather
+ * than about the attempt, and an operator staring at a refusal that will keep
+ * refusing them for fifteen minutes needs to know that is what is happening.
+ */
+export type SignInResult = "ok" | "rejected" | "locked" | "unreachable";
+
+/** A claim can fail because somebody else already made one. */
+export type ClaimResult = "ok" | "taken" | "invalid" | "unreachable";
 
 /** The settings a visitor's page honours. Public, and it never fails. */
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
@@ -43,59 +68,133 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
 export const getAdminStatus = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminStatus> => {
     try {
-      const { adminConfigured, supabaseServiceConfig } = await import("../live/credentials.server");
+      const { supabaseServiceConfig } = await import("../live/credentials.server");
+      const { readAdminState } = await import("./credential.server");
       const { isAdminSignedIn } = await import("./session.server");
+
+      const state = await readAdminState();
       return {
-        signedIn: await isAdminSignedIn(),
-        configured: adminConfigured(),
+        signedIn: state.reachable ? await isAdminSignedIn() : false,
+        claimed: state.claimed,
+        claimedAt: state.claimedAt,
+        lockedUntil: state.lockedUntil,
+        reachable: state.reachable,
         writable: !!supabaseServiceConfig(),
       };
     } catch (error) {
       console.error("admin status failed", error);
-      // Signed OUT on any failure. The opposite default would turn an outage
-      // into an open door.
-      return { signedIn: false, configured: false, writable: false };
+      /*
+        Signed OUT and UNREACHABLE on any failure. Signed-out is the safe
+        default for the obvious reason; unreachable rather than unclaimed
+        matters just as much, because "unclaimed" is an invitation.
+      */
+      return { signedIn: false, claimed: false, reachable: false, writable: false };
     }
   },
 );
 
 /**
- * Checks a password and PIN and, on success, seals a session cookie.
+ * Claims an unclaimed panel and signs the claimer in.
+ *
+ * FIRST CLAIM WINS. There is no invitation to send and no second operator to
+ * approve one, so the bootstrap is the one every self-hosted tool uses: the
+ * first person through the door sets the credential. `prop_admin.id` is fixed
+ * at 1 by a check constraint, so once-only is a property of the schema — a
+ * second claim is a primary-key violation rather than a race.
+ *
+ * THE RULES ARE CHECKED HERE AS WELL AS ON THE SCREEN. The form validates so a
+ * reader gets a useful message; this validates because a handler is reachable
+ * without the form, and the one thing standing between a stranger and the panel
+ * should not be a client-side check.
+ */
+export const adminClaim = createServerFn({ method: "POST" })
+  .inputValidator((input: { password: string; confirm: string; pin: string }) => input)
+  .handler(async ({ data }): Promise<ClaimResult> => {
+    try {
+      const { readCredentialProblem } = await import("./credential");
+      if (readCredentialProblem(data)) return "invalid";
+
+      const { claimAdmin, readAdminState } = await import("./credential.server");
+      const state = await readAdminState();
+      if (!state.reachable) return "unreachable";
+      if (state.claimed) return "taken";
+
+      const token = await claimAdmin(data.password, data.pin);
+      // A null here is almost always the insert losing a race with another
+      // claim, which is `taken` rather than a failure.
+      if (!token) return (await readAdminState()).claimed ? "taken" : "unreachable";
+
+      const { holdSession } = await import("./session.server");
+      holdSession(token);
+      return "ok";
+    } catch (error) {
+      console.error("admin claim failed", error);
+      return "unreachable";
+    }
+  });
+
+/**
+ * Checks a password and PIN and, on success, holds a session token.
  *
  * A POST, so it is not replayable from a link and does not land in a browser
  * history or a server log with the credential in the query string.
  *
- * THE ANSWER IS DELIBERATELY COARSE. "rejected" never says which of the two was
- * wrong — telling someone their PIN was right halves the work of guessing the
- * pair. `not-configured` is a different answer because it is about the
- * DEPLOYMENT rather than about the attempt, and an operator staring at a
- * refusal needs to know the difference.
+ * THE RATE LIMIT IS IN POSTGRES, NOT HERE. A delay in this handler bounds one
+ * connection and an attacker opens as many as they like; the lockout counter
+ * lives in the row, so five consecutive misses shut the credential for
+ * everybody at once. See `0015_prop_admin.sql`.
  */
 export const adminSignIn = createServerFn({ method: "POST" })
   .inputValidator((input: { password: string; pin: string }) => input)
   .handler(async ({ data }): Promise<SignInResult> => {
     try {
-      const { adminConfigured, verifyAdmin } = await import("../live/credentials.server");
-      if (!adminConfigured()) return "not-configured";
+      const { readAdminState, signInAdmin } = await import("./credential.server");
+      const before = await readAdminState();
+      if (!before.reachable) return "unreachable";
+      if (!before.claimed) return "rejected";
+      if (before.lockedUntil) return "locked";
 
-      /*
-        A fixed delay on every attempt, taken whether the credential matched or
-        not. It is not a rate limiter — this deployment has no shared store to
-        count attempts in — but it bounds an online guessing rate to a few
-        attempts a second per connection, and it costs a legitimate operator one
-        noticeable pause once per session.
-      */
-      const [ok] = await Promise.all([
-        verifyAdmin(data.password, data.pin),
-        new Promise((resolve) => setTimeout(resolve, 400)),
-      ]);
-      if (!ok) return "rejected";
+      const token = await signInAdmin(data.password, data.pin);
+      if (!token) return (await readAdminState()).lockedUntil ? "locked" : "rejected";
 
-      const { startAdminSession } = await import("./session.server");
-      return (await startAdminSession()) ? "ok" : "not-configured";
+      const { holdSession } = await import("./session.server");
+      holdSession(token);
+      return "ok";
     } catch (error) {
       console.error("admin sign-in failed", error);
       return "rejected";
+    }
+  });
+
+/**
+ * Replaces the credential, for a signed-in operator.
+ *
+ * IT EXISTS BECAUSE THE CLAIM IS ONCE-ONLY. Without it, an operator who wanted
+ * to change their password would have to reach into the database — which is the
+ * class of chore this whole change removes. Every other session is dropped, so
+ * a rotation signs out anything opened with the old pair.
+ */
+export const adminRotate = createServerFn({ method: "POST" })
+  .inputValidator((input: { password: string; confirm: string; pin: string }) => input)
+  .handler(async ({ data }): Promise<ClaimResult> => {
+    try {
+      const { readCredentialProblem } = await import("./credential");
+      if (readCredentialProblem(data)) return "invalid";
+
+      const { isAdminSignedIn, sessionToken, holdSession } = await import("./session.server");
+      if (!(await isAdminSignedIn())) return "unreachable";
+      const current = sessionToken();
+      if (!current) return "unreachable";
+
+      const { rotateAdmin } = await import("./credential.server");
+      const token = await rotateAdmin(current, data.password, data.pin);
+      if (!token) return "unreachable";
+
+      holdSession(token);
+      return "ok";
+    } catch (error) {
+      console.error("admin rotate failed", error);
+      return "unreachable";
     }
   });
 

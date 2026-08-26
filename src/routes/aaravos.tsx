@@ -56,21 +56,23 @@ function AdminPage() {
   }
 
   /*
-    A deployment with no credential says so instead of showing a form that
-    cannot succeed — the same three-state honesty the account menu uses for
-    "accounts are not configured here".
+    UNREACHABLE IS NOT UNCLAIMED, and this is the one screen where confusing
+    them does real damage: rendering an unreachable database as "nobody has
+    claimed this" invites a stranger to take a panel that already has an owner.
+    § Live sources rule 6, arriving at the front door.
+
+    It also says nothing about which setting is missing — § What a reader is
+    never told — because there is nothing an operator can DO about it from here
+    beyond try again, and the panel's own diagnostics live behind the lock.
   */
-  if (!status?.configured) {
+  if (!status?.reachable) {
     return (
       <AppShell>
-        <SectionHeading title="Not configured" />
+        <SectionHeading title="Not available" />
         <Panel>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            This deployment has no operator credential, so there is nothing to sign in to. Set{" "}
-            <code className="text-foreground">PROP_ADMIN_PASSWORD</code> and{" "}
-            <code className="text-foreground">PROP_ADMIN_PIN</code> as server secrets, then publish.
-            Neither is prefixed <code className="text-foreground">VITE_</code>, so neither reaches
-            the browser.
+          <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+            This panel could not be reached just now, so prop cannot tell whether it has an operator
+            — a gap rather than an answer. Reloading may be enough.
           </p>
         </Panel>
       </AppShell>
@@ -88,7 +90,7 @@ function AdminPage() {
           its content gives it nothing to push against.
         */
         <div className="flex min-h-[calc(100svh-14rem)] flex-col">
-          <OperatorLock />
+          <OperatorLock claimed={status.claimed} claimedAt={status.claimedAt} />
         </div>
       )}
     </AppShell>

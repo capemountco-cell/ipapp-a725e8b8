@@ -383,65 +383,23 @@ async function secretsMatch(a: string, b: string): Promise<boolean> {
   return diff === 0;
 }
 
-/**
- * Whether an operator credential exists at all.
+/*
+ * THE OPERATOR CREDENTIAL USED TO LIVE HERE, AND IT DOES NOT ANY MORE.
  *
- * BOTH are required, and a missing one is a REFUSAL rather than a default. An
- * admin panel that falls open when its password is unset is worse than no panel
- * — it is a door that looks locked. Same rule as the logo allowance: an
- * unreadable counter refuses rather than assuming an allowance.
+ * `adminConfigured`, `verifyAdmin` and `adminSessionKey` read
+ * `PROP_ADMIN_PASSWORD`, `PROP_ADMIN_PIN` and `PROP_ADMIN_SESSION_SECRET`. The
+ * arrangement was sound and the requirement was not: a deployment that had not
+ * set them showed its own operator a panel naming two server secrets to add and
+ * telling them to publish — a chore nothing else in prop asks of anybody, and
+ * one that is invisible from the code, so a working deployment sat dark behind
+ * it with everything else about it correct.
+ *
+ * The credential is CLAIMED now, and it lives in Postgres:
+ * `services/admin/credential.ts` derives it, `credential.server.ts` puts it to
+ * the database, `0015_prop_admin.sql` holds it. There is no operator secret in
+ * this file and there should never be one again — a credential that has to be
+ * configured is a credential that is unset on the day it is needed.
  */
-export const adminConfigured = (): boolean =>
-  !!env("PROP_ADMIN_PASSWORD") && !!env("PROP_ADMIN_PIN");
-
-/**
- * Checks an operator's password and PIN. Never returns either value.
- *
- * Two secrets and no username, which is what was asked for and is coherent:
- * there is exactly one operator, so a username would be a third constant
- * printed in the source rather than a factor. Both are compared even when the
- * first fails, so the answer takes the same time either way.
- */
-export async function verifyAdmin(password: string, pin: string): Promise<boolean> {
-  const expectedPassword = env("PROP_ADMIN_PASSWORD");
-  const expectedPin = env("PROP_ADMIN_PIN");
-  if (!expectedPassword || !expectedPin) return false;
-
-  // Both are checked even when the first fails, so the answer takes the same
-  // time whether the password was wrong, the PIN was wrong, or both.
-  const [passwordOk, pinOk] = await Promise.all([
-    secretsMatch(password, expectedPassword),
-    secretsMatch(pin, expectedPin),
-  ]);
-  return passwordOk && pinOk;
-}
-
-/**
- * The key the session cookie is sealed with.
- *
- * DERIVED FROM THE CREDENTIAL, so changing the password or the PIN invalidates
- * every session that credential ever issued — a rotation that would otherwise
- * need a second secret to remember to rotate. `PROP_ADMIN_SESSION_SECRET`
- * overrides it for a deployment that wants sessions to survive a password
- * change.
- *
- * Returns undefined when unconfigured, so the caller cannot seal a session
- * against an empty key and then trust what it unseals.
- */
-export async function adminSessionKey(): Promise<string | undefined> {
-  const explicit = env("PROP_ADMIN_SESSION_SECRET");
-  if (explicit && explicit.length >= 32) return explicit;
-
-  const password = env("PROP_ADMIN_PASSWORD");
-  const pin = env("PROP_ADMIN_PIN");
-  if (!password || !pin) return undefined;
-
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(`prop-admin-session:${password}:${pin}`),
-  );
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 export interface SupabaseServiceConfig {
   url: string;
