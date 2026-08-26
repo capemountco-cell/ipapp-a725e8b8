@@ -42,7 +42,19 @@ export function ArticlePick({
     <section className="mt-8">
       <SectionHeading
         title="Which name should prop research?"
-        hint="Taken from the address itself — prop does not open the page."
+        /*
+          IT SAYS WHAT PROP OPENED THE PAGE FOR, because it does open it now.
+          This read "prop does not open the page", which was true when it was
+          written and stopped being true the moment the identifier scan shipped
+          — § What an article cites. Two sentences in this one panel claimed it,
+          and fixing only the other one left a reader being told the opposite of
+          what the panel above them had just done.
+
+          The distinction is the point rather than a caveat: the NAMES are the
+          address's, and the page is read only for register numbers. A name
+          lifted out of prose would be an assertion prop cannot check.
+        */
+        hint="These names come from the address. prop opens the page only to look for register numbers — never for names."
       />
       <Panel>
         <p className="text-sm text-muted-foreground">{reading}</p>
