@@ -14,6 +14,7 @@ import { Route as AaravosRouteImport } from './routes/aaravos'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as WatchingRouteImport } from './routes/watching'
 import { Route as AssetAssetIdRouteImport } from './routes/asset.$assetId'
 import { Route as MarkSerialRouteImport } from './routes/mark.$serial'
 import { Route as PatentApplicationNumberRouteImport } from './routes/patent.$applicationNumber'
@@ -45,6 +46,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchingRoute = WatchingRouteImport.update({
+  id: '/watching',
+  path: '/watching',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssetAssetIdRoute = AssetAssetIdRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
+  '/watching': typeof WatchingRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
   '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
+  '/watching': typeof WatchingRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
   '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
+  '/watching': typeof WatchingRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
   '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/register'
     | '/saved'
+    | '/watching'
     | '/asset/$assetId'
     | '/mark/$serial'
     | '/patent/$applicationNumber'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/register'
     | '/saved'
+    | '/watching'
     | '/asset/$assetId'
     | '/mark/$serial'
     | '/patent/$applicationNumber'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/register'
     | '/saved'
+    | '/watching'
     | '/asset/$assetId'
     | '/mark/$serial'
     | '/patent/$applicationNumber'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   RegisterRoute: typeof RegisterRoute
   SavedRoute: typeof SavedRoute
+  WatchingRoute: typeof WatchingRoute
   AssetAssetIdRoute: typeof AssetAssetIdRoute
   MarkSerialRoute: typeof MarkSerialRoute
   PatentApplicationNumberRoute: typeof PatentApplicationNumberRoute
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watching': {
+      id: '/watching'
+      path: '/watching'
+      fullPath: '/watching'
+      preLoaderRoute: typeof WatchingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/asset/$assetId': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   RegisterRoute: RegisterRoute,
   SavedRoute: SavedRoute,
+  WatchingRoute: WatchingRoute,
   AssetAssetIdRoute: AssetAssetIdRoute,
   MarkSerialRoute: MarkSerialRoute,
   PatentApplicationNumberRoute: PatentApplicationNumberRoute,

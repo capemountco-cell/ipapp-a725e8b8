@@ -26,12 +26,14 @@ import { PatentDrawingPanel } from "@/components/prop/PatentDrawing";
 import { printNumber } from "@/services/live/patent-drawing";
 import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
+import { WatchButton } from "@/components/prop/WatchButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
 import { statusLabel } from "@/components/prop/asset-view";
 import { usePatentRecord } from "@/hooks/use-ip-data";
 import { collapseRepeatedName } from "@/services/display";
 import { getPatentRecord } from "@/services/live/source-status";
 import { cardUrl, resolveOrigin } from "@/services/og/origin";
+import { fingerprintOf } from "@/services/watch/fingerprint";
 
 /**
  * How the number in the address should READ.
@@ -175,7 +177,15 @@ function PatentPage() {
             The control travels WITH the record. Somebody who was sent this link
             is the most likely person to send it on.
           */}
-          <ShareButton path={`/patent/${applicationNumber}`} label="Share this record" />
+          <div className="flex shrink-0 items-center gap-0.5">
+            <WatchButton
+              kind="patent"
+              number={applicationNumber}
+              label={asset?.title}
+              fingerprint={asset ? fingerprintOf(asset, owner) : undefined}
+            />
+            <ShareButton path={`/patent/${applicationNumber}`} label="Share this record" />
+          </div>
         </div>
 
         {asset ? (

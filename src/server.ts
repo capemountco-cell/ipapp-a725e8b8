@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { serveOgImage } from "./lib/og-image.server";
+import { serveWatchApi } from "./lib/watch-endpoints.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -56,6 +57,15 @@ export default {
       */
       const card = await serveOgImage(request);
       if (card) return card;
+
+      /*
+        ALSO BEFORE THE ROUTER, and for a related reason: neither caller is a
+        page. The sweep is pg_cron posting through pg_net, and the pending read
+        is the service worker, which runs outside the app and has no router.
+        See `lib/watch-endpoints.server.ts`.
+      */
+      const watch = await serveWatchApi(request);
+      if (watch) return watch;
 
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

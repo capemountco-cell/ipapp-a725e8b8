@@ -2303,6 +2303,110 @@ the browser. Any `security invoker` function meant for the operator alone must
 `revoke execute ... from anon, authenticated` BY NAME, and the grant should be
 checked rather than assumed.
 
+### Watching a record
+
+`0016_prop_watches.sql` is the schema; `services/watch/fingerprint.ts` is what a
+change IS (pure); `vapid.ts` signs; `push.server.ts` sends; `sweep.server.ts` is
+one pass; `public/sw.js` shows it; `WatchButton.tsx` is the tap; `/watching`
+lists them.
+
+**EVERY ANSWER PROP GIVES IS A SNAPSHOT.** A mark that is live today is
+cancelled in eight months, an application pending today registers next spring,
+an owner changes when a company is bought — and a reader who cared about one
+record had no way to hear about any of it short of searching again. prop already
+normalizes exactly the fields that move, so it can tell.
+
+- **A WATCH IS A KIND AND A NUMBER, never an entity or a saved search.** A
+  serial and a patent number are the handles the registers are keyed by and the
+  only things prop can re-ask with. A company's portfolio and a term's landscape
+  legitimately move every day; a notification for each would be noise.
+- **THE PUSH ENDPOINT IS THE IDENTITY, so watching needs no account.** A browser
+  that grants permission hands over an endpoint carrying an unguessable token —
+  it IS a capability, and every read is keyed by it, so one browser cannot
+  enumerate or reach another's. Nothing about the person is stored: no user id,
+  no client key, no IP, no user agent, the same rule `prop_events` follows.
+  § Accounts is for carrying research across devices; being told your own answer
+  changed is not where a login should start.
+- **A FINGERPRINT IS AN EXPLICIT LIST OF FACTS, NOT A HASH OF THE RECORD.**
+  Hashing everything fires on a reformatted field, a re-ordered array and the
+  retrieval timestamp — which alone would report every record as changed every
+  six hours. What is compared is the normalized status, the register's OWN
+  status wording (prop's five buckets deliberately collapse states USPTO
+  distinguishes — "Section 8 accepted" and "Renewed" are both `active` and are
+  different events), the normalized owner, the identifiers and the dates.
+- **IT IS NOT A CACHE, AND THE DISTINCTION IS THE ONE § The register spine
+  DRAWS.** What is stored is a digest to COMPARE, never anything prop displays;
+  a reader always sees the live record. It is deliberately readable rather than
+  hashed, so an operator looking at a row that keeps firing can see which field
+  is moving.
+- **NO PREVIOUS STATE IS NOT A CHANGE, and neither is an unreachable register.**
+  Postgres decides, not the sweep: `prop_watch_checked` treats a difference as
+  news only when there was a previous fingerprint, so the first successful read
+  establishes a baseline instead of announcing it — and a `null` fingerprint
+  leaves the last one standing. § Live sources rule 6 in the one place where
+  getting it wrong sends somebody a notification saying their mark moved because
+  a request timed out. `last_checked_at` still advances, so a dead source does
+  not jam the queue behind it.
+- **THE SENTENCE NAMES THE FACT AND NEVER INTERPRETS IT.** "Status moved from
+  pending to registered" is what USPTO published; "your mark is now protected"
+  is a legal conclusion on evidence prop does not hold. An owner change is
+  reported as _the recorded owner changed_ — prop compares normalized keys and
+  knows only that the register now records somebody else, not that anything was
+  assigned. § Out of scope, arriving in a notification.
+- **THE PUSH CARRIES NO PAYLOAD, and that is the design rather than a
+  shortcut.** A push travels through Apple's, Google's or Mozilla's service;
+  even encrypted, a payload would route records about a reader's own brand
+  through a third party on a schedule. So prop sends a WAKE and the service
+  worker fetches the words from prop itself. It also avoids hand-writing ECDH +
+  HKDF + AES-128-GCM to buy something prop does not want.
+- **THE SERVICE WORKER CACHES NOTHING AND INTERCEPTS NOTHING.** It has no
+  `fetch` handler at all. A cached answer would be a stored copy presented as a
+  live one, which is the one thing § Live sources refuses outright — so the
+  worker exists only for the two events nothing else can receive.
+- **VAPID IS HAND-WRITTEN BECAUSE THE USUAL LIBRARY IS NODE-ONLY.** Everything
+  it needs is in WebCrypto: a P-256 pair and an ES256 JWS. Two things a signer
+  gets wrong and every push service answers with a bare 401 — the audience is
+  the push service's ORIGIN with the path dropped, and the signature is the raw
+  r‖s WebCrypto returns, never DER-wrapped.
+- **THE KEYPAIR IS CLAIMED, NOT CONFIGURED**, exactly as the operator credential
+  is, and every later caller gets the FIRST pair back: a subscription is bound
+  to the key it was made with, so a second pair would silently orphan everybody
+  already watching.
+- **THE SWEEP'S TOKEN NEVER SITS IN A SETTING.** pg_cron reads it out of
+  `prop_push_keys`, sends it to the Worker, and the Worker hands it straight
+  back to the functions that verify it — so there is no push credential in the
+  deployment's configuration, in GitHub, or in the bundle. The private key is
+  readable only by a caller holding that token, and signing happens in exactly
+  one place.
+- **THE SCHEDULE IS POSTGRES'S, and the address is learned.** pg_cron every
+  fifteen minutes, posting to an origin written by the first request that ever
+  subscribed — `requestOrigin()` again, the same reason § The picture on the
+  card stopped depending on a build-time setting. Not a Cloudflare cron trigger,
+  because prop does not own the worker configuration on this deploy target; not
+  a GitHub Action, because that needs a credential in GitHub. It no-ops entirely
+  until somebody subscribes.
+- **EACH PASS IS BOUNDED**, because it runs in one request on a runtime with a
+  CPU budget — the lesson § The credential is claimed already paid for. Whatever
+  is not reached is reached next pass; the queue is ordered by who was checked
+  longest ago, so a backlog drains rather than starving anybody.
+- **ONE WAKE PER BROWSER, NOT PER CHANGE.** Somebody watching four records that
+  all moved gets one push and reads four changes out of it.
+- **TWO FAILED PUSHES PRUNE AN ENDPOINT; A REQUEST THAT DID NOT COMPLETE PRUNES
+  NOTHING.** 404 and 410 are the push service ANSWERING that the browser dropped
+  the subscription; a timeout is prop's own network having a moment, and
+  treating it as death would quietly delete live watches.
+- **ON IPHONE IT NEEDS THE HOME SCREEN FIRST, and prop says so rather than
+  refusing.** Apple exposes no `PushManager` in Safari until the site is
+  installed, at which point it does. So the control STAYS VISIBLE on an iPhone
+  where it would be hidden on a browser that genuinely cannot — hiding it there
+  would be prop deciding somebody is not interested rather than telling them the
+  one step. Four refusals, four sentences: no push at all, needs installing,
+  permission denied, and prop could not produce a key.
+- **THE FILLED BELL IS THE ONE EARNED HUE.** It is a STATE — a reader coming back
+  to a record has to see whether they already asked — and it takes the ACCENT as
+  ink rather than a status colour, because green, yellow, black and grey already
+  mean registered, pending, dead and undetermined on the same screen.
+
 ### The credential is claimed, not configured
 
 `0015_prop_admin.sql` is the table; `services/admin/credential.ts` is the pure
