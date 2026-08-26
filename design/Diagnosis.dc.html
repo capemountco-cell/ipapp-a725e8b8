@@ -16,7 +16,7 @@
   </style>
 </helmet>
 
-<div style="width: 720px; min-height: 1250px; background: #f2f2ea; color: #1c3810; padding: 40px 44px; box-sizing: border-box; display: flex; flex-direction: column; gap: 30px;">
+<div style="width: 720px; min-height: 1320px; background: #f2f2ea; color: #1c3810; padding: 40px 44px; box-sizing: border-box; display: flex; flex-direction: column; gap: 30px;">
 
   <div style="display: flex; flex-direction: column; gap: 8px;">
     <span style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">Why nothing pops</span>
@@ -106,13 +106,27 @@
     </div>
   </div>
 
-  <!-- the wall -->
-  <div style="border: 1px solid #d3d3c8; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; background: #e4e4da;">
-    <span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">And why new hexes alone will not fix it</span>
+  <!-- the wall, and the way through it -->
+  <div style="border: 1px solid #d3d3c8; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; background: #e4e4da;">
+    <span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">Why the palette got timid &mdash; and what unlocks it</span>
     <p style="margin: 0; max-width: 68ch; font-size: 13.5px; line-height: 1.55; text-wrap: pretty;">
-      On a bone ground a swatch has to stay dark to be seen at all, which caps the lightest usable tone at about <span class="num">L*54</span>. Four tones that each clear <span class="num">3&#58;1</span> against the track <em>and</em> against each other need more room than that — the budget runs out after three. <strong>A bright yellow cannot exist on a near-white page.</strong> So the fix has to change what carries the distinction, not just its hue.
+      Every swatch was made dark enough to clear <span class="num">3&#58;1</span> against the card <em>on its own</em>, which caps the lightest usable tone around <span class="num">L*54</span> and rules out anything genuinely bright. That constraint is real, and it has a standard way through: <strong>a graphical object does not need the contrast in its fill if it has a contrasting edge.</strong> A hairline of ink around a bright amber carries the boundary, and the fill is then free to be as vivid as it likes.
     </p>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #f2f2ea; border-radius: 8px;">
+      <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
+        <div style="width: 54px; height: 34px; border-radius: 6px; background: #96700a;"></div>
+        <span class="num" style="font-size: 10px; color: #5e6a48;">today &middot; 4.4:1</span>
+      </div>
+      <span style="font-size: 18px; color: #5e6a48;">&rarr;</span>
+      <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
+        <div style="width: 54px; height: 34px; border-radius: 6px; background: #ffab00; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></div>
+        <span class="num" style="font-size: 10px; color: #5e6a48;">ringed &middot; 12.5:1</span>
+      </div>
+      <span style="font-size: 12.5px; line-height: 1.45; color: #1c3810; text-wrap: pretty;">The same rule every chart library uses to put a yellow slice on a white page. It is not a workaround &mdash; it is the conformant way to do it.</span>
+    </div>
   </div>
+
+</div>
 
 </div>
 </x-dc>
