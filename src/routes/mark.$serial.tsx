@@ -20,11 +20,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
 import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
+import { WatchButton } from "@/components/prop/WatchButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
 import { statusLabel } from "@/components/prop/asset-view";
 import { useMarkRecord } from "@/hooks/use-ip-data";
 import { getMarkRecord } from "@/services/live/source-status";
 import { cardUrl, resolveOrigin } from "@/services/og/origin";
+import { fingerprintOf } from "@/services/watch/fingerprint";
 
 export const Route = createFileRoute("/mark/$serial")({
   /*
@@ -160,7 +162,20 @@ function MarkPage() {
             is the most likely person to send it on, and making them hunt for a
             way to do that is the whole gap this closes.
           */}
-          <ShareButton path={`/mark/${serial}`} label="Share this record" />
+          {/*
+            WATCH SITS BEFORE SHARE, because it is about this reader and share
+            is about somebody else. Both are quiet glyphs — § Design's bezel
+            means "the action on this surface", and neither of these is that.
+          */}
+          <div className="flex shrink-0 items-center gap-0.5">
+            <WatchButton
+              kind="mark"
+              number={serial}
+              label={asset?.title}
+              fingerprint={asset ? fingerprintOf(asset, result?.owner) : undefined}
+            />
+            <ShareButton path={`/mark/${serial}`} label="Share this record" />
+          </div>
         </div>
 
         {asset ? (
