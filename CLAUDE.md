@@ -986,6 +986,39 @@ there wasn't one.
   are counted and reported rather than swept into the majority. Narrowing at
   the query is the next improvement and needs a key to verify.
 
+### A company's own patents
+
+**SEARCHING A COMPANY NAME UNDER `Patents` FOUND NONE, AND PROP HAD THE NUMBER
+ON THE SAME SCREEN.** Typing "AAA Internet Publishing Inc" on the day that
+company's patent was in the news led with "No US patent application has this in
+its title" and "0 marks" — and the answer, **eleven US patent applications**,
+was sitting inside a candidate card below both of them, uncounted and one tap
+away.
+
+- **`readBrandOwner` REACHES A COMPANY THROUGH ITS MARKS, WHICH IS THE WRONG
+  ROUTE FOR A CORPORATE NAME.** It is right for a PRODUCT — IPOD to Apple, off
+  the marks reading the word — and a company's own name usually reads on no
+  mark at all, so nothing dominated and no owner was derived.
+- **ENTITY RESOLUTION ALREADY HELD IT.** It searches the patent register BY
+  APPLICANT, so a candidate's record hint is a count of that company's filings.
+  prop knew the number and did not show the records.
+- **EXACTLY ONE STRONG CANDIDATE, AND THAT BOUND IS INVARIANT 8.** Two `high`
+  matches means two companies and prop does not choose between them. One exact
+  match on the owner name is not a choice, it is the answer — and the candidate
+  list stays on screen underneath either way. It counts the HIGH matches only:
+  a weaker candidate merely mentions the words, and one exact owner beside a
+  tail of those is not ambiguous.
+- **THE SENTENCE IS DIFFERENT BECAUSE THE ARGUMENT IS.** The landscape route
+  earns its company from counted marks and prints the two counts it acted on;
+  this one is the register's own applicant name matching what was typed, so it
+  says that and nothing more.
+- **AND THE GATE TESTS `leading`, NOT THE READING.** `readBrandOwner` ALWAYS
+  returns a `BrandOwnerReading` — it carries the counts it weighed even when
+  nothing dominated — so branching on the reading itself sent every leaderless
+  search down the landscape path, where `describeBrandOwner` correctly returns
+  nothing and the panel then had no basis to render with. The owner resolved,
+  the sentence did not, and the panel needs both.
+
 ### The picture USPTO printed
 
 `patent-drawing.ts` is pure — the number rules, the PDF reading, the page
