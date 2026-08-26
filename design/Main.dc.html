@@ -7,19 +7,109 @@
 <body>
 <x-dc>
 <helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap">
   <style>
-    body { margin: 0; font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; background: #f7f6f3; color: #171613;
-           -webkit-font-smoothing: antialiased; }
-    a { color: #725700; } a:hover { color: #171613; }
-    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    a { color: #1C3810; } a:hover { color: #34502C; }
+    .serif { font-family: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.015em; }
+    .eyebrow { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+    .num { font-variant-numeric: tabular-nums; }
   </style>
 </helmet>
-<div style="width:390px;padding:20px 16px 28px;display:flex;flex-direction:column;gap:14px">
-  <div style="display:flex;flex-direction:column;gap:2px">
-    <div style="font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em">Research</div>
-    <div style="font-size:12px;line-height:17px;color:#67645f">7 searches, on this device.</div>
+
+<div style="width: 390px; height: 844px; background: #F2F2EA; color: #1C3810; display: flex; flex-direction: column; overflow: hidden;">
+
+  <!-- masthead -->
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0 20px;">
+    <div style="display: flex; align-items: center; gap: 7px;">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M3 12.5c0-3.6 2.6-6.5 6-6.5 1.6 0 2.7.5 3.7 1.4L17 4.6l-1 3.6c.6 1 .9 2.1.9 3.3 0 3.4-2.8 5.5-6 5.5H3.6c-.4 0-.6-.4-.4-.7L5 14" stroke="#1C3810" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12.4" cy="9.1" r="0.95" fill="#1C3810"/>
+      </svg>
+      <span class="serif" style="font-size: 21px; line-height: 1;">Bird</span>
+    </div>
+    <div style="width: 34px; height: 34px; border-radius: 999px; border: 1px solid #D3D3C8; background: #FBFBF5; display: flex; align-items: center; justify-content: center;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.4" stroke="#5E6A48" stroke-width="1.7"/>
+        <path d="M5 20c1.3-3.3 4-4.8 7-4.8s5.7 1.5 7 4.8" stroke="#5E6A48" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </div>
   </div>
-  <div style="border:1px solid #e1dfdc;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(60,52,38,.05), 0 1px 3px -1px rgba(60,52,38,.05);background:#ffffff"><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff;border-bottom:1px solid #e1dfdc"><span aria-hidden="true" style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#f0cc00"></span><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M2.6 6.9 6.9 2.6a1.3 1.3 0 0 1 .92-.38h2.3a.8.8 0 0 1 .8.8v2.3a1.3 1.3 0 0 1-.38.92L6.2 10.6a1 1 0 0 1-1.42 0L2.6 8.3a1 1 0 0 1 0-1.4Z"/><path d="M8.4 8.3h5.2v5.5H8.4z"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Marks + patents</span><span aria-hidden="true" style="color:#ceccc7;font-size:11px">·</span><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#725700">Unfinished</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">1h ago</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">APPLE INC.</div><div style="font-size:12px;line-height:17px;color:#67645f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">searched “Apple Inc”</div><div style="display:flex;align-items:center;gap:9px;margin-top:7px"><span style="display:flex;flex:1;min-width:0;gap:3px;align-items:center"><span style="flex:1;height:3px;border-radius:999px;background:#f0cc00"></span><span style="flex:1;height:3px;border-radius:999px;background:#f0cc00"></span><span style="flex:1;height:3px;border-radius:999px;background:#f0cc00"></span><span style="flex:1;height:3px;border-radius:999px;background:#f0cc00"></span><span style="flex:1;height:3px;border-radius:999px;background:#f0cc00"></span><span style="flex:1;height:3px;border-radius:999px;background:rgba(23,22,19,.15)"></span><span style="flex:1;height:3px;border-radius:999px;background:rgba(23,22,19,.15)"></span><span style="flex:1;height:3px;border-radius:999px;background:rgba(23,22,19,.15);outline:1px dashed #ceccc7;outline-offset:-1px"></span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">5 of 8</span></div><div style="margin-top:8px"><span style="font-size:13px;font-weight:600;color:#725700">Resume →</span></div></div></div><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff;border-bottom:1px solid #e1dfdc"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M4.1 2.2h5.1L13 6v7.8H4.1Z"/><path d="M9.2 2.2V6H13"/><path d="M6.3 9.9h4.4M6.3 11.6h2.7"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Patents</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">10:05</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">iPod patents</div><div style="font-size:12px;line-height:17px;color:#67645f;margin-top:3px">42 patents titled “iPod” · 54 marks read it</div></div></div><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff;border-bottom:1px solid #e1dfdc"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M2.6 6.9 6.9 2.6a1.3 1.3 0 0 1 .92-.38h2.3a.8.8 0 0 1 .8.8v2.3a1.3 1.3 0 0 1-.38.92L6.2 10.6a1 1 0 0 1-1.42 0L2.6 8.3a1 1 0 0 1 0-1.4Z"/><path d="M8.4 8.3h5.2v5.5H8.4z"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Marks + patents</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">Yesterday</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Amplified Software LLC</div><div style="font-size:12px;line-height:17px;color:#67645f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">searched “Amplified”</div><div style="display:flex;align-items:center;gap:9px;margin-top:7px"><span style="display:flex;flex:1;min-width:0;gap:3px;align-items:center"><span style="flex:1;height:3px;border-radius:999px;background:#171613"></span><span style="flex:1;height:3px;border-radius:999px;background:#171613"></span><span style="flex:1;height:3px;border-radius:999px;background:#171613"></span><span style="flex:1;height:3px;border-radius:999px;background:#171613"></span><span style="flex:1;height:3px;border-radius:999px;background:#171613"></span><span style="flex:1;height:3px;border-radius:999px;background:#171613"></span><span style="flex:1;height:3px;border-radius:999px;background:rgba(23,22,19,.15);outline:1px dashed #ceccc7;outline-offset:-1px"></span><span style="flex:1;height:3px;border-radius:999px;background:rgba(23,22,19,.15);outline:1px dashed #ceccc7;outline-offset:-1px"></span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">6 ran · 2 not checked</span></div></div></div><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff;border-bottom:1px solid #e1dfdc"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M2.9 8.7 8.7 2.9a1.6 1.6 0 0 1 1.13-.47h3.24a1 1 0 0 1 1 1v3.24a1.6 1.6 0 0 1-.47 1.13L7.8 13.6a1.2 1.2 0 0 1-1.7 0l-3.2-3.2a1.2 1.2 0 0 1 0-1.7Z"/><circle cx="11" cy="5" r=".95"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Trade marks</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">Yesterday</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Spots</div><div style="font-size:12px;line-height:17px;color:#67645f;margin-top:3px">31 US marks · 4 live</div></div></div><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff;border-bottom:1px solid #e1dfdc"><span aria-hidden="true" style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#f0cc00"></span><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M6.2 4.1h7.6M6.2 8h7.6M6.2 11.9h7.6"/><path d="m2.2 4.1 1 1 1.4-1.7M2.2 8l1 1 1.4-1.7"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Name check</span><span aria-hidden="true" style="color:#ceccc7;font-size:11px">·</span><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#725700">Unfinished</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">Yesterday</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">icq, America online, aim</div><div style="font-size:12px;line-height:17px;color:#67645f;margin-top:3px">3 names · 1 still open</div><div style="margin-top:8px"><span style="font-size:13px;font-weight:600;color:#725700">Open →</span></div></div></div><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff;border-bottom:1px solid #e1dfdc"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M4.1 2.2h5.1L13 6v7.8H4.1Z"/><path d="M9.2 2.2V6H13"/><path d="M6.4 9.6h3.2"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Record</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">22 Aug</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">STAY TOONED</div><div style="font-size:12px;line-height:17px;color:#67645f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">searched “98029846”</div><div style="font-size:12px;line-height:17px;color:#67645f;margin-top:3px">Serial 98029846 · registered</div></div></div><div style="position:relative;display:flex;gap:11px;padding:14px 16px 15px 20px;background:#ffffff"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#67645f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M2.9 8.7 8.7 2.9a1.6 1.6 0 0 1 1.13-.47h3.24a1 1 0 0 1 1 1v3.24a1.6 1.6 0 0 1-.47 1.13L7.8 13.6a1.2 1.2 0 0 1-1.7 0l-3.2-3.2a1.2 1.2 0 0 1 0-1.7Z"/><circle cx="11" cy="5" r=".95"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="display:flex;align-items:baseline;gap:5px;min-width:0"><span style="font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#67645f">Trade marks</span></span><span style="font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:11px;color:#67645f;flex:none">22 Aug</span></div><div style="font-size:15px;line-height:20px;font-weight:600;color:#171613;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Fitstar</div><div style="font-size:12px;line-height:17px;color:#67645f;margin-top:3px">9 US marks · none live</div></div></div></div><div style="font-size:11px;line-height:16px;color:#67645f;padding:0 2px">A row shows a track only when the search HAS steps. A term search is one answer, complete on arrival — giving it a bar would be the “0 of 0 steps” measurement that measures nothing.</div>
+
+  <!-- hero -->
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 20px; gap: 26px;">
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+      <span class="serif" style="font-size: 62px; line-height: 0.92;">Bird</span>
+      <p style="margin: 0; text-align: center; font-size: 13.5px; line-height: 1.5; color: #5E6A48; max-width: 300px; text-wrap: pretty;">
+        Search a company, brand, product, trademark or patent. Every number traces back to the record behind it.
+      </p>
+    </div>
+
+    <!-- search field -->
+    <div style="display: flex; flex-direction: column; gap: 9px;">
+      <div style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 6px 0 18px; background: #FBFBF5; border: 1px solid #D3D3C8; border-radius: 999px; box-shadow: 0 1px 2px rgba(28,56,16,0.05), 0 1px 3px -1px rgba(28,56,16,0.05);">
+        <span style="flex-grow: 1; font-size: 16px; color: #9AA189;">Search a name, URL or serial</span>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <div style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="4.5" width="18" height="15" rx="2.4" stroke="#5E6A48" stroke-width="1.7"/>
+              <circle cx="8.6" cy="10" r="1.7" stroke="#5E6A48" stroke-width="1.7"/>
+              <path d="M4 16.5l4.8-4.2 5 4.4 3-2.6L20 17" stroke="#5E6A48" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="width: 44px; height: 44px; border-radius: 999px; background: #1C3810; display: flex; align-items: center; justify-content: center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.6" stroke="#F2F2EA" stroke-width="1.9"/>
+              <path d="M15.8 15.8L20 20" stroke="#F2F2EA" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p style="margin: 0; padding: 0 6px; font-size: 12px; line-height: 1.45; color: #747C5C;">
+        Read as a name. Bird searches the US register for it.
+      </p>
+    </div>
+
+    <!-- register segmented control -->
+    <div style="display: flex; align-self: center; gap: 2px; padding: 3px; background: #E4E4DA; border-radius: 999px;">
+      <div style="padding: 8px 20px; border-radius: 999px; background: #FBFBF5; font-size: 13px; font-weight: 500; box-shadow: 0 1px 2px rgba(28,56,16,0.06);">Both</div>
+      <div style="padding: 8px 20px; border-radius: 999px; font-size: 13px; color: #5E6A48;">Patents</div>
+      <div style="padding: 8px 20px; border-radius: 999px; font-size: 13px; color: #5E6A48;">Trade marks</div>
+    </div>
+  </div>
+
+  <!-- recent, as a low band -->
+  <div style="padding: 0 20px 22px 20px; display: flex; flex-direction: column; gap: 9px;">
+    <span class="eyebrow" style="color: #747C5C;">Recent</span>
+    <div style="display: flex; flex-direction: column; gap: 7px;">
+
+      <div style="display: flex; align-items: center; gap: 11px; background: #FBFBF5; border: 1px solid #E2E2D6; border-radius: 12px; padding: 12px 14px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7.5h11M4 12h16M4 16.5h8" stroke="#747C5C" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <div style="flex-grow: 1; min-width: 0;">
+          <div style="font-size: 13.5px; font-weight: 500;">Fitbit</div>
+          <div class="eyebrow" style="color: #747C5C; letter-spacing: 0.06em;">Marks · 36 read the name</div>
+        </div>
+        <span class="num" style="font-size: 11px; color: #9AA189;">2m</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 11px; background: #FBFBF5; border: 1px solid #E2E2D6; border-radius: 12px; padding: 12px 14px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 3.5h8.5L19 8v12.5H6z" stroke="#747C5C" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M14 3.5V8h5" stroke="#747C5C" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <div style="flex-grow: 1; min-width: 0;">
+          <div style="font-size: 13.5px; font-weight: 500;">AAA Internet Publishing Inc</div>
+          <div class="eyebrow" style="color: #747C5C; letter-spacing: 0.06em;">Patents · 11 applications</div>
+        </div>
+        <span class="num" style="font-size: 11px; color: #9AA189;">1h</span>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 </x-dc>
 </body>
