@@ -61,7 +61,7 @@ export async function rankArticleSubject(
     signal,
   );
 
-  const ranking = answer ? selectSubject(answer.value, candidates, answer.model) : undefined;
+  const ranking = answer ? selectSubject(answer.value, candidates) : undefined;
   return ranking
     ? { ranking, degraded: false, attempts }
     : { ranking: fallback, degraded: true, attempts };

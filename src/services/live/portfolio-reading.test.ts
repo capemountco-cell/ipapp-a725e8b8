@@ -128,12 +128,21 @@ describe("normalizeReadingResult", () => {
   });
 
   it("keeps a well-formed reading intact", () => {
-    const reading = normalizeReadingResult(answer(), "gpt-5-nano");
+    const reading = normalizeReadingResult(answer());
 
     expect(reading?.headline).toMatch(/Nine marks/);
     expect(reading?.observations).toHaveLength(1);
     expect(reading?.gaps).toEqual(["No filings recorded after 2021."]);
-    expect(reading?.model).toBe("gpt-5-nano");
+  });
+
+  /*
+    AND IT NAMES NOTHING THAT WROTE IT. This type carried a label for whatever
+    answered and the panel appended "Written by <it>" — § vendor anonymity, on
+    a customer's screen. The absence of the field is what makes it unprintable;
+    the same shape of leak sat on `ArticleSubject` at the same time.
+  */
+  it("names nothing that produced it", () => {
+    expect(Object.keys(normalizeReadingResult(answer()) ?? {})).not.toContain("model");
   });
 
   it("DROPS an observation with no evidence, because that is a claim with no citation", () => {

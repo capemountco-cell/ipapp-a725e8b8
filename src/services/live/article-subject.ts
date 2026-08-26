@@ -49,15 +49,29 @@ export interface ArticleSubjectOutcome {
 }
 
 export interface ArticleSubject {
-  /** The candidate the model ranked first. Always one prop extracted. */
+  /** The candidate ranked first. Always one prop extracted. */
   subject: string;
   /** The rest, best first. Also all from the extracted set. */
   alternates: string[];
-  /** The model's one-line reason, shown so the ranking can be argued with. */
+  /** The one-line reason, shown so the ranking can be argued with. */
   note?: string | undefined;
-  /** Which vendor answered, for the same reason every other reading names one. */
-  model?: string | undefined;
 }
+
+/*
+  THERE IS NO `model` FIELD, AND ITS ABSENCE IS THE GUARD.
+
+  This type carried one, set from whichever vendor answered, and the panel
+  printed it: "Ordered by gpt-5-nano, from the words in the address only." That
+  is § vendor anonymity broken — prop never names what it is built on where a
+  reader can see — and it slipped past `vendor-anonymity.test.ts` because the
+  name was DATA at runtime rather than a literal in the source the guard scans.
+
+  § Reading an uploaded logo already learned this once and wrote it down: "The
+  boundary is STRUCTURAL, not editorial. `SourceStatus` has no field for a
+  vendor label, so no screen can print one and reintroducing it means adding a
+  field back." This type was written later and did not inherit the lesson. It
+  does now: no field, so no screen.
+*/
 
 export const SUBJECT_SCHEMA = {
   type: "object",
@@ -102,7 +116,6 @@ Rules:
 export function selectSubject(
   value: unknown,
   candidates: readonly string[],
-  model?: string | undefined,
 ): ArticleSubject | undefined {
   if (candidates.length === 0) return undefined;
 
@@ -131,7 +144,6 @@ export function selectSubject(
     subject,
     alternates,
     note: note || undefined,
-    model,
   };
 }
 

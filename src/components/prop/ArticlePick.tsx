@@ -91,17 +91,27 @@ export function ArticlePick({
             ) : null}
 
             {/*
-              DEGRADED SAYS SO. Without this the deterministic fallback order
-              looks exactly like a model's ranking, which is a confidence prop
-              did not earn — the same failure as a logo search reporting "no
-              design codes" when the vision chain was simply down.
+              A WEAKER ORDER SAYS SO, AND SAYS IT WITHOUT NAMING ANYTHING.
+              Without this line the fallback order looks exactly as considered
+              as the ranked one, which is a confidence prop did not earn — the
+              same failure as a logo search reporting "no design codes" when the
+              vision chain was simply down.
+
+              It used to earn that distinction by naming what ranked the words,
+              and printed "Ordered by gpt-5-nano" on a customer's screen. prop
+              never names what it is built on — § vendor anonymity — and the
+              distinction survives the removal intact, because what a reader
+              needs is how much the ORDER is worth, not what produced it.
+
+              And it no longer claims the page was not opened. prop reads a
+              pasted article for register identifiers now — § What an article
+              cites — so that sentence became false the moment it shipped; what
+              stays true is that this ORDERING came from the address alone.
             */}
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {outcome?.degraded
-                ? "Ordered by prop alone — repeated words first. No model was available to rank them, so this order is a guess about the address, not about the article."
-                : ranking?.model
-                  ? `Ordered by ${ranking.model}, from the words in the address only. The article itself was not retrieved.`
-                  : "Ordered from the words in the address only."}
+                ? "Ordered by repetition alone — prop could not weigh these words, so the order is a guess about the address rather than about the story."
+                : "Ordered from the words in the address, weighed against each other. Nothing here was read out of the article."}
             </p>
           </>
         )}
