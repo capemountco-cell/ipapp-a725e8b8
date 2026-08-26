@@ -1,88 +1,77 @@
 /**
  * The operator session. Server-only.
  *
- * A SEALED COOKIE, NOT A FLAG. TanStack Start's `useSession` encrypts the
- * payload and checks its integrity with a key the browser never sees, so a
- * visitor can neither read what is in the cookie nor forge one — which a
- * `admin=true` cookie, or anything the client sends and the server believes,
- * would let them do trivially.
+ * AN OPAQUE BEARER TOKEN, NOT A SEALED COOKIE, AND THE SWAP IS FORCED.
  *
- * THE SEALING KEY IS DERIVED FROM THE CREDENTIAL. Changing the password or the
- * PIN therefore invalidates every session that credential ever issued, with no
- * second secret to remember to rotate. `credentials.server.ts` owns that
- * derivation; nothing here reads an environment variable.
+ * This used to be TanStack Start's `useSession`, which encrypts its payload
+ * with a key the browser never sees — a good arrangement, and it needed a
+ * server secret. The key was derived from `PROP_ADMIN_PASSWORD` and
+ * `PROP_ADMIN_PIN`, so with the credential moved into the database (§ The
+ * operator credential) there is no secret left to seal with. The obvious repair
+ * — keep the sealing key in the database too — cannot work: reading it needs a
+ * function an anonymous caller can call, and a caller who can read the sealing
+ * key can forge an operator cookie. That is strictly worse than what it fixes.
  *
- * UNCONFIGURED IS A REFUSAL. With no password and no PIN set there is no key,
- * so `adminSession` returns nothing and every caller treats that as signed out.
- * An admin panel that falls open when its credential is unset is worse than no
- * panel — it is a door that looks locked.
+ * So the cookie carries a RANDOM TOKEN and the database decides whether it is
+ * live. Nothing is signed, because nothing needs to be: a forged token is a
+ * token no row matches. It also gets two things the sealed cookie never had —
+ * a session can be revoked server-side, and rotating the credential drops every
+ * session that credential ever issued, in one statement.
+ *
+ * `httpOnly` keeps it out of `document.cookie`, so a script on the page — one
+ * prop shipped or one it did not — cannot read or copy it. `sameSite: lax`
+ * still sends it on a top-level navigation to /aaravos and not on a cross-site
+ * POST, which is what makes CSRF against the write handlers hard rather than
+ * merely unlikely.
  */
-import { useSession } from "@tanstack/react-start/server";
-import { adminSessionKey } from "../live/credentials.server";
-
-export interface AdminSessionData {
-  /** Present only on a session this server sealed after a successful check. */
-  admin?: true;
-  /** When it was issued, so a stale one can be refused independently of the cookie. */
-  at?: number;
-}
-
-/** Eight hours: long enough for a working session, short enough to expire. */
-export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 8;
+import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+import { SESSION_HOURS, endSession, sessionIsLive } from "./credential.server";
 
 const COOKIE_NAME = "prop_admin";
 
-async function sessionManager() {
-  const password = await adminSessionKey();
-  if (!password) return undefined;
+export const ADMIN_SESSION_MAX_AGE = 60 * 60 * SESSION_HOURS;
 
-  /*
-    Not a React hook despite the name — it is TanStack Start's server-side
-    sealed-cookie helper, and this module is `.server.ts` with no React in it at
-    all. Renaming the wrapper to `useAdminSession` to satisfy the rule would be
-    worse: it would then look like a hook to every reader.
-  */
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  return useSession<AdminSessionData>({
-    password,
-    name: COOKIE_NAME,
-    maxAge: ADMIN_SESSION_MAX_AGE,
-    cookie: {
-      // `httpOnly` keeps it out of `document.cookie`, so a script on the page
-      // — one prop shipped or one it did not — cannot read or copy it.
-      httpOnly: true,
-      // `lax` still sends it on a top-level navigation to /aaravos, and not on
-      // a cross-site POST, which is what makes CSRF against the write handlers
-      // hard rather than merely unlikely.
-      sameSite: "lax",
-      secure: true,
-      path: "/",
-    },
-  });
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: true,
+  path: "/",
+} as const;
+
+/** The token this request carries, if any. Never trusted on its own. */
+export function sessionToken(): string | undefined {
+  const value = getCookie(COOKIE_NAME);
+  // A token is 64 hex characters. Anything else is not one this server minted,
+  // and refusing it here saves a pointless round trip to Postgres.
+  return value && /^[0-9a-f]{64}$/.test(value) ? value : undefined;
 }
 
-/** True only for a session this server sealed and that has not aged out. */
+/**
+ * True only for a token the database still holds and has not expired.
+ *
+ * THE EXPIRY IS POSTGRES'S, not the cookie's. A browser enforces `maxAge` and a
+ * browser is not something to take a security decision from — the row carries
+ * `expires_at` and the check is `expires_at > now()` there.
+ */
 export async function isAdminSignedIn(): Promise<boolean> {
-  const session = await sessionManager();
-  if (!session) return false;
-
-  const { admin, at } = session.data;
-  if (admin !== true || typeof at !== "number") return false;
-
-  // Checked here as well as in the cookie's own maxAge: the cookie's expiry is
-  // enforced by the browser, and a browser is not something to take a security
-  // decision from.
-  return Date.now() - at < ADMIN_SESSION_MAX_AGE * 1000;
+  const token = sessionToken();
+  return token ? await sessionIsLive(token) : false;
 }
 
-export async function startAdminSession(): Promise<boolean> {
-  const session = await sessionManager();
-  if (!session) return false;
-  await session.update({ admin: true, at: Date.now() });
-  return true;
+/** Puts a freshly minted token in the cookie. */
+export function holdSession(token: string): void {
+  setCookie(COOKIE_NAME, token, { ...COOKIE_OPTIONS, maxAge: ADMIN_SESSION_MAX_AGE });
 }
 
+/**
+ * Ends the session in the database AND clears the cookie.
+ *
+ * Both, in that order, and the cookie is cleared even when the database call
+ * fails: a sign-out that leaves a live cookie behind because a request timed
+ * out is a sign-out that did not happen on the one device it mattered on.
+ */
 export async function endAdminSession(): Promise<void> {
-  const session = await sessionManager();
-  await session?.clear();
+  const token = sessionToken();
+  if (token) await endSession(token);
+  deleteCookie(COOKIE_NAME, COOKIE_OPTIONS);
 }

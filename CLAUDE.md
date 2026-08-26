@@ -2303,6 +2303,96 @@ the browser. Any `security invoker` function meant for the operator alone must
 `revoke execute ... from anon, authenticated` BY NAME, and the grant should be
 checked rather than assumed.
 
+### The credential is claimed, not configured
+
+`0015_prop_admin.sql` is the table; `services/admin/credential.ts` is the pure
+derivation and the claim rules; `credential.server.ts` puts them to Postgres;
+`session.server.ts` holds the token.
+
+**THE PANEL TOLD ITS OWN OPERATOR TO GO AND SET TWO SERVER SECRETS.** `/aaravos`
+read `PROP_ADMIN_PASSWORD` and `PROP_ADMIN_PIN` out of the environment, so a
+deployment that had not set them rendered a screen naming both variables, saying
+neither is prefixed `VITE_`, and telling the reader to publish. Nothing else in
+prop asks that of anybody; the requirement is invisible from the code; and a
+deployment that was working perfectly in every other respect sat dark behind it.
+The credential is CLAIMED now: the first person to open the panel sets a
+password and a PIN, and that pair is the operator from then on.
+
+- **FIRST CLAIM WINS, AND IT IS THE SCHEMA THAT SAYS SO.** `prop_admin.id` is
+  fixed at 1 by a check constraint, so a second claim is a primary-key violation
+  rather than a race somebody has to have reasoned about correctly. Every
+  self-hosted tool bootstraps this way and nobody has to be told how.
+- **AND THE SCREEN SAYS THE UNCOMFORTABLE HALF OUT LOUD.** "Until you do,
+  anyone who finds this address can." That is what first-claim-wins means and it
+  is exactly what makes it need no configuration; hiding it would be the one
+  dishonest sentence on the page. Once claimed, the lock screen prints WHEN —
+  an operator who did not claim it themselves has to be able to see that.
+- **PBKDF2-SHA256, CHOSEN RATHER THAN INHERITED.** The deploy target is a
+  Workers runtime: no native modules, so bcrypt, scrypt and Argon2 are all out
+  and PBKDF2 is what WebCrypto actually implements there. 210,000 iterations,
+  OWASP's current figure. The floor is checked in the TypeScript and again in
+  `prop_admin_claim`, because that function is reachable by any anonymous caller
+  and a weakened client must not be able to write a weakly-derived digest into
+  the one row standing between a stranger and the panel.
+- **THE TWO FACTORS DERIVE UNDER DIFFERENT LABELS.** A single digest over
+  `password + pin` would be one comparison and would behave identically for
+  every legitimate sign-in — and a PIN of "1234" and a password of "1234" would
+  then produce identical strings sitting in adjacent columns of one row, which
+  is a tell nobody reading that table should be handed.
+- **THE RATE LIMIT IS IN POSTGRES, NOT IN THE HANDLER.** `prop_admin_sign_in`
+  has to be callable by an anonymous request — there is nobody signed in yet —
+  so it is an online guessing oracle unless something counts the misses, and a
+  delay in a server function bounds one connection while an attacker opens as
+  many as they like. Five consecutive misses lock the credential for fifteen
+  minutes and every further miss extends it to a two-hour ceiling; a success
+  clears the counter. That is roughly twenty tries an hour against a password
+  AND a PIN, and it is the whole of the defence rather than a supplement to one.
+- **`locked` IS NOT `rejected`.** A refusal still never says which factor was
+  wrong. It does say when the credential is locked out, because that is a fact
+  about the deployment rather than about the attempt, and an operator staring at
+  a refusal that will keep refusing them for fifteen minutes needs to know that
+  is what is happening.
+- **NEITHER TABLE GRANTS `anon` A SELECT**, verified against the live project
+  with `has_table_privilege`. Every door is a `security definer` function, and
+  what they RETURN is what makes them safe to expose: whether the panel is
+  claimed, a salt (which is not a secret), or an opaque token. No stored digest
+  ever leaves Postgres, and `prop_admin_mint_session` is granted to nobody at
+  all — per § What people did, a `revoke from public` does not remove Supabase's
+  direct grant to `anon`, so it is revoked from `anon` and `authenticated` by
+  name.
+- **pgcrypto IS SCHEMA-QUALIFIED.** Supabase installs it into `extensions`, so a
+  definer pinned to `search_path = public` — which is what keeps a definer safe
+  from search-path injection — cannot see `digest` or `gen_random_bytes` at all.
+  Widening the path trades one problem for a worse one; naming the schema costs
+  nothing.
+- **A SESSION TOKEN IS STORED AS ITS DIGEST**, so a read of
+  `prop_admin_sessions` resumes nobody's session. The raw token exists only in
+  the operator's cookie.
+- **THE PASSWORD IS REPEATED AT THE CLAIM, and there is no reset behind it.**
+  prop holds no address to mail one to and this is not an account, so a password
+  mistyped once here is a panel nobody can ever open again. § Accounts repeats a
+  password for the same reason and has more recourse than this does, not less.
+- **`adminRotate` EXISTS BECAUSE THE CLAIM IS ONCE-ONLY.** Without it, changing
+  a password would mean reaching into the database — the class of chore this
+  whole change removes. The live session is the authorisation, so the old
+  password is not asked for again; every other session is dropped, which is what
+  the derived sealing key used to do for free.
+- **RECOVERY IS DELETING THE ROW** with the service-role key, after which the
+  next person to open `/aaravos` claims it. That is the one operation this
+  design cannot do for itself, and it is stated in `.env.example` rather than
+  left to be worked out.
+
+**AND THE FOURTH DIGIT DID NOT SUBMIT, WHICH NOBODY HAD NOTICED.**
+`OperatorLock` held a `press` helper that submitted on the last digit and passed
+`onChange={setPin}` to the pad, so the helper was referenced from nowhere: the
+pad filled four dots, the screen said "Four digits unlocks", and nothing
+happened. `/account`'s unlock pad does the identical job and had the working
+version the whole time — § One logo runner, not two, arriving at the two PIN
+screens. `scripts/pin-pad-guards.test.ts` pins both halves: a pad with no submit
+button beneath it may not take a bare state setter, and `OperatorLock` may not
+declare a helper nothing calls. Typescript, lint and 1,400 tests were all
+perfectly happy with the original.
+
 ### The operator panel
 
 `/aaravos`, unlinked, `noindex`. It reports what this deployment reaches and
@@ -2340,26 +2430,37 @@ read a bundle. What keeps it shut is that every handler behind it checks a
 sealed session, and that session can only be sealed by a password and a PIN the
 server compares in constant time against values only the deployment holds.
 
-- **Two secrets, no username.** There is exactly one operator, so a username
-  would be a third constant in the source rather than a factor.
-  `PROP_ADMIN_PASSWORD` and `PROP_ADMIN_PIN`, read only in
-  `credentials.server.ts`, which returns a boolean and never the values.
+- **Two factors, no username.** There is exactly one operator, so a username
+  would be a third constant rather than a factor. A password and a four-digit
+  PIN — and they are CLAIMED rather than configured; see § The credential is
+  claimed, not configured.
 - **Constant-time on the DIGESTS, not the strings.** `===` returns at the first
   differing byte and leaks the password one character at a time. Comparing
   SHA-256 digests is constant-time by construction — both operands are always 32
   bytes — where padding two raw strings to equal length is easy to write subtly
   wrong. Both factors are checked even when the first fails.
-- **UNCONFIGURED IS A REFUSAL.** With either secret missing there is no sealing
-  key, so no session can exist and the panel says so. An admin panel that falls
-  open when its credential is unset is worse than none — it is a door that only
-  looks locked. Every failure path in `getAdminStatus` returns signed OUT for
-  the same reason.
-- **A sealed cookie, not a flag.** TanStack Start's `useSession` encrypts the
-  payload and checks its integrity with a key the browser never sees. `httpOnly`
-  keeps it out of `document.cookie`; `sameSite: lax` is what makes CSRF against
-  the write handlers hard rather than merely unlikely. The key is DERIVED from
-  the credential, so changing either secret signs every session out with no
-  second secret to remember to rotate.
+- **UNREACHABLE IS A REFUSAL, AND IT IS NOT "UNCLAIMED".** With the database
+  unreachable prop cannot tell whether this panel has an owner, so it says that
+  and shows no form. § Live sources rule 6 at the front door, and the one place
+  getting it wrong does real damage: rendering an unreachable database as
+  "nobody has claimed this" is an invitation to a stranger. Every failure path
+  in `getAdminStatus` returns signed-out AND unreachable for the same reason.
+- **A BEARER TOKEN CHECKED AGAINST THE DATABASE, not a sealed cookie, and the
+  swap was forced.** `useSession` encrypts its payload with a key the browser
+  never sees, which is a good arrangement and needs a server secret — and the
+  key was derived from the environment credential that no longer exists. The
+  obvious repair, keeping the sealing key in the database, cannot work: reading
+  it needs a function an anonymous caller can call, and a caller who can read
+  the sealing key can forge an operator cookie. So the cookie carries a random
+  64-hex token and `prop_admin_sessions` decides whether it is live. Nothing is
+  signed because nothing needs to be: a forged token is a token no row matches.
+  It also gains two things the sealed cookie never had — a session can be
+  revoked server-side, and rotating the credential drops every session that
+  credential ever issued, in one statement. `httpOnly` keeps it out of
+  `document.cookie`; `sameSite: lax` is what makes CSRF against the write
+  handlers hard rather than merely unlikely. **The expiry is Postgres's**, not
+  the cookie's: a browser enforces `maxAge` and a browser is not something to
+  take a security decision from.
 - **`prop_site_settings` grants write access to NOBODY.** Public select, no
   insert/update/delete policy at all — a publishable key that could change what
   the site says about its own coverage would undo the point of saying it. Writes
