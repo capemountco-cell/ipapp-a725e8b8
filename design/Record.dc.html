@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+  <style>
+    body { margin: 0; font-family: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    a { color: #1C3810; } a:hover { color: #34502C; }
+    .serif { font-family: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.015em; }
+    .eyebrow { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+    .num { font-variant-numeric: tabular-nums; }
+    .fieldlabel { font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: #747C5C; font-weight: 500; }
+  </style>
+</helmet>
+
+<div style="width: 390px; height: 844px; background: #1C3810; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;">
+
+  <!-- the landscape, dimmed behind the sheet -->
+  <div style="position: absolute; inset: 0; padding: 20px; opacity: 0.30;">
+    <p class="serif" style="margin: 0; font-size: 25px; line-height: 1.16; color: #F2F2EA;">36 US marks have this name. 20 are live.</p>
+    <div style="display: flex; gap: 1px; height: 9px; margin-top: 15px; border-radius: 999px; overflow: hidden; background: rgba(242,242,234,0.25);">
+      <div style="flex-grow: 18; background: #7FBF8A;"></div>
+      <div style="flex-grow: 2; background: #D4A93A;"></div>
+      <div style="flex-grow: 15; background: #F2F2EA;"></div>
+    </div>
+  </div>
+
+  <!-- the sheet -->
+  <div style="position: relative; background: #F2F2EA; border-radius: 22px 22px 0 0; height: 700px; display: flex; flex-direction: column; overflow: hidden;">
+
+    <div style="display: flex; justify-content: center; padding-top: 9px;">
+      <div style="width: 38px; height: 4px; border-radius: 999px; background: #C9C9BC;"></div>
+    </div>
+
+    <!-- pinned header -->
+    <div style="padding: 12px 20px 14px 20px;">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+        <div style="min-width: 0;">
+          <span class="eyebrow" style="color: #747C5C;">Trademark record</span>
+          <p class="serif" style="margin: 3px 0 0 0; font-size: 30px; line-height: 1.08;">FITBIT</p>
+        </div>
+        <div style="display: flex; gap: 2px; margin: 2px -6px 0 0;">
+          <!-- watch: the one earned hue, ink not status -->
+          <div style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.2a5.4 5.4 0 0 0-5.4 5.4c0 4.6-1.9 6.2-1.9 6.2h14.6s-1.9-1.6-1.9-6.2A5.4 5.4 0 0 0 12 3.2Z" stroke="#747C5C" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M10.3 18.2a2 2 0 0 0 3.4 0" stroke="#747C5C" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 15.5V4M12 4 8.2 7.8M12 4l3.8 3.8" stroke="#747C5C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 14v4.6c0 .8.6 1.4 1.4 1.4h11.2c.8 0 1.4-.6 1.4-1.4V14" stroke="#747C5C" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 9px; margin-top: 11px;">
+        <span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px 4px 8px; border-radius: 999px; background: rgba(46,125,58,0.10); border: 1px solid rgba(46,125,58,0.28);">
+          <span style="width: 6px; height: 6px; border-radius: 999px; background: #2E7D3A;"></span>
+          <span style="font-size: 12px; font-weight: 500; color: #1F6129;">Registered</span>
+        </span>
+        <span style="font-size: 12.5px; color: #5E6A48;">Registered</span>
+      </div>
+
+      <p style="margin: 8px 0 0 0; font-size: 12.5px; color: #5E6A48;">
+        <a href="#" style="text-decoration: underline; text-decoration-color: rgba(28,56,16,0.3); text-underline-offset: 3px;">GOOGLE LLC</a>
+        <span class="num"> · serial 88655636</span>
+      </p>
+    </div>
+
+    <!-- scrolling body -->
+    <div style="flex-grow: 1; padding: 0 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden;">
+
+      <div style="background: #FBFBF5; border: 1px solid #E2E2D6; border-radius: 12px; padding: 16px;">
+        <p style="margin: 0; font-size: 15px; font-weight: 600;">Recorded detail</p>
+        <p style="margin: 3px 0 0 0; font-size: 12.5px; line-height: 1.5; color: #5E6A48;">Values as they appear on the register records that describe this right.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 18px; margin-top: 17px;">
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span class="fieldlabel">Jurisdiction</span>
+            <span style="font-size: 14px;">United States</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span class="fieldlabel">Application number</span>
+            <span class="num" style="font-size: 14px;">88655636</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span class="fieldlabel">Registration number</span>
+            <span class="num" style="font-size: 14px;">6422799</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span class="fieldlabel">Filing date</span>
+            <span class="num" style="font-size: 14px;">2019-10-15</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span class="fieldlabel">Registration date</span>
+            <span class="num" style="font-size: 14px;">2021-07-20</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span class="fieldlabel">Nice classes</span>
+            <span class="num" style="font-size: 14px;">009, 010, 041, 042, 044</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; padding-top: 13px; border-top: 1px solid #E9E9DE; display: flex; align-items: center; gap: 7px;">
+          <span style="font-size: 12.5px; color: #5E6A48;">3 fields not published for this record</span>
+          <span style="font-size: 12.5px; text-decoration: underline; text-decoration-color: rgba(28,56,16,0.3); text-underline-offset: 3px;">Show</span>
+        </div>
+      </div>
+
+      <div style="background: #FBFBF5; border: 1px solid #E2E2D6; border-radius: 12px; padding: 16px;">
+        <span class="fieldlabel">Source-native status</span>
+        <p style="margin: 7px 0 0 0; font-size: 15px;">USPTO Trademark Register: <span style="font-weight: 600;">Registered</span></p>
+        <p style="margin: 7px 0 0 0; font-size: 12.5px; line-height: 1.55; color: #5E6A48;">
+          Normalized to <span style="font-weight: 600; color: #1C3810;">registered</span>. A terminal status reported by any register is never presented as active.
+        </p>
+      </div>
+
+      <div style="background: #FBFBF5; border: 1px solid #E2E2D6; border-radius: 12px; padding: 16px;">
+        <span class="fieldlabel">Goods &amp; services</span>
+        <p style="margin: 7px 0 0 0; font-size: 13.5px; line-height: 1.55; color: #1C3810;">
+          Healthcare services; healthcare services, namely, services to enable effective management of one or
+        </p>
+      </div>
+
+    </div>
+
+    <!-- the footer row IS the control -->
+    <div style="height: 56px; border-top: 1px solid #E2E2D6; background: #F2F2EA; display: flex; align-items: center; justify-content: center;">
+      <span style="font-size: 15px; font-weight: 500;">Close</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

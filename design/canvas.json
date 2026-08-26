@@ -1,54 +1,14 @@
 {
   "artboards": [
-    {
-      "file": "Main.dc.html",
-      "title": "Recommended \u2014 type as glyph, colour as state",
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 900
-    },
-    {
-      "file": "States.dc.html",
-      "title": "Row states",
-      "x": 510,
-      "y": 0,
-      "w": 390,
-      "h": 760
-    },
-    {
-      "file": "TypeAsHue.dc.html",
-      "title": "Alternate \u2014 type as hue",
-      "x": 1020,
-      "y": 0,
-      "w": 390,
-      "h": 820
-    }
+    { "file": "Main.dc.html",      "x": 0,    "y": 0,   "w": 390,  "h": 844,  "title": "Bird — search" },
+    { "file": "Landscape.dc.html", "x": 490,  "y": 0,   "w": 390,  "h": 1180, "title": "Bird — the verdict" },
+    { "file": "Record.dc.html",    "x": 980,  "y": 0,   "w": 390,  "h": 844,  "title": "Bird — record sheet" },
+    { "file": "Desktop.dc.html",   "x": 1470, "y": 0,   "w": 1280, "h": 860,  "title": "Bird — desktop" },
+    { "file": "System.dc.html",    "x": 0,    "y": 1320, "w": 980, "h": 1220, "title": "Colour, and the collision it creates" }
   ],
   "annotations": [
-    {
-      "id": "brief",
-      "x": 0,
-      "y": -320,
-      "w": 900,
-      "text": "UNFINISHED RESEARCH, TIED TO EVERY SEARCH.\n\nToday only one kind of search leaves a card: an entity job, created when somebody picks a company out of the candidate list. Everything else lands in a flat history row with a name and a date \u2014 which is why a session of real searching shows one card and six inert lines.\n\nThree things every row gains: what KIND of IP it was, what it FOUND, and \u2014 where there is a pipeline \u2014 how far it got. `RecentSearch.researchId` already exists in the type and is written by nothing; that is the join this design turns on."
-    },
-    {
-      "id": "colour",
-      "x": 1020,
-      "y": -320,
-      "w": 390,
-      "text": "THE ONE PLACE THIS DESIGN ARGUES WITH THE BRIEF.\n\nColour coding by IP type is the ask. On prop, hue already means a register fact \u2014 green registered, yellow pending, black dead, grey undetermined \u2014 and yellow/red already mean outstanding and failed on this very card.\n\nSo Main carries type as a GLYPH and a word, and keeps hue for state. This artboard is the literal reading, side by side, so the collision is a thing you can look at rather than a claim."
-    },
-    {
-      "id": "noty",
-      "x": 510,
-      "y": 800,
-      "w": 390,
-      "text": "NO ROW IS A CARD.\n\nSix abandoned searches stack up in ordinary use, and a card each is the column of yellow blocks the job list was already redesigned away from. The state lives on a 3px rail and one uppercase word; the surface stays white."
-    }
+    { "id": "brief", "x": 0, "y": -230, "w": 430, "text": "Bird — prop under the Seed palette.\n\nNot implemented: you asked to see it first. The app is untouched." },
+    { "id": "collision", "x": 1060, "y": 1380, "w": 320, "text": "The one real problem: green already means REGISTERED here. The spec below shows what breaks and what this design does about it." }
   ],
-  "launch": {
-    "view": "canvas"
-  }
+  "launch": { "view": "canvas" }
 }
