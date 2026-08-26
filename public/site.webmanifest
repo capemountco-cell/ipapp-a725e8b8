@@ -1,14 +1,14 @@
 {
-  "name": "prop — research and quantify intellectual property",
-  "short_name": "prop",
+  "name": "Bird \u2014 research and quantify intellectual property",
+  "short_name": "Bird",
   "description": "Search a company, brand, product, trademark or patent and get a normalized, quantified IP profile where every number is traceable to the records behind it.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7f6f3",
-  "theme_color": "#f7f6f3",
+  "background_color": "#f2f2ea",
+  "theme_color": "#f2f2ea",
   "icons": [
     {
       "src": "/favicon.svg",

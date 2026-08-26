@@ -110,7 +110,7 @@ export const Route = createFileRoute("/patent/$applicationNumber")({
 
     return {
       meta: [
-        { title: `${title} — prop` },
+        { title: `${title} — Bird` },
         { name: "description", content: facts },
         { property: "og:title", content: title },
         { property: "og:description", content: facts },
@@ -142,7 +142,7 @@ const OUTCOME_NOTE: Record<"absent" | "unavailable" | "not-configured", string> 
     a recipient a real filing does not exist.
   */
   "not-configured":
-    "The patent register could not be reached just now, so this record was not retrieved. That is a gap on prop\u2019s side rather than a statement about the application — try again in a moment.",
+    "The patent register could not be reached just now, so this record was not retrieved. That is a gap on Bird\u2019s side rather than a statement about the application — try again in a moment.",
 };
 
 function PatentPage() {

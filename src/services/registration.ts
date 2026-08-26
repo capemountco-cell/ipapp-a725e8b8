@@ -195,10 +195,10 @@ export function buildPacket(draft: RegistrationDraft, similar: IpAsset[]): strin
   const suggestions = suggestClasses(draft.goodsServices);
 
   return [
-    "prop — TRADEMARK APPLICATION PREPARATION PACKET",
+    "Bird — TRADEMARK APPLICATION PREPARATION PACKET",
     "=".repeat(60),
     "",
-    "prop does not file, sign, pay for or submit anything on your behalf.",
+    "Bird does not file, sign, pay for or submit anything on your behalf.",
     "You or your attorney must log in to USPTO, review every entry, sign the",
     "declaration, pay the government filing fee and submit the application.",
     "This packet is preparation material, not legal advice, and the preliminary",
@@ -275,6 +275,6 @@ export function buildPacket(draft: RegistrationDraft, similar: IpAsset[]): strin
       : "  Every field this flow checks has an answer. An attorney should still review.",
     "",
     "-".repeat(60),
-    "Prepared by prop. Comparison records come from a third-party index of the US trademark register and cover US registrations only.",
+    "Prepared by Bird. Comparison records come from a third-party index of the US trademark register and cover US registrations only.",
   ].join("\n");
 }

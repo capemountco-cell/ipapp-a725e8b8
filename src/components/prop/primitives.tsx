@@ -11,11 +11,44 @@ import type {
 import { cn } from "@/lib/utils";
 import { bucketForStatus } from "@/services/normalize";
 
+/**
+ * The name, set in the display serif.
+ *
+ * IT WAS A LOWERCASE GROTESQUE AND IT IS A SERIF NOW, which is the one place
+ * the type pairing states the brand rather than serving it. The same face
+ * carries a mark's own words everywhere else in the product — a mark IS a name,
+ * and so is this — so the wordmark belongs to the same family as the thing it
+ * is a research tool for.
+ */
 export function Wordmark({ className }: { className?: string }) {
+  return <span className={cn("display text-foreground", className)}>Bird</span>;
+}
+
+/**
+ * The mark: a bird, drawn rather than lettered.
+ *
+ * It sits BESIDE the wordmark in the masthead and never inside it, because the
+ * hero prints the name at 60px in the middle of the screen and a glyph at that
+ * size would be a second logo rather than a mark. Stroke-based on a 20px grid,
+ * so it recolours with `currentColor` and stays sharp at 16px.
+ */
+export function BirdGlyph({ className }: { className?: string }) {
   return (
-    <span className={cn("font-semibold lowercase tracking-[-0.04em] text-foreground", className)}>
-      prop
-    </span>
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden
+      className={cn("size-5 shrink-0 text-foreground", className)}
+    >
+      <path
+        d="M3 12.5c0-3.6 2.6-6.5 6-6.5 1.6 0 2.7.5 3.7 1.4L17 4.6l-1 3.6c.6 1 .9 2.1.9 3.3 0 3.4-2.8 5.5-6 5.5H3.6c-.4 0-.6-.4-.4-.7L5 14"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12.4" cy="9.1" r="0.95" fill="currentColor" />
+    </svg>
   );
 }
 

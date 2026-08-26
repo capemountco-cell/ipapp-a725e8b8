@@ -105,7 +105,7 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
           says the logo search could not start, not that your
           {images.length === 1 ? " image" : " images"} could not be read. Try again in a moment.
         </p>
-        <p className="mt-1.5">Every other search on prop is unaffected.</p>
+        <p className="mt-1.5">Every other search on Bird is unaffected.</p>
       </div>
     );
   }
@@ -162,7 +162,7 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
           />
           <p className="mt-1 text-xs text-muted-foreground">
             Narrows the search to the classes you would file in. Leave empty to search every class
-            prop has indexed.
+            Bird has indexed.
           </p>
         </div>
 

@@ -70,13 +70,13 @@ export const Route = createFileRoute("/profile/$entityId")({
   },
   head: () => ({
     meta: [
-      { title: "IP profile — prop" },
+      { title: "IP profile — Bird" },
       {
         name: "description",
         content:
           "Quantified IP profile: assets, ownership, assignments, jurisdictions, status and unresolved conflicts, with every count traceable to its records.",
       },
-      { property: "og:title", content: "IP profile — prop" },
+      { property: "og:title", content: "IP profile — Bird" },
       {
         property: "og:description",
         content:

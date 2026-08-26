@@ -103,7 +103,7 @@ export const Route = createFileRoute("/mark/$serial")({
 
     return {
       meta: [
-        { title: `${title} — prop` },
+        { title: `${title} — Bird` },
         { name: "description", content: facts },
         { property: "og:title", content: title },
         { property: "og:description", content: facts },
@@ -127,7 +127,7 @@ const OUTCOME_NOTE: Record<"absent" | "unpresentable" | "unavailable", string> =
   absent:
     "The index holds no record under this serial number. That is the index answering rather than a failed request — the number may be mistyped, or belong to a different register series.",
   unpresentable:
-    "The index holds this serial but publishes no mark text and owner for it, so prop has nothing to build a record from. A design-only mark is registered as a picture with no wording, which is one way this happens.",
+    "The index holds this serial but publishes no mark text and owner for it, so Bird has nothing to build a record from. A design-only mark is registered as a picture with no wording, which is one way this happens.",
   unavailable:
     "That lookup did not complete, so nothing was retrieved for it — a gap, not a finding about the register. Reloading may be enough.",
 };

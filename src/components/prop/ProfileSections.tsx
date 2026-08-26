@@ -601,7 +601,7 @@ export function ConflictsPanel({
   return (
     <CollapsiblePanel
       title="Source conflicts"
-      hint="Stated as recorded. prop does not resolve them or score legal risk."
+      hint="Stated as recorded. Bird does not resolve them or score legal risk."
       meta={warnings > 0 ? `${warnings} to review` : `${conflicts.length} noted`}
       defaultOpen={conflictsOpenByDefault(conflicts)}
     >

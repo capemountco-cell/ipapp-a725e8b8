@@ -207,7 +207,7 @@ export function DesignMatches({ serial, mark }: { serial: string; mark: string |
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 USPTO classifies every figurative mark into a hierarchy of design elements. These
-                codes travel on the record; prop does not assign them.
+                codes travel on the record; Bird does not assign them.
               </p>
             </div>
           </div>
@@ -239,7 +239,7 @@ export function DesignMatches({ serial, mark }: { serial: string; mark: string |
             <span className="num">{data.classes.join(", ")}</span>, of which{" "}
             <span className="num text-foreground">{data.poolWithCodes}</span> carried a design
             classification at all. No register can be searched by design code, so this is the
-            closest of what prop retrieved — not of the register. Standard-character marks carry no
+            closest of what Bird retrieved — not of the register. Standard-character marks carry no
             design classification and cannot appear here.
           </p>
         </>

@@ -1,14 +1,54 @@
 {
   "artboards": [
-    { "file": "Main.dc.html",      "x": 0,    "y": 0,   "w": 390,  "h": 844,  "title": "Bird — search" },
-    { "file": "Landscape.dc.html", "x": 490,  "y": 0,   "w": 390,  "h": 1180, "title": "Bird — the verdict" },
-    { "file": "Record.dc.html",    "x": 980,  "y": 0,   "w": 390,  "h": 844,  "title": "Bird — record sheet" },
-    { "file": "Desktop.dc.html",   "x": 1470, "y": 0,   "w": 1280, "h": 860,  "title": "Bird — desktop" },
-    { "file": "System.dc.html",    "x": 0,    "y": 1320, "w": 980, "h": 1220, "title": "Colour, and the collision it creates" }
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 390, "h": 844, "title": "Bird — search" },
+    {
+      "file": "Landscape.dc.html",
+      "x": 490,
+      "y": 0,
+      "w": 390,
+      "h": 1180,
+      "title": "Bird — the verdict"
+    },
+    {
+      "file": "Record.dc.html",
+      "x": 980,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Bird — record sheet"
+    },
+    {
+      "file": "Desktop.dc.html",
+      "x": 1470,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "title": "Bird — desktop"
+    },
+    {
+      "file": "System.dc.html",
+      "x": 0,
+      "y": 1320,
+      "w": 980,
+      "h": 1220,
+      "title": "Colour, and the collision it creates"
+    }
   ],
   "annotations": [
-    { "id": "brief", "x": 0, "y": -230, "w": 430, "text": "Bird — prop under the Seed palette.\n\nNot implemented: you asked to see it first. The app is untouched." },
-    { "id": "collision", "x": 1060, "y": 1380, "w": 320, "text": "The one real problem: green already means REGISTERED here. The spec below shows what breaks and what this design does about it." }
+    {
+      "id": "brief",
+      "x": 0,
+      "y": -230,
+      "w": 430,
+      "text": "Bird — the rebrand, as it shipped.\n\nBuilt into the app: the palette, the two faces, the mark and the name. These artboards are the spec it was built from, kept for reference; the app is the source of truth now."
+    },
+    {
+      "id": "collision",
+      "x": 1060,
+      "y": 1380,
+      "w": 320,
+      "text": "The one real problem: green already means REGISTERED here. The spec below shows what breaks and what this design does about it."
+    }
   ],
   "launch": { "view": "canvas" }
 }

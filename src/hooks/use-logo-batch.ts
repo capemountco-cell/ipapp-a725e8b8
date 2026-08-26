@@ -126,14 +126,14 @@ const refusalMessage = (reason: AllowanceState["reason"]): string => {
      * someone is researching — which is exactly what it is there to stop.
      */
     case "global":
-      return "Not run — prop reached its daily ceiling for logo checks across everyone. Reading an image costs a metered request, and that ceiling is what keeps this open with no account and no per-visitor limit.";
+      return "Not run — Bird reached its daily ceiling for logo checks across everyone. Reading an image costs a metered request, and that ceiling is what keeps this open with no account and no per-visitor limit.";
     /*
      * Named separately from a failed check, because they send a reader to
      * different places. This one is a build with no Supabase configuration —
      * nothing is wrong with the counter, there isn't one.
      */
     case "unconfigured":
-      return "Not run — the logo search could not start, so nothing was spent. A gap on prop\u2019s side rather than a finding about the image; try again in a moment.";
+      return "Not run — the logo search could not start, so nothing was spent. A gap on Bird\u2019s side rather than a finding about the image; try again in a moment.";
     default:
       return "Not run — the allowance could not be checked, so nothing was spent. A precaution, not a finding about the image.";
   }
@@ -245,7 +245,7 @@ export function useLogoBatch() {
                   state: "done",
                   reading,
                   message:
-                    "prop read this as a screenshot or photograph rather than a mark, and could not read a brand name in it. Nothing was searched — that is a limit of the reading, not a finding about the register.",
+                    "Bird read this as a screenshot or photograph rather than a mark, and could not read a brand name in it. Nothing was searched — that is a limit of the reading, not a finding about the register.",
                 });
                 await recordComparisons(0);
                 continue;
@@ -261,7 +261,7 @@ export function useLogoBatch() {
                 ...(holdings.length === 0
                   ? {
                       message:
-                        "prop read names in this image but could not search the register for them, so nothing here is a finding about who holds them.",
+                        "Bird read names in this image but could not search the register for them, so nothing here is a finding about who holds them.",
                     }
                   : {}),
               });
@@ -274,8 +274,8 @@ export function useLogoBatch() {
                 state: "done",
                 reading,
                 message: reading.reading.isFigurative
-                  ? "USPTO's manual has no code for anything prop could identify here. That is a gap in the reading, not a finding about the register."
-                  : "prop read this as text with no pictorial element, so there is no design classification to compare. Search the wording instead.",
+                  ? "USPTO's manual has no code for anything Bird could identify here. That is a gap in the reading, not a finding about the register."
+                  : "Bird read this as text with no pictorial element, so there is no design classification to compare. Search the wording instead.",
               });
               await recordComparisons(0);
               continue;
@@ -292,7 +292,7 @@ export function useLogoBatch() {
                 state: "failed",
                 reading,
                 message:
-                  "prop's design index could not be reached, so no comparison was made. This is not a finding that nothing similar exists.",
+                  "Bird's design index could not be reached, so no comparison was made. This is not a finding that nothing similar exists.",
               });
               continue;
             }

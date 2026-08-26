@@ -30,13 +30,13 @@ import {
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Register a trademark — prop" },
+      { title: "Register a trademark — Bird" },
       {
         name: "description",
         content:
-          "Prepare a trademark application packet with prop: mark, owner, goods and services, basis of use, specimen, foreign filings and representation. You file, sign and pay manually.",
+          "Prepare a trademark application packet with Bird: mark, owner, goods and services, basis of use, specimen, foreign filings and representation. You file, sign and pay manually.",
       },
-      { property: "og:title", content: "Register a trademark — prop" },
+      { property: "og:title", content: "Register a trademark — Bird" },
       {
         property: "og:description",
         content:
@@ -104,7 +104,7 @@ function RegisterPage() {
         <div>
           <h1 className="display text-2xl text-foreground sm:text-3xl">Register a trademark</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            An assisted preparation flow. prop collects the application details, flags what is
+            An assisted preparation flow. Bird collects the application details, flags what is
             missing, suggests classes and drafts an identification. You or your attorney then log in
             to USPTO, review, sign, pay the government fee and submit.
           </p>
@@ -112,7 +112,7 @@ function RegisterPage() {
       </div>
 
       <p className="mt-3 rounded-md border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">
-        prop does not log in to USPTO, automate any official form, sign anything, collect payment or
+        Bird does not log in to USPTO, automate any official form, sign anything, collect payment or
         submit an application. It is not a law firm and this flow is not legal advice.
       </p>
 
@@ -546,7 +546,7 @@ function RegisterPage() {
               </ul>
             )}
             <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-warning-foreground">
-              prop does not assess legal risk, registrability or likelihood of confusion. Have an
+              Bird does not assess legal risk, registrability or likelihood of confusion. Have an
               attorney review potential conflicts before filing.
             </p>
 
@@ -660,7 +660,7 @@ function RegisterPage() {
                 onClick={() =>
                   toast("Ready for your attorney", {
                     description:
-                      "Download the packet and send it to an attorney you choose. prop does not submit anything and does not maintain an attorney marketplace.",
+                      "Download the packet and send it to an attorney you choose. Bird does not submit anything and does not maintain an attorney marketplace.",
                   })
                 }
               >

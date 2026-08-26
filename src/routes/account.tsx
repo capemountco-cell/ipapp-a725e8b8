@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account — prop" },
+      { title: "Account — Bird" },
       {
         name: "description",
         content: "Sign in to keep saved research on your account rather than in one browser.",
@@ -134,7 +134,7 @@ function AccountPage() {
       <AppShell chrome="minimal">
         <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 text-center">
           <h1 className="display text-xl text-foreground">
-            prop could not check whether accounts are available
+            Bird could not check whether accounts are available
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             That request did not complete, so this is a gap rather than an answer — accounts may
@@ -445,7 +445,7 @@ function AccountPage() {
 
         {mode === "login" ? (
           <p className="px-1 text-center text-xs leading-relaxed text-muted-foreground">
-            prop asks for no email address, so nothing can be sent to you — and a forgotten password
+            Bird asks for no email address, so nothing can be sent to you — and a forgotten password
             cannot be reset.
           </p>
         ) : null}

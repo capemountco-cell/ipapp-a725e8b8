@@ -41,7 +41,7 @@ export function ArticlePick({
   return (
     <section className="mt-8">
       <SectionHeading
-        title="Which name should prop research?"
+        title="Which name should Bird research?"
         /*
           IT SAYS WHAT PROP OPENED THE PAGE FOR, because it does open it now.
           This read "prop does not open the page", which was true when it was
@@ -54,7 +54,7 @@ export function ArticlePick({
           address's, and the page is read only for register numbers. A name
           lifted out of prose would be an assertion prop cannot check.
         */
-        hint="These names come from the address. prop opens the page only to look for register numbers — never for names."
+        hint="These names come from the address. Bird opens the page only to look for register numbers — never for names."
       />
       <Panel>
         <p className="text-sm text-muted-foreground">{reading}</p>
@@ -122,7 +122,7 @@ export function ArticlePick({
             */}
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {outcome?.degraded
-                ? "Ordered by repetition alone — prop could not weigh these words, so the order is a guess about the address rather than about the story."
+                ? "Ordered by repetition alone — Bird could not weigh these words, so the order is a guess about the address rather than about the story."
                 : "Ordered from the words in the address, weighed against each other. Nothing here was read out of the article."}
             </p>
           </>

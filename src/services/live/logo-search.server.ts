@@ -183,7 +183,7 @@ export async function searchByLogo(
     return {
       ...base,
       unavailable:
-        "prop read this as text with no pictorial element. Design classification only covers figurative marks, so there is nothing here to compare visually — search the wording instead.",
+        "Bird read this as text with no pictorial element. Design classification only covers figurative marks, so there is nothing here to compare visually — search the wording instead.",
     };
   }
 
@@ -211,7 +211,7 @@ export async function searchByLogo(
       ...base,
       elements,
       unavailable:
-        "USPTO's Design Search Code Manual has no code for anything prop could identify in this image. That is a gap in the reading, not a finding about the register.",
+        "USPTO's Design Search Code Manual has no code for anything Bird could identify in this image. That is a gap in the reading, not a finding about the register.",
     };
   }
 
@@ -236,7 +236,7 @@ export async function searchByLogo(
       codes,
       unavailable:
         classes.length === 0
-          ? "prop needs either words legible in the mark or a Nice class to search within. No register can be queried by design code, so there is no way to bound a comparison pool without one of the two."
+          ? "Bird needs either words legible in the mark or a Nice class to search within. No register can be queried by design code, so there is no way to bound a comparison pool without one of the two."
           : "Nothing was retrieved for this class. That is a retrieval limit, not a finding that no similar marks exist.",
     };
   }

@@ -13,7 +13,7 @@ import {
 import { useAccount } from "@/hooks/use-account";
 import { useSiteSettings, useSourceStatus } from "@/hooks/use-ip-data";
 import { cn } from "@/lib/utils";
-import { CoverageNote, ResearchDisclaimer, Wordmark } from "./primitives";
+import { CoverageNote, ResearchDisclaimer, BirdGlyph, Wordmark } from "./primitives";
 
 /**
  * Grouped rather than flat: prop does two different jobs, and a three-item row
@@ -267,12 +267,18 @@ export function AppShell({
           */}
           {typeof home === "function" ? (
             <button type="button" onClick={home} className="focus-ring rounded-sm">
-              <Wordmark className="text-xl" />
+              <span className="flex items-center gap-1.5">
+                <BirdGlyph className="size-[18px]" />
+                <Wordmark className="text-xl" />
+              </span>
               <span className="sr-only">Start a new search</span>
             </button>
           ) : home === "link" ? (
             <Link to="/" className="focus-ring rounded-sm">
-              <Wordmark className="text-xl" />
+              <span className="flex items-center gap-1.5">
+                <BirdGlyph className="size-[18px]" />
+                <Wordmark className="text-xl" />
+              </span>
             </Link>
           ) : (
             <span />
@@ -304,7 +310,10 @@ export function AppShell({
             aria-label="Main"
           >
             <Link to="/" className="mb-7 flex items-center gap-2 rounded-sm px-2">
-              <Wordmark className="text-xl text-sidebar-foreground" />
+              <span className="flex items-center gap-1.5">
+                <BirdGlyph className="size-[18px] text-sidebar-foreground" />
+                <Wordmark className="text-xl text-sidebar-foreground" />
+              </span>
             </Link>
 
             <nav className="flex flex-1 flex-col gap-6">
@@ -360,7 +369,10 @@ export function AppShell({
             className="print-hidden sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-6 lg:hidden"
           >
             <Link to="/" className="flex items-center gap-2 rounded-sm">
-              <Wordmark className="text-lg" />
+              <span className="flex items-center gap-1.5">
+                <BirdGlyph className="size-4" />
+                <Wordmark className="text-lg" />
+              </span>
             </Link>
             <AccountMenu />
           </header>

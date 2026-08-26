@@ -115,7 +115,7 @@ export function BrandPatents({
           {records.length === 0 ? (
             <p className="mt-2 text-sm text-foreground">
               {kind
-                ? `None of the applications prop read are ${KIND_LABEL[kind]?.toLowerCase() ?? kind} patents.`
+                ? `None of the applications Bird read are ${KIND_LABEL[kind]?.toLowerCase() ?? kind} patents.`
                 : "The register records no US patent applications for this applicant."}
             </p>
           ) : null}

@@ -402,7 +402,7 @@ export function describeLandscape(landscape: MarkLandscape): string {
     */
     const fuzzy =
       excluded > 0
-        ? ` The index returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} for the query — its search is fuzzy — but ${excluded === 1 ? "its text does" : "their text does"} not read “${term}”, so prop does not count ${excluded === 1 ? "it" : "them"}.`
+        ? ` The index returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} for the query — its search is fuzzy — but ${excluded === 1 ? "its text does" : "their text does"} not read “${term}”, so Bird does not count ${excluded === 1 ? "it" : "them"}.`
         : "";
     return `No US mark reading “${term}” was found in the index.${fuzzy} That is a search result, not a finding that the name is free: unregistered and common-law rights do not appear here.`;
   }
@@ -414,7 +414,7 @@ export function describeLandscape(landscape: MarkLandscape): string {
       : `${String(live)} of them live (registered or still in prosecution)`;
   const dropped =
     excluded > 0
-      ? ` The index also returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} whose text does not contain “${term}” — its search is fuzzy — and prop does not count ${excluded === 1 ? "it" : "them"}.`
+      ? ` The index also returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} whose text does not contain “${term}” — its search is fuzzy — and Bird does not count ${excluded === 1 ? "it" : "them"}.`
       : "";
 
   return `${counted}, ${liveText}.${dropped}`;

@@ -21,16 +21,16 @@ import { listJobs } from "@/services/store";
 export const Route = createFileRoute("/research/$researchId")({
   head: () => ({
     meta: [
-      { title: "Research in progress — prop" },
+      { title: "Research in progress — Bird" },
       {
         name: "description",
         content:
           "Structured research activity: alias resolution, register searches, assignment review, normalization, discrepancy checks and quantification.",
       },
-      { property: "og:title", content: "Research in progress — prop" },
+      { property: "og:title", content: "Research in progress — Bird" },
       {
         property: "og:description",
-        content: "Follow each step as prop retrieves and normalizes IP records.",
+        content: "Follow each step as Bird retrieves and normalizes IP records.",
       },
     ],
   }),

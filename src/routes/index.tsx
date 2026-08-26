@@ -122,13 +122,13 @@ export const Route = createFileRoute("/")({
     if (!q) {
       return {
         meta: [
-          { title: "prop — research and quantify intellectual property" },
+          { title: "Bird — research and quantify intellectual property" },
           {
             name: "description",
             content:
-              "Search a company, person, brand, product, trademark or patent — or paste a web address, a serial number, or drop a logo. prop reads what you gave it, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
+              "Search a company, person, brand, product, trademark or patent — or paste a web address, a serial number, or drop a logo. Bird reads what you gave it, retrieves register records, normalizes them and returns a quantified IP profile with clickable supporting evidence.",
           },
-          { property: "og:title", content: "prop — research and quantify intellectual property" },
+          { property: "og:title", content: "Bird — research and quantify intellectual property" },
           {
             property: "og:description",
             content:
@@ -138,7 +138,7 @@ export const Route = createFileRoute("/")({
       };
     }
 
-    const title = `“${q}” on the US register — prop`;
+    const title = `“${q}” on the US register — Bird`;
     const description = `Every US trademark reading “${q}”, with the status of each, from the register records behind it.`;
     return {
       meta: [
@@ -160,7 +160,7 @@ export const Route = createFileRoute("/")({
  */
 const EXAMPLES = [
   { query: "Instagram", note: "Brand — resolves to the company that owns the mark" },
-  { query: "buc-ees.com", note: "Web address — prop searches the company the domain names" },
+  { query: "buc-ees.com", note: "Web address — Bird searches the company the domain names" },
   { query: "98029846", note: "A USPTO serial number — opens that record" },
   { query: "Halcyon", note: "Ambiguous — several unrelated companies share the name" },
 ] as const;
@@ -1082,7 +1082,7 @@ function Home() {
               }
               hint={
                 dropped.reading ||
-                "prop finds registered marks classified under the same design elements."
+                "Bird finds registered marks classified under the same design elements."
               }
             />
             <Panel>
@@ -1210,7 +1210,7 @@ function Home() {
             <Panel>
               <div className="space-y-2 text-sm text-muted-foreground">
                 <p>
-                  prop looks marks up by their <strong className="text-foreground">serial</strong>{" "}
+                  Bird looks marks up by their <strong className="text-foreground">serial</strong>{" "}
                   (application) number, which is a different series. The index it searches offers no
                   lookup by registration number, and treating this one as a serial would return an
                   unrelated record.
@@ -1230,7 +1230,7 @@ function Home() {
                 */}
                 <p className="text-xs leading-relaxed">
                   A registered mark still carries the serial number it was filed under, and that is
-                  the number prop opens a record by.
+                  the number Bird opens a record by.
                 </p>
                 <button
                   type="button"
@@ -1250,7 +1250,7 @@ function Home() {
           <section className="mt-8 space-y-6">
             <SectionHeading
               title={`${String(listTerms.length)} names checked against the register`}
-              hint="Each name keeps its own count. prop never adds them together — a mark reading one of these names says nothing about the others."
+              hint="Each name keeps its own count. Bird never adds them together — a mark reading one of these names says nothing about the others."
             />
             {listTerms.map((term, index) => {
               const result = listResults[index];
@@ -1386,11 +1386,11 @@ function Home() {
         {showResults ? (
           <section className="mt-8">
             <SectionHeading
-              title="Which entity should prop research?"
+              title="Which entity should Bird research?"
               hint={
                 candidates.length === 0
-                  ? `Nothing matched “${entityQuery}” in the sources prop can currently search.`
-                  : `“${entityQuery}” matches ${candidates.length} candidate${candidates.length > 1 ? "s" : ""}. Pick one — prop never combines unrelated entities on its own.`
+                  ? `Nothing matched “${entityQuery}” in the sources Bird can currently search.`
+                  : `“${entityQuery}” matches ${candidates.length} candidate${candidates.length > 1 ? "s" : ""}. Pick one — Bird never combines unrelated entities on its own.`
               }
             />
 

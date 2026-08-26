@@ -136,7 +136,7 @@ export function describeHolding(holding: MarkHolding): string {
    * says which owners are in question rather than deciding for the reader.
    */
   if (holding.claimedOwnerMatch === "possible") {
-    return `${count} reading “${brand}” ${verb} recorded. None is held under exactly “${claimedOwner}”, but ${listOwners(holding.nearOwners ?? [])} begins with it — which may or may not be the same company. prop does not resolve that from a name alone.`;
+    return `${count} reading “${brand}” ${verb} recorded. None is held under exactly “${claimedOwner}”, but ${listOwners(holding.nearOwners ?? [])} begins with it — which may or may not be the same company. Bird does not resolve that from a name alone.`;
   }
 
   return `${count} reading “${brand}” ${verb} recorded, and no recorded owner matches ${claimedOwner} — they are held by ${listOwners(owners)}. A mark can still be held through a subsidiary under another name, or licensed, and neither shows here.`;

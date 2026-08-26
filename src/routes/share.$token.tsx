@@ -35,12 +35,12 @@ import { getShare } from "@/services/store";
 export const Route = createFileRoute("/share/$token")({
   head: () => ({
     meta: [
-      { title: "Shared IP profile — prop" },
+      { title: "Shared IP profile — Bird" },
       {
         name: "description",
-        content: "Read-only shared view of a quantified IP profile researched with prop.",
+        content: "Read-only shared view of a quantified IP profile researched with Bird.",
       },
-      { property: "og:title", content: "Shared IP profile — prop" },
+      { property: "og:title", content: "Shared IP profile — Bird" },
       {
         property: "og:description",
         content: "A read-only snapshot of trademark and patent records, ownership and totals.",

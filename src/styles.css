@@ -27,14 +27,27 @@
  */
 
 @theme inline {
-  --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  /*
+   * TWO FACES, AND THE FALLBACK STACK IS PART OF THE CHOICE.
+   *
+   * Hanken Grotesk is humanist and slightly warm, which is what keeps a page of
+   * register rows from reading as a spreadsheet. It falls back to the system
+   * stack, whose metrics are close enough that a swap does not reflow the page.
+   *
+   * `display: swap` on the link means the fallback paints immediately and the
+   * webfont replaces it — a register answer must never wait on a font.
+   */
+  --font-sans:
+    "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   /*
-   * Page titles only. No webfont: this project is system-stack by design, and
-   * `ui-serif` resolves to the platform's own text serif — New York on Apple —
-   * which is what gives the reference its editorial weight.
+   * MARKS AND TITLES ONLY. A serif in dense material reads as decoration; on a
+   * mark it reads as the thing itself, which is why this product has always put
+   * one there. Instrument Serif is high-contrast and editorial where the old
+   * `ui-serif` was whatever the platform happened to ship — the same sentence
+   * looked like New York on an iPhone and Times on Windows.
    */
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -70,6 +83,9 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-positive: var(--positive);
   --color-positive-foreground: var(--positive-foreground);
+  /* The fourth status swatch, and the one fill that is never a swatch. */
+  --color-undetermined: var(--undetermined);
+  --color-highlight: var(--highlight);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -111,91 +127,117 @@
      reference login screen uses — those belong to a neumorphic language this
      product is not in. */
   --radius: 0.75rem;
-  --background: oklch(0.973 0.004 85);
-  --foreground: oklch(0.2 0.006 85);
-  --surface: oklch(0.955 0.005 85);
-  --surface-foreground: oklch(0.2 0.006 85);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.006 85);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.006 85);
   /*
-   * THE ACCENT AS A VALUE, NOT A HUE — a warm graphite, #494744, 9.2:1 on a
-   * white card. Deliberately placed BETWEEN the two neutrals already in use:
-   * darker than `muted-foreground` (#67645f, 5.9:1) so a link outranks
-   * secondary text, and lighter than `foreground` (#171613, 18.1:1) so it does
-   * not dissolve into body copy. Value is the whole signal now, so the three
-   * steps have to be far enough apart to be read as three.
+   * BIRD — A VALUE PALETTE THAT HAPPENS TO BE GREEN.
+   *
+   * Sampled from the reference and then tuned to the rules this file already
+   * holds, which is the whole reason it works: forest sits at 12.5:1 on a card,
+   * so it behaves as near-black and reads as INK rather than as "a green". That
+   * is what keeps the brand out of the status range — see `--positive` below,
+   * where green means REGISTERED and has to stay the only green that carries
+   * information.
+   *
+   * The ground is a warm bone and the card is LIGHTER than it, which is the
+   * relationship this product has always used: a card separated by its own
+   * value rather than by a heavy border or shadow.
+   */
+  --background: oklch(0.959 0.011 107); /* #f2f2ea — bone */
+  --foreground: oklch(0.308 0.073 138); /* #1c3810 — forest, 11.5:1 on the ground */
+  --surface: oklch(0.94 0.012 107);
+  --surface-foreground: oklch(0.308 0.073 138);
+  --card: oklch(0.986 0.008 107); /* #fbfbf5 */
+  --card-foreground: oklch(0.308 0.073 138);
+  --popover: oklch(0.986 0.008 107);
+  --popover-foreground: oklch(0.308 0.073 138);
+  /*
+   * THE ACCENT IS STILL A VALUE, NOT A HUE. It was a warm graphite; it is a
+   * moss now, and the three-step ladder is unchanged in kind: darker than
+   * `muted-foreground` (#5e6a48, 5.1:1) so a link outranks secondary text, and
+   * lighter than `foreground` (#1c3810, 11.5:1) so it does not dissolve into
+   * body copy.
    *
    * `--primary` is the accent AS INK — link text, a ranked bar, a progress
    * band, the skip link's fill. It is deliberately NOT the primary button's
    * background: a raised control is a gradient, a hairline and a shadow, which
    * is three values and cannot live in one token. See `--control`.
    */
-  --primary: oklch(0.4 0.006 85); /* #494744 */
-  --primary-foreground: oklch(0.99 0.002 85);
-  --secondary: oklch(0.945 0.005 85);
-  --secondary-foreground: oklch(0.29 0.008 85);
-  --muted: oklch(0.951 0.005 85);
-  --muted-foreground: oklch(0.505 0.009 85);
+  --primary: oklch(0.399 0.067 139); /* #34502c — moss, 8.7:1 on card */
+  --primary-foreground: oklch(0.986 0.008 107);
+  --secondary: oklch(0.916 0.013 107); /* #e4e4da — panel */
+  --secondary-foreground: oklch(0.36 0.06 135);
+  --muted: oklch(0.928 0.012 107);
+  --muted-foreground: oklch(0.505 0.053 124); /* #5e6a48 — 5.6:1 on card */
   /*
-   * The selection wash. Pushed a step DEEPER than `muted` (0.951) and
-   * `secondary` (0.945), because a hue used to do this work: the old wash was
-   * pale indigo, and a tint reads as "selected" at a contrast a neutral does
-   * not. With the hue gone the only thing left to say it is value.
+   * The selection wash. Pushed a step DEEPER than `muted`, because value is
+   * the only thing left to say "selected" once a tint is off the table.
    */
-  --accent: oklch(0.925 0.005 85); /* #e6e4e0 */
-  --accent-foreground: oklch(0.28 0.006 85); /* #2a2926 — 12.1:1 on that wash */
-  /* The two ends of a raised control's bezel: white at the top, silver at the
-     bottom, which is the reference this was drawn from. */
-  --control: oklch(1 0 0);
-  --control-edge: oklch(0.94 0.005 85); /* #edebe7 */
+  --accent: oklch(0.916 0.013 107); /* #e4e4da */
+  --accent-foreground: oklch(0.35 0.07 138);
+  /* The two ends of a raised control's bezel: the card at the top, the panel
+     at the bottom. */
+  --control: oklch(0.986 0.008 107);
+  --control-edge: oklch(0.93 0.013 107);
   --control-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.25 0.02 85 / 10%),
-    0 1px 1px -0.5px oklch(0.25 0.02 85 / 6%);
-  --destructive: oklch(0.55 0.19 25);
-  --destructive-foreground: oklch(0.99 0.002 265);
+    inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.308 0.073 138 / 12%),
+    0 1px 1px -0.5px oklch(0.308 0.073 138 / 8%);
   /*
-   * TWO TOKENS PER TONE: THE SWATCH AND THE TEXT, AND THEY CANNOT BE ONE.
-   *
-   * A colour bright enough to read as "yellow" or as "neon green" is nowhere
-   * near dark enough to be text on a white card — #f0cc00 sits at 1.6:1 and
-   * #35ea52 at 1.6:1, where readable body text needs 4.5:1. That is colour
-   * science, not a preference, so the tone splits: `--warning` / `--positive`
-   * are the SWATCH (the dot, the bar, the wash, the border) and carry the hue
-   * at full strength; `-foreground` is the same hue taken down to a legible
-   * weight for text sitting on that wash.
-   *
-   * They used to be one each, so text was the only thing carrying the colour —
-   * which is why "pending" read BROWN. Its text was #422200, and no amount of
-   * yellow elsewhere survives a dark brown label sitting in the middle of it.
-   *
-   * Contrast of each text token against a white card, measured: yellow 6.8:1,
-   * green 6.1:1; on their own chip fills, 6.1:1 and 5.5:1.
+   * THE ONE TONE THAT MUST NOT BE GREEN. A failure sitting in a green palette
+   * needs to be unmistakably not-brand, and a terracotta is what sits with sage
+   * without belonging to it.
    */
-  --warning: oklch(0.85 0.175 96); /* #f0cc00 — yellow, at hue 96 rather than the old amber 65 */
-  --warning-foreground: oklch(0.47 0.115 92); /* #725700 */
-  --positive: oklch(0.82 0.24 145); /* #35ea52 — neon green, off the old teal 175 */
-  --positive-foreground: oklch(0.48 0.14 147); /* #067128 */
-  --border: oklch(0.905 0.005 85);
-  --border-strong: oklch(0.845 0.007 85);
-  --input: oklch(0.888 0.006 85);
+  --destructive: oklch(0.475 0.113 43); /* #8f4322 — 6.8:1 on card */
+  --destructive-foreground: oklch(0.986 0.008 107);
+  /*
+   * TWO TOKENS PER TONE: THE SWATCH AND THE TEXT.
+   *
+   * On the old palette these were far apart by necessity — a colour bright
+   * enough to read as neon green sat at 1.6:1 and could never be text. On bone
+   * the swatches are DARKER and the gap narrows, which is a gain rather than a
+   * compromise: every swatch here clears 3:1 against the track it sits in, the
+   * floor a graphical object needs, and the old grey `dead` segment failed.
+   *
+   * Measured on the card: swatch 4.9:1 (registered) and 4.4:1 (pending); text
+   * 7.2:1 and 6.0:1. Against the `secondary` bar track: 4.0:1 and 3.6:1.
+   *
+   * AND THE BAR'S SEGMENTS DO NOT TOUCH. A 1px hairline of the ground runs
+   * between them, so the neighbour-contrast rule is satisfied by separation
+   * rather than by four hues a light track cannot hold apart.
+   */
+  --warning: oklch(0.568 0.114 84); /* #96700a */
+  --warning-foreground: oklch(0.492 0.099 86); /* #7a5c05 */
+  --positive: oklch(0.525 0.127 146); /* #2e7d3a */
+  --positive-foreground: oklch(0.437 0.11 146); /* #1f6129 */
+  /*
+   * UNDETERMINED IS A SAGE, AND IT IS THE FOURTH SEGMENT. `foreground` carries
+   * DEAD — a settled fact, the strongest value on the surface — so the status
+   * prop could not resolve takes the one step that is neither ink nor a hue.
+   */
+  --undetermined: oklch(0.586 0.034 126); /* #77806a — 3.2:1 on the track */
+  /*
+   * The pale chartreuse. NOT a bar segment: at 1.04:1 against the track it is
+   * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
+   * a primary action — and nothing else.
+   */
+  --highlight: oklch(0.915 0.081 119); /* #ddebae */
+  --border: oklch(0.909 0.016 107); /* #e2e2d6 */
+  --border-strong: oklch(0.864 0.015 107); /* #d3d3c8 */
+  --input: oklch(0.884 0.014 107);
   /*
    * FOCUS IS THE ONE PLACE THE NEUTRAL MUST NOT GO PALE. An indicator needs
    * 3:1 against what surrounds it, and the silver a control is made of is
    * 1.2:1 on a white card — so the ring takes the accent's INK value, not its
    * surface. 7.1:1 against a button's own bottom edge, 9.2:1 against a card.
    */
-  --ring: oklch(0.4 0.006 85);
+  --ring: oklch(0.399 0.067 139);
   /*
    * The sidebar is dark in both themes. It is the one fixed edge of the app,
    * and holding it constant is what lets the content beside it stay pale
    * without the whole screen reading as a blank sheet.
    */
-  --sidebar: oklch(0.21 0.006 85);
-  --sidebar-foreground: oklch(0.97 0.003 85);
-  --sidebar-muted: oklch(0.7 0.008 85);
-  --sidebar-accent: oklch(0.28 0.008 85);
+  --sidebar: oklch(0.26 0.06 138);
+  --sidebar-foreground: oklch(0.96 0.012 107);
+  --sidebar-muted: oklch(0.74 0.04 120);
+  --sidebar-accent: oklch(0.33 0.065 138);
   --sidebar-border: oklch(1 0 0 / 12%);
   /*
    * A grey ramp, not a palette. Only two of these are drawn today — trademarks
@@ -211,31 +253,31 @@
 }
 
 .dark {
-  --background: oklch(0.17 0.012 265);
-  --foreground: oklch(0.96 0.003 265);
-  --surface: oklch(0.21 0.014 265);
-  --surface-foreground: oklch(0.96 0.003 265);
-  --card: oklch(0.21 0.014 265);
-  --card-foreground: oklch(0.96 0.003 265);
-  --popover: oklch(0.21 0.014 265);
-  --popover-foreground: oklch(0.96 0.003 265);
+  --background: oklch(0.19 0.035 138); /* a forest so deep it reads as ground */
+  --foreground: oklch(0.955 0.012 107);
+  --surface: oklch(0.235 0.04 138);
+  --surface-foreground: oklch(0.955 0.012 107);
+  --card: oklch(0.235 0.04 138);
+  --card-foreground: oklch(0.955 0.012 107);
+  --popover: oklch(0.235 0.04 138);
+  --popover-foreground: oklch(0.955 0.012 107);
   /*
    * The same three-step ladder inverted: accent ink LIGHTER than muted text
    * (0.7) and darker than body text (0.96), so a link still sits between them.
    */
-  --primary: oklch(0.8 0.004 265); /* #bcbec0 — 9.5:1 on the dark card */
-  --primary-foreground: oklch(0.17 0.012 265);
-  --secondary: oklch(0.26 0.016 265);
-  --secondary-foreground: oklch(0.96 0.003 265);
-  --muted: oklch(0.26 0.016 265);
-  --muted-foreground: oklch(0.7 0.012 265);
-  --accent: oklch(0.3 0.008 265);
-  --accent-foreground: oklch(0.95 0.003 265);
+  --primary: oklch(0.82 0.055 120); /* a pale sage — 9.4:1 on the dark card */
+  --primary-foreground: oklch(0.19 0.035 138);
+  --secondary: oklch(0.29 0.045 138);
+  --secondary-foreground: oklch(0.955 0.012 107);
+  --muted: oklch(0.29 0.045 138);
+  --muted-foreground: oklch(0.72 0.045 118);
+  --accent: oklch(0.33 0.05 138);
+  --accent-foreground: oklch(0.95 0.012 107);
   /* Lit from above here too, so the lighter end is still the top. */
-  --control: oklch(0.31 0.012 265);
-  --control-edge: oklch(0.25 0.012 265);
-  --destructive: oklch(0.65 0.18 25);
-  --destructive-foreground: oklch(0.17 0.012 265);
+  --control: oklch(0.335 0.05 138);
+  --control-edge: oklch(0.27 0.042 138);
+  --destructive: oklch(0.7 0.13 44); /* the terracotta, lifted to read on forest */
+  --destructive-foreground: oklch(0.19 0.035 138);
   /*
    * Same split, inverted: on a near-black ground the readable text is the LIGHT
    * end of the hue, not the dark one. The old values had `-foreground` dark in
@@ -248,19 +290,22 @@
   --warning-foreground: oklch(0.86 0.14 96); /* #ecd05a */
   --positive: oklch(0.82 0.24 145); /* #35ea52 */
   --positive-foreground: oklch(0.85 0.2 148); /* #5df07e */
+  /* Inverted like the rest: on forest the sage that reads is the LIGHT end. */
+  --undetermined: oklch(0.72 0.04 122);
+  --highlight: oklch(0.915 0.081 119); /* the chartreuse holds in both themes */
   --border: oklch(1 0 0 / 11%);
   --border-strong: oklch(1 0 0 / 18%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.8 0.004 265);
+  --ring: oklch(0.82 0.055 120);
   /*
    * The ramp inverted: the heaviest series is the LIGHTEST value on a dark
    * ground. 12.3:1 and 4.1:1 on the dark card, 3.0:1 against each other.
    */
-  --chart-1: oklch(0.88 0.004 265);
-  --chart-2: oklch(0.58 0.004 265);
-  --chart-3: oklch(0.42 0.004 265);
-  --chart-4: oklch(0.72 0.004 265);
-  --chart-5: oklch(0.34 0.004 265);
+  --chart-1: oklch(0.88 0.03 115);
+  --chart-2: oklch(0.58 0.045 128);
+  --chart-3: oklch(0.42 0.05 134);
+  --chart-4: oklch(0.72 0.04 120);
+  --chart-5: oklch(0.34 0.05 137);
   /*
    * The bezel's top highlight is a 70%-white inset line in the light theme,
    * which on a dark control is far too bright — it draws a lit rim on a

@@ -28,7 +28,7 @@ export type AuthResult = { ok: true; account: Account } | { ok: false; message: 
 const failure = (message: string): AuthResult => ({ ok: false, message });
 
 const UNREACHABLE =
-  "prop could not reach the account service. That request did not complete, so nothing was changed — check your connection and try again.";
+  "Bird could not reach the account service. That request did not complete, so nothing was changed — check your connection and try again.";
 
 /**
  * Why there is no client, in terms the state actually supports.
@@ -62,7 +62,7 @@ async function attempt<T>(run: () => Promise<T>): Promise<T | { thrown: true }> 
 
 function noClient(): string {
   return configuredState() === "unreachable"
-    ? "prop could not check whether accounts are available here — that request did not complete. Try again."
+    ? "Bird could not check whether accounts are available here — that request did not complete. Try again."
     : "Accounts are unavailable just now. Try again later.";
 }
 
@@ -151,7 +151,7 @@ export async function signUp(username: string, password: string): Promise<AuthRe
       operator keeps the whole diagnosis.
     */
     console.error(
-      "sign-up returned a user with no session: the Supabase project still has Confirm email on, which prop cannot satisfy because it collects no email address",
+      "sign-up returned a user with no session: the Supabase project still has Confirm email on, which Bird cannot satisfy because it collects no email address",
     );
     return failure(
       "That account could not be finished just now. Nothing is wrong with what you entered — try again in a little while.",
@@ -236,7 +236,7 @@ export async function enablePin(pin: string): Promise<{ ok: boolean; message?: s
   try {
     localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
   } catch {
-    return { ok: false, message: "This browser will not allow prop to store a PIN." };
+    return { ok: false, message: "This browser will not allow Bird to store a PIN." };
   }
   return { ok: true };
 }

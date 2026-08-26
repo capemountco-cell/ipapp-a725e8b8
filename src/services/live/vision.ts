@@ -93,7 +93,7 @@ export function parseVisionOrder(raw: string | undefined): readonly VisionProvid
  * one: it is a specific false assurance.
  */
 export function describeRecipients(labels: readonly string[]): string {
-  if (labels.length === 0) return "prop’s vision provider";
+  if (labels.length === 0) return "Bird’s vision provider";
   const [first, ...rest] = labels;
   if (rest.length === 0) return `${first}’s API`;
   return `${first}’s API, or ${rest.join(" or ")} if ${first} cannot answer`;

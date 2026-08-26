@@ -104,18 +104,49 @@ async function main() {
   await mkdir(publicDir, { recursive: true });
   const markSvg = await readFile(path.join(publicDir, "favicon.svg"), "utf8");
 
+  /*
+    THE TILE IS SPLIT OFF ONCE AND EVERYTHING ELSE IS THE GLYPH.
+
+    Two variants below need the mark's own tile colour and its artwork
+    separately, and both used to get there by matching strings out of the
+    file — which is how a rebrand shipped a green mark with an INDIGO backdrop
+    behind the iOS touch icon (`#3755b1`, written here by hand and left behind
+    when the token moved) and a maskable icon whose safe-zone scale silently
+    did not apply, because it keyed on `<g fill="none"` and the redrawn glyph
+    puts that attribute on the path instead. Both failures are invisible: the
+    files are the right size, and the corners of a touch icon are the last
+    place anybody looks.
+
+    So the split is on the TILE, which is the one element every version of this
+    mark has, and the glyph is whatever follows it — no assumption at all about
+    how the artwork is drawn. A mark that stops carrying a filled tile fails
+    loudly here rather than quietly producing a wrong icon.
+  */
+  const tile = markSvg.match(
+    /<rect\s+width="64"\s+height="64"\s+rx="13"\s+fill="(#[0-9a-fA-F]{3,8})"\s*\/>/,
+  );
+  if (!tile) {
+    throw new Error(
+      "public/favicon.svg no longer carries a filled 64x64 tile: the touch icon's backdrop " +
+        "and the maskable icon's full bleed are both derived from it.",
+    );
+  }
+  const tileFill = tile[1];
+  const before = markSvg.slice(0, markSvg.indexOf(tile[0]));
+  const glyph = markSvg.slice(
+    markSvg.indexOf(tile[0]) + tile[0].length,
+    markSvg.lastIndexOf("</svg>"),
+  );
+
   // iOS composites the touch icon onto white, so give it an opaque backdrop
   // rather than relying on the rounded tile's transparent corners.
-  const opaqueSvg = markSvg.replace(
-    /<rect width="64" height="64" rx="13"/,
-    '<rect width="64" height="64" fill="#3755b1"/><rect width="64" height="64" rx="13"',
-  );
+  const opaqueSvg = `${before}<rect width="64" height="64" fill="${tileFill}"/>${tile[0]}${glyph}</svg>`;
 
   // Maskable icons are cropped to an arbitrary shape; only the central 80%
   // is guaranteed visible. Full bleed, glyph scaled into the safe zone.
-  const maskableSvg = markSvg
-    .replace(/<rect width="64" height="64" rx="13"/, '<rect width="64" height="64" rx="0"')
-    .replace(/<g fill="none"/, '<g transform="translate(9.6 9.6) scale(0.7)" fill="none"');
+  const maskableSvg =
+    `${before}<rect width="64" height="64" fill="${tileFill}"/>` +
+    `<g transform="translate(9.6 9.6) scale(0.7)">${glyph}</g></svg>`;
 
   const browser = await launch();
   console.log("Generating brand assets from public/favicon.svg:");
@@ -141,6 +172,15 @@ async function main() {
   await cardPage.goto(`file://${path.join(root, "scripts", "og-card.html")}`, {
     waitUntil: "networkidle",
   });
+  /*
+    THE CARD IS SET IN TWO WEBFONTS, AND `networkidle` DOES NOT PROMISE THEY
+    ARRIVED. It settles when requests stop, which a stylesheet satisfies before
+    the woff2 files it names have been fetched and decoded — so a cold run can
+    screenshot the fallback stack and produce a card in the right colours and
+    the wrong type. That is silent: the file is the right size and looks
+    plausible until it is beside the app.
+  */
+  await cardPage.evaluate(() => document.fonts.ready);
   await write("og.png", await cardPage.screenshot());
   await cardPage.close();
 

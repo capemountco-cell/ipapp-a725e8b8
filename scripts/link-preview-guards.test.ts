@@ -142,7 +142,7 @@ describe("a shared search", () => {
 
     expect(head, "the term comes from the URL, so it costs no request").toContain("match.search.q");
     expect(head, "and a bare landing page keeps the product's own card").toContain(
-      "prop — research and quantify intellectual property",
+      "Bird — research and quantify intellectual property",
     );
   });
 });

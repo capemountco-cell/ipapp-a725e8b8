@@ -112,7 +112,7 @@ export function OperatorLock({
             ? "That password and PIN were refused."
             : result === "unreachable"
               ? "The database did not answer — try again in a moment."
-              : "Setting the credential failed on prop's side. The server log has the reason.",
+              : "Setting the credential failed on Bird's side. The server log has the reason.",
       );
     },
     onError: () => refused("Could not reach the server"),
@@ -260,7 +260,7 @@ export function OperatorLock({
           ) : (
             <>
               Both factors are stored as one-way digests, so neither can be read back out — and
-              there is no reset, because prop holds no address to send one to.
+              there is no reset, because Bird holds no address to send one to.
             </>
           )}
         </p>

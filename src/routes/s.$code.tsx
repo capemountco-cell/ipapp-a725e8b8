@@ -46,7 +46,7 @@ export const Route = createFileRoute("/s/$code")({
   },
   head: () => ({
     meta: [
-      { title: "That link did not resolve — prop" },
+      { title: "That link did not resolve — Bird" },
       // A share link is passed to someone who is meant to open it, not found in
       // a search result. This head is only ever seen when the code is unknown:
       // a good one redirects before any of it is rendered.

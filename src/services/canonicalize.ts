@@ -230,7 +230,7 @@ export function canonicalize(input: CanonicalizeInput): CanonicalizeResult {
           group.records
             .map((r) => `${r.register} records the owner as “${r.nativeOwnerName}”`)
             .join("; ") +
-          ". No later record reconciles them, so prop reports no single resolved owner.",
+          ". No later record reconciles them, so Bird reports no single resolved owner.",
         assetIds: [assetId],
       });
     }

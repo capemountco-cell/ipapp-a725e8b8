@@ -148,7 +148,7 @@ function expandArchive(bytes: Uint8Array): Promise<{ images: DroppedImage[]; ski
 
         const type = sniffType(entry);
         if (!type || !isAcceptedImageType(type)) {
-          skipped.push(`${path} (not an image prop can read)`);
+          skipped.push(`${path} (not an image Bird can read)`);
           continue;
         }
 
@@ -185,7 +185,7 @@ export async function readFileIntent(file: File): Promise<FileIntent> {
       return {
         kind: "archive",
         images: [],
-        reading: "That archive holds no image prop can read.",
+        reading: "That archive holds no image Bird can read.",
         skipped,
       };
     }
@@ -222,7 +222,7 @@ export async function readFileIntent(file: File): Promise<FileIntent> {
   return {
     kind: "unsupported",
     images: [],
-    reading: `prop reads ${ACCEPTED_IMAGE_TYPES.map((t) => t.replace("image/", "").toUpperCase()).join(", ")} images and ZIP archives of them. That file is neither${type ? ` — it looks like ${type}` : ""}.`,
+    reading: `Bird reads ${ACCEPTED_IMAGE_TYPES.map((t) => t.replace("image/", "").toUpperCase()).join(", ")} images and ZIP archives of them. That file is neither${type ? ` — it looks like ${type}` : ""}.`,
     skipped: [],
   };
 }
@@ -267,7 +267,7 @@ export async function readDroppedFiles(files: readonly File[]): Promise<FileInte
     return {
       kind: "unsupported",
       images: [],
-      reading: "None of those files is an image prop can read.",
+      reading: "None of those files is an image Bird can read.",
       skipped,
     };
   }

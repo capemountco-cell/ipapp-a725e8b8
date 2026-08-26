@@ -24,7 +24,7 @@ export const SETTING_SPEC = {
   coverage_note_in_footer: {
     label: "Coverage note in the footer",
     detail:
-      "Adds prop's detailed coverage note to the footer on every screen. Off by default — the footer already carries the standing coverage line and the legal-advice disclaimer, so this is the long form rather than the only form.",
+      "Adds Bird's detailed coverage note to the footer on every screen. Off by default — the footer already carries the standing coverage line and the legal-advice disclaimer, so this is the long form rather than the only form.",
     default: false,
   },
 } as const satisfies Record<string, SettingSpec>;
