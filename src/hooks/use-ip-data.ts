@@ -17,6 +17,7 @@ import type {
   AdvancedSearchInput,
   AdvancedSearchOutcome,
   BrandPatentResult,
+  ArticleIdentifiers,
   MarkRecordResult,
   PatentDrawing,
   PatentRecordResult,
@@ -29,6 +30,7 @@ import {
   getLiveProfile,
   getMarkRecord,
   getPatentDrawing,
+  readArticleIdentifiers,
   getPatentRecord,
   getSourceStatus,
   runAdvancedSearch,
@@ -395,6 +397,25 @@ export function usePatentDrawing(
     queryFn: () =>
       getPatentDrawing({ data: { publicationNumber: publicationNumber ?? "", maxEdge } }),
     enabled: enabled && !!publicationNumber?.trim(),
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+/**
+ * The register identifiers a pasted article cites.
+ *
+ * ON SUBMIT, NEVER WHILE TYPING, and `staleTime: Infinity` because the address
+ * is the whole input — re-reading the same page bills a publisher's bandwidth
+ * twice for one answer. `retry: false`: a page prop could not read once is one
+ * it will not read by asking again, and each attempt is a fetch of somebody
+ * else's site.
+ */
+export function useArticleIdentifiers(url: string, enabled: boolean) {
+  return useQuery<ArticleIdentifiers | null>({
+    queryKey: ["article-identifiers", url],
+    queryFn: () => readArticleIdentifiers({ data: url }),
+    enabled: enabled && url.trim().length > 0,
     staleTime: Infinity,
     retry: false,
   });

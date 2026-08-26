@@ -18,6 +18,9 @@ import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
 import type { MarkHolding, MarkQuestion } from "./mark-holders";
 import type { LandscapeResult } from "../mark-landscape";
 import type { ArticleSubjectOutcome } from "./article-subject";
+import type { ArticleIdentifiers } from "../article-identifiers";
+
+export type { ArticleIdentifiers };
 
 /**
  * What each source can and cannot reach, stated wherever a screen would
@@ -766,6 +769,33 @@ export const getPatentDrawing = createServerFn({ method: "GET" })
       };
     } catch (error) {
       console.error("patent drawing failed", error);
+      return null;
+    }
+  });
+
+/**
+ * The register identifiers a pasted article cites, each confirmed.
+ *
+ * THE ONE THING PROP TAKES OUT OF SOMEBODY'S PROSE, and it takes only numbers
+ * it can put to a register and have answered — see `article-identifiers.ts`.
+ * No party, no claim, no summary: a name lifted out of an article is an
+ * assertion prop cannot check, and a number is one it can.
+ *
+ * `null` is "prop could not read the page" — a paywall, a login redirect, a
+ * publication that answers a robot with a stub. The screen states that as a
+ * gap. It is never "this article cites no patents".
+ */
+export const readArticleIdentifiers = createServerFn({ method: "GET" })
+  .inputValidator((url: string) => url)
+  .handler(async ({ data: url }): Promise<ArticleIdentifiers | null> => {
+    const address = url.trim();
+    if (!address) return null;
+
+    try {
+      const { readArticleIdentifiers: run } = await import("./article-text.server");
+      return (await run(address)) ?? null;
+    } catch (error) {
+      console.error("article identifier read failed", error);
       return null;
     }
   });
