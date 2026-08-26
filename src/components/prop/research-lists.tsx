@@ -191,7 +191,11 @@ export function OpenJobCard({
   */
   const tone = stalled
     ? { rail: "bg-destructive", text: "text-destructive", done: "bg-destructive" }
-    : { rail: "bg-warning", text: "text-warning-foreground", done: "bg-warning" };
+    : {
+        rail: "bg-warning-foreground",
+        text: "text-warning-foreground",
+        done: "bg-warning-foreground",
+      };
 
   /*
     A STORED JOB HAS NO STEPS UNTIL THE RESEARCH ROUTE HYDRATES IT.
@@ -529,7 +533,7 @@ export function OpenSearchCard({
           swipe.target.className,
         )}
       >
-        <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-warning" />
+        <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-warning-foreground" />
 
         <div className="flex items-baseline justify-between gap-2">
           <span className="label-eyebrow min-w-0 truncate text-warning-foreground">
@@ -790,7 +794,11 @@ function ResearchRow({
   const tone = stalled
     ? { rail: "bg-destructive", ink: "text-destructive", done: "bg-destructive" }
     : open
-      ? { rail: "bg-warning", ink: "text-warning-foreground", done: "bg-warning" }
+      ? {
+          rail: "bg-warning-foreground",
+          ink: "text-warning-foreground",
+          done: "bg-warning-foreground",
+        }
       : { rail: "", ink: "text-muted-foreground", done: "bg-foreground" };
 
   /*

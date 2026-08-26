@@ -240,17 +240,20 @@ export function BucketPill({
           text. The dot below carries the tone at full strength.
         */
         bucket === "active" && "border-positive/55 bg-positive/18 text-positive-foreground",
-        bucket === "pending" && "border-warning/60 bg-warning/22 text-warning-foreground",
+        bucket === "pending" && "border-warning/60 bg-warning/25 text-warning-foreground",
         /*
-          Dead is BLACK. It has no hue to carry, so the text is the swatch —
-          and a settled terminal state is a definite fact, which is what the
-          strongest value on the surface says. Grey said "nothing here".
+          Dead is a NEUTRAL near-black, and `--dead` rather than `--foreground`
+          — the two were the same value, so the status and the body text around
+          it were literally one colour. It has no hue to carry, so the text is
+          the swatch, and a settled terminal state is a definite fact: the
+          strongest value on the surface says that where grey said "nothing
+          here".
         */
-        bucket === "inactive" && "border-border bg-muted text-foreground",
+        bucket === "inactive" && "border-border bg-muted text-dead-foreground",
         // Dashed AND muted: "we could not tell" must not look like "dead".
         // Black now means dead, so undetermined takes the weight it left.
         bucket === "undetermined" &&
-          "border-dashed border-border-strong bg-surface text-muted-foreground",
+          "border-dashed border-border-strong bg-surface text-undetermined-foreground",
         className,
       )}
       title={title}
@@ -258,11 +261,19 @@ export function BucketPill({
       <span
         aria-hidden
         className={cn(
-          "size-1.5 rounded-full",
+          /*
+            THE DOT CARRIES THE TONE AT FULL STRENGTH, AND `swatch` IS WHAT
+            LETS IT. At 6px a bright amber on a pale amber wash has almost no
+            boundary of its own; the ink hairline draws one, which is the same
+            rule that lets `--warning` be a real amber at all. Undetermined is
+            hatched rather than filled — a channel neither greyscale nor colour
+            blindness can take away.
+          */
+          "swatch size-1.5 rounded-full",
           bucket === "active" && "bg-positive",
           bucket === "pending" && "bg-warning",
-          bucket === "inactive" && "bg-foreground",
-          bucket === "undetermined" && "bg-muted-foreground",
+          bucket === "inactive" && "bg-dead",
+          bucket === "undetermined" && "hatch-undetermined",
         )}
       />
       {label}

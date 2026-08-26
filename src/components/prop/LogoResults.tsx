@@ -151,7 +151,7 @@ function MatchRow({ match, rank }: { match: BatchMatch; rank: number }) {
             {match.status ? (
               <span
                 aria-hidden
-                className={cn("size-1.5 shrink-0 rounded-full", statusDot(match))}
+                className={cn("swatch size-1.5 shrink-0 rounded-full", statusDot(match))}
               />
             ) : null}
             {rest.length > 0 ? <span>{rest.join(" · ")}</span> : null}
@@ -201,7 +201,7 @@ function statusDot(match: BatchMatch): string {
   const status = (match.status ?? "").toLowerCase();
   if (/regist|renew|section 8|acknowledg/.test(status)) return "bg-positive";
   if (/pend|publish|opposit|extension|examin|intent/.test(status)) return "bg-warning";
-  if (/dead|cancel|abandon|expir/.test(status)) return "bg-foreground";
+  if (/dead|cancel|abandon|expir/.test(status)) return "bg-dead";
   return "bg-muted-foreground";
 }
 

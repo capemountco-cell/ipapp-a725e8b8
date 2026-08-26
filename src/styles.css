@@ -83,8 +83,13 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-positive: var(--positive);
   --color-positive-foreground: var(--positive-foreground);
-  /* The fourth status swatch, and the one fill that is never a swatch. */
+  /* The status swatches that are not `positive` / `warning`, and the one fill
+     that is never a swatch. `dead` stopped being `foreground` because the two
+     were byte-identical and a reader could not tell data from furniture. */
+  --color-dead: var(--dead);
+  --color-dead-foreground: var(--dead-foreground);
   --color-undetermined: var(--undetermined);
+  --color-undetermined-foreground: var(--undetermined-foreground);
   --color-highlight: var(--highlight);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -190,29 +195,57 @@
   /*
    * TWO TOKENS PER TONE: THE SWATCH AND THE TEXT.
    *
-   * On the old palette these were far apart by necessity — a colour bright
-   * enough to read as neon green sat at 1.6:1 and could never be text. On bone
-   * the swatches are DARKER and the gap narrows, which is a gain rather than a
-   * compromise: every swatch here clears 3:1 against the track it sits in, the
-   * floor a graphical object needs, and the old grey `dead` segment failed.
+   * DEEP GREEN, BRIGHT AMBER — and pushing BOTH live states bright was the
+   * error this replaced. The first bone palette tuned all four tones to
+   * harmonise with forest, which put every status hue inside a 62-degree slice
+   * of the wheel at nearly one lightness: registered, pending and undetermined
+   * measured 1.10:1 to 1.24:1 against each other — three identical greys with
+   * the colour turned off. Separating them means moving them apart in VALUE as
+   * well as hue, so registered goes deep (L* 50) and pending goes bright
+   * (L* 76), 26 points apart. Measured on the registered/pending pair, the one
+   * a reader most needs: 1.12 -> 2.34 normal, 1.12 -> 2.32 greyscale,
+   * 1.04 -> 2.08 under the worst colour blindness.
    *
-   * Measured on the card: swatch 4.9:1 (registered) and 4.4:1 (pending); text
-   * 7.2:1 and 6.0:1. Against the `secondary` bar track: 4.0:1 and 3.6:1.
+   * A BRIGHT FILL IS POSSIBLE HERE ONLY BECAUSE OF ITS EDGE. Requiring each
+   * swatch to clear 3:1 against the card FROM ITS FILL ALONE caps the lightest
+   * usable tone near L* 54 and rules out every vivid colour — which is exactly
+   * how this palette got timid. A graphical object does not need the contrast
+   * in its fill when it has a contrasting boundary: `--swatch-ring` is a
+   * hairline of ink, and #ffab00 goes from 1.8:1 unringed to 12.5:1 with it.
+   * That is the conformant construction rather than a workaround. Any swatch
+   * that does not clear 3:1 on its own MUST carry it — see `.swatch`.
    *
-   * AND THE BAR'S SEGMENTS DO NOT TOUCH. A 1px hairline of the ground runs
-   * between them, so the neighbour-contrast rule is satisfied by separation
-   * rather than by four hues a light track cannot hold apart.
+   * AND THE BAR'S SEGMENTS DO NOT TOUCH. A hairline of the ground runs between
+   * them, so the neighbour-contrast rule is satisfied by separation rather
+   * than by four hues a light track cannot hold apart.
    */
-  --warning: oklch(0.568 0.114 84); /* #96700a */
-  --warning-foreground: oklch(0.492 0.099 86); /* #7a5c05 */
-  --positive: oklch(0.525 0.127 146); /* #2e7d3a */
-  --positive-foreground: oklch(0.437 0.11 146); /* #1f6129 */
+  --warning: oklch(0.803 0.1704 73.8); /* #ffab00 — a real amber */
+  --warning-foreground: oklch(0.471 0.099 76.3); /* #7a5200 — 6.7:1 on card */
+  --positive: oklch(0.555 0.146 151.5); /* #068a44 — deep, so pending can be bright */
+  --positive-foreground: oklch(0.4426 0.1083 154.7); /* #046437 — 7.0:1 on card */
   /*
-   * UNDETERMINED IS A SAGE, AND IT IS THE FOURTH SEGMENT. `foreground` carries
-   * DEAD — a settled fact, the strongest value on the surface — so the status
-   * prop could not resolve takes the one step that is neither ink nor a hue.
+   * DEAD IS ITS OWN TOKEN NOW, AND THAT IS A CORRECTION RATHER THAN AN
+   * ADDITION. It used to be `--foreground` itself, so the biggest block of
+   * data on a landscape panel was painted byte for byte the value of the body
+   * text and the wordmark — contrast between the status and the furniture,
+   * 1.00:1. It is a NEUTRAL near-black now: still the strongest value on the
+   * surface, because dead is a settled fact, and no longer the ink.
    */
-  --undetermined: oklch(0.586 0.034 126); /* #77806a — 3.2:1 on the track */
+  --dead: oklch(0.235 0.008 95.4); /* #1f1e1a — 16.1:1 on card */
+  --dead-foreground: oklch(0.235 0.008 95.4);
+  /*
+   * UNDETERMINED IS A TRUE NEUTRAL, AND IT IS ALSO HATCHED. Dropping its hue
+   * entirely is what "the register did not say" should look like, and the
+   * hatch is a SECOND CHANNEL: neither greyscale nor any colour vision can
+   * flatten it, which no pair of hues can promise. See `.hatch-undetermined`.
+   */
+  --undetermined: oklch(0.685 0.007 106.6); /* #9a9a95 — ringed, never bare */
+  --undetermined-foreground: oklch(0.498 0.009 106.7); /* #63635d — 5.8:1 */
+  /*
+   * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST. Ink at 55%, so it reads as an
+   * edge rather than as a border in its own right.
+   */
+  --swatch-ring: oklch(0.308 0.073 138 / 55%);
   /*
    * The pale chartreuse. NOT a bar segment: at 1.04:1 against the track it is
    * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
@@ -290,8 +323,21 @@
   --warning-foreground: oklch(0.86 0.14 96); /* #ecd05a */
   --positive: oklch(0.82 0.24 145); /* #35ea52 */
   --positive-foreground: oklch(0.85 0.2 148); /* #5df07e */
-  /* Inverted like the rest: on forest the sage that reads is the LIGHT end. */
-  --undetermined: oklch(0.72 0.04 122);
+  /*
+   * DEAD INVERTS, AND THAT IS THE WHOLE POINT OF IT BEING ITS OWN TOKEN. On
+   * bone it is a near-black; on forest a near-black is the GROUND, so the
+   * settled fact has to be the strongest LIGHT value instead. A bone.
+   */
+  --dead: oklch(0.93 0.008 100); /* #ebeae4 */
+  --dead-foreground: oklch(0.93 0.008 100);
+  /* Inverted like the rest: on forest the neutral that reads is the LIGHT end. */
+  --undetermined: oklch(0.72 0.012 106);
+  --undetermined-foreground: oklch(0.78 0.012 106);
+  /*
+   * The ring flips with everything else: on forest an INK hairline would
+   * disappear into the ground, so the edge is drawn in the light.
+   */
+  --swatch-ring: oklch(0.955 0.012 107 / 45%);
   --highlight: oklch(0.915 0.081 119); /* the chartreuse holds in both themes */
   --border: oklch(1 0 0 / 11%);
   --border-strong: oklch(1 0 0 / 18%);
@@ -437,6 +483,43 @@ input[type="date"]::-webkit-date-and-time-value {
  * the thing it was pointing at is, and a ring cannot know that — only the
  * element carrying the radius can.
  */
+/*
+ * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST.
+ *
+ * A status swatch has to be identifiable against the surface behind it, and
+ * WCAG's 3:1 for a graphical object can be met by the object's BOUNDARY rather
+ * than by its fill. That distinction is the whole reason `--warning` can be a
+ * real amber: #ffab00 measures 1.8:1 against a card on its own and 12.5:1 with
+ * this edge. Requiring the fill to carry it is what capped the old palette at
+ * L* 54 and made every tone a shade of olive.
+ *
+ * `inset` so it never changes the swatch's box — a dot in a dense row is
+ * positioned to the pixel, and an outset ring would move every one of them.
+ */
+@utility swatch {
+  box-shadow: inset 0 0 0 1px var(--swatch-ring);
+}
+
+/*
+ * UNDETERMINED IS HATCHED, AND THE HATCH IS A SECOND CHANNEL.
+ *
+ * Every other status is told apart by hue and value, and both of those are
+ * things a reader can lose: greyscale takes the hue, colour blindness takes
+ * part of it, a bad screen takes some of the value. A texture survives all
+ * three. It is also the honest picture of the bucket — "the register did not
+ * say" should not look like a solid fact.
+ *
+ * The stripe is drawn from the token so a theme flip carries it, and the angle
+ * is 45deg so it cannot be mistaken for the horizontal rules elsewhere.
+ */
+@utility hatch-undetermined {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--undetermined) 0 3px,
+    color-mix(in oklab, var(--undetermined) 55%, var(--card)) 3px 6px
+  );
+}
+
 @utility focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring;
 }

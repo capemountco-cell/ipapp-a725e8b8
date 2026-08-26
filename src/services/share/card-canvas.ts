@@ -12,7 +12,15 @@
  * a headless browser and would turn one tap into a round trip.
  */
 import { encode } from "uqr";
-import { CARD, BUCKET_FILL, INK, RHYTHM, layoutShareCard, type ShareCard } from "./card";
+import {
+  CARD,
+  BUCKET_FILL,
+  SEGMENT_EDGE,
+  INK,
+  RHYTHM,
+  layoutShareCard,
+  type ShareCard,
+} from "./card";
 
 const FONT =
   '"Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
@@ -32,6 +40,15 @@ const DISPLAY_FONT = '"Instrument Serif", ui-serif, Georgia, Cambria, "Times New
   in `RHYTHM`: nothing measures against it and nothing else moves when it does.
 */
 const SEGMENT_GAP = 2;
+
+/*
+  The undetermined hatch, in card pixels. Scaled up from the app's 3px stripe
+  by the same ratio the bar is: this card is drawn at 1200px wide for a panel
+  designed at 390, so a stripe that reads on screen has to be thicker here or
+  it disappears into the resampling every share platform does.
+*/
+const HATCH_WIDTH = 3;
+const HATCH_PITCH = 9;
 
 /** The card is a fixed 1200 wide whatever screen drew it; its height is measured. */
 export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void {
@@ -104,14 +121,51 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
       ctx.fillStyle = BUCKET_FILL[segment.bucket];
       ctx.fillRect(x, y, w + 1, RHYTHM.bar);
       /*
+        UNDETERMINED IS HATCHED HERE TOO, BECAUSE THE APP HATCHES IT.
+
+        The texture is a second channel that greyscale and every kind of colour
+        blindness leave alone — which matters most on a picture, since a card is
+        read at whatever size a thread renders it. Leaving it a flat grey would
+        also have the card and the screen disagree about what a bucket looks
+        like, and a second copy quietly drifting from the first is the exact
+        defect this module's palette already paid for once.
+      */
+      if (segment.bucket === "undetermined") {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w + 1, RHYTHM.bar);
+        ctx.clip();
+        ctx.strokeStyle = INK.card;
+        ctx.lineWidth = HATCH_WIDTH;
+        // 45 degrees, so it cannot be read as one of the card's own rules.
+        for (let d = -RHYTHM.bar; d < w + RHYTHM.bar; d += HATCH_PITCH) {
+          ctx.beginPath();
+          ctx.moveTo(x + d, y + RHYTHM.bar);
+          ctx.lineTo(x + d + RHYTHM.bar, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      /*
+        AND AN INK HAIRLINE INSIDE EACH SEGMENT, WHICH IS WHAT LETS THE AMBER
+        BE AN AMBER. `pending` measures 1.8:1 against this card on its own; a
+        graphical object may take that contrast from its BOUNDARY instead, and
+        requiring the fill to carry it is what kept every tone an olive. Drawn
+        inset so it never changes a segment's width — the widths are the
+        proportions the card is reporting.
+      */
+      ctx.strokeStyle = SEGMENT_EDGE;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, RHYTHM.bar - 1);
+      /*
         A HAIRLINE OF GROUND BETWEEN SEGMENTS, NOT A HAIR OF OVERLAP.
 
         This used to draw the segments a pixel wide so rounding could never
         leave a seam of track showing through. On a palette whose four tones
         were far apart in value that was right; on bone no adjacent pair
         reaches the 3:1 two touching graphical objects need — active against
-        pending is 1.12:1 — so a continuous bar is one block whose proportions
-        cannot be read. See `INK.ground`.
+        pending is 2.34:1 at best and 1.5:1 at worst — so a continuous bar is
+        one block whose proportions cannot be read. See `INK.ground`.
       */
       if (index < drawn.length - 1) {
         ctx.fillStyle = INK.ground;
@@ -131,6 +185,11 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
     ctx.arc(lx + 7, y - 8, 7, 0, Math.PI * 2);
     ctx.fillStyle = BUCKET_FILL[segment.bucket];
     ctx.fill();
+    // The same edge the segments carry, for the same reason: a 14px amber dot
+    // on a near-white card has no boundary of its own.
+    ctx.strokeStyle = SEGMENT_EDGE;
+    ctx.lineWidth = 1;
+    ctx.stroke();
     lx += 26;
 
     ctx.font = `400 ${String(RHYTHM.legend)}px ${FONT}`;

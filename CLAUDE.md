@@ -2769,12 +2769,25 @@ anyone who wants the records behind the number.
   is `describeLandscape`. No rounding, no new metric, no score. If the card ever
   needs a number the panel does not show, the number is wrong rather than the
   card.
-- **THE COLOURS ARE A SECOND COPY OF THE PALETTE, AND IT WENT STALE.** A canvas
-  takes a colour string, so `BUCKET_FILL` and `INK` hold resolved sRGB where the
-  app holds `oklch()` tokens — and they stayed on the retired greyscale-and-neon
-  values right through the rebrand, so a shared card carried a palette the app
-  had stopped using. Nothing said so: a card is drawn once, sent, and never seen
-  beside the screen it came from. Re-resolve them whenever the tokens move.
+- **THE COLOURS ARE A SECOND COPY OF THE PALETTE, AND IT WENT STALE — SO A TEST
+  NOW PARSES THE TOKENS AND COMPARES THEM.** A canvas takes a colour string, so
+  `BUCKET_FILL` and `INK` hold resolved sRGB where the app holds `oklch()`
+  tokens, and they stayed on the retired greyscale-and-neon values right through
+  the rebrand. Nothing said so: a card is drawn once, sent, and never seen beside
+  the screen it came from, so the only reader who can notice is a test.
+  `card.test.ts` reads `styles.css`, converts each `:root` token through
+  oklch → linear sRGB, and asserts the two copies agree within one count. It
+  earned its place on the first run, catching a two-count drift on the amber.
+  **Two consequences.** The tokens are written to ROUND-TRIP exactly — that is
+  why `--warning` is `oklch(0.803 0.1704 73.8)` rather than a tidier three
+  decimals. And the guard reads the LIGHT block only, since the card is always
+  painted on the light ground whatever theme the reader is in.
+- **THE CARD DRAWS THE SAME EDGE AND THE SAME HATCH THE APP DOES.** A segment
+  gets an inset ink hairline, because `pending` is 1.8:1 against the card on its
+  own; undetermined gets the 45° stripe. Both are what let the card be read at
+  the size a thread actually renders it, and a card that disagreed with the
+  screen about what a bucket looks like would be the second-copy defect again in
+  a different channel.
 - **AND THE BAR'S SEGMENTS NOW NEED A GAP THAT THEY USED TO NEED CLOSED.** The
   painter drew each segment a pixel wide on purpose, so rounding could never
   leave a seam of track showing through a bar meant to be continuous. On bone
@@ -3662,10 +3675,47 @@ routes — the landing page deliberately has none.
 Avoid: game or cartoon styling, glassmorphism, heavy gradients, oversized
 rounded cards, decorative dashboard clutter, AI sparkle effects.
 
+**DEEP GREEN, BRIGHT AMBER — AND PUSHING BOTH LIVE STATES BRIGHT WAS THE ERROR
+THAT CAME BEFORE.** The first bone palette tuned all four status tones to
+harmonise with forest, which put every one of them inside a **62° slice** of the
+wheel — the same slice as the entire chrome — at nearly one lightness.
+Registered, pending and undetermined measured **1.10:1 to 1.24:1** against each
+other: three identical greys with the colour turned off, three olives under
+deuteranopia. Harmony is the opposite of what categorical data needs.
+
+Separating them means moving them apart in VALUE as well as hue, and the shape
+of that is asymmetric: **registered goes deep (`#068a44`, L\*50) and pending
+goes bright (`#ffab00`, L\*76)**, 26 points apart. Measured on the
+registered/pending pair, the one a reader most needs:
+
+|              | today    | before |
+| ------------ | -------- | ------ |
+| normal       | **2.34** | 1.12   |
+| greyscale    | **2.32** | 1.12   |
+| deuteranopia | **2.85** | 1.28   |
+| protanopia   | **2.08** | 1.04   |
+
+**A BRIGHT FILL IS POSSIBLE HERE ONLY BECAUSE OF ITS EDGE, AND THE OLD RULE
+FORBADE IT BY ACCIDENT.** Requiring each swatch to clear 3:1 against the card
+FROM ITS FILL ALONE caps the lightest usable tone near `L*54` and rules out
+every vivid colour — which is exactly how this palette got timid, and it was
+written down as "a bright yellow cannot exist on a near-white page". It can. A
+graphical object may take that contrast from its BOUNDARY instead: `.swatch` is
+a hairline of `--swatch-ring`, and `#ffab00` goes from **1.8:1 unringed to
+12.5:1 with it**. That is the conformant construction rather than a workaround —
+it is how every chart library puts a yellow slice on a white page. **Any swatch
+that does not clear 3:1 on its own MUST carry it.**
+
+**A THIN GRAPHIC TAKES THE TEXT WEIGHT, NOT THE SWATCH.** A 3px rail or a 6px
+progress pip has no room for a ring inside it, so the unfinished-research rail
+and its step pips take `-foreground` — which is also what they were drawn in
+before the swatch went bright, so nothing about them changed.
+
 **Status colour is TWO tokens per tone, and they cannot be one.** `--positive`
 and `--warning` are the SWATCH — the dot, the bar, the wash, the border — and
-carry the hue at full strength: `#35ea52` and `#f0cc00`. `-foreground` is the
-same hue taken down to a legible weight for text: `#067128` and `#725700`.
+carry the hue at full strength: `#068a44` and `#ffab00`. `-foreground` is the
+same hue taken down to a legible weight for text: `#046437` (7.0:1 on card) and
+`#7a5200` (6.7:1).
 
 They were one each, so the text was the only thing carrying the tone, and
 "pending" therefore read BROWN — its text was `#422200`, and no amount of yellow
@@ -3673,10 +3723,8 @@ elsewhere survives a dark brown label sitting in the middle of it. Registered
 had the matching problem in reverse: `#1b7a66` is a deep teal, not a green.
 
 The split is forced by contrast, not by taste. A colour bright enough to read as
-yellow or as neon green sits near 1.6:1 against a white card, where readable text
-needs 4.5:1 — so no single value can be both. Measured on the shipped tokens:
-text 6.8:1 (yellow) and 6.1:1 (green) on card white; 6.1:1 and 5.5:1 on their own
-chip fills; every dark-mode pairing above 11:1.
+an amber sits near 1.8:1 against a card, where readable text needs 4.5:1 — so no
+single value can be both, and the ring closes that gap for the swatch END only.
 
 **An OUTSTANDING thing is yellow; a FAILED thing is red; the accent stays a
 link.** The unfinished-research card was the app's accent — indigo at the time,
@@ -3695,30 +3743,56 @@ card's own hue, which on a 20% wash of that hue was invisible.
 Two consequences to keep:
 
 - **Text uses `-foreground`; only fills and swatches use the bare token.** A
-  `text-positive` anywhere is a 1.6:1 label. Dark mode inverts which end is
+  `text-warning` anywhere is a 1.8:1 label. Dark mode inverts which end is
   readable, so `-foreground` is light there — it was dark in both modes once,
   which would have put `#422200` on a near-black panel.
+- **A bright fill needs DARK ink on it.** White on `#ffab00` is 1.9:1, so the
+  bar's pending segment labels itself in `--warning-foreground` where every
+  other segment takes the light one. `BUCKETS.ink` carries that per bucket.
 - **At 11px the DOT carries the tone, not the text.** A yellow dark enough to
   read at that size has stopped looking yellow. Status labels in dense rows pair
   the swatch dot with muted-weight text, which is what `StatusPill` and
   `asset-view` already do.
 
-**A DEAD THING IS BLACK, and undetermined takes the grey.** Dead's bar segment
-was `border-strong` — **1.39:1 against the `muted` track it sits in**, which is
-below the 3:1 a graphical object needs to be seen at all. So the "Pixate"
+**A DEAD THING IS BLACK — AND IT IS `--dead`, NOT `--foreground`, WHICH IS A
+CORRECTION.** The two were byte-identical (`#1c3810`, contrast **1.00:1**), so
+the widest segment of a landscape bar was painted the colour of the verdict
+above it and of the wordmark: a reader could not separate the data from the
+furniture. `--dead` is a neutral near-black (`#1f1e1a`, 16.1:1 on card) that
+inverts to a bone in dark mode — the strongest swatch the surface has, at either
+end, which is what a settled fact should be.
+
+Before that it was `border-strong` — **1.39:1 against the `muted` track it sits
+in**, below the 3:1 a graphical object needs to be seen at all. So the "Pixate"
 landscape (four marks, all dead) rendered a bar that was 100% full and looked
 EMPTY, on a panel whose entire finding is that those four marks exist. Grey said
-"nothing here" about the one bucket holding everything; `foreground` is 15.7:1
-on the same track.
+"nothing here" about the one bucket holding everything.
 
-The ladder now tracks CERTAINTY rather than importance: black is a settled fact,
+**AND UNDETERMINED IS HATCHED, NOT MERELY GREY.** Every other bucket is told
+apart by hue and value and a reader can lose both — greyscale takes the hue,
+colour blindness takes part of it, a bad screen takes some of the value. A
+TEXTURE survives all three, which no pair of hues can promise. It is also the
+honest picture of the bucket: a status the register did not state should not
+look like a solid fact. `.hatch-undetermined` is the one definition, and the
+share card's painter draws the same 45° stripe rather than a flat fill — the
+card and the screen disagreeing about what a bucket looks like is the
+second-copy defect that palette already paid for once.
+
+**THE BAR IS 28px, NOT 10px, AND IT LABELS ITSELF.** The old bar spent about 28
+square pixels of colour on each category — the whole finding of the panel,
+rendered too small to read a tone off, with a 6px legend dot beside it. At this
+height a segment can carry its own count, which is the one channel no colour
+vision and no greyscale takes away. `LABEL_MIN_PERCENT` is 12: a narrower
+segment stays silent, because a clipped figure reads as a different number.
+
+The ladder tracks CERTAINTY rather than importance: black is a settled fact,
 grey is a status Bird could not resolve. That WIDENS the gap the dashed
 `StatusPill` border already asserts — "we could not tell" must not look like
-"dead" — rather than narrowing it, and it survives dark mode, where `foreground`
-inverts to near-white: the strongest swatch the surface has, at either end.
+"dead" — rather than narrowing it, and it survives dark mode, where `--dead`
+inverts to a bone: the strongest swatch the surface has, at either end.
 
 Dead has no hue, so it is the one tone where the TEXT is also the swatch and
-takes `foreground` (18.1:1 on card) rather than a dimmed variant. The legend's
+takes `--dead-foreground` rather than a dimmed variant. The legend's
 own labels stay uniformly muted regardless — a key is not a status, and singling
 one entry out would make the key say something its dots already say better.
 
