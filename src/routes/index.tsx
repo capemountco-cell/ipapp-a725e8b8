@@ -323,6 +323,9 @@ function Home() {
     submitted && (submitted.kind === "entity" || submitted.kind === "url") ? submitted.query : "";
   const { data: candidates, isFetching } = useCandidates(entityQuery);
   const { data: landscape } = useMarkLandscape(entityQuery);
+  // Partitioned here rather than at render: the patent panels below decide what
+  // to retrieve from whether resolution reached exactly one company.
+  const { lead: leadCandidates, rest: restCandidates } = partitionCandidates(candidates ?? []);
 
   /*
     A SUBJECT SEARCH, but only when the input NAMED patents. The reading under
@@ -358,8 +361,57 @@ function Home() {
     declining to decide which company a word means rather than a failure.
   */
   const brandOwner = landscape && patentTerm ? readBrandOwner(landscape) : undefined;
-  const brandOwnerName = brandOwner?.leading?.name;
-  const brandBasis = brandOwner ? describeBrandOwner(brandOwner, patentTerm) : undefined;
+
+  /*
+    AND WHEN THE INPUT IS THE COMPANY'S OWN NAME, THE LANDSCAPE HAS NOTHING TO
+    SAY. `readBrandOwner` reaches a company through the marks reading a BRAND —
+    IPOD to Apple — which is the right route for a product name and the wrong
+    one for a corporate name: searching "AAA Internet Publishing Inc" found zero
+    marks reading it, so no owner dominated, so no patents were shown. The
+    screen led with "No US patent application has this in its title" and
+    "0 marks", and the answer — eleven US patent applications — was sitting
+    inside a candidate card below both of them, uncounted and one tap away, on
+    the day that company's patent was in the news.
+
+    ENTITY RESOLUTION ALREADY HELD IT. It searches the patent register BY
+    APPLICANT, so a candidate's own record hint is a count of that company's
+    filings; prop knew the number and did not show the records.
+
+    EXACTLY ONE STRONG CANDIDATE, AND THAT BOUND IS INVARIANT 8. "Companies
+    sharing a word stay separate: entity resolution offers each and the user
+    picks." Two STRONG matches means two companies and prop does not choose
+    between them — but one exact match on the owner name is not a choice, it is
+    the answer, and the candidate list stays on screen underneath either way.
+
+    It counts the HIGH matches only. A weaker candidate is a company that merely
+    mentions the words, and a search that turns up one exact owner and a tail of
+    those is not ambiguous — the tail is what the fold underneath is for.
+  */
+  const strongCandidates = leadCandidates.filter((candidate) => candidate.matchStrength === "high");
+  const resolvedOwner =
+    patentTerm && strongCandidates.length === 1 ? strongCandidates[0] : undefined;
+
+  /*
+    THE TEST IS `leading`, NOT THE READING. `readBrandOwner` ALWAYS returns a
+    `BrandOwnerReading` — it carries the counts it weighed even when nothing
+    dominated — so branching on the reading itself sent every leaderless search
+    down the landscape path, where `describeBrandOwner` correctly returns
+    nothing and the panel then had no basis to render with. The owner resolved,
+    the sentence did not, and the gate needs both.
+  */
+  const landscapeOwner = brandOwner?.leading;
+  const brandOwnerName = landscapeOwner?.name ?? resolvedOwner?.title;
+  const brandBasis = landscapeOwner
+    ? describeBrandOwner(brandOwner, patentTerm)
+    : resolvedOwner
+      ? /*
+          A DIFFERENT SENTENCE, BECAUSE IT IS A DIFFERENT ARGUMENT. The
+          landscape route earns its company from counted marks and prints the
+          two counts it acted on; this one is the register's own applicant name
+          matching what was typed, so it says that and nothing more.
+        */
+        `The US patent register records this applicant under the name searched. ${resolvedOwner.matchReason}`
+      : undefined;
   const { data: brandPatents, isPending: brandPatentsPending } = useBrandPatents(
     brandOwnerName,
     submitted?.patentKind,
@@ -707,7 +759,8 @@ function Home() {
   */
   const pull = usePullToSearch(searchRef, !searching);
   const showResults = entityQuery !== "" && !isFetching && candidates !== undefined;
-  const { lead, rest } = partitionCandidates(candidates ?? []);
+  const lead = leadCandidates;
+  const rest = restCandidates;
   const showSuggestions = suggestEnabled && query.trim().length >= 2 && suggestions.length > 0;
   const droppedImages = dropped?.images ?? [];
 
