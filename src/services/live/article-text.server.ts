@@ -77,12 +77,6 @@ async function fetchText(url: URL, signal?: AbortSignal | undefined): Promise<st
 const DOCUMENT_URL = "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf";
 
 /**
- * A PATENT IS CONFIRMED BY A HEAD, which costs nothing to speak of. The public
- * document endpoint answers `200` for a published patent and `404` for one that
- * does not exist — probed both ways — and a HEAD downloads no body, so
- * confirming six citations is six round trips and no megabytes.
- */
-/**
  * `unknown` IS A THIRD ANSWER AND IT IS NOT `no`.
  *
  * "The register says this patent does not exist" and "prop could not ask" are
@@ -94,7 +88,15 @@ const DOCUMENT_URL = "https://image-ppubs.uspto.gov/dirsearch-public/print/downl
  */
 type Checked = "yes" | "no" | "unknown";
 
-async function patentExists(number: string, signal?: AbortSignal | undefined): Promise<Checked> {
+/**
+ * Whether USPTO PUBLISHED a document under this number, by a HEAD.
+ *
+ * The public document endpoint answers `200` for a published patent and `404`
+ * for one that does not exist — probed both ways — and a HEAD downloads no
+ * body, so confirming six citations is six round trips and no megabytes. It
+ * needs no credential, which is why it survives as the fallback below.
+ */
+async function documentExists(number: string, signal?: AbortSignal | undefined): Promise<Checked> {
   try {
     const response = await fetch(`${DOCUMENT_URL}/${number}`, {
       method: "HEAD",
@@ -109,15 +111,68 @@ async function patentExists(number: string, signal?: AbortSignal | undefined): P
   }
 }
 
-async function markExists(serial: string, signal?: AbortSignal | undefined): Promise<Checked> {
+/** What a register said about one cited number: whether it holds it, and whose it is. */
+interface Answer {
+  checked: Checked;
+  holder?: string | undefined;
+  title?: string | undefined;
+}
+
+/**
+ * A CITED PATENT, PUT TO THE REGISTER RATHER THAN MERELY TO THE DOCUMENT STORE.
+ *
+ * The first version asked only whether a published document existed, which is
+ * cheap, needs no credential and answers half the question. The half it left
+ * out is the one a reader came for: a story about a patent suit is ABOUT the
+ * parties, and the register records the applicant on the very number the story
+ * cites. Asking the register is therefore one request that both confirms the
+ * citation and names the company — from a register record, never from the
+ * article's prose, which is what keeps this inside the bargain
+ * `article-identifiers` sets out.
+ *
+ * THE DOCUMENT ENDPOINT REMAINS THE FALLBACK, and it is not redundancy for its
+ * own sake: it needs no credential and the register lookup does, so a
+ * deployment whose patent register cannot be reached still confirms the number
+ * — with no holder beside it, which is § Live sources rule 6 rather than a
+ * degraded guess. `absent` from the register is NOT taken as absent either: it
+ * is carried to the document endpoint, because a number that endpoint serves is
+ * a published patent whatever the search field made of it.
+ */
+async function patentAnswer(number: string, signal?: AbortSignal | undefined): Promise<Answer> {
+  try {
+    const { lookupPatentApplication } = await import("./uspto-patents.server");
+    const found = await lookupPatentApplication(number, new Date().toISOString(), signal);
+    if (found.outcome === "found") {
+      return {
+        checked: "yes",
+        holder: found.record.nativeOwnerName || undefined,
+        title: found.record.title || undefined,
+      };
+    }
+  } catch {
+    // Falls through to the document endpoint, which is the point of having it.
+  }
+  return { checked: await documentExists(number, signal) };
+}
+
+async function markAnswer(serial: string, signal?: AbortSignal | undefined): Promise<Answer> {
   try {
     const { lookupSerial } = await import("./markbase.server");
     const found = await lookupSerial(serial, new Date().toISOString(), signal);
-    if (found.outcome === "found" || found.outcome === "unpresentable") return "yes";
-    // `absent` is the index answering; anything else is a gap.
-    return found.outcome === "absent" ? "no" : "unknown";
+    if (found.outcome === "found") {
+      return {
+        checked: "yes",
+        holder: found.record.nativeOwnerName || undefined,
+        title: found.record.title || undefined,
+      };
+    }
+    // A mark the index holds but publishes no wording for still EXISTS — see
+    // § The record sheet on `unpresentable`. `absent` is the index answering;
+    // anything else is a gap.
+    if (found.outcome === "unpresentable") return { checked: "yes" };
+    return { checked: found.outcome === "absent" ? "no" : "unknown" };
   } catch {
-    return "unknown";
+    return { checked: "unknown" };
   }
 }
 
@@ -149,11 +204,18 @@ export async function readArticleIdentifiers(
 
     const answer =
       identifier.kind === "patent"
-        ? await patentExists(identifier.number, signal)
-        : await markExists(identifier.number, signal);
+        ? await patentAnswer(identifier.number, signal)
+        : await markAnswer(identifier.number, signal);
 
-    if (answer === "yes") confirmed.push(identifier);
-    else if (answer === "unknown") unchecked += 1;
+    /*
+      THE HOLDER TRAVELS WITH THE NUMBER, and only when a register supplied one.
+      An absent holder is left absent rather than filled from the page: the
+      whole reason this is safe to show is that no word of it came out of the
+      article.
+    */
+    if (answer.checked === "yes") {
+      confirmed.push({ ...identifier, holder: answer.holder, title: answer.title });
+    } else if (answer.checked === "unknown") unchecked += 1;
   }
 
   return {

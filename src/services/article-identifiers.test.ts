@@ -13,9 +13,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   MAX_IDENTIFIERS,
+  citedHolders,
   isVerifiable,
   readCitedIdentifiers,
   textFromHtml,
+  type CitedIdentifier,
 } from "./article-identifiers";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -105,6 +107,54 @@ describe("readCitedIdentifiers", () => {
   it("takes no party out of the sentence around the number", () => {
     const cited = readCitedIdentifiers("AAA Internet Publishing Inc.'s US Patent No. RE47,533");
     expect(JSON.stringify(cited)).not.toMatch(/AAA|Internet|Publishing/);
+  });
+});
+
+/*
+ * THE HOLDER IS THE HALF THE FIRST VERSION LEFT OUT.
+ *
+ * A confirmed number proved a citation was real and still left the screen
+ * unable to say whose patent it is — on a story whose whole subject is one
+ * company suing another. The name comes from the REGISTER's answer to the cited
+ * number, never from the article, which is what keeps it inside the bargain
+ * this module sets out.
+ */
+describe("citedHolders", () => {
+  const cite = (number: string, holder?: string): CitedIdentifier => ({
+    kind: "patent",
+    number,
+    printed: number,
+    ...(holder === undefined ? {} : { holder }),
+  });
+
+  it("names each company once, in the order it was cited", () => {
+    expect(
+      citedHolders([
+        cite("RE47533", "AAA INTERNET PUBLISHING INC."),
+        cite("11000000", "JPMORGAN CHASE BANK, N.A."),
+      ]),
+    ).toEqual(["AAA INTERNET PUBLISHING INC.", "JPMORGAN CHASE BANK, N.A."]);
+  });
+
+  /*
+   * ONE COMPANY, TWO SPELLINGS, ONE NAME. A suit citing four of a plaintiff's
+   * patents gets the register's casing back inconsistently, and printing both
+   * would make one plaintiff look like two — the defect `owners` already paid
+   * for once in the landscape. Invariant 5: the comparison is normalized and
+   * the first-recorded spelling survives.
+   */
+  it("collapses one company spelled two ways, keeping the first spelling", () => {
+    expect(
+      citedHolders([
+        cite("RE47533", "AAA INTERNET PUBLISHING INC."),
+        cite("D900000", "Aaa Internet Publishing Inc."),
+      ]),
+    ).toEqual(["AAA INTERNET PUBLISHING INC."]);
+  });
+
+  /* An unnamed holder is left unnamed. There is nothing honest to put there. */
+  it("says nothing about a number the register named no holder on", () => {
+    expect(citedHolders([cite("RE47533"), cite("D900000", "  ")])).toEqual([]);
   });
 });
 

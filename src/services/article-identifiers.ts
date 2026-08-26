@@ -25,6 +25,7 @@
  * the same reason.
  */
 import { printNumber } from "./live/patent-drawing";
+import { normalizeOwnerName } from "./normalize";
 
 export type CitedKind = "patent" | "serial" | "registration";
 
@@ -34,6 +35,25 @@ export interface CitedIdentifier {
   number: string;
   /** As the article printed it, so a reader can match prop against the page. */
   printed: string;
+  /**
+   * WHO THE REGISTER RECORDS ON IT, in the register's own spelling.
+   *
+   * THIS IS THE HALF THE FIRST VERSION WAS MISSING, AND IT WAS THE HALF THAT
+   * MATTERED. Confirming `RE47,533` proved the number was real and still left
+   * the screen unable to say whose patent it is — so a story about one company
+   * suing another produced a bare number and prop's own reading of a URL, and
+   * the most valuable fact on the page was the one nobody could see.
+   *
+   * IT COMES FROM THE REGISTER, NEVER FROM THE PROSE, and that distinction is
+   * the whole reason it is allowed here at all. `article-identifiers` refuses
+   * to lift a party out of a sentence because a name in prose is an assertion
+   * prop cannot check. A recorded applicant is not that: prop put the cited
+   * number to USPTO and USPTO answered with the name. The article supplied the
+   * number and nothing else — same bargain as before, one more field out of it.
+   */
+  holder?: string | undefined;
+  /** The mark's words, or the invention's title, as the register states them. */
+  title?: string | undefined;
 }
 
 /**
@@ -129,6 +149,31 @@ export interface ArticleIdentifiers {
  * page at all.
  */
 export const isVerifiable = (kind: CitedKind): boolean => kind !== "registration";
+
+/**
+ * The companies the register records across a page's confirmed citations, in
+ * the order they were cited, de-duplicated.
+ *
+ * DE-DUPLICATED ON THE NORMALIZED KEY, KEEPING THE FIRST SPELLING — invariant 5
+ * and the rule `visibleAliases` and the landscape's owner map already follow.
+ * A suit citing four of one company's patents records "AAA INTERNET PUBLISHING
+ * INC." and "AAA Internet Publishing Inc." across them, and printing both would
+ * make one plaintiff look like two.
+ *
+ * PROP STILL DOES NOT DECIDE WHICH COMPANY A NAME MEANS. These are offered as
+ * searches, not resolved — the hand-off entity resolution already makes
+ * everywhere else.
+ */
+export function citedHolders(cited: CitedIdentifier[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const identifier of cited) {
+    const name = identifier.holder?.trim();
+    if (!name) continue;
+    const key = normalizeOwnerName(name);
+    if (key && !byKey.has(key)) byKey.set(key, name);
+  }
+  return [...byKey.values()];
+}
 
 /* ---------- the page, as text ---------- */
 
