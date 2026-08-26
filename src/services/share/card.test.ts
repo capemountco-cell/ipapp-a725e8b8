@@ -6,9 +6,21 @@
  * it was taken. The second is what makes a stored copy honest — see the module
  * header — so it is asserted rather than trusted.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { encode } from "uqr";
-import { buildShareCard, CARD, layoutShareCard, RHYTHM, takenOn, wrapLines } from "./card";
+import {
+  buildShareCard,
+  BUCKET_FILL,
+  CARD,
+  INK,
+  layoutShareCard,
+  RHYTHM,
+  takenOn,
+  wrapLines,
+} from "./card";
 import type { LandscapeResult } from "@/services/mark-landscape";
 
 const NOW = new Date("2026-08-24T21:05:00Z");
@@ -233,5 +245,106 @@ describe("the QR is sized by its modules", () => {
 
   it("leaves the address room beside it rather than crowding the margin", () => {
     expect(CARD.width - CARD.pad * 2 - RHYTHM.qr).toBeGreaterThan(600);
+  });
+});
+
+/* ---------------------------------------------------------------- palette --
+
+  A SECOND COPY OF THE PALETTE GOES STALE SILENTLY, AND THIS ONE ALREADY DID.
+
+  A canvas takes a colour string, so these are resolved sRGB where the app
+  holds `oklch()` tokens — and they sat on the retired greyscale-and-neon
+  values right through a rebrand. Nothing caught it, because a card is drawn
+  once, sent, and never seen beside the screen it came from: the only reader
+  who could notice is a test.
+
+  So the tokens are parsed out of `styles.css` and converted here, and the two
+  copies have to agree. The conversion is oklch -> linear sRGB -> sRGB, which
+  is the same transform a browser does; a one-count rounding difference is
+  tolerated because the two paths round at different points.
+*/
+const stylesheet = readFileSync(
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../styles.css"),
+  "utf8",
+);
+
+/** The LIGHT theme's value for a token — the `:root` block, not `.dark`. */
+function lightToken(name: string): string {
+  const root = stylesheet.slice(stylesheet.indexOf(":root {"), stylesheet.indexOf(".dark {"));
+  const match = new RegExp(`--${name}:\\s*(oklch\\([^)]*\\))`).exec(root);
+  expect(match, `styles.css has no light --${name}`).not.toBeNull();
+  return match![1]!;
+}
+
+function oklchToHex(value: string): string {
+  const [L, C, H] = value
+    .slice(value.indexOf("(") + 1, value.lastIndexOf(")"))
+    .split(/\s+/)
+    .map(Number) as [number, number, number];
+  const h = (H * Math.PI) / 180;
+  const a = C * Math.cos(h);
+  const b = C * Math.sin(h);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const channels = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return `#${channels
+    .map((v) => {
+      const srgb = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+      return Math.max(0, Math.min(255, Math.round(srgb * 255)))
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")}`;
+}
+
+const near = (got: string, want: string) => {
+  const parse = (hex: string) =>
+    [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+  const [ar, ag, ab] = parse(got);
+  const [br, bg, bb] = parse(want);
+  return Math.abs(ar - br) <= 1 && Math.abs(ag - bg) <= 1 && Math.abs(ab - bb) <= 1;
+};
+
+describe("the card's palette is the app's palette", () => {
+  it.each([
+    ["active", "positive"],
+    ["pending", "warning"],
+    ["inactive", "dead"],
+    ["undetermined", "undetermined"],
+  ])("paints %s with the --%s token", (bucket, token) => {
+    const want = oklchToHex(lightToken(token));
+    const got = BUCKET_FILL[bucket as keyof typeof BUCKET_FILL];
+    expect(
+      near(got, want),
+      `the card paints ${bucket} ${got}; --${token} resolves to ${want}`,
+    ).toBe(true);
+  });
+
+  it.each([
+    ["foreground", "foreground"],
+    ["muted", "muted-foreground"],
+    ["border", "border"],
+    ["card", "card"],
+    ["ground", "background"],
+  ])("draws %s from the --%s token", (key, token) => {
+    const want = oklchToHex(lightToken(token));
+    const got = INK[key as keyof typeof INK];
+    expect(near(got, want), `the card draws ${key} ${got}; --${token} resolves to ${want}`).toBe(
+      true,
+    );
+  });
+
+  /*
+    The bar's track is `secondary` rather than `muted`: the two are a step
+    apart and the segments' measured contrast is quoted against `secondary`.
+  */
+  it("draws the bar track from --secondary", () => {
+    const want = oklchToHex(lightToken("secondary"));
+    expect(near(INK.track, want), `track ${INK.track} vs --secondary ${want}`).toBe(true);
   });
 });

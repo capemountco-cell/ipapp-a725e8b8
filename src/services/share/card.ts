@@ -49,14 +49,24 @@ export const CARD = { width: 1200, pad: 72, minHeight: 660 } as const;
  * stayed on the retired greyscale-and-neon values through the rebrand, so a
  * shared verdict card carried a palette the app had stopped using — and
  * nothing said so, because a card is drawn once, sent, and never seen beside
- * the screen it came from.
+ * the screen it came from. `card.test.ts` pins them against the tokens now.
  */
 export const BUCKET_FILL: Record<StatusBucket, string> = {
-  active: "#2e7d3a",
-  pending: "#96700a",
-  inactive: "#1c3810",
-  undetermined: "#77806a",
+  active: "#068a44",
+  pending: "#ffab00",
+  inactive: "#1f1e1a",
+  undetermined: "#9a9a95",
 };
+
+/**
+ * THE HAIRLINE ROUND EACH SEGMENT, AND IT IS NOT DECORATION.
+ *
+ * `pending` is a real amber now, which measures 1.8:1 against this card on its
+ * own — below the 3:1 a graphical object needs. The contrast is carried by the
+ * segment's BOUNDARY instead, exactly as `.swatch` does in the app, and that
+ * is what lets the fill be the hue rather than a darker olive of it.
+ */
+export const SEGMENT_EDGE = "rgba(28, 56, 16, 0.55)";
 
 export const INK = {
   foreground: "#1c3810",

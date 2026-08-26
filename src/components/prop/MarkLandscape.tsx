@@ -43,25 +43,57 @@ import type { StatusBucket } from "@/domain/types";
  * entire finding is that four marks exist. Grey said "nothing here" about the
  * one bucket that had everything in it.
  *
- * The ladder now tracks certainty rather than importance: black is a settled
- * fact, grey is one prop could not resolve. That keeps the rule the dashed
+ * The ladder tracks certainty rather than importance: black is a settled fact,
+ * grey is one Bird could not resolve. That keeps the rule the dashed
  * `StatusPill` border already states — "we could not tell" must not look like
  * "dead" — and widens the gap between them rather than narrowing it.
  *
- * `foreground` inverts to near-white in dark mode, which is the correct
- * analogue: the strongest swatch the surface has, at either end.
+ * DEAD IS `--dead` AND NOT `--foreground`, WHICH IS A CORRECTION. The two were
+ * the same value, so the widest segment of this bar was painted byte for byte
+ * the colour of the verdict above it: 1.00:1 between the data and the
+ * furniture. `--dead` is a neutral near-black that inverts to a bone in dark
+ * mode — the strongest swatch the surface has, at either end.
+ *
+ * AND UNDETERMINED IS HATCHED RATHER THAN FILLED. Every other bucket is told
+ * apart by hue and value, and a reader can lose both; a texture survives
+ * greyscale and every kind of colour blindness. It is also the honest picture
+ * of the bucket — a status the register did not state should not look like a
+ * solid fact.
  */
-const BUCKETS: { key: StatusBucket; label: string; bar: string; dot: string }[] = [
-  { key: "active", label: "Registered", bar: "bg-positive", dot: "bg-positive" },
-  { key: "pending", label: "Pending", bar: "bg-warning", dot: "bg-warning" },
-  { key: "inactive", label: "Dead", bar: "bg-foreground", dot: "bg-foreground" },
+const BUCKETS: { key: StatusBucket; label: string; bar: string; dot: string; ink: string }[] = [
+  { key: "active", label: "Registered", bar: "bg-positive", dot: "bg-positive", ink: "text-white" },
+  {
+    key: "pending",
+    label: "Pending",
+    bar: "bg-warning",
+    dot: "bg-warning",
+    /*
+      The amber is bright enough that its own label has to be DARK — white on
+      #ffab00 is 1.9:1. Every other segment takes the light ink.
+    */
+    ink: "text-warning-foreground",
+  },
+  { key: "inactive", label: "Dead", bar: "bg-dead", dot: "bg-dead", ink: "text-background" },
   {
     key: "undetermined",
     label: "Undetermined",
-    bar: "bg-muted-foreground",
-    dot: "bg-muted-foreground",
+    bar: "hatch-undetermined",
+    dot: "hatch-undetermined",
+    ink: "text-dead",
   },
 ];
+
+/**
+ * A SEGMENT ONLY GETS TO SAY ITS COUNT IF THE COUNT FITS.
+ *
+ * The bar is 28px now rather than 10px, which is enough room for a figure —
+ * and a labelled segment is the one thing that survives greyscale, colour
+ * blindness and a bad screen all at once. But a 4%-wide sliver cannot hold
+ * "34" without clipping it, and a clipped number is worse than none: it reads
+ * as a different number. Measured at 320px, the narrowest viewport this
+ * product supports, a two-digit figure needs about 11% of the width.
+ */
+const LABEL_MIN_PERCENT = 12;
 
 const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) * 100);
 
@@ -255,28 +287,53 @@ export function MarkLandscape({
              * what a single bar shows and four separate figures do not.
              */}
             <div
-              className="mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-muted"
+              /*
+                28px, not 10px. The old bar spent about 28 square pixels of
+                colour on each category — the whole finding of the panel,
+                rendered too small to read a tone off. At this height the
+                segments can also carry their own counts, which is the one
+                channel no colour vision or greyscale takes away.
+              */
+              className="mt-4 flex h-7 w-full gap-0.5 overflow-hidden rounded-lg bg-muted"
               role="img"
               aria-label={BUCKETS.filter((b) => landscape.status[b.key] > 0)
                 .map((b) => `${String(landscape.status[b.key])} ${b.label.toLowerCase()}`)
                 .join(", ")}
             >
-              {BUCKETS.map((bucket) =>
-                landscape.status[bucket.key] > 0 ? (
+              {BUCKETS.map((bucket) => {
+                const count = landscape.status[bucket.key];
+                if (count === 0) return null;
+                const width = pct(count, total);
+                return (
                   <span
                     key={bucket.key}
-                    className={cn("spring h-full transition-[width]", bucket.bar)}
-                    style={{ width: `${String(pct(landscape.status[bucket.key], total))}%` }}
-                  />
-                ) : null,
-              )}
+                    className={cn(
+                      /*
+                        `swatch` is the ink hairline. It is what lets the amber
+                        be a real amber: a bright fill needs a contrasting
+                        BOUNDARY rather than a darker fill, and requiring the
+                        fill to carry it is what made every tone an olive.
+                      */
+                      "swatch spring flex items-center justify-center transition-[width]",
+                      bucket.bar,
+                    )}
+                    style={{ width: `${String(width)}%` }}
+                  >
+                    {width >= LABEL_MIN_PERCENT ? (
+                      <span aria-hidden className={cn("num text-[11px] font-semibold", bucket.ink)}>
+                        {count}
+                      </span>
+                    ) : null}
+                  </span>
+                );
+              })}
             </div>
 
             <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
               {BUCKETS.filter((b) => landscape.status[b.key] > 0 || b.key !== "undetermined").map(
                 (bucket) => (
                   <div key={bucket.key} className="flex min-w-0 items-center gap-1.5">
-                    <span aria-hidden className={cn("size-1.5 rounded-full", bucket.dot)} />
+                    <span aria-hidden className={cn("swatch size-2 rounded-full", bucket.dot)} />
                     <dt className="text-xs text-muted-foreground">{bucket.label}</dt>
                     <dd className="text-xs font-semibold tabular-nums text-foreground">
                       {landscape.status[bucket.key]}
@@ -388,7 +445,7 @@ export function MarkLandscape({
                         same swatch the bar and the legend use. It is the one
                         piece of the old header worth keeping.
                       */}
-                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
+                      <span aria-hidden className="swatch size-1.5 shrink-0 rounded-full bg-dead" />
                       <span className="font-medium">
                         Dead{" "}
                         <span className="tabular-nums font-normal text-muted-foreground">
@@ -429,7 +486,7 @@ export function MarkLandscape({
                     <span
                       aria-hidden
                       className={cn(
-                        "size-1.5 shrink-0 rounded-full",
+                        "swatch size-1.5 shrink-0 rounded-full",
                         BUCKETS.find((b) => b.key === mark.status)?.dot,
                       )}
                     />
@@ -619,7 +676,10 @@ function MarkRow({ mark, onOpen }: { mark: LandscapeMark; onOpen: (mark: Landsca
         record && "hover:bg-muted/50",
       )}
     >
-      <span aria-hidden className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", bucket?.dot)} />
+      <span
+        aria-hidden
+        className={cn("swatch mt-1.5 size-1.5 shrink-0 rounded-full", bucket?.dot)}
+      />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2.5">
           {record ? (
@@ -673,10 +733,10 @@ function MarkRow({ mark, onOpen }: { mark: LandscapeMark; onOpen: (mark: Landsca
             <span
               aria-hidden
               className={cn(
-                "size-1.5 shrink-0 rounded-full",
+                "swatch size-1.5 shrink-0 rounded-full",
                 mark.status === "active" && "bg-positive",
                 mark.status === "pending" && "bg-warning",
-                mark.status === "inactive" && "bg-foreground",
+                mark.status === "inactive" && "bg-dead",
                 mark.status === "undetermined" && "bg-muted-foreground",
               )}
             />

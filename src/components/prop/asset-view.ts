@@ -92,7 +92,10 @@ export const EVENT_TONE_STYLE: Record<
     rail: "bg-border-strong",
   },
   pending: {
-    dot: "bg-warning ring-warning/20",
+    // `swatch` because the amber is bright: a hue-matched `ring` is a halo, not
+    // a boundary, and #ffab00 clears only 1.8:1 against a card on its own. The
+    // other tones here are dark enough to stand without one.
+    dot: "swatch bg-warning ring-warning/20",
     label: "text-warning-foreground",
     rail: "bg-warning/30",
   },
