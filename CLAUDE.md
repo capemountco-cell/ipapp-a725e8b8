@@ -1796,7 +1796,30 @@ whole promise is that a number traces back to a record.
 
 - **The boundary is STRUCTURAL, not editorial.** `SourceStatus` has no field for
   a vendor label, so no screen can print one and reintroducing it means adding
-  a field back. The labels live in `*.server.ts` and nothing client-reachable
+  a field back.
+- **AND THE TYPES WRITTEN AFTERWARDS DID NOT INHERIT THE LESSON.** Both
+  `ArticleSubject` and `PortfolioReading` grew a `model` field, set from
+  whichever vendor answered, and both reached a customer's screen: "Ordered by
+  gpt-5-nano, from the words in the address only" under an article, and "Written
+  by …" under a portfolio reading. `vendor-anonymity.test.ts` scans SOURCE, and
+  the name arrived as DATA at runtime, so it saw nothing. The guard now checks
+  the SHAPE as well — no client-reachable type may carry a `model`, `vendor`,
+  `provider` or `engine` field — and that check takes NO exemptions, because the
+  prompt files it would otherwise have skipped are the very files those two
+  types are declared in. Text is one rule; shape is another.
+- **THE MACHINERY IS AS PRIVATE AS THE VENDOR.** A reader does not need to be
+  told that a judgement came from a model, and telling them describes prop's
+  plumbing rather than their search — § What a reader is never told, arriving at
+  the one thing that rule had not covered. "A model reads the records on this
+  page" is now "prop reads the records on this page": the honesty the sentence
+  carried is untouched, because what it has to establish is that the
+  observations are DERIVED rather than stated by the register, and prop is who
+  derived them. `AI`, `LLM`, `machine learning`, `neural` and a bare "a model"
+  are all guarded alongside the vendor names.
+- **A PROMPT IS EXEMPT, BECAUSE IT IS WRITTEN TO THE MACHINERY.** "You must not
+  guess it", "use the words exactly as supplied" — that text addresses a model
+  by necessity and no reader ever meets it. So is USPTO's own captured
+  vocabulary, which catalogues "atomic or molecular models". The labels live in `*.server.ts` and nothing client-reachable
   imports the module that holds them. `vendor-anonymity.test.ts` checks rendered
   strings — literals and JSX text — and leaves type names and import paths
   alone: `toGeminiSchema` says which dialect it transforms into, and no reader

@@ -55,6 +55,6 @@ export async function readPortfolioRecords(
     signal,
   );
 
-  const reading = answer ? normalizeReadingResult(answer.value, answer.model) : undefined;
+  const reading = answer ? normalizeReadingResult(answer.value) : undefined;
   return reading ? { reading, attempts } : { attempts };
 }

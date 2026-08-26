@@ -61,7 +61,6 @@ export interface PortfolioReading {
   /** What the reading could not see at all. Never empty. */
   limits: string[];
   /** Which model wrote it, so a reader knows whose reading this is. */
-  model?: string | undefined;
 }
 
 /**
@@ -245,7 +244,7 @@ Rules you must follow exactly:
 - "limits" must always list what this reading could not see — at minimum that only the named registers were searched and that unregistered rights and actual use in commerce are invisible here.`;
 
 /** Clamps a model answer into the shape the UI renders. */
-export function normalizeReadingResult(raw: unknown, model?: string): PortfolioReading | undefined {
+export function normalizeReadingResult(raw: unknown): PortfolioReading | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const value = raw as Record<string, unknown>;
 
@@ -282,7 +281,6 @@ export function normalizeReadingResult(raw: unknown, model?: string): PortfolioR
     observations,
     gaps: strings("gaps"),
     limits: limits.length > 0 ? limits : [FALLBACK_LIMIT],
-    model,
   };
 }
 

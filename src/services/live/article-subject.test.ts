@@ -8,12 +8,10 @@ describe("selectSubject", () => {
     const result = selectSubject(
       { ranked: ["fizz", "instacart", "partiful", "techcrunch"], note: "Fizz is the plaintiff." },
       CANDIDATES,
-      "gpt-5-nano",
     );
     expect(result?.subject).toBe("fizz");
     expect(result?.alternates).toEqual(["instacart", "partiful", "techcrunch"]);
     expect(result?.note).toBe("Fizz is the plaintiff.");
-    expect(result?.model).toBe("gpt-5-nano");
   });
 
   /*
@@ -26,11 +24,7 @@ describe("selectSubject", () => {
     the reader pasted.
   */
   it("DROPS a name that was never in the address, however confident", () => {
-    const result = selectSubject(
-      { ranked: ["Snapchat", "fizz", "Meta Platforms"] },
-      CANDIDATES,
-      "gpt-5-nano",
-    );
+    const result = selectSubject({ ranked: ["Snapchat", "fizz", "Meta Platforms"] }, CANDIDATES);
     expect(result?.subject).toBe("fizz");
     expect([result?.subject, ...(result?.alternates ?? [])]).not.toContain("Snapchat");
     expect([result?.subject, ...(result?.alternates ?? [])]).not.toContain("Meta Platforms");
@@ -60,10 +54,20 @@ describe("selectSubject", () => {
     expect(selectSubject({ ranked: ["fizz"] }, [])).toBeUndefined();
   });
 
-  it("carries no model or note when the answer supplied neither", () => {
+  it("carries no note when the answer supplied none", () => {
     const result = selectSubject({ ranked: ["fizz"], note: "   " }, CANDIDATES);
     expect(result?.note).toBeUndefined();
-    expect(result?.model).toBeUndefined();
+  });
+
+  /*
+    AND IT CARRIES NO LABEL FOR WHAT PRODUCED IT. This type held one and the
+    panel printed "Ordered by gpt-5-nano" on a customer's screen — § vendor
+    anonymity, slipped past the source-scanning guard because the name arrived
+    as DATA. The absence of the field is what makes it unprintable.
+  */
+  it("names nothing that produced it", () => {
+    const result = selectSubject({ ranked: ["fizz"], note: "Fizz is it." }, CANDIDATES);
+    expect(Object.keys(result ?? {})).toEqual(["subject", "alternates", "note"]);
   });
 });
 
@@ -79,10 +83,8 @@ describe("fallbackSubject", () => {
     expect(result?.alternates).toEqual(["instacart", "partiful", "techcrunch"]);
   });
 
-  it("carries no model, so a screen can tell prop's guess from a ranking", () => {
-    // Without this the deterministic order looks exactly like a model's, which
-    // is a confidence prop did not earn.
-    expect(fallbackSubject(CANDIDATES, ["fizz"])?.model).toBeUndefined();
+  it("carries no label for what produced it either", () => {
+    expect(Object.keys(fallbackSubject(CANDIDATES, ["fizz"]) ?? {})).not.toContain("model");
   });
 
   it("returns nothing with no candidates", () => {

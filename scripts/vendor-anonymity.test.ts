@@ -37,11 +37,44 @@ const VENDOR =
   /\b(OpenAI|Anthropic|Gemini|Markbase|DataForSEO|gpt-\d|claude-|gemini-)|\bGoogle\b(?!\s*(Fonts|apis))/i;
 
 /**
+ * AND THE MACHINERY ITSELF, NOT ONLY WHOSE IT IS.
+ *
+ * A reader does not need to be told that a judgement came from a model, and
+ * telling them is the same disclosure as naming the vendor: it describes prop's
+ * plumbing rather than their search. The panels that carry a derived reading
+ * still say the reading is DERIVED — "prop reads the records on this page and
+ * describes them" — which is the honesty the sentence was ever for; what goes
+ * is the machinery.
+ */
+const MACHINERY = /\b(an? model|the model|model's|models|AI|A\.I\.|LLM|machine learning|neural)\b/;
+
+/**
  * `vision.ts` names them, and may, because NOTHING CLIENT-REACHABLE IMPORTS IT
  * — asserted below rather than assumed. It is pure so it can be tested without
  * a network, not so it can be rendered.
  */
 const SERVER_ONLY_BY_IMPORT = ["src/services/live/vision.ts"];
+
+/**
+ * PROMPTS ARE WRITTEN TO A MODEL, NEVER SHOWN TO A READER.
+ *
+ * They are the one place prop's text legitimately addresses the machinery —
+ * "you must not guess it", "use the words exactly as supplied" — and the
+ * vocabulary rule above would read every one of them as a disclosure.
+ */
+const PROMPTS = [
+  "src/services/live/portfolio-reading.ts",
+  "src/services/live/logo-vision.ts",
+  "src/services/live/design-classify.ts",
+  "src/services/live/article-subject.ts",
+];
+
+/**
+ * THE REGISTER'S OWN WORDS ARE NOT PROP'S. USPTO's design manual catalogues
+ * "atomic or molecular models" and "models or representations of the solar
+ * system", and prop prints its captured vocabulary verbatim.
+ */
+const REGISTER_VOCABULARY = ["src/services/live/design-code-names.ts"];
 
 const clientReachable = walk(path.join(root, "src"))
   .map((file) => path.relative(root, file))
@@ -75,6 +108,51 @@ describe("no vendor is named where a reader could see it", () => {
   it.each(clientReachable)("%s renders no vendor name", (relative) => {
     const text = renderedText(readFileSync(path.join(root, relative), "utf8"));
     expect(text, "a vendor name must not reach anything rendered").not.toMatch(VENDOR);
+  });
+
+  /*
+   * AND THE MACHINERY ITSELF. Naming a model on a customer's screen is the same
+   * disclosure as naming the company behind it — "Ordered by gpt-5-nano",
+   * "Written by …", "A model reads the records on this page" all shipped.
+   */
+  it.each(
+    clientReachable.filter(
+      (file) => !PROMPTS.includes(file) && !REGISTER_VOCABULARY.includes(file),
+    ),
+  )("%s describes no machinery", (relative) => {
+    const text = renderedText(readFileSync(path.join(root, relative), "utf8"));
+    expect(text, "a reader is never told what produced a reading").not.toMatch(MACHINERY);
+  });
+
+  /*
+   * THE ONE THAT WOULD ACTUALLY HAVE CAUGHT IT. Both leaks reached the screen
+   * as DATA — a field on a type, filled by whichever vendor answered — so the
+   * source scan above saw nothing. `SourceStatus` learned this and the types
+   * written after it did not inherit the lesson: no field, so no screen.
+   */
+  it("no client-reachable type carries a label for what produced a reading", () => {
+    const field =
+      /^\s*(?:readonly\s+)?(model|models|vendor|vendors|provider|providers|engine|llm)\??\s*:/i;
+    const offenders: string[] = [];
+
+    /*
+      NO EXEMPTIONS HERE, AND THE PROMPT LIST IS WHY THIS IS SPELLED OUT. A
+      prompt file is exempt from the PROSE rule because it addresses the
+      machinery by necessity — and letting that exemption reach this check is
+      the hole both leaks went through: `ArticleSubject` and `PortfolioReading`
+      are declared in prompt files, and both carried the field. Text is one
+      rule; SHAPE is another.
+    */
+    for (const relative of clientReachable) {
+      const source = readFileSync(path.join(root, relative), "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
+      source.split("\n").forEach((line, index) => {
+        if (field.test(line)) offenders.push(`${relative}:${String(index + 1)} ${line.trim()}`);
+      });
+    }
+
+    expect(offenders, offenders.join("\n")).toEqual([]);
   });
 
   it("nothing client-reachable imports the module that does name them", () => {

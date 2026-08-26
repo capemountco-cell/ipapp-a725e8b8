@@ -57,8 +57,17 @@ export function PortfolioReadingPanel({ profile }: { profile: IpProfile }) {
   return (
     <section className="rounded-xl bg-card p-5">
       <h2 className="text-sm font-medium">What the records show</h2>
+      {/*
+        ATTRIBUTED TO PROP, NOT TO WHAT PROP USES. This said "A model reads the
+        records…", which names the machinery on a customer's screen — § vendor
+        anonymity. The honesty it was carrying is untouched and is the reason
+        the sentence exists at all: these are DERIVED observations rather than
+        anything the register states, and every one of them cites the figures it
+        rests on. Who derived them is prop; what derived them is prop's business.
+      */}
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        A model reads the records on this page and describes them. It does not score them.
+        prop reads the records on this page and describes them. It does not score them, and every
+        observation cites the figures it rests on.
       </p>
 
       {state.kind === "idle" || state.kind === "running" ? (
@@ -123,10 +132,15 @@ export function PortfolioReadingPanel({ profile }: { profile: IpProfile }) {
             ))}
           </ul>
 
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            {READING_DISCLAIMER}
-            {state.value.model ? ` Written by ${state.value.model}.` : ""}
-          </p>
+          {/*
+            NO BYLINE. This appended "Written by <model id>" — the same leak as
+            the article panel's "Ordered by …", from the same shape of type
+            field, and it named prop's machinery on a customer's screen.
+            `READING_DISCLAIMER` already carries everything a reader has to
+            know: that these are observations derived from the records above
+            rather than anything the register states.
+          */}
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{READING_DISCLAIMER}</p>
 
           <Button type="button" variant="ghost" className="mt-2 px-0" onClick={() => void run()}>
             Read again
