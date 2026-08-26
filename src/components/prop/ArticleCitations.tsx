@@ -7,12 +7,23 @@
  * confirmed. Pasting a story about a patent suit, the useful thing on the page
  * was "US Patent No. RE47,533" and prop offered `banking`, `law` and `accused`.
  *
- * EVERY ROW OPENS A RECORD. That is the whole point of confirming them: a
- * number prop could not resolve is one it does not print, so anything here is
- * a working destination rather than a suggestion.
+ * AND THE NUMBER ALONE WAS STILL NOT THE ANSWER. The first version confirmed
+ * `RE47,533` and printed it bare, so the screen proved a number was real and
+ * left a reader no closer to whose patent it is — on a page whose whole subject
+ * is one company suing another. THE REGISTER NAMES THE HOLDER ON THAT VERY
+ * NUMBER, so prop asks it: the article supplied the number and nothing else,
+ * and every word beside it was retrieved rather than read out of prose.
+ *
+ * EVERY ROW OPENS A RECORD, AND EVERY HOLDER OPENS A SEARCH. That is the whole
+ * point of confirming them: a number prop could not resolve is one it does not
+ * print, so anything here is a working destination rather than a suggestion.
+ * The holder hands off to entity resolution rather than asserting which company
+ * a string means — the same refusal a landscape row makes.
  */
 import { Link } from "@tanstack/react-router";
 import { Panel } from "./primitives";
+import { citedHolders } from "@/services/article-identifiers";
+import { collapseRepeatedName } from "@/services/display";
 import type { ArticleIdentifiers } from "@/services/live/source-status";
 
 export function ArticleCitations({
@@ -54,10 +65,51 @@ export function ArticleCitations({
     ) : null;
   }
 
+  const holders = citedHolders(result.cited).map(collapseRepeatedName);
+
   return (
     <Panel className="mb-4">
       <p className="label-eyebrow">Cited in this article</p>
-      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+
+      {/*
+        THE COMPANY LEADS, BECAUSE THE COMPANY IS WHAT THE STORY IS ABOUT. A
+        reader pasting a piece about a patent suit wants the party before the
+        paperwork, and the register put that name on the cited number itself —
+        so this is a retrieved fact rather than a reading of the article. It is
+        deliberately phrased as what the register RECORDS: prop is not saying
+        who sued whom, and the piece may name parties the register does not.
+
+        One search per holder rather than a resolution: `/?q=` runs prop's own
+        register-derived entity resolution and ranks the real candidates, which
+        is the hand-off every other surface makes rather than deciding which
+        company a string means.
+      */}
+      {holders.length > 0 ? (
+        <>
+          <p className="mt-1.5 text-pretty text-sm leading-snug text-foreground">
+            The register records{" "}
+            {holders.map((name, index) => (
+              <span key={name}>
+                {index > 0 ? (index === holders.length - 1 ? " and " : ", ") : null}
+                <Link
+                  to="/"
+                  search={{ q: name }}
+                  className="link font-medium"
+                  title={`Resolve “${name}” against the registers`}
+                >
+                  {name}
+                </Link>
+              </span>
+            ))}{" "}
+            on {result.cited.length === 1 ? "the number" : "the numbers"} this page cites.
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Tap a name to open everything that company holds.
+          </p>
+        </>
+      ) : null}
+
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
         {/*
           NAMED AS WHAT IT IS: prop read the page for register numbers and put
           each one to the register. It did not read the story, and the sentence
@@ -68,27 +120,48 @@ export function ArticleCitations({
       </p>
 
       <ul className="mt-3 divide-y divide-border border-t border-border">
-        {result.cited.map((cited) => (
-          <li key={`${cited.kind}:${cited.number}`} className="py-2.5">
-            {cited.kind === "patent" ? (
-              <Link
-                to="/patent/$applicationNumber"
-                params={{ applicationNumber: cited.number }}
-                className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
-              >
-                US patent <span className="num">{cited.printed}</span>
-              </Link>
-            ) : (
-              <Link
-                to="/mark/$serial"
-                params={{ serial: cited.number }}
-                className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
-              >
-                US trademark serial <span className="num">{cited.printed}</span>
-              </Link>
-            )}
-          </li>
-        ))}
+        {result.cited.map((cited) => {
+          const holder = cited.holder ? collapseRepeatedName(cited.holder) : undefined;
+          return (
+            <li key={`${cited.kind}:${cited.number}`} className="py-2.5">
+              {cited.kind === "patent" ? (
+                <Link
+                  to="/patent/$applicationNumber"
+                  params={{ applicationNumber: cited.number }}
+                  className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
+                >
+                  US patent <span className="num">{cited.printed}</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/mark/$serial"
+                  params={{ serial: cited.number }}
+                  className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
+                >
+                  US trademark serial <span className="num">{cited.printed}</span>
+                </Link>
+              )}
+
+              {/*
+                WHAT THE REGISTER HOLDS UNDER THAT NUMBER, under the number
+                itself. A title tells a reader in a glance whether the citation
+                is the one the story is about; the holder is per-row because a
+                page can cite two companies' patents and the sentence above
+                cannot say which is which.
+
+                Absent when the register supplied none — never filled in from
+                the page, and never guessed.
+              */}
+              {holder || cited.title ? (
+                <p className="mt-0.5 text-pretty text-xs leading-snug text-muted-foreground">
+                  {holder}
+                  {holder && cited.title ? " · " : null}
+                  {cited.title}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
 
       {/*

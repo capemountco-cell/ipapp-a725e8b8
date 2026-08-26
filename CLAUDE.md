@@ -1264,11 +1264,37 @@ IS the safety, and it is the whole of the bargain:
   full of bare numbers — damages, case numbers, dockets, dates — and any of them
   would parse as a serial. It is the discipline § The universal input already
   applies to a typed patent number.
-- **Every identifier is confirmed before it is shown.** A patent by a HEAD
-  against the public document endpoint, which answers `200` for a published
-  patent and `404` for one that does not exist and downloads no body; a serial
-  through the index. A bad parse therefore produces NOTHING rather than a wrong
-  record.
+- **Every identifier is confirmed before it is shown.** A patent through the
+  register; a serial through the index. A bad parse therefore produces NOTHING
+  rather than a wrong record.
+- **AND THE REGISTER NAMES THE HOLDER ON THE VERY NUMBER THE STORY CITES, WHICH
+  IS THE HALF THE FIRST VERSION LEFT OUT.** It confirmed `RE47,533` by a HEAD
+  against the public document endpoint — cheap, keyless, and an answer to
+  "is this number real" alone. So the panel proved a citation and left a reader
+  no closer to WHOSE patent it is, on a page whose entire subject is one company
+  suing another: the most valuable fact was retrievable, one request away, and
+  not retrieved. `lookupPatentApplication` both confirms the citation and
+  returns `firstApplicantName`; `lookupSerial` does the same for a mark. **The
+  article supplied the number and nothing else.** Every word beside it —
+  AAA INTERNET PUBLISHING INC., and the invention's title — came out of a
+  register record, so the bargain above is untouched: prop still lifts no name
+  out of prose, it puts a number to USPTO and prints what USPTO answers.
+- **THE DOCUMENT ENDPOINT SURVIVES AS THE FALLBACK, and the ordering is the
+  point.** It needs no credential where the register lookup does, so a
+  deployment that cannot reach the patent register still confirms the number —
+  with NO holder beside it rather than a degraded guess, which is § Live sources
+  rule 6 in the one place a guess would be most tempting. An `absent` from the
+  register is carried to it too: a number that endpoint serves is a published
+  patent whatever a search field made of it.
+- **`citedHolders` de-duplicates on the NORMALIZED key and keeps the first
+  spelling.** A suit citing four of one plaintiff's patents gets the register's
+  casing back inconsistently, and printing both would make one plaintiff look
+  like two — the defect the landscape's `owners` map already paid for once.
+  Invariant 5, arriving from a new direction.
+- **A HOLDER IS OFFERED AS A SEARCH, NEVER RESOLVED.** Each name links to
+  `/?q=`, which runs prop's own register-derived entity resolution and ranks the
+  real candidates. Deciding which company a string means was never possible from
+  the string; the hand-off is what every other surface here already makes.
 - **A REGISTRATION NUMBER IS MATCHED IN ORDER TO BE EXCLUDED**, which looks like
   waste and is not. prop cannot look a mark up by one — § Markbase, verified —
   so it can never be confirmed and never reaches a screen. Matching it
@@ -1294,6 +1320,14 @@ IS the safety, and it is the whole of the bargain:
 **THE CITED NUMBERS LEAD THE PANEL**, above the names. The names come from the
 ADDRESS and are a QUESTION — which of these is the piece about? — while a
 confirmed patent number is an ANSWER, and every row opens the record.
+
+**AND THE COMPANY LEADS THE NUMBERS**, because the company is what the story is
+about. "The register records AAA INTERNET PUBLISHING INC. on the number this
+page cites" is the first line of the panel; the numbers follow, each carrying
+its own holder and title underneath — per row, because a page can cite two
+companies' filings and one sentence cannot say which is which. The phrasing is
+deliberately what the register RECORDS: prop is not saying who sued whom, and
+the piece may name parties no register does.
 
 **AND MOST ARTICLES CITE NOTHING, so the panel is silent.** A notice on every
 paste saying no register number was found is noise about prop's plumbing on a
