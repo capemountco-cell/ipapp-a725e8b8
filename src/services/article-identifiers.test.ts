@@ -18,6 +18,8 @@ import {
   textFromHtml,
 } from "./article-identifiers";
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
 const page = readFileSync(
   path.join(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -103,5 +105,26 @@ describe("readCitedIdentifiers", () => {
   it("takes no party out of the sentence around the number", () => {
     const cited = readCitedIdentifiers("AAA Internet Publishing Inc.'s US Patent No. RE47,533");
     expect(JSON.stringify(cited)).not.toMatch(/AAA|Internet|Publishing/);
+  });
+});
+
+/*
+ * AND THE SCREENS MUST NOT SAY OTHERWISE.
+ *
+ * prop DOES open a pasted article now, for register numbers. Two sentences in
+ * one panel said it did not — "prop does not open the page" above the chips and
+ * "The article itself was not retrieved" below them — and fixing one of them
+ * left a reader being told the opposite of what the panel above had just done.
+ * A claim that was true when it was written is the kind that outlives its
+ * truth quietly.
+ */
+describe("what the screens claim about it", () => {
+  const files = ["src/components/prop/ArticlePick.tsx", "src/components/prop/ArticleCitations.tsx"];
+
+  it.each(files)("%s does not claim the page is left unopened", (relative) => {
+    const source = readFileSync(path.join(root, relative), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    expect(source).not.toMatch(/does not open the page|was not retrieved|never fetched/i);
   });
 });
