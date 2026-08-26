@@ -39,7 +39,9 @@ import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { RecordedDetail, StatusHistory } from "./RecordDetail";
 import { ShareButton } from "./ShareButton";
+import { WatchButton } from "./WatchButton";
 import { useMarkRecord } from "@/hooks/use-ip-data";
+import { fingerprintOf } from "@/services/watch/fingerprint";
 import type { LandscapeMark } from "@/services/mark-landscape";
 
 /**
@@ -117,11 +119,33 @@ export function RecordSheet({
                   </h2>
                 </DrawerTitle>
                 {serial ? (
-                  <ShareButton
-                    path={`/mark/${serial}`}
-                    label={`Share the record for ${mark.text}`}
-                    className="-mr-1.5 mt-0.5"
-                  />
+                  /*
+                    WATCH SITS BESIDE SHARE, AND THE SHEET IS WHERE IT MATTERS
+                    MOST. This is the surface somebody reaches from a landscape
+                    of twenty rows — the record they stopped on is the one they
+                    want to hear about — and the standalone page is the one they
+                    arrive at from a link. It was on the page and not here,
+                    which is § One logo runner, not two arriving at the record
+                    surfaces: a control added to two of five.
+
+                    The fingerprint comes from the RECORD once the fetch lands,
+                    so the baseline is what the register says right now. Before
+                    then it is absent, and the sweep's first read sets it —
+                    which is why watching works the instant the sheet opens
+                    rather than waiting on the panels below.
+                  */
+                  <div className="-mr-1.5 mt-0.5 flex shrink-0 items-center gap-0.5">
+                    <WatchButton
+                      kind="mark"
+                      number={serial}
+                      label={mark.text}
+                      fingerprint={asset ? fingerprintOf(asset, query.data?.owner) : undefined}
+                    />
+                    <ShareButton
+                      path={`/mark/${serial}`}
+                      label={`Share the record for ${mark.text}`}
+                    />
+                  </div>
                 ) : null}
               </div>
 

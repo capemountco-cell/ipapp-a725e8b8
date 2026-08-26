@@ -26,8 +26,10 @@ import { PatentDrawingPanel } from "./PatentDrawing";
 import { PendingBar, StatusPill } from "./primitives";
 import { RecordedDetail, StatusHistory } from "./RecordDetail";
 import { ShareButton } from "./ShareButton";
+import { WatchButton } from "./WatchButton";
 import { usePatentRecord } from "@/hooks/use-ip-data";
 import { collapseRepeatedName } from "@/services/display";
+import { fingerprintOf } from "@/services/watch/fingerprint";
 import type { PatentSubjectRow } from "@/services/live/source-status";
 
 /**
@@ -89,11 +91,21 @@ export function PatentRecordSheet({
                   </h2>
                 </DrawerTitle>
                 {number ? (
-                  <ShareButton
-                    path={`/patent/${number}`}
-                    label={`Share the record for ${row.title}`}
-                    className="-mr-1.5 mt-0.5"
-                  />
+                  // Watch beside share, for the reason `RecordSheet` documents:
+                  // this is the surface somebody reaches from a list of a
+                  // hundred filings, and it is the one they stopped on.
+                  <div className="-mr-1.5 mt-0.5 flex shrink-0 items-center gap-0.5">
+                    <WatchButton
+                      kind="patent"
+                      number={number}
+                      label={row.title}
+                      fingerprint={asset ? fingerprintOf(asset, query.data?.owner) : undefined}
+                    />
+                    <ShareButton
+                      path={`/patent/${number}`}
+                      label={`Share the record for ${row.title}`}
+                    />
+                  </div>
                 ) : null}
               </div>
 
