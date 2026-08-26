@@ -1,0 +1,58 @@
+/**
+ * EVERY SURFACE THAT SHOWS ONE RECORD OFFERS THE SAME TWO CONTROLS.
+ *
+ * The watch bell shipped on `/mark/$serial` and `/patent/$applicationNumber`
+ * and on none of the other three — so the screen a reader actually reaches from
+ * a landscape of twenty rows, the RECORD SHEET, had a share glyph and nothing
+ * beside it. The feature was live, correct and invisible where it mattered
+ * most.
+ *
+ * That is § One logo runner, not two arriving at the record surfaces: a control
+ * added to two of five, and every later fix landing on whichever copy the
+ * author had open. `RecordDetail` is already the single copy of the record
+ * BODY; this pins the same rule for the controls in the header, which cannot be
+ * shared as a component because each surface composes its own heading.
+ *
+ * THE LIST IS THE POINT. Adding a record surface means adding it here, which is
+ * the moment somebody has to decide whether it carries both controls — rather
+ * than discovering months later that it carries one.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Every file that renders a single register record with its own header. */
+const RECORD_SURFACES = [
+  "src/components/prop/RecordSheet.tsx",
+  "src/components/prop/PatentRecordSheet.tsx",
+  "src/routes/mark.$serial.tsx",
+  "src/routes/patent.$applicationNumber.tsx",
+  "src/routes/asset.$assetId.tsx",
+];
+
+const source = (relative: string) => readFileSync(path.join(root, relative), "utf8");
+
+describe("every record surface", () => {
+  it.each(RECORD_SURFACES)("%s renders the record body from the one copy", (relative) => {
+    expect(source(relative)).toContain("RecordedDetail");
+  });
+
+  it.each(RECORD_SURFACES)("%s offers both watching and sharing", (relative) => {
+    const text = source(relative);
+    expect(text, "a record a reader can share is one they can watch").toContain("WatchButton");
+    expect(text).toContain("ShareButton");
+  });
+
+  /*
+   * AND THE BASELINE IS TAKEN FROM THE RECORD ON SCREEN. A watch created with
+   * no fingerprint is one whose first sweep has nothing to compare against, so
+   * the change that happened while nobody was watching is silently swallowed
+   * as the baseline. Passing what is already in hand costs nothing.
+   */
+  it.each(RECORD_SURFACES)("%s seeds the watch with the record's current state", (relative) => {
+    expect(source(relative)).toMatch(/fingerprint=\{/);
+  });
+});

@@ -15,10 +15,12 @@ import {
 import { isNotableConfidence, isNotableProvenance } from "@/components/prop/asset-view";
 import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
+import { WatchButton } from "@/components/prop/WatchButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { exactTime, relativeTime } from "@/services/display";
 import { statusEventTone } from "@/services/normalize";
+import { fingerprintOf } from "@/services/watch/fingerprint";
 import { summarizeProvenance } from "@/domain/types";
 import { useProfile } from "@/hooks/use-ip-data";
 import { getRegister } from "@/domain/registers";
@@ -182,17 +184,34 @@ function AssetPage() {
           `from`, which is the link that still resolves. A share control that
           hands out a URL landing on "Record not found" would be worse than none.
         */}
-        <ShareButton
-          className="-mr-1.5 -mt-1"
-          path={
-            asset.applicationNumber
-              ? asset.type === "trademark"
-                ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
-                : `/patent/${encodeURIComponent(asset.applicationNumber)}`
-              : `/asset/${encodeURIComponent(asset.id)}?from=${encodeURIComponent(asset.entityId)}`
-          }
-          label={`Share ${asset.title}`}
-        />
+        <div className="-mr-1.5 -mt-1 flex shrink-0 items-center gap-0.5">
+          {/*
+            WATCHING NEEDS THE REGISTER'S OWN NUMBER, which is the same
+            constraint the share destinations above turn on. A watch is
+            re-checked by putting that number back to the register, so a record
+            carrying neither a serial nor an application number cannot be
+            watched at all — and no bell is drawn rather than one that could
+            only refuse.
+          */}
+          {asset.applicationNumber ? (
+            <WatchButton
+              kind={asset.type === "trademark" ? "mark" : "patent"}
+              number={asset.applicationNumber}
+              label={asset.title}
+              fingerprint={fingerprintOf(asset, recordedOwner?.name)}
+            />
+          ) : null}
+          <ShareButton
+            path={
+              asset.applicationNumber
+                ? asset.type === "trademark"
+                  ? `/mark/${encodeURIComponent(asset.applicationNumber)}`
+                  : `/patent/${encodeURIComponent(asset.applicationNumber)}`
+                : `/asset/${encodeURIComponent(asset.id)}?from=${encodeURIComponent(asset.entityId)}`
+            }
+            label={`Share ${asset.title}`}
+          />
+        </div>
       </header>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">

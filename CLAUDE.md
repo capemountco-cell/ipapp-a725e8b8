@@ -2402,6 +2402,26 @@ normalizes exactly the fields that move, so it can tell.
   would be prop deciding somebody is not interested rather than telling them the
   one step. Four refusals, four sentences: no push at all, needs installing,
   permission denied, and prop could not produce a key.
+- **IT IS ON EVERY RECORD SURFACE, AND IT SHIPPED ON TWO OF FIVE.** The bell
+  went onto `/mark/$serial` and `/patent/$applicationNumber` and onto neither
+  record SHEET nor `/asset/$assetId` — so the screen a reader actually reaches
+  from a landscape of twenty rows had a share glyph and nothing beside it, and
+  the feature was live, correct and invisible where it mattered most. § One
+  logo runner, not two, arriving at the record surfaces: `RecordDetail` was
+  already the single copy of the record BODY, and the header controls cannot be
+  shared as a component because each surface composes its own heading.
+  `scripts/record-surface-guards.test.ts` holds the LIST, so adding a sixth
+  surface is the moment somebody decides whether it carries both controls
+  rather than discovering months later that it carries one.
+- **AND THE BASELINE COMES FROM THE RECORD ON SCREEN.** Every surface passes
+  the `fingerprint` it already has in hand, so watching starts from what the
+  register says right now. A watch created without one has nothing for its
+  first sweep to compare against, and the change that happened while nobody was
+  watching is then swallowed as the baseline instead of reported.
+- **A RECORD WITH NO REGISTER NUMBER CANNOT BE WATCHED, and draws no bell.** A
+  watch is re-checked by putting the number back to the register, so
+  `/asset/$assetId` offers one only where a serial or an application number
+  exists — the same constraint its share destinations already turn on.
 - **THE FILLED BELL IS THE ONE EARNED HUE.** It is a STATE — a reader coming back
   to a record has to see whether they already asked — and it takes the ACCENT as
   ink rather than a status colour, because green, yellow, black and grey already
