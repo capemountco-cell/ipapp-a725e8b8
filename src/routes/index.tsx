@@ -28,6 +28,7 @@ import { PatentSubject } from "@/components/prop/PatentSubject";
 import { ArticleCitations } from "@/components/prop/ArticleCitations";
 import { describeBrandOwner, readBrandOwner } from "@/services/live/brand-owner";
 import { MarkLandscape } from "@/components/prop/MarkLandscape";
+import { EuLandscape } from "@/components/prop/EuLandscape";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Candidate, OpenSearch, ResearchJob } from "@/domain/types";
@@ -36,6 +37,7 @@ import {
   useAdvancedSearch,
   useCandidates,
   useArticleSubject,
+  useEuLandscape,
   useMarkLandscape,
   useMarkLandscapes,
   useMarkSuggestions,
@@ -329,6 +331,12 @@ function Home() {
     submitted && (submitted.kind === "entity" || submitted.kind === "url") ? submitted.query : "";
   const { data: candidates, isFetching } = useCandidates(entityQuery);
   const { data: landscape } = useMarkLandscape(entityQuery);
+  /*
+    THE EU REGISTER, ASKED THE SAME QUESTION AT THE SAME TIME. Its own query,
+    its own count, never added to the US one — an EU mark and a US mark are two
+    rights and invariant 4 links counterparts rather than merging them.
+  */
+  const { data: euLandscape, isPending: euPending } = useEuLandscape(entityQuery);
   // Partitioned here rather than at render: the patent panels below decide what
   // to retrieve from whether resolution reached exactly one company.
   const { lead: leadCandidates, rest: restCandidates } = partitionCandidates(candidates ?? []);
@@ -1420,6 +1428,18 @@ function Home() {
               landscape={landscape}
               collapsed={registers === "patent" || companySearch}
             />
+
+            {/*
+              BESIDE IT, NOT INSIDE IT. Two registers, two counts, never one
+              figure. It follows the US panel's fold for the same reason the US
+              panel folds: somebody who typed "iPod patents" or a company name
+              asked about something else first.
+            */}
+            {registers === "patent" || companySearch ? null : (
+              <div className="mt-4">
+                <EuLandscape landscape={euLandscape} pending={euPending} />
+              </div>
+            )}
           </section>
         ) : null}
 

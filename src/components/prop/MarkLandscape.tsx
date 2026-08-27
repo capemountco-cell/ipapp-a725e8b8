@@ -28,9 +28,11 @@ import { RecordSheet } from "./RecordSheet";
 import { ShareButton } from "./ShareButton";
 import {
   describeLandscape,
+  US_REGISTER,
   verdictLines,
   type LandscapeResult,
   type LandscapeMark,
+  type RegisterVoice,
 } from "@/services/mark-landscape";
 import type { StatusBucket } from "@/domain/types";
 
@@ -104,8 +106,18 @@ export function MarkLandscape({
   landscape,
   compact = false,
   collapsed = false,
+  voice = US_REGISTER,
 }: {
   landscape: LandscapeResult;
+  /**
+   * Which register answered, in words.
+   *
+   * The arithmetic, the buckets and `matchTerm` are shared — one definition of
+   * "reads this name" for every jurisdiction. Only the three sentences that
+   * would be FALSE if copied across change: the adjective, what answered, and
+   * what a zero does not mean. See `RegisterVoice`.
+   */
+  voice?: RegisterVoice;
   /**
    * The ANSWER only — verdict, proportion, counts, caveat — with no class
    * filter, no row lists and no near-misses.
@@ -160,7 +172,7 @@ export function MarkLandscape({
   };
 
   const total = landscape.marks.length;
-  const verdict = verdictLines(landscape);
+  const verdict = verdictLines(landscape, voice);
 
   /*
    * The filter narrows the LIST, never the verdict. "Is this name taken" is a
@@ -219,7 +231,7 @@ export function MarkLandscape({
         >
           {collapsed ? null : (
             <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-              Marks reading “{landscape.term}”
+              {voice.short === "US" ? "Marks" : `${voice.short} marks`} reading “{landscape.term}”
             </p>
           )}
           {/*
@@ -346,7 +358,7 @@ export function MarkLandscape({
         ) : null}
 
         <p className="mt-3.5 text-pretty text-xs leading-relaxed text-muted-foreground">
-          {describeLandscape(landscape)}
+          {describeLandscape(landscape, voice)}
         </p>
       </Panel>
 

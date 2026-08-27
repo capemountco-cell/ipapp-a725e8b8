@@ -192,6 +192,7 @@ interface SourceStatusShape {
   entityResolution: boolean;
   trademarkIndex: boolean;
   trademarkIndexKeyed: boolean;
+  euTrademarks: boolean;
   logoVision: boolean;
   /*
     NO `visionProviders`. It was here, and it was read as
@@ -220,6 +221,15 @@ export function capabilityReport(
     `  ${mark(status.usptoPatents)}  USPTO patents           USPTO_ODP_API_KEY`,
     `  ${mark(status.trademarkIndex)}  trademark index         open tier, no key needed`,
     `  ${mark(status.trademarkIndexKeyed)}  trademark index keyed   MARKBASE_API_KEY`,
+    /*
+      BOTH HALVES OR NEITHER. EUIPO needs a client id AND a secret at once —
+      the id on one header, a bearer token minted from both on another — and
+      probed live, every header alone and no header at all answer the identical
+      `401 "Invalid client id or secret"`. The error cannot tell a deployment
+      which half is missing; this line can, which is the whole reason it names
+      the pair rather than one variable.
+    */
+    `  ${mark(status.euTrademarks)}  EU trade marks          EUIPO_CLIENT_ID + EUIPO_CLIENT_SECRET`,
     `  ${mark(status.logoVision)}  logo vision             ${
       status.logoVision ? "a vendor key reached the server" : "no vendor configured"
     }`,

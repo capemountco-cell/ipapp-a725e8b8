@@ -16,7 +16,7 @@ import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./mark
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
 import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
 import type { MarkHolding, MarkQuestion } from "./mark-holders";
-import type { LandscapeResult } from "../mark-landscape";
+import type { EuLandscapeResult, LandscapeResult } from "../mark-landscape";
 import type { ArticleSubjectOutcome } from "./article-subject";
 import type { ArticleIdentifiers } from "../article-identifiers";
 
@@ -47,6 +47,16 @@ export interface SourceStatus {
   trademarkIndex: boolean;
   /** Whether that index is keyed. False means the reduced open tier. */
   trademarkIndexKeyed: boolean;
+  /**
+   * Whether the EU trade mark register can be reached.
+   *
+   * TRUE ONLY WHEN BOTH HALVES OF THE CREDENTIAL ARE SET, because EUIPO needs
+   * both at once — a client id on one header and a bearer token minted from
+   * the id AND the secret on another. Probed live, every header alone and no
+   * header at all answer the identical `401 "Invalid client id or secret"`, so
+   * the error cannot tell a deployment which half is missing. This can.
+   */
+  euTrademarks: boolean;
   /**
    * Whether an uploaded logo can be read at all.
    *
@@ -87,6 +97,7 @@ export const UNCONFIGURED_STATUS: SourceStatus = {
   entityResolution: false,
   trademarkIndex: false,
   trademarkIndexKeyed: false,
+  euTrademarks: false,
   logoVision: false,
   notes: ["Source availability could not be checked."],
 };
@@ -243,6 +254,15 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
       entityResolution: caps.entityResolution,
       trademarkIndex: caps.trademarkIndex,
       trademarkIndexKeyed: caps.trademarkIndexKeyed,
+      /*
+        REPORTED BECAUSE THERE WAS NO OTHER WAY TO KNOW. The EU adapter was
+        written, mapped and tested and then had no caller and no status line,
+        so a deployment that set both halves of the credential got no signal
+        at all that it had worked — and one that set only half got the same
+        silence. It is a BOOLEAN, like every other entry here: whether the
+        deployment can reach the register, never the credential itself.
+      */
+      euTrademarks: caps.euTrademarks,
       logoVision: caps.logoVision,
       notes: sourceNotes(caps),
     };
@@ -313,6 +333,27 @@ export const searchLiveCandidates = createServerFn({ method: "GET" })
  * `mark-landscape.ts` for the rule that fixed the sentence, and
  * `mark-landscape.server.ts` for why the walk stops on relevance.
  */
+/**
+ * Every EU mark reading a term.
+ *
+ * `null` is NOT-CHECKED and covers both the deployment with no EUIPO
+ * credential and the request that did not complete. It is deliberately NOT an
+ * empty landscape: a register Bird never asked, reported as "no EU mark has
+ * this name", is § Live sources rule 6 broken on the screen where it would do
+ * the most damage — somebody weighing a name across two jurisdictions.
+ */
+export const searchEuLandscape = createServerFn({ method: "GET" })
+  .inputValidator((term: string) => term)
+  .handler(async ({ data: term }): Promise<EuLandscapeResult | null> => {
+    try {
+      const { searchEuLandscape: search } = await import("./eu-landscape.server");
+      return (await search(term)) ?? null;
+    } catch (error) {
+      console.error("EU landscape search failed", error);
+      return null;
+    }
+  });
+
 export const searchMarkLandscape = createServerFn({ method: "GET" })
   .inputValidator((term: string) => term)
   .handler(async ({ data: term }): Promise<LandscapeResult | null> => {
