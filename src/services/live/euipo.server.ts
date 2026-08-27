@@ -71,7 +71,18 @@ async function accessToken(signal?: AbortSignal): Promise<string | undefined> {
   const form = euipoTokenForm();
   if (!form) return undefined;
 
-  const response = await requestJson<TokenResponse>(euipoTokenUrl(), {
+  /*
+   * NO TOKEN ENDPOINT IS NOT-CHECKED, exactly like no credential. A non-sandbox
+   * base URL resolves to one only when `EUIPO_AUTH_URL` is set, because the
+   * derived production host was probed and answers 502 on every path — see
+   * `euipoTokenUrl`. Returning here rather than posting to nowhere keeps the
+   * distinction § Live sources rule 6 turns on: Bird did not ask, as against
+   * Bird asked and was refused.
+   */
+  const tokenUrl = euipoTokenUrl();
+  if (!tokenUrl) return undefined;
+
+  const response = await requestJson<TokenResponse>(tokenUrl, {
     method: "POST",
     body: form,
     timeoutMs: LIMITS.timeoutMs,
