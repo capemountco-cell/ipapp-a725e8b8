@@ -208,7 +208,11 @@ export function OpenJobCard({
   const measured = job.steps.length > 0;
 
   return (
-    <div className={cn("relative", className)} {...swipe.container}>
+    <div
+      ref={swipe.container.ref}
+      style={swipe.container.style}
+      className={cn("relative", swipe.container.className, className)}
+    >
       {/*
         Revealed as the card slides. Without something underneath, a swipe reads
         as the card coming loose rather than as an action with a consequence.
@@ -273,7 +277,7 @@ export function OpenJobCard({
               <button
                 type="button"
                 aria-label={`Clear ${collapseRepeatedName(job.displayName ?? job.query)}`}
-                onClick={() => onDismiss(job.id)}
+                onClick={swipe.leave}
                 className={cn(
                   "spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full transition-[background-color] hover:bg-foreground/10",
                   tone.text,
@@ -392,9 +396,55 @@ export function swipeOffset(deltaX: number, threshold = SWIPE_THRESHOLD): number
   return -threshold + (raw + threshold) / 3;
 }
 
+/**
+ * How long a row takes to leave, in step with `spring`.
+ *
+ * Exported so the timer that unmounts the row and the CSS that animates it
+ * cannot drift apart — the row must still be on screen when the transition
+ * ends, and gone the moment after.
+ */
+export const DISMISS_MS = 500;
+
+/** Honoured per § Motion: reduced motion takes the row away without the trip. */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+  );
+}
+
 function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
+  /*
+    A ROW USED TO VANISH ON THE FRAME IT WAS CLEARED.
+
+    `onDismiss` wrote straight to the store, the list re-rendered without the
+    row, and everything below it jumped up — no slide, no fade, nothing saying
+    which row went. That is the same defect the spring-back fixed at the other
+    end of the gesture: the swipe had no ending, it just stopped existing.
+
+    So dismissal is two beats. The row finishes the journey the thumb started —
+    out to the left, fading, its height closing so the list settles rather than
+    snapping — and only then is it removed. The store write is what unmounts
+    it, so nothing here can leave a row on screen that is no longer stored.
+  */
+  const [leaving, setLeaving] = useState(false);
+  /*
+    THE HEIGHT IS MEASURED, NOT DECLARED, and the first attempt proved why.
+
+    A `0fr` grid row is the right tool for a DISCLOSURE, where the body has no
+    padding of its own — it is what `CollapsiblePanel` uses. A card does have
+    padding, and padding is not content: `overflow-hidden` clips what is inside
+    the box and leaves the box's own 16px top and bottom standing, so the row
+    stopped collapsing at 34px and then snapped the rest of the way when it
+    unmounted. Measured on the real card: 97px -> 34px -> 0.
+
+    Reading the height once, pinning it, and animating that to zero collapses
+    the padding and the border with everything else.
+  */
+  const box = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | undefined>(undefined);
   const start = useRef<{ x: number; y: number; live: boolean } | null>(null);
   const moved = useRef(false);
   /*
@@ -407,7 +457,40 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
   */
   const travelled = useRef(0);
 
-  if (!onDismiss) return { container: {}, target: { className: "" } } as const;
+  if (!onDismiss) {
+    return {
+      container: { className: "", ref: undefined, style: undefined },
+      target: { className: "" },
+      leave: undefined,
+    };
+  }
+
+  /*
+    THE ✕ AND THE SWIPE END THE SAME WAY. The button called `onDismiss`
+    directly, so a row cleared by the control disappeared instantly while one
+    cleared by a thumb animated — two endings for one action, on the two
+    affordances that exist precisely because they are meant to be equivalent.
+  */
+  const leave = () => {
+    if (leaving) return;
+    if (prefersReducedMotion()) {
+      onDismiss();
+      return;
+    }
+    /*
+      Pinned this frame, animated after the browser has PAINTED it. A
+      transition needs a from-value that was rendered, and `auto` is not one —
+      but a single `requestAnimationFrame` runs before the paint of the frame
+      that carries the pin, so the two heights land in one paint and nothing
+      transitions. The second frame is what guarantees the first was drawn.
+    */
+    setHeight(box.current?.offsetHeight ?? 0);
+    setLeaving(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setHeight(0));
+    });
+    window.setTimeout(onDismiss, DISMISS_MS);
+  };
 
   const settle = () => {
     start.current = null;
@@ -417,7 +500,31 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
   };
 
   return {
-    container: { className: "relative" },
+    leave,
+    container: {
+      ref: box,
+      /*
+        AN EXIT IS THE ONE MOVEMENT THAT MUST NOT OVERSHOOT.
+
+        § Motion pairs every other transition with one of the two spring
+        curves, and it is right to: a panel opening or a bar filling reads as
+        weight when it settles past its target. There is nothing past "gone" —
+        a row that springs would collapse below zero and rebound, which is a
+        bounce nobody asked for on a thing that is leaving. So this is the
+        documented exception: a monotonic ease-out, and a duration long enough
+        to be watched.
+
+        `ease-out` is also what makes it read as slow. `--ease-spring` reaches
+        its target in about a third of its 600ms and spends the rest settling,
+        so the fade was over in 200ms with 400ms of nothing after it — measured
+        before this changed.
+      */
+      className: cn(
+        "relative overflow-hidden transition-[height,opacity] duration-500 ease-out",
+        leaving && "opacity-0",
+      ),
+      style: height === undefined ? undefined : { height: `${String(height)}px` },
+    },
     target: {
       /*
         NO TRANSITION WHILE DRAGGING, a spring on release. The card used to
@@ -430,8 +537,14 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
         `spring-snappy` sets the curve and the duration only, so it is paired
         with an explicit `transition-transform`, per § Motion.
       */
-      className: dragging ? "touch-pan-y" : "spring-snappy touch-pan-y transition-transform",
-      style: { transform: `translateX(${String(dx)}px)` },
+      className: cn(
+        "touch-pan-y",
+        dragging ? undefined : "transition-transform",
+        // The exit travels on the same ease and duration as the collapse
+        // above it — two curves on one movement read as a stutter.
+        leaving ? "duration-500 ease-out" : dragging ? undefined : "spring-snappy",
+      ),
+      style: { transform: leaving ? "translateX(-100%)" : `translateX(${String(dx)}px)` },
       onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
         start.current = { x: event.clientX, y: event.clientY, live: false };
@@ -469,7 +582,7 @@ function useSwipeToDismiss(onDismiss: (() => void) | undefined) {
       onPointerUp: () => {
         const past = travelled.current <= -SWIPE_THRESHOLD;
         settle();
-        if (past) onDismiss();
+        if (past) leave();
       },
       onPointerCancel: settle,
       onClick: (event: React.MouseEvent) => {
@@ -518,7 +631,11 @@ export function OpenSearchCard({
   const label = check.terms.join(", ");
 
   return (
-    <div className={cn("relative", className)} {...swipe.container}>
+    <div
+      ref={swipe.container.ref}
+      style={swipe.container.style}
+      className={cn("relative", swipe.container.className, className)}
+    >
       {onDismiss ? (
         <div className="absolute inset-y-0 right-0 flex w-24 items-center justify-center rounded-xl bg-secondary text-xs font-medium text-muted-foreground">
           Clear
@@ -547,7 +664,7 @@ export function OpenSearchCard({
               <button
                 type="button"
                 aria-label={`Clear the check on ${label}`}
-                onClick={() => onDismiss(check.id)}
+                onClick={swipe.leave}
                 className="spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full text-warning-foreground transition-[background-color] hover:bg-foreground/10"
               >
                 <X className="size-3.5" />
@@ -867,7 +984,11 @@ function ResearchRow({
     );
 
   return (
-    <div className="relative" {...swipe.container}>
+    <div
+      ref={swipe.container.ref}
+      style={swipe.container.style}
+      className={cn("relative", swipe.container.className)}
+    >
       {/*
         Revealed as the card slides. Without something underneath, a swipe reads
         as the card coming loose rather than as an action with a consequence.
@@ -931,7 +1052,7 @@ function ResearchRow({
               <button
                 type="button"
                 aria-label={`Clear ${name}`}
-                onClick={() => onDismiss(id)}
+                onClick={swipe.leave}
                 className={cn(
                   "spring-snappy relative z-10 -my-1 -mr-1 flex size-6 items-center justify-center rounded-full transition-[background-color] hover:bg-foreground/10",
                   state ? tone.ink : "text-muted-foreground",

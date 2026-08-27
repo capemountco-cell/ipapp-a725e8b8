@@ -4556,6 +4556,36 @@ does not get its own opinion about what a row says.
   card, so at 20% it showed through at rest and every row printed "Clear"
   between its timestamp and its Resume link. An opaque `bg-card` fixes both —
   the state moves to a 3px rail and the eyebrow, and nothing behind can bleed.
+- **AND A CLEARED ROW USED TO VANISH ON THE FRAME IT WAS CLEARED.** `onDismiss`
+  wrote straight to the store, the list re-rendered without the row, and
+  everything below jumped up — no slide, no fade, nothing saying which row went.
+  The same defect as the spring-back below, at the other end of the gesture. The
+  row finishes the journey the thumb started and only then is removed;
+  `DISMISS_MS` is exported so the timer that unmounts it and the CSS that
+  animates it cannot drift.
+- **THE HEIGHT IS MEASURED, NOT DECLARED, and a `0fr` grid row proved why.**
+  That is the right tool for a DISCLOSURE, whose body has no padding of its own
+  — it is what `CollapsiblePanel` uses. A card has padding, and padding is not
+  content: `overflow-hidden` clips what is inside the box and leaves the box's
+  own 16px top and bottom standing, so the row stopped collapsing at 34px and
+  snapped the rest of the way on unmount. Measured: 97px → 34px → 0. Pinning
+  the read height and animating that to zero takes the padding and the border
+  with it.
+- **AND THE PIN NEEDS TWO FRAMES.** A transition needs a from-value that was
+  RENDERED, and one `requestAnimationFrame` runs before the paint carrying the
+  pin — so both heights land in one paint and nothing moves at all. Measured
+  before the second frame was added: 97px held flat for 450ms, then jumped to 0.
+- **AN EXIT IS THE ONE MOVEMENT THAT MUST NOT OVERSHOOT.** § Motion pairs every
+  other transition with a spring, and rightly: a panel opening reads as weight
+  when it settles past its target. There is nothing past "gone", so a springing
+  row would collapse below zero and rebound. A monotonic `ease-out` instead —
+  which is also what makes it read as unhurried, since `--ease-spring` reaches
+  its target in about a third of its 600ms and spends the rest settling, so the
+  fade was over in 200ms with 400ms of nothing after it.
+- **THE ✕ AND THE SWIPE END THE SAME WAY.** The button called `onDismiss`
+  directly, so a row cleared by the control disappeared instantly while one
+  cleared by a thumb animated — two endings for one action, on the two
+  affordances that exist precisely because they are meant to be equivalent.
 - **A swipe needs an ENDING, and this one had none.** The card carried
   `transition-[background-color,border-color]` and nothing else, so `translateX`
   was never animated: it tracked the finger correctly and then TELEPORTED back

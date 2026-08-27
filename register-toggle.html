@@ -85886,22 +85886,20 @@ ${n}
           }, [a, t.values, p, f]);
           let g = a.length - l,
             v = (b) =>
-              a
-                .slice(0, b ? a.length : l)
-                .map(([y, x]) =>
-                  (0, Ao.jsx)(
-                    KCe,
-                    {
-                      name: y,
-                      meta: x,
-                      value: t.values[y],
-                      onChange: (w) => t.setProp(y, w),
-                      onOpenChange: m,
-                      inert: b,
-                    },
-                    y,
-                  ),
+              a.slice(0, b ? a.length : l).map(([y, x]) =>
+                (0, Ao.jsx)(
+                  KCe,
+                  {
+                    name: y,
+                    meta: x,
+                    value: t.values[y],
+                    onChange: (w) => t.setProp(y, w),
+                    onOpenChange: m,
+                    inert: b,
+                  },
+                  y,
                 ),
+              ),
             h = (b, y) =>
               (0, Ao.jsx)("button", {
                 type: "button",
