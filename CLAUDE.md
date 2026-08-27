@@ -2530,6 +2530,17 @@ normalizes exactly the fields that move, so it can tell.
   `scripts/record-surface-guards.test.ts` holds the LIST, so adding a sixth
   surface is the moment somebody decides whether it carries both controls
   rather than discovering months later that it carries one.
+- **AND `/watching` SHIPPED WITH NO WAY IN, WHICH IS THIS FEATURE'S OWN LESSON
+  ONE LEVEL UP.** The bell went onto all five record surfaces, the sweep ran,
+  the push arrived — and nothing in the nav pointed at the page listing what a
+  browser watches, so the only way back to your own watches was to remember the
+  address. A feature that is live, correct and unreachable is indistinguishable
+  from one that was never built. It sits directly after Saved, because the two
+  answer the same question from different directions: what did I keep, and what
+  am I being told about. `scripts/nav-reach-guards.test.ts` now holds the rule —
+  every static route is in the nav or named with the reason it is not, so adding
+  a page is the moment somebody decides how a reader gets to it. A route may not
+  be BOTH, and that half caught a stale excuse on its first run.
 - **AND THE BASELINE COMES FROM THE RECORD ON SCREEN.** Every surface passes
   the `fingerprint` it already has in hand, so watching starts from what the
   register says right now. A watch created without one has nothing for its
