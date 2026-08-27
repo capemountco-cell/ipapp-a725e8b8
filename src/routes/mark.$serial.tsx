@@ -27,6 +27,7 @@ import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
 import { statusLabel } from "@/components/prop/asset-view";
+import { statusAdds } from "@/services/display";
 import { useMarkRecord } from "@/hooks/use-ip-data";
 import { getMarkRecord } from "@/services/live/source-status";
 import { cardUrl, resolveOrigin } from "@/services/og/origin";
@@ -186,9 +187,15 @@ function MarkPage() {
           <>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <StatusPill status={asset.status} />
-              {asset.nativeStatuses[0]?.value ? (
+              {/*
+                THE REGISTER'S WORDING ONLY WHEN IT ADDS SOMETHING. The pill
+                already says "Registered"; printing the register's own
+                "Registered" beside it read as a rendering fault. See
+                `statusAdds`.
+              */}
+              {statusAdds(asset.nativeStatuses[0]?.value, statusLabel(asset.status)) ? (
                 <span className="text-xs text-muted-foreground">
-                  {asset.nativeStatuses[0].value}
+                  {statusAdds(asset.nativeStatuses[0]?.value, statusLabel(asset.status))}
                 </span>
               ) : null}
             </div>

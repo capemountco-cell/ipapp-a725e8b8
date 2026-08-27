@@ -226,7 +226,7 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
   const midline = bandTop + (RHYTHM.footer + 28) / 2;
 
   ctx.font = `400 46px ${DISPLAY_FONT}`;
-  ctx.fillStyle = INK.foreground;
+  ctx.fillStyle = INK.brand;
   ctx.fillText("Bird", pad, midline);
 
   /*

@@ -37,6 +37,7 @@
 import { Link } from "@tanstack/react-router";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
+import { statusAdds } from "@/services/display";
 import { RecordedDetail, StatusExplanationPanel, StatusHistory } from "./RecordDetail";
 import { ShareButton } from "./ShareButton";
 import { WatchButton } from "./WatchButton";
@@ -92,7 +93,14 @@ export function RecordSheet({
         phone, and a sheet that grows past the viewport pushes its own header
         off the top of the screen.
       */}
-      <DrawerContent className="max-h-[88svh] rounded-t-2xl">
+      {/*
+        A HEIGHT, NOT A CEILING. `max-h` alone let a short record open a sheet
+        under half the screen — the record became a letterbox and Close was the
+        first thing in reach. A sheet that always opens at the same reading
+        height is one gesture fewer on every record anybody opens, and the body
+        scrolls for the long ones exactly as before.
+      */}
+      <DrawerContent className="h-[88svh] rounded-t-2xl">
         {mark ? (
           <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col overflow-hidden">
             <div className="shrink-0 px-4 pb-3 pt-4 sm:px-6">
@@ -162,8 +170,11 @@ export function RecordSheet({
                 ) : (
                   <BucketPill bucket={mark.status} label={BUCKET_LABEL[mark.status]} />
                 )}
-                {mark.nativeStatus ? (
-                  <span className="text-xs text-muted-foreground">{mark.nativeStatus}</span>
+                {/* Only what the register's wording adds to the pill — see `statusAdds`. */}
+                {statusAdds(mark.nativeStatus, BUCKET_LABEL[mark.status]) ? (
+                  <span className="text-xs text-muted-foreground">
+                    {statusAdds(mark.nativeStatus, BUCKET_LABEL[mark.status])}
+                  </span>
                 ) : null}
               </div>
 

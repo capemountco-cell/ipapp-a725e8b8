@@ -122,6 +122,45 @@ export function exactTime(iso: string): string {
 }
 
 /**
+ * What the register's own status wording ADDS to the pill beside it.
+ *
+ * EVERY RECORD SURFACE SAID ITS STATUS TWICE, AND A LANDSCAPE ROW SAID IT
+ * THREE TIMES. A pill reading "Registered" sat directly beside the register's
+ * own wording, which for most records is the word "Registered" — so the line
+ * read `Registered  Registered`, which looks like a rendering fault rather
+ * than like two facts. On an abandoned mark it read `Abandoned  Abandoned —
+ * Failure to Respond`, where only the qualifier was new.
+ *
+ * This is `collapseRepeatedName`'s rule arriving at a status: the same fact
+ * printed twice is one fact, and the copy that survives is the one that says
+ * more. Display only — invariant 6 keeps the register's own string on
+ * `nativeStatuses`, and the register's own CASING is kept here too, because
+ * lowercasing it would be Bird editing a value it did not write.
+ *
+ * Returns `undefined` when the wording adds nothing, so a caller renders no
+ * second element rather than an empty one.
+ */
+export function statusAdds(native: string | undefined, label: string): string | undefined {
+  const value = (native ?? "").trim();
+  if (!value) return undefined;
+
+  const lead = label.trim().toLowerCase();
+  const lower = value.toLowerCase();
+  if (lower === lead) return undefined;
+
+  // Only a LEADING repeat is stripped, and only when a separator follows it —
+  // "Abandoned — Failure to Respond" is the pill plus a qualifier, while
+  // "Abandonment notice" merely starts with the same letters and is its own
+  // sentence.
+  if (lower.startsWith(lead)) {
+    const rest = value.slice(lead.length).replace(/^\s*[—–\-:·]\s*/, "");
+    if (rest && rest.length !== value.length) return rest;
+  }
+
+  return value;
+}
+
+/**
  * The canonical name is worth printing only when it says something the title
  * did not.
  *
