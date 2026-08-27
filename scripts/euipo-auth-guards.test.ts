@@ -43,12 +43,29 @@ describe("the EUIPO token host", () => {
   it("never falls back to the derived production host", () => {
     expect(
       code,
-      "auth.euipo.europa.eu answers 502 on every path — require EUIPO_AUTH_URL instead",
+      "auth.euipo.europa.eu answers 502 on every path, its discovery document included",
     ).not.toMatch(/["'`]https:\/\/auth\.euipo\.europa\.eu/);
   });
 
   it("keeps the sandbox endpoint the discovery document names", () => {
     expect(code).toContain("https://auth-sandbox.euipo.europa.eu/oidc/accessToken");
+  });
+
+  /*
+   * AND PRODUCTION'S IS CAS, ON A DIFFERENT PATH. `oidcAccessToken`, not
+   * `accessToken` — so no amount of swapping the host could have reached it,
+   * which is why the old derivation failed silently rather than 404ing
+   * somewhere legible. Its own discovery document names it, and posting Bird's
+   * body there with a bogus credential answers 401.
+   */
+  it("uses the production endpoint that discovery document names", () => {
+    expect(code).toContain("https://euipo.europa.eu/cas-server-webapp/oidc/oidcAccessToken");
+  });
+
+  it("still resolves to nothing for a base URL it does not know", () => {
+    expect(code, "an unrecognised host gets undefined, never a guessed pattern").toMatch(
+      /return undefined;\s*\}/,
+    );
   });
 
   it("can report having no token endpoint at all", () => {

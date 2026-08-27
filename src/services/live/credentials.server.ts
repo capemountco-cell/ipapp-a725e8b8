@@ -228,33 +228,43 @@ export function euipoTokenUrl(): string | undefined {
   if (explicit) return explicit;
 
   /*
-   * ONLY THE SANDBOX PAIR IS DERIVED, BECAUSE ONLY THE SANDBOX PAIR IS
-   * VERIFIED — and the production one was probed and is not there.
+   * BOTH HOSTS ARE NAMED BY THEIR OWN DISCOVERY DOCUMENT, and neither is a
+   * pattern any more — because the pattern was wrong and cost a working
+   * deployment its EU register.
    *
-   * `auth-sandbox.euipo.europa.eu` serves its OpenID discovery document, and
-   * that document names `https://auth-sandbox.euipo.europa.eu/oidc/accessToken`
-   * as the `token_endpoint`, lists `client_credentials` among its grant types
-   * and `uid` among its scopes — which is exactly the request assembled below.
-   * Posting that body with a bogus id and secret answers `401 Unauthorized`,
-   * the credential being rejected by a route that exists.
+   * The rule used to be `api-sandbox.` pairs with `auth-sandbox.`, so `api.`
+   * pairs with `auth.`. The sandbox half is right:
+   * `auth-sandbox.euipo.europa.eu` serves
+   * `/.well-known/openid-configuration`, and that document names
+   * `/oidc/accessToken` as its `token_endpoint`, lists `client_credentials`
+   * among its grants and both `uid` and `trademark-search.trademarks.read`
+   * among its scopes — exactly the request assembled below.
    *
-   * `auth.euipo.europa.eu` answers `502 Bad Gateway` on EVERY path, `/` and
-   * `/.well-known/openid-configuration` included. It is EUIPO's own F5 saying
-   * so rather than anything in front of it: the sandbox host answers through
-   * `Server: istio-envoy` and this one carries no such header, and the two
-   * resolve to adjacent EUIPO addresses. So the production token host was a
-   * pattern extended from a verified case to an unverified one, and it points
-   * at nothing.
+   * The production half was invention. `auth.euipo.europa.eu` answers `502` on
+   * EVERY path, `/` and its discovery document included — EUIPO's own F5, not
+   * anything in front of it: the sandbox host answers through
+   * `Server: istio-envoy`, this one carries no such header, and the two resolve
+   * to adjacent EUIPO addresses. So an operator who set `EUIPO_BASE_URL` to
+   * production, exactly as `.env.example` told them to, got a correct
+   * credential with nowhere to mint against and a reader told the EU register
+   * could not be reached.
    *
-   * Deriving it anyway is the worst available option, because the failure is
-   * SILENT: the mint throws, `searchEuipoTerm` returns nothing, and a reader
-   * gets "the EU register could not be reached just now" on a deployment whose
-   * credential is perfectly good. Returning `undefined` instead makes it a
-   * configuration the operator can see and set — `capabilities()` reports the
-   * source as unconfigured, so `/aaravos` and `check-deployment.ts` name it.
+   * Production's real authorisation server is CAS, on the main site and at a
+   * DIFFERENT PATH — `oidcAccessToken`, not `accessToken`, so no host swap
+   * could ever have found it. Its discovery document names it, it lists
+   * `client_credentials`, `uid` and `trademark-search.trademarks.read`, and
+   * posting this exact body with a bogus id and secret answers `401`: a route
+   * that exists, rejecting a credential.
+   *
+   * A base URL matching neither still resolves to nothing rather than to a
+   * guess. That is what put this bug here in the first place.
    */
-  if (euipoBaseUrl().includes("api-sandbox.")) {
+  const base = euipoBaseUrl();
+  if (base.includes("api-sandbox.")) {
     return "https://auth-sandbox.euipo.europa.eu/oidc/accessToken";
+  }
+  if (base.includes("api.euipo.europa.eu")) {
+    return "https://euipo.europa.eu/cas-server-webapp/oidc/oidcAccessToken";
   }
   return undefined;
 }

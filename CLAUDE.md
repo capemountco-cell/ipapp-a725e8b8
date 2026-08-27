@@ -1452,28 +1452,33 @@ one place, which is most of what WIPO's captcha'd database would have given.
   no header at all — answers the identical `401 "Invalid client id or secret"`,
   so the error cannot tell a deployment which half is missing. `capabilities()`
   therefore reports `euTrademarks` only when both are set.
-- **The token endpoint is `/oidc/accessToken`, and ONLY THE SANDBOX HOST IS
-  DERIVED — because only the sandbox host is there.** The rule was
+- **BOTH TOKEN HOSTS ARE THE ONES EUIPO'S OWN DISCOVERY DOCUMENTS NAME, and
+  production is a DIFFERENT HOST AND A DIFFERENT PATH.** The rule was
   `api-sandbox.` pairs with `auth-sandbox.`, so `api.` pairs with `auth.`: one
   setting rather than two chances to pair a sandbox key with a production token
-  endpoint. Reasonable, and extended from a verified case to an unverified one.
-  Probed: `auth-sandbox.euipo.europa.eu` serves its OpenID discovery document,
-  which names `/oidc/accessToken` as the `token_endpoint`, lists
-  `client_credentials` among its grants and `uid` among its scopes — exactly
-  the request Bird assembles — and posting that body with a bogus id and secret
-  answers `401`, a route that exists rejecting a credential.
-  `auth.euipo.europa.eu` answers **`502` on every path**, `/` and
-  `/.well-known/openid-configuration` included, from EUIPO's own F5 rather than
-  anything in front of it: the sandbox host answers through `Server:
-istio-envoy` and this one carries no such header, and the two resolve to
-  adjacent EUIPO addresses. The cost of deriving it anyway is a SILENT failure
-  — the mint throws, the search returns nothing, and a reader is told the EU
-  register could not be reached on a deployment whose credential is fine. So a
-  non-sandbox base URL resolves to a token endpoint only when `EUIPO_AUTH_URL`
-  is set, `capabilities()` counts that endpoint as part of being configured,
-  and until both are set the source reports as unconfigured — which `/aaravos`
-  and `check-deployment.ts` can say out loud. `euipo-auth-guards.test.ts` pins
-  it; it fails on all four assertions against the code before the probe.
+  endpoint. The sandbox half is right —
+  `auth-sandbox.euipo.europa.eu/.well-known/openid-configuration` names
+  `/oidc/accessToken` as its `token_endpoint`, lists `client_credentials` among
+  its grants and both `uid` and `trademark-search.trademarks.read` among its
+  scopes, which is exactly the request Bird assembles, and that body with a
+  bogus id and secret answers `401`.
+  **THE PRODUCTION HALF WAS INVENTION, AND IT COST A CONFIGURED DEPLOYMENT ITS
+  EU REGISTER.** `auth.euipo.europa.eu` answers `502` on EVERY path, `/` and
+  its own discovery document included — EUIPO's F5 rather than anything in
+  front of it: the sandbox host answers through `Server: istio-envoy`, this one
+  carries no such header, and the two resolve to adjacent EUIPO addresses. An
+  operator who set `EUIPO_BASE_URL` to production, exactly as `.env.example`
+  told them to, therefore had a correct credential with nowhere to mint against
+  and a reader told the EU register could not be reached. Production's real
+  authorisation server is CAS, on the main site, at
+  `euipo.europa.eu/cas-server-webapp/oidc/oidcAccessToken` — **`oidcAccessToken`,
+  not `accessToken`**, so no host swap could ever have found it, which is why
+  the failure was silent rather than a legible 404. Its discovery document
+  names it, it lists the same grant and the same two scopes, and Bird's body
+  with a bogus credential answers `401`. A base URL matching neither line still
+  resolves to `undefined` rather than to a guess, `capabilities()` counts the
+  endpoint as part of being configured, and `EUIPO_AUTH_URL` overrides both.
+  `euipo-auth-guards.test.ts` pins it.
   The base URL defaults to SANDBOX because that subscription is approved first.
 - **`totalElements` IS A TRUE TOTAL, and Bird has never had one before.**
   Markbase saturates at exactly 1000, so a US landscape can state what it
