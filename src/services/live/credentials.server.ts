@@ -79,7 +79,13 @@ export function capabilities(): SourceCapabilities {
     entityResolution: !!env("DATAFORSEO_LOGIN") && !!env("DATAFORSEO_PASSWORD"),
     trademarkIndex: true,
     trademarkIndexKeyed: !!env("MARKBASE_API_KEY"),
-    euTrademarks: !!env("EUIPO_CLIENT_ID") && !!env("EUIPO_CLIENT_SECRET"),
+    /*
+      A CREDENTIAL WITH NOWHERE TO SPEND IT IS NOT A CONFIGURED SOURCE. Both
+      halves of the pair AND a token endpoint to mint against — see
+      `euipoTokenUrl`, where a non-sandbox base URL resolves to one only when
+      `EUIPO_AUTH_URL` is set explicitly.
+    */
+    euTrademarks: !!env("EUIPO_CLIENT_ID") && !!env("EUIPO_CLIENT_SECRET") && !!euipoTokenUrl(),
     /*
      * Asked of the vendor chain rather than tested against one key name here.
      * Two copies of "which key means vision is on" would drift the moment a
@@ -217,14 +223,40 @@ export const euipoBaseUrl = (): string =>
  * `api-sandbox.` pairs with `auth-sandbox.`, `api.` with `auth.`; an explicit
  * `EUIPO_AUTH_URL` still wins for a host neither pattern predicts.
  */
-export function euipoTokenUrl(): string {
+export function euipoTokenUrl(): string | undefined {
   const explicit = env("EUIPO_AUTH_URL");
   if (explicit) return explicit;
 
-  const host = euipoBaseUrl().includes("api-sandbox.")
-    ? "https://auth-sandbox.euipo.europa.eu"
-    : "https://auth.euipo.europa.eu";
-  return `${host}/oidc/accessToken`;
+  /*
+   * ONLY THE SANDBOX PAIR IS DERIVED, BECAUSE ONLY THE SANDBOX PAIR IS
+   * VERIFIED — and the production one was probed and is not there.
+   *
+   * `auth-sandbox.euipo.europa.eu` serves its OpenID discovery document, and
+   * that document names `https://auth-sandbox.euipo.europa.eu/oidc/accessToken`
+   * as the `token_endpoint`, lists `client_credentials` among its grant types
+   * and `uid` among its scopes — which is exactly the request assembled below.
+   * Posting that body with a bogus id and secret answers `401 Unauthorized`,
+   * the credential being rejected by a route that exists.
+   *
+   * `auth.euipo.europa.eu` answers `502 Bad Gateway` on EVERY path, `/` and
+   * `/.well-known/openid-configuration` included. It is EUIPO's own F5 saying
+   * so rather than anything in front of it: the sandbox host answers through
+   * `Server: istio-envoy` and this one carries no such header, and the two
+   * resolve to adjacent EUIPO addresses. So the production token host was a
+   * pattern extended from a verified case to an unverified one, and it points
+   * at nothing.
+   *
+   * Deriving it anyway is the worst available option, because the failure is
+   * SILENT: the mint throws, `searchEuipoTerm` returns nothing, and a reader
+   * gets "the EU register could not be reached just now" on a deployment whose
+   * credential is perfectly good. Returning `undefined` instead makes it a
+   * configuration the operator can see and set — `capabilities()` reports the
+   * source as unconfigured, so `/aaravos` and `check-deployment.ts` name it.
+   */
+  if (euipoBaseUrl().includes("api-sandbox.")) {
+    return "https://auth-sandbox.euipo.europa.eu/oidc/accessToken";
+  }
+  return undefined;
 }
 
 /* ---------- vision ---------- */

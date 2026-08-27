@@ -1452,10 +1452,28 @@ one place, which is most of what WIPO's captcha'd database would have given.
   no header at all — answers the identical `401 "Invalid client id or secret"`,
   so the error cannot tell a deployment which half is missing. `capabilities()`
   therefore reports `euTrademarks` only when both are set.
-- **The token endpoint is `/oidc/accessToken`, and the host is DERIVED.**
-  `api-sandbox.` pairs with `auth-sandbox.`, `api.` with `auth.`. Two
-  independent settings would be two chances to pair a sandbox key with a
-  production token endpoint, which fails as a 401 that blames the credential.
+- **The token endpoint is `/oidc/accessToken`, and ONLY THE SANDBOX HOST IS
+  DERIVED — because only the sandbox host is there.** The rule was
+  `api-sandbox.` pairs with `auth-sandbox.`, so `api.` pairs with `auth.`: one
+  setting rather than two chances to pair a sandbox key with a production token
+  endpoint. Reasonable, and extended from a verified case to an unverified one.
+  Probed: `auth-sandbox.euipo.europa.eu` serves its OpenID discovery document,
+  which names `/oidc/accessToken` as the `token_endpoint`, lists
+  `client_credentials` among its grants and `uid` among its scopes — exactly
+  the request Bird assembles — and posting that body with a bogus id and secret
+  answers `401`, a route that exists rejecting a credential.
+  `auth.euipo.europa.eu` answers **`502` on every path**, `/` and
+  `/.well-known/openid-configuration` included, from EUIPO's own F5 rather than
+  anything in front of it: the sandbox host answers through `Server:
+istio-envoy` and this one carries no such header, and the two resolve to
+  adjacent EUIPO addresses. The cost of deriving it anyway is a SILENT failure
+  — the mint throws, the search returns nothing, and a reader is told the EU
+  register could not be reached on a deployment whose credential is fine. So a
+  non-sandbox base URL resolves to a token endpoint only when `EUIPO_AUTH_URL`
+  is set, `capabilities()` counts that endpoint as part of being configured,
+  and until both are set the source reports as unconfigured — which `/aaravos`
+  and `check-deployment.ts` can say out loud. `euipo-auth-guards.test.ts` pins
+  it; it fails on all four assertions against the code before the probe.
   The base URL defaults to SANDBOX because that subscription is approved first.
 - **`totalElements` IS A TRUE TOTAL, and Bird has never had one before.**
   Markbase saturates at exactly 1000, so a US landscape can state what it
@@ -1497,10 +1515,15 @@ one place, which is most of what WIPO's captcha'd database would have given.
   data written to satisfy an invariant proves nothing; the vendor's own examples
   are a real step below that and a long way above invention. **This is the one
   thing still outstanding on the EU path**: replace them with a live capture the
-  first time a credential can reach the API. Nothing in the sandbox a session
-  runs in can do it — the EUIPO secrets live in the deployment's own store and
-  outbound egress to `api.euipo.europa.eu` is fenced — so it has to be captured
-  from somewhere that holds the credential.
+  first time a credential can reach the API.
+  **AND THE STATED BLOCKER WAS HALF WRONG, WHICH IS WHY IT IS WORTH RE-TESTING
+  A FENCE RATHER THAN TRUSTING THE NOTE.** This said outbound egress to
+  `api.euipo.europa.eu` is fenced from a session's sandbox. It is not: measured,
+  `api.euipo.europa.eu` and `api-sandbox.euipo.europa.eu` both answer `401` on
+  the trademark path and the sandbox auth host serves its discovery document in
+  full. What actually blocks a live capture is the CREDENTIAL alone, which does
+  live in the deployment's own store — so the capture is possible from a session
+  the moment an id and secret are available to it.
 
 **AND IT IS ON A SCREEN NOW, WHICH IT WAS NOT FOR A WHILE.** The adapter was
 written, mapped, status-tabled and tested — and `searchEuipoTerm` had ZERO
