@@ -18,7 +18,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { AssetStatus, AssetType, IpAsset, RegisterId, StatusEvent } from "@/domain/types";
-import { explainStatus, longDate, spanBetween } from "./status-explanation";
+import { explainStatus, longDate, spanBetween, windowChip } from "./status-explanation";
 
 const asset = (over: Partial<IpAsset> = {}): IpAsset => ({
   id: "a-1",
@@ -71,6 +71,7 @@ const allProse = (a: IpAsset): string => {
   const e = explainStatus(a, NOW);
   return [
     e.headline,
+    e.lead,
     ...e.meaning,
     ...e.course.map((c) => c.text),
     ...e.routes.flatMap((r) => [
@@ -206,7 +207,7 @@ describe("how the explanation is keyed", () => {
       }),
       NOW,
     );
-    expect(e.meaning.join(" ")).toContain("member states");
+    expect([e.lead, ...e.meaning].join(" ")).toContain("member states");
     expect(e.routes.map((r) => r.authority)).toContain("Article 53 EUTMR");
   });
 });
@@ -351,9 +352,10 @@ describe("what this record's own dates add", () => {
      * FINAL refusal that lapsed, so "nobody replied" was false on the very
      * record this panel was built for.
      */
-    const prose = explainStatus(asset(), NOW).meaning.join(" ");
+    const e = explainStatus(asset(), NOW);
+    const prose = [e.lead, ...e.meaning].join(" ");
     expect(prose).not.toMatch(/nobody replied|no response was (ever )?filed|never replied/i);
-    expect(prose).toContain("clock running out");
+    expect(e.lead).toBe("This ended on a deadline, not on a decision.");
   });
 
   it("does not claim a span for a record with one dated event", () => {
@@ -389,6 +391,32 @@ describe("the boundary § Out of scope draws", () => {
     }
   });
 
+  it("does not print the lead again as its own first paragraph", () => {
+    /*
+     * A LEAD THAT RESTATES THE PARAGRAPH UNDER IT IS ONE FACT SAID TWICE —
+     * the profile header's duplicate-name defect, arriving in a panel whose
+     * whole point is that the reader can stop after one sentence. Caught
+     * mechanically because it reads perfectly well in isolation: it is only
+     * wrong beside the sentence it repeats, which is exactly what an author
+     * editing one entry cannot see.
+     */
+    const words = (text: string) => new Set(text.toLowerCase().match(/[a-z]{4,}/g) ?? []);
+    for (const record of EVERY_SHAPE) {
+      const e = explainStatus(record, NOW);
+      const first = e.meaning[0];
+      if (!first) continue;
+      const lead = words(e.lead);
+      const shared = [...lead].filter((w) => words(first).has(w)).length;
+      expect(
+        shared / Math.max(1, lead.size),
+        `the lead restates its own first paragraph on "${e.headline}": ${e.lead}`,
+        // 0.7 rather than 0.5: a lead is a dozen words, so a handful of
+        // shared nouns spikes the fraction on sentences that say genuinely
+        // different things. What has to be caught is a RESTATEMENT.
+      ).toBeLessThanOrEqual(0.7);
+    }
+  });
+
   it("never leaves the caveats empty", () => {
     for (const record of EVERY_SHAPE) {
       expect(explainStatus(record, NOW).limits.length).toBeGreaterThan(0);
@@ -398,7 +426,13 @@ describe("the boundary § Out of scope draws", () => {
   it("cites a rule beside every route, and states the meaning of every state", () => {
     for (const record of EVERY_SHAPE) {
       const e = explainStatus(record, NOW);
-      expect(e.meaning.length, `no meaning for ${e.headline}`).toBeGreaterThan(0);
+      /*
+       * THE LEAD IS WHAT MUST NEVER BE EMPTY, not `meaning`. A one-paragraph
+       * explanation is a lead with nothing more to say, and forcing a second
+       * paragraph to satisfy a count is how filler gets written.
+       */
+      expect(e.lead, `no lead for ${e.headline}`).toBeTruthy();
+      expect(e.meaning, `the lead is repeated below itself on ${e.headline}`).not.toContain(e.lead);
       for (const route of e.routes) {
         expect(route.authority, `unsourced route: ${route.title}`).toMatch(
           /(CFR|U\.S\.C\.|TMEP|EUTMR)/,
@@ -433,6 +467,72 @@ describe("the boundary § Out of scope draws", () => {
     for (const record of EVERY_SHAPE) {
       expect(plumbing.test(allProse(record))).toBe(false);
     }
+  });
+});
+
+describe("the window as a chip", () => {
+  /*
+   * The chip answers "can I still do this?" before the paragraph under it is
+   * read — the fact that used to be the fourth line of one.
+   */
+  const chipFor = (status: string, code: string, over = {}) =>
+    explainStatus(
+      asset({
+        status,
+        nativeStatuses: [{ register: "uspto-tsdr", value: status, code }],
+        ...over,
+      } as never),
+      NOW,
+    )
+      .routes.map((r) => (r.window ? windowChip(r.window) : undefined))
+      .filter(Boolean);
+
+  it("says Closed on a window that has passed, without weight", () => {
+    const [chip] = chipFor("abandoned", "602");
+    expect(chip).toEqual({ label: "Closed", live: false });
+  });
+
+  it("carries the YEAR on a window still ahead, because a word says nothing", () => {
+    const chips = chipFor("registered", "700", {
+      registrationDate: "2024-05-28",
+      statusEvents: [],
+    });
+    expect(chips[0]).toEqual({ label: "2029", live: false });
+  });
+
+  it("keeps a future window out of the closed treatment", () => {
+    /*
+     * A maintenance filing due in 2029 is a real obligation on a live
+     * registration. `live` is false on it — the chip is outlined rather than
+     * filled — and the row must not therefore dim its title, which would read
+     * as "unavailable" on the one route that is anything but.
+     */
+    const e = explainStatus(
+      asset({
+        status: "registered",
+        registrationDate: "2024-05-28",
+        nativeStatuses: [{ register: "uspto-tsdr", value: "Registered", code: "700" }],
+        statusEvents: [],
+      }),
+      NOW,
+    );
+    const upcoming = e.routes.find((r) => r.window)?.window;
+    expect(upcoming?.state).toBe("not-yet");
+    expect(windowChip(upcoming!).live).toBe(false);
+  });
+
+  it("only a live window is drawn with weight", () => {
+    const now = new Date("2026-09-15T00:00:00.000Z");
+    const open = explainStatus(
+      asset({
+        statusEvents: [
+          { id: "e", at: "2026-09-01", code: "Abandoned — Failure to Respond", description: "" },
+        ],
+      }),
+      now,
+    );
+    const chip = windowChip(open.routes[0]!.window!);
+    expect(chip).toEqual({ label: "Open", live: true });
   });
 });
 

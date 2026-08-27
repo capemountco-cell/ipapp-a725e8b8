@@ -89,7 +89,17 @@ export interface CourseNote {
 export interface StatusExplanation {
   /** The register's own words for this state. */
   headline: string;
-  /** What that state IS, in the register's procedure. */
+  /**
+   * ONE SENTENCE CARRYING THE ANSWER, set at reading size above the rest.
+   *
+   * The panel shipped as three paragraphs at one weight and one colour, which
+   * gives a reader no entry point at all — the finding and the background look
+   * equally important, so the eye starts at the top and reads everything or
+   * gives up. A lead is what the rest of this product already does with
+   * `verdictLines`: state the answer, then show the working.
+   */
+  lead: string;
+  /** What that state IS, in the register's procedure. The supporting half. */
   meaning: string[];
   /** What this record's own dates add. */
   course: CourseNote[];
@@ -188,6 +198,35 @@ export function spanBetween(from: string, to: string): string | undefined {
   if (!years) return plural(months, "month");
   if (!rest) return plural(years, "year");
   return `${plural(years, "year")}, ${plural(rest, "month")}`;
+}
+
+/**
+ * The window as something SCANNABLE, for the chip on the action's title line.
+ *
+ * "This window closed 30 October 2021" was the fourth line of a paragraph, and
+ * it is the single fact a reader is hunting for: can I still do this? A chip
+ * answers it before the paragraph is read.
+ *
+ * MONOCHROME, AND THAT IS § Design RATHER THAN RESTRAINT. Green, yellow, black
+ * and grey already mean registered, pending, dead and undetermined on this very
+ * screen. A fifth meaning for a colour would blunt four that carry register
+ * facts, so `live` drives WEIGHT — a filled chip against an outlined one.
+ *
+ * A FUTURE WINDOW CARRIES ITS YEAR RATHER THAN A WORD, because "not yet" tells
+ * a reader nothing they cannot already see and the year is what they are
+ * actually looking for.
+ */
+export interface WindowChip {
+  label: string;
+  live: boolean;
+}
+
+export function windowChip(w: ResolvedWindow): WindowChip {
+  if (w.state === "closed") return { label: "Closed", live: false };
+  if (w.state === "grace") return { label: "Grace period", live: true };
+  if (w.state === "open") return { label: "Open", live: true };
+  const year = (w.opensOn ?? w.closesOn).slice(0, 4);
+  return { label: year, live: false };
 }
 
 /* ---------- window specs ---------- */
@@ -365,6 +404,13 @@ const NO_REVIVAL_AFTER_CANCELLATION: RouteSpec = {
 /* ---------- the notes ---------- */
 
 interface Note {
+  /**
+   * Authored ONLY where the first paragraph is too long to be a headline.
+   * Where it is absent the first paragraph IS the lead and is not repeated
+   * below it — most of these entries already open with their own summary
+   * sentence, and a second field restating it is a fact said twice.
+   */
+  lead?: string;
   meaning: string[];
   routes: RouteSpec[];
 }
@@ -385,6 +431,7 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [DIRECTOR_PETITION, REFILE],
   },
   "602": {
+    lead: "This ended on a deadline, not on a decision.",
     meaning: [
       "USPTO issued an office action — a letter from the examining attorney raising a refusal, a requirement, or both — and the period to answer it ran out with no complete response on file. The application went abandoned when it did.",
       /*
@@ -395,12 +442,13 @@ const US_TM_CODES: Record<string, Note> = {
        * built for. Which action went unanswered is a question only the file
        * can settle, and the section above settles it when the file is reached.
        */
-      "The ending here is a clock running out, not a decision. Whatever was last put to the applicant was never answered, so it was never decided either — nothing on this record says the mark could not have been registered.",
+      "Whatever was last put to the applicant was never answered, so it was never decided either. Nothing on this record says the mark could not have been registered.",
       "The response period is set by when the office action issued. Actions issued before 3 December 2022 allowed six months; from that date the Trademark Modernization Act shortened it to three months for most applications, extendable once by a further three on request and a fee.",
     ],
     routes: [REVIVE, REFILE],
   },
   "604": {
+    lead: "Somebody contested this application, and the Board decided it.",
     meaning: [
       "The application ended following a decision in a proceeding between parties before the Trademark Trial and Appeal Board — an opposition or a cancellation.",
       "That means somebody contested this application and the Board decided the matter. The decision, the pleadings and the evidence are the Board's record and are not part of the case file Bird retrieved.",
@@ -416,6 +464,7 @@ const US_TM_CODES: Record<string, Note> = {
     ],
   },
   "606": {
+    lead: "This one got through examination and ended on a use requirement.",
     meaning: [
       "This was an intent-to-use application. It cleared examination and a Notice of Allowance issued — but a mark filed on intent to use does not register until the owner files a statement that the mark is actually in use in commerce, and the register records no such statement.",
       "The applicant had six months from the notice to file that statement or to ask for more time, and extensions are available in six-month blocks up to three years from the notice. The application went abandoned when that ran out.",
@@ -430,6 +479,7 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [],
   },
   "630": {
+    lead: "Nothing has been examined yet.",
     meaning: [
       "The application has been filed and is waiting in the queue. USPTO has not yet assigned it to an examining attorney, which typically happens some months after filing.",
       "Nothing has been examined. No refusal has been raised and none has been ruled out.",
@@ -443,6 +493,7 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [],
   },
   "641": {
+    lead: "The application is live, and a clock is running on it.",
     meaning: [
       "The examining attorney issued an office action: a letter raising a refusal, a requirement, or both, which the applicant has to answer for the application to stay alive.",
       "The application is live and the clock is running. It is the response period, not the refusal, that decides whether it survives — an application abandoned here is abandoned for silence rather than for anything anyone decided.",
@@ -493,8 +544,9 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [],
   },
   "686": {
+    lead: "Examination is over. The register is now giving everyone else a chance to object.",
     meaning: [
-      "The mark has been published in the Official Gazette. Examination raised no bar that survived, and the register is now giving everyone else a chance to object.",
+      "The mark has been published in the Official Gazette, which is what opens that chance.",
       "Anyone who believes they would be damaged by the registration has thirty days from publication to oppose it, or to ask the Board for more time to do so. If nobody does, a use-based application goes on to registration and an intent-to-use application goes on to a Notice of Allowance.",
     ],
     routes: [
@@ -514,6 +566,7 @@ const US_TM_CODES: Record<string, Note> = {
     ],
   },
   "688": {
+    lead: "Everything is done except proof that the mark is in use.",
     meaning: [
       "A Notice of Allowance has issued. This application cleared examination and survived publication — the only thing standing between it and registration is proof that the mark is in use.",
       "It was filed on an intent to use, so it does not register on the strength of the intention. The owner has six months from the notice to file a Statement of Use, or to request more time; extensions run in six-month blocks up to three years from the notice.",
@@ -578,6 +631,7 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [RENEWAL, SECTION_15],
   },
   "702": {
+    lead: "Registered, maintained, and incontestable.",
     meaning: [
       "The mark is registered, its declaration of continued use has been accepted, and its declaration of incontestability has been acknowledged.",
       "Incontestability narrows the grounds on which the registration can later be challenged — it can no longer be attacked on the ground that the mark is merely descriptive, for instance. It is not immunity: a registration can still be cancelled for becoming generic, for abandonment, and on several other grounds the statute keeps open.",
@@ -585,6 +639,7 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [RENEWAL],
   },
   "710": {
+    lead: "A maintenance filing was missed. Nobody challenged the mark.",
     meaning: [
       "The registration was cancelled because the register records no accepted declaration of continued use in the window the statute sets — between the fifth and sixth anniversary of registration, with six further months available on a surcharge.",
       "This is an administrative ending rather than a contested one. Nobody challenged the mark: the registration ended because a maintenance filing was not made or was not accepted, and the register says nothing about whether the mark was still in use.",
@@ -618,8 +673,9 @@ const US_TM_CODES: Record<string, Note> = {
     routes: [RENEWAL],
   },
   "900": {
+    lead: "The ten-year term ran out and no renewal was accepted.",
     meaning: [
-      "The registration reached the end of a ten-year term and the register records no renewal it accepted. A renewal is due in the year before each ten-year anniversary, with six further months available on a surcharge.",
+      "A renewal is due in the year before each ten-year anniversary, with six further months available on a surcharge.",
       "Like a cancellation for a missed declaration, this is administrative. Nobody challenged the mark; the term simply ran out.",
     ],
     routes: [NO_REVIVAL_AFTER_CANCELLATION, REFILE_AFTER_DEATH],
@@ -733,6 +789,7 @@ const US_TM_BY_STATUS: Record<AssetStatus, Note> = {
     routes: [],
   },
   pending: {
+    lead: "It is still being examined.",
     meaning: [
       "The application is live and in prosecution. It has not been refused and it has not registered.",
       "Nothing on the record says how examination will end. An application at this stage may register, may be refused, or may end because a period ran out.",
@@ -740,8 +797,9 @@ const US_TM_BY_STATUS: Record<AssetStatus, Note> = {
     routes: [],
   },
   abandoned: {
+    lead: "This never became a registration.",
     meaning: [
-      "The application is out of prosecution and never became a registration.",
+      "It is out of prosecution: no examination of it will go any further.",
       "Abandonment is usually a deadline rather than a decision — a period ran out with nothing on file. Where that is what happened, whatever the examining attorney raised was never answered and was never decided either.",
     ],
     routes: [REVIVE, REFILE],
@@ -771,6 +829,7 @@ const US_TM_BY_STATUS: Record<AssetStatus, Note> = {
 
 const PATENT_BY_STATUS: Record<AssetStatus, Note> = {
   granted: {
+    lead: "The patent issued and is enforceable, while its fees are paid.",
     meaning: [
       "The patent has issued. An examiner examined the claims against the prior art and allowed them, and the grant is enforceable from its issue date.",
       "It runs for twenty years from the earliest non-provisional filing date it claims, and it stays in force only while maintenance fees are paid.",
@@ -802,6 +861,7 @@ const PATENT_BY_STATUS: Record<AssetStatus, Note> = {
     routes: [],
   },
   abandoned: {
+    lead: "This ended on a deadline, not on a decision.",
     meaning: [
       "The application is out of prosecution. In almost every case that means a reply to an Office action was not filed within the period allowed, and the application went abandoned when that period ran out.",
       "As with a trademark, the ending is usually a deadline rather than a decision: what the examiner rejected was never answered and was never finally decided.",
@@ -822,8 +882,9 @@ const PATENT_BY_STATUS: Record<AssetStatus, Note> = {
     ],
   },
   expired: {
+    lead: "The patent is no longer in force.",
     meaning: [
-      "The patent is no longer in force. Either its term ran out, or a maintenance fee was not paid.",
+      "Either its twenty-year term ran out, or a maintenance fee was not paid.",
       "An expired patent stays on the register as published prior art; what ends is the right to stop anyone else.",
     ],
     routes: [
@@ -851,8 +912,9 @@ const PATENT_BY_STATUS: Record<AssetStatus, Note> = {
 
 const EU_TM_BY_STATUS: Record<AssetStatus, Note> = {
   registered: {
+    lead: "One right covering all 27 member states.",
     meaning: [
-      "The mark is registered as an EU trade mark — one right covering all member states, rather than a bundle of national rights.",
+      "It is an EU trade mark rather than a bundle of national rights, so it is examined, opposed and renewed as a single registration.",
       "It runs ten years from its filing date and is renewable indefinitely in ten-year terms. After five years of registration it becomes vulnerable to cancellation if it has not been put to genuine use.",
     ],
     routes: [
@@ -870,6 +932,7 @@ const EU_TM_BY_STATUS: Record<AssetStatus, Note> = {
     routes: [],
   },
   pending: {
+    lead: "It is still in prosecution at the EU office.",
     meaning: [
       "The application is live at the EU Intellectual Property Office — filed, being examined, published, or opposed.",
       "An EU application is published and then open to opposition for three months. An opposition does not end an application; it is decided.",
@@ -1048,7 +1111,8 @@ export function explainStatus(asset: IpAsset, now: Date): StatusExplanation {
 
   return {
     headline: native?.value ?? statusWord(asset.status, asset.type),
-    meaning: note.meaning,
+    lead: note.lead ?? note.meaning[0] ?? statusWord(asset.status, asset.type),
+    meaning: note.lead ? note.meaning : note.meaning.slice(1),
     course: courseFor(asset, native?.register),
     routes,
     limits: limitsFor(asset, basis),
