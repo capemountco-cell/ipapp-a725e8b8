@@ -20,6 +20,7 @@ import type {
   SourceRecord,
   StatusEvent,
 } from "@/domain/types";
+import { milestoneSummary } from "./milestone-summary";
 import {
   bucketForStatus,
   dedupKey,
@@ -123,7 +124,15 @@ function statusEventsFor(records: SourceRecord[]): StatusEvent[] {
         id: `${record.id}-status-change`,
         at: record.statusChangedOn,
         code: record.nativeStatus,
-        description: `Status change recorded by ${record.register}.`,
+        /*
+          WHAT HAPPENED, NOT WHICH SYSTEM SAID SO. This was
+          `Status change recorded by ${record.register}.` — identical on every
+          event, so a timeline of five milestones stated five dates and
+          explained none of them, and what it did say named the register id
+          Bird retrieved from rather than anything about the mark. Authored and
+          cited per status code; see `milestone-summary.ts`.
+        */
+        description: milestoneSummary(record.nativeStatusCode, record.nativeStatus),
         // Carried, never re-derived. An adapter whose source publishes a status
         // CODE resolved it once already; reading `nativeStatus` again would
         // hand a keyword matcher wording built to defeat it.

@@ -245,8 +245,21 @@ function PatentPage() {
               <PatentDrawingPanel publicationNumber={asset.publicationNumber} />
 
               <RecordedDetail asset={asset} />
-              <StatusExplanationPanel asset={asset} />
               <StatusHistory asset={asset} />
+              {/*
+                THE HISTORY COMES FIRST AND THE EXPLANATION ANSWERS IT.
+              
+                "Why this status" sat above the timeline, so a reader met an offer to
+                explain a state before they had seen how the record reached it — and the
+                panel is closed, so the first thing on the page after the mark's own
+                facts was a question with nothing behind it. The dated milestones are
+                the evidence; the explanation is what the register's rules make of
+                them. Evidence, then reading — the order `verdictLines` follows above
+                its own arithmetic, and the order the milestone summaries now make
+                worth having: the timeline says what happened, and this says what the
+                state means from here.
+              */}
+              <StatusExplanationPanel asset={asset} />
 
               {/*
                 THE ONE THING A RECIPIENT CAN DO NEXT, and for a patent it is the

@@ -86,6 +86,28 @@ describe("every record surface", () => {
    * a surface that shows a status has to run it through the one function that
    * decides how much of it to print.
    */
+  /*
+   * AND THE HISTORY COMES BEFORE THE EXPLANATION, ON ALL FIVE.
+   *
+   * "Why this status" sat above the timeline, so a reader met an offer to
+   * explain a state before they had seen how the record reached it — and the
+   * panel is closed, so the first thing after the mark's own facts was a
+   * question with nothing behind it. The milestones are the evidence and the
+   * explanation is what the register's rules make of them; evidence then
+   * reading is the order `verdictLines` already follows above its arithmetic.
+   *
+   * On the LIST because an order corrected on one surface is an order still
+   * wrong on the other four — which is what this file exists for.
+   */
+  it.each(RECORD_SURFACES)("%s shows the history before the explanation", (relative) => {
+    const text = source(relative);
+    const history = text.indexOf("<StatusHistory");
+    const why = text.indexOf("<StatusExplanationPanel");
+    expect(history, "the surface renders a status history").toBeGreaterThan(-1);
+    expect(why, "the surface renders the explanation").toBeGreaterThan(-1);
+    expect(history, "the milestones are the evidence the explanation reads").toBeLessThan(why);
+  });
+
   it.each(RECORD_SURFACES)("%s states its status once", (relative) => {
     expect(
       source(relative),
