@@ -175,7 +175,7 @@ export function ArticleCitations({
           {result.unconfirmed === 1
             ? "One other number was"
             : `${result.unconfirmed} other numbers were`}{" "}
-          cited and not shown — prop could not confirm {result.unconfirmed === 1 ? "it" : "them"}{" "}
+          cited and not shown — Bird could not confirm {result.unconfirmed === 1 ? "it" : "them"}{" "}
           against a register, and a registration number has no lookup at all.
         </p>
       ) : null}

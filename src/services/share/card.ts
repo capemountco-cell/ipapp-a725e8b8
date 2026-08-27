@@ -73,7 +73,16 @@ export const INK = {
   muted: "#5e6a48",
   border: "#e2e2d6",
   track: "#e4e4da",
-  card: "#fbfbf5",
+  /*
+    THE CARD'S OWN PAPER IS THE GROUND, NOT A PANEL.
+
+    In the app a card is WHITE so it stands off the bone it sits on. This is
+    not a card on anything: it is a picture that arrives alone in a message,
+    so the surface it wants is Bird's paper — the bone — rather than the white
+    a panel uses to separate itself from that paper. Following `--card` here
+    would turn the one branded artifact Bird sends into a white rectangle.
+  */
+  card: "#f2f2ea",
   /*
     THE GROUND, AND IT IS ON THIS CARD ONLY TO SEPARATE THE BAR'S SEGMENTS.
 
@@ -87,6 +96,9 @@ export const INK = {
     The painter used to overlap the segments by a pixel on purpose, so rounding
     could never leave a seam of track showing through. That was right then and
     is exactly backwards now: the seam is what makes the bar readable.
+
+    It is the same value as `card` above, and that is by construction rather
+    than by accident: the separator IS the card's own paper showing through.
   */
   ground: "#f2f2ea",
 } as const;

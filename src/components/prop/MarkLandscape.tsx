@@ -476,7 +476,7 @@ export function MarkLandscape({
               </div>
               <p className="mt-1 text-pretty text-xs leading-relaxed text-muted-foreground">
                 The index searches loosely, so it also returned these. Their text does not contain “
-                {landscape.term}”, so prop does not count them — whether they are close enough to
+                {landscape.term}”, so Bird does not count them — whether they are close enough to
                 matter is a judgement it will not make for you.
               </p>
 

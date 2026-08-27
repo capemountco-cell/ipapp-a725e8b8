@@ -329,7 +329,9 @@ describe("the card's palette is the app's palette", () => {
     ["foreground", "foreground"],
     ["muted", "muted-foreground"],
     ["border", "border"],
-    ["card", "card"],
+    // The card's paper is the GROUND, not `--card`: this is a picture that
+    // arrives alone, not a panel standing off a surface. See `INK.card`.
+    ["card", "background"],
     ["ground", "background"],
   ])("draws %s from the --%s token", (key, token) => {
     const want = oklchToHex(lightToken(token));
