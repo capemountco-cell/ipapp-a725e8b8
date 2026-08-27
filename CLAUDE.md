@@ -3624,6 +3624,46 @@ record — it is in the register's own procedure, which USPTO publishes.
   cancellation that has not happened — a dead end printed under a healthy mark.
   It belongs on the cancelled and the expired; the fact a live registration
   needs is folded into the maintenance route that could cause it.
+- **THE REGISTER'S OWN WORDS ARE A QUOTATION, SO THEY ARE QUOTED.**
+  "Abandoned — Failure to Respond · USPTO status code 602" was set as one grey
+  sentence with the code trailing off the end of the line, on a panel whose
+  whole subject is that phrase. It is the one thing here Bird did not write, so
+  it is the one block that is quoted: bone ground, no border, making it the
+  only tinted surface in the panel, with the attribution under a hairline the
+  way a citation sets. The code is named only when the explanation was keyed on
+  one — a label with nothing after it is an unchecked thing printed as an empty
+  one.
+- **A LEAD, THEN THE WORKING.** It shipped as three paragraphs at one weight
+  and one colour, which gives a reader nowhere to land: the finding and the
+  background look equally important, so the eye starts at the top and reads
+  everything or gives up. `StatusExplanation.lead` is one sentence at reading
+  size — "This ended on a deadline, not on a decision" — and the rest drops to
+  muted. It is `verdictLines`' rule arriving one panel over.
+- **AND A LEAD MAY NOT RESTATE THE PARAGRAPH UNDER IT.** Authored per entry
+  only where the first paragraph is too long to be a headline; elsewhere the
+  first paragraph IS the lead and is not printed again below itself. That
+  defect reads perfectly well in isolation and is only wrong beside the
+  sentence it repeats — which is exactly what an author editing one entry
+  cannot see — so `status-explanation.test.ts` measures the word overlap
+  across every reachable entry. It caught five on its first run.
+- **A ROUTE IS A ROW, AND ITS WINDOW IS A CHIP.** "This window closed 30
+  October 2021" was the fourth line of a paragraph, and it is the single fact a
+  reader is hunting for: can I still do this? `windowChip` puts it on the title
+  line, so scanning and reading are two passes over the same card, and the
+  arithmetic sits under a hairline in the card's own foot. A FUTURE window
+  carries its YEAR rather than a word, because "not yet" tells a reader nothing
+  they cannot already see.
+- **ONLY A CLOSED ROUTE DIMS.** A maintenance filing due in 2029 is a real
+  obligation on a live registration, and muting its title because the window
+  has not opened yet reads as "unavailable" — the opposite of what it is.
+  Closed is the one state that has stopped being a route; open against not-yet
+  is carried by the chip's fill instead.
+- **AND THE REPLY BLOCK ATTACHES TO THE ROW IT EXPLAINS.** It was a bordered,
+  tinted card floating under the timeline with nothing tying it to the final
+  refusal above — the same detachment `CollapsiblePanel` had to fix when a
+  disclosure's body was a separate panel beneath its own header. A hairline
+  stem and an indent say "this is a note on that line". It is deliberately NOT
+  the bone surface: exactly one block on this panel is the register speaking.
 - **NO HUE ANYWHERE IN THE PANEL.** Green, yellow, black and grey already mean
   registered, pending, dead and undetermined on the same screen, and a fifth
   meaning would blunt four that carry register facts. An open window takes

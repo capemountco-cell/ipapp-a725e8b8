@@ -17,6 +17,7 @@
  * lets the sheet render a mark retrieved by serial alone, with no owning
  * profile to look it up in.
  */
+import { FileText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,7 @@ import {
   REPLY_RULES,
   unansweredAction,
 } from "@/services/live/tsdr-prosecution";
-import { explainStatus, longDate } from "@/services/status-explanation";
+import { explainStatus, longDate, windowChip } from "@/services/status-explanation";
 import type { ResolvedWindow } from "@/services/status-explanation";
 import { CollapsiblePanel, KeyValue, Panel, PendingBar, SectionHeading } from "./primitives";
 import { EVENT_TONE_STYLE, statusLabel } from "./asset-view";
@@ -384,19 +385,51 @@ export function StatusExplanationPanel({
         </>
       )}
     >
-      <p className="label-eyebrow">The register&rsquo;s own words</p>
-      <p className="mt-1 text-sm font-medium text-foreground">
-        {explanation.headline}
-        {explanation.code ? (
-          <span className="ml-1.5 font-normal text-muted-foreground">
-            &middot; USPTO status code <span className="num">{explanation.code}</span>
-          </span>
-        ) : null}
+      {/*
+        THE REGISTER'S OWN WORDS ARE A QUOTATION, AND THEY WERE SET AS BODY
+        TEXT. "Abandoned — Failure to Respond · USPTO status code 602" ran as
+        one grey sentence with the code trailing off the end of the line, on a
+        panel whose whole subject is that phrase. It is the one thing here Bird
+        did not write, so it is the one block that is quoted: the bone ground
+        makes it the only tinted surface in the panel, and the attribution sets
+        beneath a hairline the way a citation does.
+      */}
+      <figure className="m-0 flex flex-col gap-2.5 rounded-md bg-surface px-4 pb-3 pt-3.5">
+        <blockquote className="m-0 text-[1.1875rem] font-medium leading-tight tracking-tight text-foreground text-pretty">
+          {explanation.headline}
+        </blockquote>
+        <figcaption className="flex items-center gap-2 border-t border-border-strong pt-2.5">
+          <FileText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          {/*
+            The code is named only when the explanation was keyed on one. A
+            label with nothing after it is the shape this codebase keeps
+            paying for — an unchecked thing printed as an empty one.
+          */}
+          <p className="label-eyebrow tracking-[0.06em]">
+            USPTO&rsquo;s wording
+            {explanation.code ? (
+              <>
+                {" "}
+                &middot; status code <span className="num">{explanation.code}</span>
+              </>
+            ) : null}
+          </p>
+        </figcaption>
+      </figure>
+
+      {/*
+        THE LEAD, AT READING SIZE. Three paragraphs at one weight gave the eye
+        nowhere to land — the finding and the background looked equally
+        important. State the answer, then show the working, which is what
+        `verdictLines` already does one panel over.
+      */}
+      <p className="mt-3 text-[1.0625rem] font-medium leading-snug tracking-tight text-foreground text-pretty">
+        {explanation.lead}
       </p>
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-2 space-y-2">
         {explanation.meaning.map((paragraph) => (
-          <p key={paragraph} className="text-sm leading-relaxed text-foreground">
+          <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">
             {paragraph}
           </p>
         ))}
@@ -422,20 +455,75 @@ export function StatusExplanationPanel({
         </div>
       ) : null}
 
+      {/*
+        WHAT THE REGISTER ALLOWS FROM HERE — as ROWS, not as more prose.
+
+        The window was the fourth line of a paragraph, and it is the single
+        fact a reader is hunting for: can I still do this? It is a chip on the
+        title line now, and the arithmetic behind it sits under a hairline in
+        the row's own foot, so scanning and reading are two different passes
+        over the same card.
+
+        Monochrome, per § Design: four colours on this screen already mean four
+        register facts, so a live route is carried by WEIGHT — a filled chip
+        and an ink title against an outlined chip and a muted one.
+      */}
       {explanation.routes.length > 0 ? (
         <div className="mt-3 border-t border-border pt-3">
           <p className="label-eyebrow">What the register allows from here</p>
-          <ul className="mt-1 space-y-3">
-            {explanation.routes.map((route) => (
-              <li key={route.title}>
-                <p className="text-sm font-medium text-foreground">{route.title}</p>
-                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                  {route.detail}
-                </p>
-                {route.window ? <WindowLine window={route.window} /> : null}
-                <p className="mt-1 text-[11px] text-muted-foreground">{route.authority}</p>
-              </li>
-            ))}
+          <ul className="mt-2 flex flex-col gap-2.5">
+            {explanation.routes.map((route) => {
+              const chip = route.window ? windowChip(route.window) : undefined;
+              /*
+                ONLY A CLOSED ROUTE DIMS. A maintenance filing due in 2029 is a
+                real obligation on a live registration, and muting its title
+                because the window has not opened yet reads as "unavailable" —
+                the opposite of what it is. Closed is the one state that has
+                stopped being a route; open against not-yet is carried by the
+                chip's fill instead.
+              */
+              const closed = route.window?.state === "closed";
+              return (
+                <li
+                  key={route.title}
+                  className="flex flex-col gap-2 rounded-[0.625rem] border border-border px-3.5 py-3"
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <h3
+                      className={cn(
+                        "min-w-0 text-[0.9375rem] font-semibold leading-snug tracking-tight",
+                        closed ? "text-muted-foreground" : "text-foreground",
+                      )}
+                    >
+                      {route.title}
+                    </h3>
+                    {chip ? (
+                      <span
+                        className={cn(
+                          "num shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px]",
+                          chip.live
+                            ? "border-border-strong bg-surface font-semibold text-foreground"
+                            : "border-border font-medium text-muted-foreground",
+                        )}
+                      >
+                        {chip.label}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{route.detail}</p>
+                  <div className="flex flex-col gap-0.5 border-t border-border pt-2">
+                    {route.window ? (
+                      <WindowLine window={route.window} />
+                    ) : (
+                      <p className="text-[0.8125rem] leading-snug text-foreground">
+                        The register sets no deadline on this.
+                      </p>
+                    )}
+                    <p className="num mt-1 text-[11px] text-muted-foreground">{route.authority}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : null}
@@ -471,39 +559,69 @@ function WindowLine({ window: w }: { window: ResolvedWindow }) {
   const live = w.state === "open" || w.state === "grace";
 
   return (
-    <p
-      /*
+    <>
+      {/*
         THE STATE SENTENCE IS ALWAYS THE INK, AND ONLY A LIVE WINDOW TAKES
         WEIGHT. "This window closed 30 October 2021" is the most
         decision-relevant line on the panel and it was set in exactly the same
         muted grey as the arithmetic behind it, so the fact and its apparatus
-        read as one paragraph of small print. Weight separates a window still
-        open from one that has closed; ink separates both from the sentence
-        explaining what they were measured against. No hue, per § Design — four
+        read as one paragraph of small print. No hue, per § Design — four
         colours on this screen already mean four register facts.
-      */
-      className={cn("mt-1.5 text-sm leading-relaxed text-foreground", live && "font-medium")}
-    >
-      {w.state === "not-yet" && opens ? `Opens ${opens} and closes ${closes}.` : null}
-      {w.state === "open" ? `Open until ${closes}.` : null}
-      {w.state === "grace" && grace
-        ? `The main period closed ${closes}. A further period runs to ${grace} on a surcharge.`
-        : null}
-      {w.state === "closed"
-        ? grace
-          ? `This window closed ${closes}, and the further period on a surcharge closed ${grace}.`
-          : `This window closed ${closes}.`
-        : null}{" "}
-      <span className="font-normal text-muted-foreground">
-        Measured from {w.anchorName}
+      */}
+      <p className={cn("text-[0.8125rem] leading-snug text-foreground", live && "font-medium")}>
+        {w.state === "not-yet" && opens ? (
+          <>
+            Opens <span className="num">{opens}</span>, closes <span className="num">{closes}</span>
+            .
+          </>
+        ) : null}
+        {w.state === "open" ? (
+          <>
+            Open until <span className="num">{closes}</span>.
+          </>
+        ) : null}
+        {w.state === "grace" && grace ? (
+          <>
+            The main period closed <span className="num">{closes}</span>. A further period runs to{" "}
+            <span className="num">{grace}</span> on a surcharge.
+          </>
+        ) : null}
+        {w.state === "closed" ? (
+          <>
+            This window closed <span className="num">{closes}</span>
+            {grace ? (
+              <>
+                , and the further period on a surcharge closed <span className="num">{grace}</span>
+              </>
+            ) : null}
+            .
+          </>
+        ) : null}
+      </p>
+      {/*
+        THE ANCHOR IS THE APPARATUS AND SETS AS SUCH. It always says what it
+        measured from, because the statute's anchor and the field the index
+        publishes are not always the same one — a window computed off a
+        stand-in and printed as though it were exact is the confident wrong
+        answer this codebase keeps paying for.
+      */}
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        {w.state === "not-yet" && grace ? (
+          <>
+            Six further months on a surcharge, to <span className="num">{grace}</span>. From{" "}
+          </>
+        ) : (
+          "From "
+        )}
+        {w.anchorName}
         {measured ? (
           <>
             , which this record dates <span className="num">{measured}</span>
           </>
         ) : null}
         .{w.proxyNote ? ` ${w.proxyNote}` : ""}
-      </span>
-    </p>
+      </p>
+    </>
   );
 }
 
@@ -636,25 +754,46 @@ function ProsecutionSection({
         </p>
       ) : null}
 
+      {/*
+        ATTACHED TO THE ROW IT EXPLAINS, NOT FLOATING BESIDE IT. This was a
+        bordered, tinted card sitting under the timeline with nothing tying
+        it to the final refusal above — the same detachment `CollapsiblePanel`
+        had to fix when a disclosure's body was a separate panel beneath its
+        own header. A hairline stem and an indent say "this is a note on that
+        line", and the two questions inside it take labels rather than
+        running together as one block of prose.
+
+        It is also NOT the bone surface: that is the quote box's, and exactly
+        one block on this panel is the register speaking.
+      */}
       {rule ? (
-        <div className="mt-3 rounded-md border border-border bg-secondary/40 p-3">
-          <p className="label-eyebrow">What that asked for</p>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">{rule.asked}</p>
-          <p className="mt-2 label-eyebrow">What a reply had to do</p>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">{rule.reply}</p>
-          <p className="mt-1.5 text-[11px] text-muted-foreground">{rule.authority}</p>
-          {/*
-            The document exists and Bird will not read it to you. What it SAYS
-            is the examining attorney's reasoning about this particular mark,
-            and restating that would be Bird asserting a conclusion it took out
-            of somebody's prose — the one thing § What an article cites refuses
-            even where it does retrieve a page.
-          */}
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            The letter itself is a document in USPTO&rsquo;s file under this serial number, and it
-            is what says which refusals and requirements were raised on this mark. Bird reads the
-            register&rsquo;s record of what happened, not the correspondence.
-          </p>
+        <div className="mt-3 flex gap-3">
+          <div aria-hidden className="w-px shrink-0 rounded-full bg-border-strong" />
+          <div className="flex min-w-0 flex-col gap-2.5">
+            <div className="flex flex-col gap-0.5">
+              <p className="label-eyebrow">What that asked for</p>
+              <p className="text-sm leading-relaxed text-foreground">{rule.asked}</p>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <p className="label-eyebrow">What a reply had to do</p>
+              <p className="text-sm leading-relaxed text-foreground">{rule.reply}</p>
+              <p className="num mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                {rule.authority}
+              </p>
+            </div>
+            {/*
+              The document exists and Bird will not read it to you. What it
+              SAYS is the examining attorney's reasoning about this particular
+              mark, and restating that would be Bird asserting a conclusion it
+              took out of somebody's prose — the one thing § What an article
+              cites refuses even where it does retrieve a page.
+            */}
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              The letter itself is a document in USPTO&rsquo;s file under this serial number, and it
+              is what says which refusals and requirements were raised on this mark. Bird reads the
+              register&rsquo;s record of what happened, not the correspondence.
+            </p>
+          </div>
         </div>
       ) : null}
     </div>
