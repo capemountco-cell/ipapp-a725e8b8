@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bookmark, FilePlus2, Search, User, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, FilePlus2, Search, User, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -23,7 +23,7 @@ import { CoverageNote, ResearchDisclaimer, BirdGlyph, Wordmark } from "./primiti
  * checking these paths against the generated route tree.
  */
 type NavItem = {
-  to: "/" | "/saved" | "/register";
+  to: "/" | "/saved" | "/watching" | "/register";
   label: string;
   icon: LucideIcon;
   /**
@@ -47,6 +47,19 @@ const navGroups: ReadonlyArray<{ label: string; items: readonly NavItem[] }> = [
     items: [
       { to: "/", label: "Search", icon: Search },
       { to: "/saved", label: "Saved", icon: Bookmark },
+      /*
+        WATCHING SHIPPED WITHOUT A WAY IN, WHICH IS THE BELL'S OWN LESSON
+        ARRIVING ONE LEVEL UP. The control went onto the record surfaces and
+        the route was built to list what a browser watches — and nothing in the
+        nav pointed at it, so the only way back to your own watches was to
+        remember the address. A feature that is live, correct and unreachable
+        is indistinguishable from one that was never built.
+
+        It sits directly after Saved because the two answer the same question
+        from different directions: what did I keep, and what am I being told
+        about.
+      */
+      { to: "/watching", label: "Watching", icon: Bell },
     ],
   },
   {
