@@ -32,8 +32,10 @@ import {
   groupByDay,
   relativeTime,
   shortDate,
+  shortenTyped,
 } from "@/services/display";
 import { jobCoverage } from "@/services/research";
+import { readIntent, searchSubject } from "@/services/search-intent";
 import { recentIdOf } from "@/services/store";
 
 /* ---------- what kind of IP a row is about ---------- */
@@ -52,6 +54,56 @@ import { recentIdOf } from "@/services/store";
  *
  * So type takes the shape and the label, and hue stays with state.
  */
+/**
+ * What a stored query MEANS, read fresh rather than remembered.
+ *
+ * `searchSubject` is the same pure function `start()` used to write the field,
+ * so re-deriving costs nothing and cannot disagree with what a new search would
+ * record. A row written before the field existed — or before a rule changed —
+ * then labels itself correctly instead of carrying an old belief forever.
+ */
+function readSubject(query: string): SearchSubject | undefined {
+  const typed = query.trim();
+  if (!typed) return undefined;
+  try {
+    return searchSubject(readIntent(typed));
+  } catch {
+    // A stored query is data from another version of this app; a reader that
+    // throws on one must not take the whole history list down with it.
+    return undefined;
+  }
+}
+
+/**
+ * The record page a query addresses, when it addresses one.
+ *
+ * A patent number and a serial each name a record that already has a route, so
+ * a history row can open it rather than re-running the search that would
+ * navigate there anyway. `readIntent` has decided the kind and normalized the
+ * digits — `RE47,533` arrives here as `RE47533` — so this only picks the route.
+ */
+type RecordDestination =
+  | { to: "/patent/$applicationNumber"; params: { applicationNumber: string } }
+  | { to: "/mark/$serial"; params: { serial: string } };
+
+function recordDestination(query: string): RecordDestination | undefined {
+  const typed = query.trim();
+  if (!typed) return undefined;
+  let intent;
+  try {
+    intent = readIntent(typed);
+  } catch {
+    return undefined;
+  }
+  const number = intent.terms[0]?.trim();
+  if (!number) return undefined;
+  if (intent.kind === "patent") {
+    return { to: "/patent/$applicationNumber", params: { applicationNumber: number } };
+  }
+  if (intent.kind === "serial") return { to: "/mark/$serial", params: { serial: number } };
+  return undefined;
+}
+
 const SUBJECT_LABEL: Record<SearchSubject, string> = {
   marks: "Trademarks",
   patents: "Patents",
@@ -898,7 +950,22 @@ function ResearchRow({
     wrong about. An absent field is a thing prop does not know, not a thing it
     can assume.
   */
-  const subject = entry.subject;
+  /*
+    AND A STORED SUBJECT IS A CLAIM THAT GOES STALE, so the reading wins.
+
+    `searchSubject` is pure and costs nothing, and it is the same function
+    `start()` used to write the field in the first place — so re-deriving it
+    from the query says what the input means TODAY rather than what Bird
+    believed on the day the row was written. Measured against a real history:
+    "RE47533" and "RE47,533" sat side by side reading "MARKS + PATENTS" and
+    "NAME CHECK", two wrong labels on one patent citation, and neither could
+    ever correct itself because both were remembered rather than read.
+
+    The stored value survives as the FALLBACK, for a row whose query the reader
+    can no longer make sense of — and an absent one still claims nothing.
+  */
+  const subject = readSubject(entry.query) ?? entry.subject;
+  const record = recordDestination(entry.query);
   const open = job !== undefined && job.state !== "done";
   const stalled = job?.state === "needs-attention";
 
@@ -917,6 +984,22 @@ function ResearchRow({
           done: "bg-warning-foreground",
         }
       : { rail: "", ink: "text-muted-foreground", done: "bg-foreground" };
+
+  /*
+    THE STATE KEEPS THE HUE AND THE CONTROL TAKES THE INK.
+
+    `tone.ink` was on the destination link too, so "Resume →" was drawn in the
+    amber that means OUTSTANDING — the one thing on the card a reader is meant
+    to press, wearing the colour of the problem rather than of the way out of
+    it. The rail and the eyebrow already say the state twice; a third statement
+    on the control only costs the control its legibility as a control.
+
+    A FAILED search is the exception, and it is the same rule rather than a
+    break in it: there the destination is "Review →" and reviewing IS the
+    failure, so the ink belongs on it. § Design's ladder — a hue on these
+    screens encodes a state, and a control is not one.
+  */
+  const actionInk = stalled ? tone.ink : "text-foreground";
 
   /*
     "UNFINISHED", NOT "UNFINISHED RESEARCH". The standalone card could afford
@@ -941,7 +1024,7 @@ function ResearchRow({
     existed still holds the doubled string — so this is display-time, where
     invariant 6 wants it, rather than a migration of somebody's history.
   */
-  const name = collapseRepeatedName(entry.displayName ?? entry.query);
+  const name = collapseRepeatedName(shortenTyped(entry.displayName ?? entry.query));
   const typed = entry.displayName && entry.displayName !== entry.query ? entry.query : undefined;
 
   /*
@@ -959,7 +1042,7 @@ function ResearchRow({
         to="/research/$researchId"
         params={{ researchId: job.id }}
         draggable={false}
-        className={cn("shrink-0 text-[13px] font-semibold after:absolute after:inset-0", tone.ink)}
+        className={cn("shrink-0 text-[13px] font-semibold after:absolute after:inset-0", actionInk)}
       >
         {stalled ? "Review →" : "Resume →"}
       </Link>
@@ -971,6 +1054,21 @@ function ResearchRow({
         className="shrink-0 text-[13px] font-semibold text-foreground after:absolute after:inset-0"
       >
         Open →
+      </Link>
+    ) : record ? (
+      /*
+        A ROW GOES WHERE IT CAN GO. A patent number and a serial each address a
+        record page directly — `/patent/{number}`, `/mark/{serial}` — so
+        re-running a search to arrive at the page Bird would navigate to anyway
+        is a detour with a register walk in the middle of it. `readIntent` has
+        already decided which; the row just uses the answer.
+      */
+      <Link
+        {...record}
+        draggable={false}
+        className="shrink-0 text-[13px] font-semibold text-foreground after:absolute after:inset-0"
+      >
+        Open record →
       </Link>
     ) : (
       <Link

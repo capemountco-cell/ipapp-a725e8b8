@@ -1,0 +1,99 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{--bone:#f2f2ea;--card:#fff;--ink:#2f2e29;--muted:#6a6965;--primary:#00579a;--mutedbg:#e8e8df;
+  --border:#e2e2d6;--strong:#d3d3c8;--bad:#8f4322;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:390px;min-height:1180px;background:var(--bone);font-family:var(--sans);color:var(--ink);padding:18px 16px;-webkit-font-smoothing:antialiased}
+ h2{font-size:17px;font-weight:600}
+ .sub{margin-top:2px;font-size:13px;color:var(--muted)}
+ .lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:24px 0 9px}
+ .bad{color:var(--bad)}
+ .day{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+ .card{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:8px;
+       box-shadow:0 1px 2px rgba(64,60,50,.05),0 1px 3px -1px rgba(64,60,50,.05)}
+ .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .kind{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.08em;
+       text-transform:uppercase;color:var(--muted);min-width:0}
+ .when{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);flex:none}
+ .row2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:5px}
+ .q{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .go{font-size:13px;font-weight:600;flex:none}
+ .note{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+ .note b{color:var(--ink);font-weight:600}
+ .x{opacity:.55}
+</style>
+<div class="b">
+
+<p class="lbl bad">Today — three defects in five rows</p>
+
+<div class="card">
+  <div class="top"><span class="kind">◇ Marks + patents</span><span class="when">Aug 25 <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">RE47533</span><span class="go">Search again →</span></div>
+</div>
+<div class="card">
+  <div class="top"><span class="kind">☰ Name check</span><span class="when">Aug 25 <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">RE47,533</span><span class="go">Search again →</span></div>
+</div>
+<div class="card">
+  <div class="top"><span class="kind">◇ Marks + patents</span><span class="when">Aug 25 <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">https://news.bloomberglaw.com/b…</span><span class="go">Search again →</span></div>
+</div>
+
+<p class="note">
+  <b>One patent, two rows, and neither label is true.</b> `RE47533` and `RE47,533` are the same
+  citation — the reader resolves both to the same patent — but de-duplication keys on the raw string,
+  so typing it twice with and without the separator leaves two rows. Worse, the label is STORED at
+  write time: “Marks + patents” and “Name check” are what Bird believed months ago, and neither can
+  ever correct itself. The reader says “patent” for both, today, for free.
+  <br><br>
+  <b>And every row offers the same thing.</b> Five “Search again →” in a column, including on rows that
+  address a record Bird can open directly.
+</p>
+
+<p class="lbl">Fixed</p>
+
+<h2>Recent research</h2>
+<p class="sub">5 searches, on this device.</p>
+
+<p class="day">Today</p>
+<div class="card">
+  <div class="top"><span class="kind">◇ Marks + patents</span><span class="when">moments ago <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">Instagram</span><span class="go">Search again →</span></div>
+</div>
+
+<p class="day">Earlier</p>
+<div class="card">
+  <div class="top"><span class="kind">⬡ Patent</span><span class="when">Aug 25 <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">RE47,533</span><span class="go">Open record →</span></div>
+</div>
+<div class="card">
+  <div class="top"><span class="kind">◈ Article</span><span class="when">Aug 25 <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">news.bloomberglaw.com</span><span class="go">Search again →</span></div>
+</div>
+<div class="card">
+  <div class="top"><span class="kind">◇ Marks + patents</span><span class="when">Aug 25 <span class="x">✕</span></span></div>
+  <div class="row2"><span class="q">AAA Internet Publishing Inc</span><span class="go">Open →</span></div>
+</div>
+
+<p class="note">
+  <b>One search, one row.</b> De-duplication keys on what the reader made of the input rather than on
+  the characters typed, so the two spellings of one patent number collapse — and the surviving row
+  keeps the spelling that was typed first, the rule the owner map already follows.
+  <br><br>
+  <b>The label is derived, not remembered.</b> A stored label is a claim that goes stale silently; the
+  reader is pure and costs nothing, so the row says what the query means TODAY and a stored value is
+  only the fallback. A patent reads “Patent”, an address reads “Article”.
+  <br><br>
+  <b>A row goes where it can go.</b> A record has an address — `/patent/RE47533`, `/mark/{serial}` — so
+  the row opens it instead of re-running a search to arrive at the same page. Re-running is what is
+  left for a row that reached no single record, which is the honest destination for those.
+  <br><br>
+  <b>An address drops its scheme.</b> `https://news.bloomberglaw.com/b…` spent a third of the row on
+  eight characters every URL has. The host is what identifies it.
+</p>
+
+</div>

@@ -12,6 +12,7 @@ import type {
   SavedProfile,
   ShareLink,
 } from "@/domain/types";
+import { readIntent } from "./search-intent";
 
 const KEYS = {
   jobs: "prop.jobs.v1",
@@ -115,8 +116,30 @@ export function unsaveProfile(entityId: string) {
 export const listRecent = () => read<RecentSearch[]>(KEYS.recent, []);
 
 /** Two rows are the same search when they reached the same place, or asked the same thing. */
-const recentKey = (entry: RecentSearch) =>
-  entry.entityId ?? `q:${entry.query.trim().toLowerCase()}`;
+/**
+ * The identity of a row.
+ *
+ * BY THE ENTITY WHERE THERE IS ONE, AND BY WHAT THE QUERY MEANS WHERE THERE IS
+ * NOT. Keyed on the raw characters, `RE47533` and `RE47,533` were two rows for
+ * one patent — the same citation written the two ways anybody writes it, side
+ * by side in the history, each offering to run the search again. `readIntent`
+ * already normalizes a citation to its digits, so asking it what the input
+ * MEANS collapses the pair for free and without a second spelling rule to keep
+ * in step with the first (invariant 5, arriving in the history list).
+ *
+ * It falls back to the trimmed query when the reader cannot make anything of
+ * the input, which keeps a row that predates a parsing change addressable.
+ */
+const recentKey = (entry: RecentSearch) => {
+  if (entry.entityId) return entry.entityId;
+  const typed = entry.query.trim();
+  try {
+    const intent = readIntent(typed);
+    return `q:${intent.kind}:${intent.terms.join("|").toLowerCase()}`;
+  } catch {
+    return `q:${typed.toLowerCase()}`;
+  }
+};
 
 /**
  * A refresh keeps the query that FOUND the entity.
@@ -160,7 +183,15 @@ export function pushRecent(entry: RecentSearch) {
       }
     : entry;
 
-  const supersededQuery = entry.entityId ? `q:${entry.query.trim().toLowerCase()}` : undefined;
+  /*
+    THE SUPERSEDED ROW IS FOUND WITH THE SAME FUNCTION, NOT A SECOND SPELLING
+    OF IT. This built `q:${query}` by hand, which was the key format at the
+    time — and the moment `recentKey` started keying on the READING instead,
+    the two disagreed and a search that reached a company stopped clearing the
+    term row it left on the way through. Invariant 5's rule in miniature: one
+    definition, asked rather than reproduced.
+  */
+  const supersededQuery = entry.entityId ? recentKey({ ...entry, entityId: undefined }) : undefined;
   const next = [
     merged,
     ...listRecent().filter((r) => {

@@ -5,33 +5,32 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1120,
-      "title": "Results — the shipping design"
+      "h": 640,
+      "title": "The search bar — the placeholder does not fit"
     },
     {
-      "file": "Readings.dc.html",
+      "file": "History.dc.html",
       "x": 510,
       "y": 0,
-      "w": 620,
-      "h": 820,
-      "title": "The four readings, and the rule"
-    },
-    {
-      "file": "Stress.dc.html",
-      "x": 510,
-      "y": 940,
       "w": 390,
-      "h": 880,
-      "title": "Stress — filters, zeroes, caps, folds"
+      "h": 1180,
+      "title": "Recent research — one search, one row"
     },
     {
-      "file": "Report.dc.html",
-      "x": 1250,
+      "file": "Unfinished.dc.html",
+      "x": 1020,
       "y": 0,
-      "w": 816,
-      "h": 1056,
-      "title": "Exported report — US Letter",
-      "print": "fixed"
+      "w": 390,
+      "h": 900,
+      "title": "Unfinished — the state keeps the hue"
+    },
+    {
+      "file": "Records.dc.html",
+      "x": 1530,
+      "y": 0,
+      "w": 390,
+      "h": 1080,
+      "title": "Records filter — the orphan and the siblings"
     }
   ],
   "launch": { "view": "canvas" }
