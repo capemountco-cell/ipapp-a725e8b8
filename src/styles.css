@@ -49,6 +49,7 @@
    */
   --font-serif: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
+  --color-brand: var(--brand);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);
@@ -161,13 +162,36 @@
    * a heavy border or shadow.
    */
   --background: oklch(0.959 0.011 107); /* #f2f2ea — bone */
-  --foreground: oklch(0.308 0.073 138); /* #1c3810 — forest, 11.5:1 on the ground */
+  /*
+   * THE INK IS NEUTRAL, AND THE BRAND IS NOT THE INK.
+   *
+   * This was forest (#1c3810) and `--primary` was a moss — so body copy, a
+   * heading, a figure, a link and a live registration were all one hue at four
+   * lightnesses. Measured: a LINK sat 1.44:1 from the body text around it, in
+   * the same hue, which is not an accent at all; and the `--positive` green
+   * that means REGISTERED had a screen full of green to compete with.
+   *
+   * A categorical colour only reads as categorical against a low-chroma field.
+   * The chrome goes warm-neutral so the four status tones are the only hues on
+   * the screen, which is the rule this palette has always stated and had
+   * stopped obeying at the chrome level. 13.6:1 on a card — up from 12.9, so
+   * nothing is traded for it. The brand keeps the mark, the wordmark, the
+   * sidebar and the share card, which is where a brand actually lives.
+   */
+  --foreground: oklch(0.3 0.008 90); /* #2f2e29 — warm near-black, 13.6:1 on card */
+  /*
+   * THE BRAND, WHICH IS NO LONGER THE INK. Forest survives on the things a
+   * brand is actually made of — the mark, the wordmark, the sidebar, the share
+   * card — and nowhere a hue has to mean something. Naming it separately is
+   * what stops a later ink change quietly taking the brand with it.
+   */
+  --brand: oklch(0.308 0.073 138); /* #1c3810 — forest */
   --surface: oklch(0.94 0.012 107);
-  --surface-foreground: oklch(0.308 0.073 138);
+  --surface-foreground: oklch(0.3 0.008 90);
   --card: oklch(1 0 0); /* #ffffff */
-  --card-foreground: oklch(0.308 0.073 138);
+  --card-foreground: oklch(0.3 0.008 90);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.308 0.073 138);
+  --popover-foreground: oklch(0.3 0.008 90);
   /*
    * THE ACCENT IS STILL A VALUE, NOT A HUE. It was a warm graphite; it is a
    * moss now, and the three-step ladder is unchanged in kind: darker than
@@ -183,15 +207,15 @@
   --primary: oklch(0.399 0.067 139); /* #34502c — moss, 8.7:1 on card */
   --primary-foreground: oklch(0.986 0.008 107);
   --secondary: oklch(0.916 0.013 107); /* #e4e4da — panel */
-  --secondary-foreground: oklch(0.36 0.06 135);
+  --secondary-foreground: oklch(0.32 0.008 90);
   --muted: oklch(0.928 0.012 107);
-  --muted-foreground: oklch(0.505 0.053 124); /* #5e6a48 — 5.6:1 on card */
+  --muted-foreground: oklch(0.52 0.006 90); /* #6a6965 — warm grey, 5.5:1 on card */
   /*
    * The selection wash. Pushed a step DEEPER than `muted`, because value is
    * the only thing left to say "selected" once a tint is off the table.
    */
   --accent: oklch(0.916 0.013 107); /* #e4e4da */
-  --accent-foreground: oklch(0.35 0.07 138);
+  --accent-foreground: oklch(0.32 0.008 90);
   /* The two ends of a raised control's bezel: the card at the top, the panel
      at the bottom. */
   --control: oklch(1 0 0);
@@ -245,8 +269,8 @@
    * 1.00:1. It is a NEUTRAL near-black now: still the strongest value on the
    * surface, because dead is a settled fact, and no longer the ink.
    */
-  --dead: oklch(0.235 0.008 95.4); /* #1f1e1a — 16.1:1 on card */
-  --dead-foreground: oklch(0.235 0.008 95.4);
+  --dead: oklch(0.2 0.006 90); /* #171613 — 18.1:1, the strongest swatch the surface has */
+  --dead-foreground: oklch(0.2 0.006 90);
   /*
    * UNDETERMINED IS A TRUE NEUTRAL, AND IT IS ALSO HATCHED. Dropping its hue
    * entirely is what "the register did not say" should look like, and the
@@ -259,7 +283,7 @@
    * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST. Ink at 55%, so it reads as an
    * edge rather than as a border in its own right.
    */
-  --swatch-ring: oklch(0.308 0.073 138 / 55%);
+  --swatch-ring: oklch(0.3 0.008 90 / 55%);
   /*
    * The pale chartreuse. NOT a bar segment: at 1.04:1 against the track it is
    * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
@@ -324,7 +348,7 @@
   --secondary: oklch(0.29 0.045 138);
   --secondary-foreground: oklch(0.955 0.012 107);
   --muted: oklch(0.29 0.045 138);
-  --muted-foreground: oklch(0.72 0.045 118);
+  --muted-foreground: oklch(0.72 0.01 100);
   --accent: oklch(0.33 0.05 138);
   --accent-foreground: oklch(0.95 0.012 107);
   /* Lit from above here too, so the lighter end is still the top. */
@@ -349,6 +373,7 @@
    * bone it is a near-black; on forest a near-black is the GROUND, so the
    * settled fact has to be the strongest LIGHT value instead. A bone.
    */
+  --brand: oklch(0.9 0.055 125);
   --dead: oklch(0.93 0.008 100); /* #ebeae4 */
   --dead-foreground: oklch(0.93 0.008 100);
   /* Inverted like the rest: on forest the neutral that reads is the LIGHT end. */

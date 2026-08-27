@@ -23,6 +23,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
+import { statusAdds } from "@/services/display";
 import { CollapsiblePanel, Panel } from "./primitives";
 import { RecordSheet } from "./RecordSheet";
 import { ShareButton } from "./ShareButton";
@@ -201,7 +202,6 @@ export function MarkLandscape({
     }
     return [alive, gone] as const;
   }, [shown]);
-  const shownLive = live.length;
 
   if (total === 0 && landscape.excluded === 0) return null;
 
@@ -391,13 +391,16 @@ export function MarkLandscape({
           {total > 0 ? (
             <div className="space-y-3">
               {classFilter ? (
+                /*
+                  THE LIVE COUNT IS STATED ONCE, ON THE HEADING IT BELONGS TO.
+                  This sentence said "12 live" and the "Live 12" heading forty
+                  pixels below said it again — one number, twice, with nothing
+                  distinguishing the two. What only this line can say is the
+                  DENOMINATOR: how many of the class are being shown at all.
+                */
                 <p className="text-xs text-muted-foreground">
-                  Showing <span className="tabular-nums">{shown.length}</span> in class{" "}
-                  {classFilter} —{" "}
-                  <span className="font-medium text-foreground">
-                    <span className="tabular-nums">{shownLive}</span> live
-                  </span>
-                  .
+                  Showing <span className="tabular-nums">{shown.length}</span> of{" "}
+                  <span className="tabular-nums">{total}</span> in class {classFilter}.
                 </p>
               ) : null}
 
@@ -777,9 +780,15 @@ function MarkRow({ mark, onOpen }: { mark: LandscapeMark; onOpen: (mark: Landsca
           {rest.length > 0 ? ` · ${rest.join(" · ")}` : ""}
         </p>
 
-        {mark.nativeStatus ? (
+        {/*
+          A ROW SAID ITS STATUS THREE TIMES: a dot beside the mark, the bucket
+          label at the right edge, and the register's own wording underneath —
+          which for most records is that same word again. Only the part the
+          register ADDS survives; see `statusAdds`.
+        */}
+        {statusAdds(mark.nativeStatus, BUCKETS.find((b) => b.key === mark.status)?.label ?? "") ? (
           <p className="mt-0.5 text-pretty text-[11px] leading-snug text-muted-foreground">
-            {mark.nativeStatus}
+            {statusAdds(mark.nativeStatus, BUCKETS.find((b) => b.key === mark.status)?.label ?? "")}
           </p>
         ) : null}
       </div>

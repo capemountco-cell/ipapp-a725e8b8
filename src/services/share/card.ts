@@ -54,7 +54,7 @@ export const CARD = { width: 1200, pad: 72, minHeight: 660 } as const;
 export const BUCKET_FILL: Record<StatusBucket, string> = {
   active: "#068a44",
   pending: "#ffab00",
-  inactive: "#1f1e1a",
+  inactive: "#171613",
   undetermined: "#9a9a95",
 };
 
@@ -69,8 +69,16 @@ export const BUCKET_FILL: Record<StatusBucket, string> = {
 export const SEGMENT_EDGE = "rgba(28, 56, 16, 0.55)";
 
 export const INK = {
-  foreground: "#1c3810",
-  muted: "#5e6a48",
+  foreground: "#2f2e29",
+  muted: "#6a6965",
+  /*
+    THE WORDMARK IS THE ONE THING ON THE CARD THAT STAYS FOREST.
+    The chrome went neutral so the status tones are the only hues on a screen;
+    a card is not a screen — it is the one branded object Bird sends, and the
+    wordmark is where the brand lives. It is named separately so a later ink
+    change cannot quietly take the brand with it.
+  */
+  brand: "#1c3810",
   border: "#e2e2d6",
   track: "#e4e4da",
   /*

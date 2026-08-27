@@ -72,7 +72,14 @@ export function PatentRecordSheet({
         classifications and a dozen status events is taller than a phone, and a
         sheet that grows past the viewport pushes its own header off the screen.
       */}
-      <DrawerContent className="max-h-[88svh] rounded-t-2xl">
+      {/*
+        A HEIGHT, NOT A CEILING. `max-h` alone let a short record open a sheet
+        under half the screen — the record became a letterbox and Close was the
+        first thing in reach. A sheet that always opens at the same reading
+        height is one gesture fewer on every record anybody opens, and the body
+        scrolls for the long ones exactly as before.
+      */}
+      <DrawerContent className="h-[88svh] rounded-t-2xl">
         {row ? (
           <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col overflow-hidden">
             <div className="shrink-0 px-4 pb-3 pt-4 sm:px-6">

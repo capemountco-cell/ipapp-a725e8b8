@@ -8,6 +8,7 @@ import {
   relativeTime,
   shortDate,
   visibleAliases,
+  statusAdds,
 } from "./display";
 import type { EntityAlias } from "@/domain/types";
 
@@ -209,5 +210,49 @@ describe("collapseRepeatedName", () => {
   it("trims without otherwise changing the value", () => {
     expect(collapseRepeatedName("  Halcyon Tech, Inc.  ")).toBe("Halcyon Tech, Inc.");
     expect(collapseRepeatedName("")).toBe("");
+  });
+});
+
+describe("what the register's wording adds to the pill", () => {
+  /*
+   * EVERY RECORD SURFACE SAID ITS STATUS TWICE AND A LANDSCAPE ROW SAID IT
+   * THREE TIMES. The pill is the summary; this decides whether the register's
+   * own string is a second fact or the same one again.
+   */
+  it("drops a wording that is only the pill's own word", () => {
+    expect(statusAdds("Registered", "registered")).toBeUndefined();
+    expect(statusAdds("  ABANDONED ", "abandoned")).toBeUndefined();
+  });
+
+  it("keeps the qualifier when the register adds one", () => {
+    expect(statusAdds("Abandoned — Failure to Respond", "abandoned")).toBe("Failure to Respond");
+    expect(statusAdds("Cancelled - Section 8", "cancelled")).toBe("Section 8");
+  });
+
+  it("keeps the register's own casing, because Bird did not write it", () => {
+    // Display may collapse a repetition; it may not restyle a register value.
+    expect(statusAdds("Abandoned — Failure to Respond", "abandoned")).not.toBe(
+      "failure to respond",
+    );
+  });
+
+  it("keeps a wording that shares no lead with the pill", () => {
+    // The two USPTO phrasings that defeat keyword matching, and the reason the
+    // second line exists at all.
+    expect(statusAdds("Renewed Post Reg.", "registered")).toBe("Renewed Post Reg.");
+    expect(statusAdds("Section 8 and 15 — Accepted and acknowledged", "registered")).toBe(
+      "Section 8 and 15 — Accepted and acknowledged",
+    );
+  });
+
+  it("does not chop a word that merely starts the same way", () => {
+    // "Abandonment notice" is its own sentence, not "Abandoned" plus a
+    // qualifier — stripping the lead would leave "ment notice".
+    expect(statusAdds("Abandonment notice mailed", "abandoned")).toBe("Abandonment notice mailed");
+  });
+
+  it("returns nothing for a record the register left blank", () => {
+    expect(statusAdds(undefined, "registered")).toBeUndefined();
+    expect(statusAdds("   ", "registered")).toBeUndefined();
   });
 });

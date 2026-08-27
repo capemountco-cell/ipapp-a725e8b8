@@ -1,0 +1,38 @@
+{
+  "artboards": [
+    {
+      "file": "Palette.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1060,
+      "h": 1520,
+      "title": "Diagnosis — one colour, two jobs"
+    },
+    {
+      "file": "Main.dc.html",
+      "x": 1160,
+      "y": 0,
+      "w": 390,
+      "h": 1680,
+      "title": "Profile — Direction B"
+    },
+    {
+      "file": "Records.dc.html",
+      "x": 1650,
+      "y": 0,
+      "w": 1100,
+      "h": 1560,
+      "title": "Records — say it once"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "finding",
+      "x": 0,
+      "y": -170,
+      "w": 520,
+      "text": "A link is 1.44:1 from body text, in the same hue.\n\nThe palette is not badly tuned — it is that green was given two jobs: the brand AND the register status \"registered\". Everything else follows from that."
+    }
+  ],
+  "launch": { "view": "canvas" }
+}

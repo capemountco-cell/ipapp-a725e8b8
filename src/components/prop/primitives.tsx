@@ -21,7 +21,7 @@ import { bucketForStatus } from "@/services/normalize";
  * is a research tool for.
  */
 export function Wordmark({ className }: { className?: string }) {
-  return <span className={cn("display text-foreground", className)}>Bird</span>;
+  return <span className={cn("display text-brand", className)}>Bird</span>;
 }
 
 /**
@@ -38,7 +38,7 @@ export function BirdGlyph({ className }: { className?: string }) {
       viewBox="0 0 20 20"
       fill="none"
       aria-hidden
-      className={cn("size-5 shrink-0 text-foreground", className)}
+      className={cn("size-5 shrink-0 text-brand", className)}
     >
       <path
         d="M3 12.5c0-3.6 2.6-6.5 6-6.5 1.6 0 2.7.5 3.7 1.4L17 4.6l-1 3.6c.6 1 .9 2.1.9 3.3 0 3.4-2.8 5.5-6 5.5H3.6c-.4 0-.6-.4-.4-.7L5 14"
@@ -82,6 +82,21 @@ export function SourceBadge({
   provenance: SourceProvenance;
   className?: string;
 }) {
+  /*
+    A BADGE THAT IS TRUE OF EVERY RECORD DISTINGUISHES NOTHING.
+    "LIVE RECORDS" sat under every profile heading in the green that means
+    REGISTERED — and there is no seeded dataset, so it was never telling a
+    reader anything they could act on or contrast with. It is § Live sources
+    rule 4 read backwards: the rule is that a source which is NOT a fresh
+    retrieval must label itself, not that a fresh one must announce it.
+
+    Nothing about the enforcement changes. `summarizeProvenance` still counts
+    the records, `isDemo` is still the field a cache or an offline mode would
+    have to set, and the two badges that would then appear still render. Only
+    the case that says nothing is silent.
+  */
+  if (provenance.mode === "live") return null;
+
   const badge = SOURCE_BADGE[provenance.mode];
   return (
     <span

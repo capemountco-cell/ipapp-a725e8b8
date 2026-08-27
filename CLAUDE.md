@@ -3891,6 +3891,44 @@ configured` did not match "…key IS configured", because the negation sat
   which is the whole difference between `PROP_SUPABASE_URL` and
   `prop_saved_profiles`.
 
+### What a screen says twice
+
+**EVERY RECORD SURFACE SAID ITS STATUS TWICE AND A LANDSCAPE ROW SAID IT THREE
+TIMES.** A pill reading "Registered" sat beside the register's own wording,
+which for most records is the word "Registered" — so the line read
+`Registered  Registered`, which looks like a rendering fault rather than like
+two facts. A landscape row added a dot at the mark, a dot at the label and the
+wording underneath: one status, three statements, two dots.
+
+`statusAdds` in `display.ts` decides what the register's string ADDS to the
+pill. Nothing when it is the same word; the remainder when it is the pill plus
+a qualifier ("Abandoned — Failure to Respond" → "Failure to Respond"); the
+whole string when it shares no lead ("Renewed Post Reg."). It is
+`collapseRepeatedName`'s rule arriving at a status, and it keeps the
+register's own CASING — display may collapse a repetition, it may not restyle
+a value Bird did not write. Only a LEADING repeat followed by a separator is
+stripped, so "Abandonment notice mailed" is left whole rather than becoming
+"ment notice".
+
+**AND "LIVE RECORDS" WAS TRUE OF EVERY RECORD, SO IT DISTINGUISHED NOTHING.**
+The badge sat under every profile heading in the green that means REGISTERED,
+and there is no seeded dataset — it could never contrast with anything. It is
+§ Live sources rule 4 read backwards: the rule is that a source which is NOT a
+fresh retrieval must label itself, not that a fresh one must announce it.
+`summarizeProvenance` still counts the records, `isDemo` is still the field a
+cache or an offline mode would have to set, and the `demo` and `mixed` badges
+still render. `SourceBadge` returns null for `live` and nothing else changes.
+
+**A COUNT IS STATED ON THE HEADING IT BELONGS TO.** The class filter said
+"Showing 18 in class 009 — 12 live." and the "Live 12" heading forty pixels
+below said it again. The sentence keeps the DENOMINATOR, which is the only
+thing it can say that the heading cannot.
+
+**AND A SHEET OPENS AT A HEIGHT, NOT UNDER A CEILING.** `max-h-[88svh]` alone
+let a short record open under half the screen — the record became a letterbox
+and Close was the first thing in reach. `h-[88svh]` opens every record sheet at
+the same reading height and the body still scrolls for the long ones.
+
 ## Language
 
 Use: "recorded owner", "source confidence", "potential discrepancy",
@@ -3904,6 +3942,32 @@ implying a live government search ran when it did not.
 A premium research terminal simplified for a normal customer. Forest ink on a
 warm bone ground, hairline borders, generous spacing, tabular numerals for
 figures.
+
+**AND THE REBRAND PUT THE BRAND IN THE INK SLOT, WHICH UNDID EXACTLY THAT
+RULE ONE LEVEL UP.** `--foreground` was the forest and `--primary` a moss, so
+body copy, a heading, a figure, a link and a live registration were one hue at
+four lightnesses. Measured: **a LINK sat 1.44:1 from the body text around it,
+in the same hue** — not an accent at all, just text a reader discovers by
+hovering, which on a phone never happens. And the `--positive` green that means
+REGISTERED had a screen full of green to compete with.
+
+The rule was right and the palette had stopped obeying it at the chrome level.
+A categorical colour reads as categorical only against a LOW-CHROMA FIELD, so
+the chrome is warm-neutral now — `--foreground` `#2f2e29` at 13.6:1 on a card
+(up from 12.9, so nothing is traded for it) and `--muted-foreground` `#6a6965`
+at 5.5:1. The four status tones are the only hues on the screen.
+
+**`--brand` IS ITS OWN TOKEN, AND THAT IS THE POINT.** Forest survives on the
+things a brand is actually made of — the mark, the wordmark, the sidebar, the
+share card's wordmark — and nowhere a hue has to mean something. Naming it
+separately is what stops a later ink change quietly taking the brand with it,
+and `INK.brand` on the share card is the same rule in the second copy.
+
+**WHAT IS STILL OPEN: `--primary` IS STILL A GREEN.** The accent and
+`--positive` remain the same hue family, so a link and a live status pill are
+still told apart by value rather than by hue. Green carries a register meaning
+in this product and an interactive accent should carry none; moving the accent
+off green is measured and drawn but not decided.
 
 **THE ACCENT IS A VALUE, NOT A HUE, AND STATUS IS THE ONLY COLOUR LEFT.** It was
 indigo — a filled blue submit button, a blue focus ring, blue links, a blue
