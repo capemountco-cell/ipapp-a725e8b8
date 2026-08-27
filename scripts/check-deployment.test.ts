@@ -29,6 +29,7 @@ const configured = {
   entityResolution: false,
   trademarkIndex: true,
   trademarkIndexKeyed: true,
+  euTrademarks: true,
   logoVision: true,
 };
 

@@ -95,6 +95,33 @@ export interface LandscapeResult extends MarkLandscape {
 }
 
 /**
+ * An EU landscape: the same shape, plus the two things EUIPO can say and
+ * Markbase cannot.
+ *
+ * Here for the same reason `LandscapeResult` is — a component has to be able
+ * to name it, and `server-only.test.ts` rejects even an `import type` reaching
+ * into a `.server` file. The boundary is worth more than the convenience.
+ *
+ * `total` is the REGISTER'S OWN COUNT, which the US path has never had:
+ * Markbase's `total_hits` saturates at exactly 1000, so a US landscape can
+ * state what it counted and where it stopped but never how many exist. Here
+ * both are knowable, and `truncated` is a fact rather than an inference.
+ *
+ * `unattributed` is the rows EUIPO returned with no applicant name, which
+ * under client credentials is usually MOST of them — the caller is anonymous
+ * and EUIPO may hide parts of a record. Those rows are kept and counted rather
+ * than dropped, because the mark exists and its status is reliable; only its
+ * owner is withheld. Reporting the number is what stops an empty owner column
+ * reading as "nobody owns these".
+ */
+export interface EuLandscapeResult extends LandscapeResult {
+  /** EUIPO's own total for the query, when the response carried one. */
+  total: number | undefined;
+  /** Rows retrieved with no applicant name. This is the ordinary case. */
+  unattributed: number;
+}
+
+/**
  * Near-misses kept for display. Enough to see the shape of what was excluded
  * without turning a refusal to count into a second, longer list.
  */
@@ -350,7 +377,56 @@ export function buildLandscape(
  * count of live rights and stops; `describeLandscape` carries the caveat that
  * makes the difference explicit.
  */
-export function verdictLines(landscape: MarkLandscape): { count: string; live: string } {
+/**
+ * How a register is spoken about, so one arithmetic can serve two of them.
+ *
+ * THE WORDS DIFFER WHERE THE REGISTERS GENUINELY DIFFER, and nowhere else.
+ * Every count, every bucket and every match rule stays shared — `matchTerm`
+ * decides what "reads this name" means once, for every jurisdiction. What
+ * changes is the three things that would be FALSE if copied across:
+ *
+ * - the adjective, because a US mark and an EU mark are two different rights
+ *   and invariant 4 says they are linked, never merged;
+ * - what the search source is called, because Markbase is a third-party index
+ *   whose search is fuzzy and EUIPO is the register itself answering a
+ *   substring query — "the index returned near-misses" would be a lie about
+ *   the EU side;
+ * - what a zero does NOT mean, which is the sentence that keeps a count from
+ *   reading as a clearance opinion. In the US that is unregistered and
+ *   common-law rights. In the EU it is national registers: an EU mark is ONE
+ *   right covering 27 member states, so a mark registered in France alone
+ *   sits at INPI and never appears here at all.
+ */
+export interface RegisterVoice {
+  /** The adjective before "mark" — "US", "EU". */
+  short: string;
+  /** What answered the query, in prose. */
+  source: string;
+  /** How that source's over-fetching is described. */
+  looseness: string;
+  /** Why a zero is not a finding that the name is free. */
+  caveat: string;
+}
+
+export const US_REGISTER: RegisterVoice = {
+  short: "US",
+  source: "the index",
+  looseness: "its search is fuzzy",
+  caveat: "unregistered and common-law rights do not appear here",
+};
+
+export const EU_REGISTER: RegisterVoice = {
+  short: "EU",
+  source: "the register",
+  looseness: "it matches on any part of a mark",
+  caveat:
+    "an EU trade mark is one right covering 27 member states, so a mark registered in a single country sits at that national office and does not appear here",
+};
+
+export function verdictLines(
+  landscape: MarkLandscape,
+  voice: RegisterVoice = US_REGISTER,
+): { count: string; live: string } {
   const { marks, live } = landscape;
 
   /*
@@ -361,17 +437,17 @@ export function verdictLines(landscape: MarkLandscape): { count: string; live: s
   */
   if (marks.length === 0) {
     return {
-      count: "No US mark has this name.",
+      count: `No ${voice.short} mark has this name.`,
       live:
         landscape.excluded > 0
-          ? `The index returned ${String(landscape.excluded)} near${landscape.excluded === 1 ? "-miss" : "-misses"}, uncounted.`
+          ? `${voice.source[0]?.toUpperCase() ?? ""}${voice.source.slice(1)} returned ${String(landscape.excluded)} near${landscape.excluded === 1 ? "-miss" : "-misses"}, uncounted.`
           : "Nothing was returned for it.",
     };
   }
 
   const plural = marks.length === 1 ? "mark has" : "marks have";
   return {
-    count: `${String(marks.length)} US ${plural} this name.`,
+    count: `${String(marks.length)} ${voice.short} ${plural} this name.`,
     live:
       live === 0
         ? "None of them are live."
@@ -390,7 +466,10 @@ export function verdictLines(landscape: MarkLandscape): { count: string; live: s
  * live together — a screen that states a rule the code does not follow is the
  * failure this whole module exists to correct.
  */
-export function describeLandscape(landscape: MarkLandscape): string {
+export function describeLandscape(
+  landscape: MarkLandscape,
+  voice: RegisterVoice = US_REGISTER,
+): string {
   const { marks, live, excluded, term } = landscape;
 
   if (marks.length === 0) {
@@ -402,19 +481,19 @@ export function describeLandscape(landscape: MarkLandscape): string {
     */
     const fuzzy =
       excluded > 0
-        ? ` The index returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} for the query — its search is fuzzy — but ${excluded === 1 ? "its text does" : "their text does"} not read “${term}”, so Bird does not count ${excluded === 1 ? "it" : "them"}.`
+        ? ` ${voice.source[0]?.toUpperCase() ?? ""}${voice.source.slice(1)} returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} for the query — ${voice.looseness} — but ${excluded === 1 ? "its text does" : "their text does"} not read “${term}”, so Bird does not count ${excluded === 1 ? "it" : "them"}.`
         : "";
-    return `No US mark reading “${term}” was found in the index.${fuzzy} That is a search result, not a finding that the name is free: unregistered and common-law rights do not appear here.`;
+    return `No ${voice.short} mark reading “${term}” was found in ${voice.source}.${fuzzy} That is a search result, not a finding that the name is free: ${voice.caveat}.`;
   }
 
-  const counted = `${String(marks.length)} US mark${marks.length === 1 ? "" : "s"} reading “${term}”`;
+  const counted = `${String(marks.length)} ${voice.short} mark${marks.length === 1 ? "" : "s"} reading “${term}”`;
   const liveText =
     live === 0
       ? "none of them live"
       : `${String(live)} of them live (registered or still in prosecution)`;
   const dropped =
     excluded > 0
-      ? ` The index also returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} whose text does not contain “${term}” — its search is fuzzy — and Bird does not count ${excluded === 1 ? "it" : "them"}.`
+      ? ` ${voice.source[0]?.toUpperCase() ?? ""}${voice.source.slice(1)} also returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} whose text does not contain “${term}” — ${voice.looseness} — and Bird does not count ${excluded === 1 ? "it" : "them"}.`
       : "";
 
   return `${counted}, ${liveText}.${dropped}`;

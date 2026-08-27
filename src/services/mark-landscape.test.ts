@@ -10,7 +10,9 @@
 import { describe, expect, it } from "vitest";
 import type { IpAsset, StatusBucket } from "@/domain/types";
 import {
+  EU_REGISTER,
   NEAR_MISS_LIMIT,
+  US_REGISTER,
   buildLandscape,
   describeLandscape,
   matchTerm,
@@ -478,5 +480,75 @@ describe("verdictLines", () => {
     expect(
       of([mark("PIXATE", { status: "active" }), mark("PIXATEL", { status: "pending" })]).live,
     ).toBe("All of them are live.");
+  });
+});
+
+/*
+  ONE ARITHMETIC, TWO REGISTERS — AND THE WORDS THAT MUST NOT BE COPIED.
+
+  `matchTerm` decides what "reads this name" means for every jurisdiction, so
+  the counts and the buckets are shared. Three sentences would be FALSE if the
+  US wording were reused for the EU, and each is a claim a reader could act on:
+  the adjective (a US mark and an EU mark are two different rights), what
+  answered (a third-party index whose search is fuzzy, versus the register
+  itself), and what a zero does not mean.
+*/
+describe("the register voice", () => {
+  const withMarks = (count: number, live: number) =>
+    buildLandscape(
+      "Spots",
+      Array.from({ length: count }, (_, i) =>
+        mark("SPOTS", { status: i < live ? "active" : "inactive" }),
+      ),
+    );
+
+  it("names the register in the verdict", () => {
+    expect(verdictLines(withMarks(3, 1), US_REGISTER).count).toBe("3 US marks have this name.");
+    expect(verdictLines(withMarks(3, 1), EU_REGISTER).count).toBe("3 EU marks have this name.");
+  });
+
+  it("defaults to the US voice, so every existing caller is unchanged", () => {
+    expect(verdictLines(withMarks(3, 1)).count).toBe("3 US marks have this name.");
+  });
+
+  it("names the register when nothing was found", () => {
+    expect(verdictLines(buildLandscape("Spots", []), EU_REGISTER).count).toBe(
+      "No EU mark has this name.",
+    );
+  });
+
+  /*
+    THE EU CAVEAT IS A DIFFERENT FACT, NOT A REWORDING. In the US what a zero
+    misses is unregistered and common-law rights. In the EU it is the national
+    registers: an EU mark is ONE right covering 27 member states, so a mark
+    registered in France alone sits at INPI and never appears here.
+  */
+  it("says what a zero does not mean, per register", () => {
+    const empty = buildLandscape("Spots", []);
+    expect(describeLandscape(empty, US_REGISTER)).toContain("common-law rights");
+    expect(describeLandscape(empty, EU_REGISTER)).toContain("27 member states");
+    expect(describeLandscape(empty, EU_REGISTER)).not.toContain("common-law");
+  });
+
+  /*
+    AND THE EU SIDE MUST NOT CALL EUIPO "THE INDEX" OR ITS SEARCH "FUZZY".
+    Markbase is a third-party index ranked by closeness; EUIPO is the register
+    answering a substring query. Saying the register's search is fuzzy would be
+    a claim about somebody else's system that happens to be untrue.
+  */
+  it("does not describe the EU register as a fuzzy third-party index", () => {
+    const empty = buildLandscape("Spots", []);
+    expect(describeLandscape(empty, US_REGISTER)).toContain("the index");
+    expect(describeLandscape(empty, EU_REGISTER)).not.toContain("index");
+    expect(describeLandscape(empty, EU_REGISTER)).not.toContain("fuzzy");
+    expect(describeLandscape(empty, EU_REGISTER)).toContain("the register");
+  });
+
+  it("keeps the arithmetic identical across voices", () => {
+    const landscape = withMarks(5, 2);
+    for (const voice of [US_REGISTER, EU_REGISTER]) {
+      expect(verdictLines(landscape, voice).live).toBe("2 are live.");
+    }
+    expect(landscape.status.active + landscape.status.inactive).toBe(landscape.marks.length);
   });
 });

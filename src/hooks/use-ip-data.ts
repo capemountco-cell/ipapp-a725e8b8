@@ -11,7 +11,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { DesignSearchResult, MarkSuggestion } from "@/services/live/markbase";
-import type { LandscapeResult } from "@/services/mark-landscape";
+import type { EuLandscapeResult, LandscapeResult } from "@/services/mark-landscape";
 import type { ArticleSubjectOutcome } from "@/services/live/article-subject";
 import type {
   AdvancedSearchInput,
@@ -38,6 +38,7 @@ import {
   searchPatentSubject,
   rankArticleSubject,
   searchLiveCandidates,
+  searchEuLandscape,
   searchMarkLandscape,
   searchSimilarMarks,
   suggestMarkNames,
@@ -165,6 +166,28 @@ export function useSimilarMarks(mark: string) {
  * `staleTime` is short because a status can change the day a registration
  * issues, and this is the number a reader would act on.
  */
+/**
+ * Every EU mark reading the same term, retrieved beside the US ones.
+ *
+ * `null` is NOT-CHECKED — no EUIPO credential, or the request did not
+ * complete — and the panel says so rather than showing a zero. A register Bird
+ * never asked, reported as "no EU mark has this name", is the most misleading
+ * thing this screen could say to somebody weighing a name across two
+ * jurisdictions.
+ *
+ * Its own query key and its own count. An EU mark and a US mark are two rights
+ * and are never added together — invariant 4, and the reason the two panels
+ * sit side by side rather than merging into one figure.
+ */
+export function useEuLandscape(term: string) {
+  return useQuery<EuLandscapeResult | null>({
+    queryKey: ["eu-landscape", term],
+    queryFn: () => searchEuLandscape({ data: term }),
+    enabled: term.trim().length >= 2,
+    staleTime: 60_000,
+  });
+}
+
 export function useMarkLandscape(term: string) {
   return useQuery<LandscapeResult | null>({
     queryKey: ["mark-landscape", term],

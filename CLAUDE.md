@@ -1461,8 +1461,58 @@ one place, which is most of what WIPO's captcha'd database would have given.
 - **The fixture is from the SPECIFICATION, not a live capture**, and says so at
   the top of the file. § Test fixtures requires live captures precisely because
   data written to satisfy an invariant proves nothing; the vendor's own examples
-  are a real step below that and a long way above invention. Replace them with a
-  live capture once a credential can reach the API.
+  are a real step below that and a long way above invention. **This is the one
+  thing still outstanding on the EU path**: replace them with a live capture the
+  first time a credential can reach the API. Nothing in the sandbox a session
+  runs in can do it — the EUIPO secrets live in the deployment's own store and
+  outbound egress to `api.euipo.europa.eu` is fenced — so it has to be captured
+  from somewhere that holds the credential.
+
+**AND IT IS ON A SCREEN NOW, WHICH IT WAS NOT FOR A WHILE.** The adapter was
+written, mapped, status-tabled and tested — and `searchEuipoTerm` had ZERO
+callers, no hook, no panel, and `euTrademarks` was not even reported by
+`getSourceStatus`. So a deployment that set both halves of the credential got
+no signal of any kind that it had worked, and one that set half got the same
+silence. A source Bird can reach and never asks is indistinguishable from one
+it cannot reach.
+
+- **TWO PANELS, NEVER ONE FIGURE.** `EuLandscape` sits beside the US landscape
+  and the counts are never added: an EU mark and a US mark are two different
+  rights, and invariant 4 links counterparts rather than merging them. A reader
+  weighing a name in both jurisdictions is asking two questions and one number
+  answers neither.
+- **ONE ARITHMETIC, TWO VOICES.** It renders the SAME `MarkLandscape` in
+  `compact` mode — `matchTerm` decides what "reads this name" means once, for
+  every jurisdiction, and retrieval over-fetches on both sides so the pure rule
+  decides. `RegisterVoice` changes only the three sentences that would be FALSE
+  if copied across: the adjective; what answered (a third-party index whose
+  search is fuzzy, versus the register itself — calling EUIPO "the index" is a
+  claim about somebody else's system that is simply untrue); and what a zero
+  does NOT mean. In the US that is unregistered and common-law rights. In the
+  EU it is the national registers — an EU mark is one right covering 27 member
+  states, so a mark registered in France alone sits at INPI and never appears.
+  `US_REGISTER` is the default, so every existing caller is unchanged.
+- **A TRUE DENOMINATOR, WHICH THE US PATH HAS NEVER HAD.** Markbase saturates
+  at exactly 1000, so a US landscape can state what it counted and where it
+  stopped but never how many exist. EUIPO answers with a real `totalElements`,
+  so "the register holds 214 rows; Bird read 60" is a fact rather than an
+  inference, and `truncated` is something the register itself reported.
+- **A WITHHELD OWNER IS COUNTED AND SAID OUT LOUD.** Under client credentials
+  most rows come back with no applicant name. They are KEPT — the mark exists
+  and its status is reliable, only who holds it is missing — and the panel
+  states how many, so an empty owner column cannot read as "nobody owns these".
+- **`null` IS NOT-CHECKED AND NEVER AN EMPTY LANDSCAPE**, which on this panel
+  is § Live sources rule 6 at its most expensive: telling somebody weighing a
+  name across two jurisdictions that one of them is clear when Bird never
+  asked. And it says the source was not reached WITHOUT naming a credential —
+  the reader cannot set one, and § What a reader is never told keeps Bird's
+  plumbing off a customer's screen.
+- **THE OPERATOR SEES IT INSTEAD.** `euTrademarks` is on `SourceStatus` and on
+  `check-deployment.ts`, which prints it as
+  `EUIPO_CLIENT_ID + EUIPO_CLIENT_SECRET` — naming the PAIR, because probed
+  live every header alone and no header at all answer the identical
+  `401 "Invalid client id or secret"`. The error cannot tell a deployment which
+  half is missing; that line can.
 
 **A form body is not a JSON one.** `requestJson` gained a `URLSearchParams`
 branch for the token exchange: `JSON.stringify` on one yields `{}`, a silently
