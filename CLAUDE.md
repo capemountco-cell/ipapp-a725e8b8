@@ -1286,6 +1286,25 @@ A segmented `Patents | All | Trademarks` under the box, from `start()`.
   `trademark`, so an unqualified search no longer runs the owner route into the
   patent register. Entity resolution still counts a candidate's filings, so the
   NUMBER is still on the screen — it is the records that wait for a tap.
+- **IT IS THE SEARCH BAR'S HEIGHT, AND THE TRACK SETS THAT, NOT THE BUTTON.**
+  44px buttons inside 8px of padding and a 2px border came to 54 against the
+  bar's 48 — six pixels, which a pill this wide reads as more, and the control
+  looked vast beside the thing it belongs to. Dropping the border and halving
+  the inset gets 44 + 4 = 48 exactly, with the buttons still at 44. The pill
+  still reads as inset because the track is a FILL: an outline was never what
+  said "these are segments of one control".
+- **A COUNT ONLY WHERE IT RECONCILES WITH THE VIEW BELOW IT.** `Trademarks`
+  carries `landscape.marks.length`, which is the figure the landscape itself
+  prints two panels down. `Patents` carries none: that route retrieves a capped
+  page of a much larger set and its own panel needs a sentence to say so — "read
+  from 100 of the 20,431 the register records for this applicant" — which a chip
+  cannot carry, so a number there would be the class-chip defect in a new place.
+  And under `Trademarks` the patent search never runs at all, where a `0` would
+  report an unasked register as an empty one. `undefined` is what draws nothing;
+  it is never zero.
+- **`ALL` CARRIES NO NUMBER, because it is not a third quantity.** A mark and a
+  patent are different rights and Bird does not add them into one figure — the
+  rule that keeps the US and EU landscapes as two panels with two counts.
 - **`ALL` SITS IN THE MIDDLE, AND THE ORDER IS THE REASON.** It is the widening
   option between two narrow ones, so a reader moving off the default passes
   through it rather than reaching an end of the control. It is also named for
