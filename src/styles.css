@@ -204,7 +204,25 @@
    * background: a raised control is a gradient, a hairline and a shadow, which
    * is three values and cannot live in one token. See `--control`.
    */
-  --primary: oklch(0.399 0.067 139); /* #34502c — moss, 8.7:1 on card */
+  /*
+   * AND THE ACCENT IS NOT A GREEN, BECAUSE GREEN IS SPOKEN FOR.
+   *
+   * `--positive` means REGISTERED on every landscape, every row and every
+   * share card. An accent in the same hue family asks a reader to tell a LINK
+   * from a LIVE REGISTRATION by value alone — the moss and the registered
+   * green sat 1.85:1 apart, which is not a distinction anybody makes at a
+   * glance on a phone.
+   *
+   * So the interactive accent takes a hue that carries no register meaning at
+   * all. 7.4:1 on a card and 6.6:1 on the ground, and white on it is 7.4:1, so
+   * a filled primary control needs no separate treatment. Green now means
+   * exactly one thing on the whole screen, which is the rule this palette has
+   * stated since it was written.
+   *
+   * The BRAND is untouched: `--brand` above keeps the mark, the wordmark, the
+   * sidebar and the share card.
+   */
+  --primary: oklch(0.45 0.13 250); /* #00579a — 7.4:1 on card, and no register meaning */
   --primary-foreground: oklch(0.986 0.008 107);
   --secondary: oklch(0.916 0.013 107); /* #e4e4da — panel */
   --secondary-foreground: oklch(0.32 0.008 90);
@@ -299,7 +317,7 @@
    * 1.2:1 on a white card — so the ring takes the accent's INK value, not its
    * surface. 7.1:1 against a button's own bottom edge, 9.2:1 against a card.
    */
-  --ring: oklch(0.399 0.067 139);
+  --ring: oklch(0.45 0.13 250);
   /*
    * The sidebar is dark in both themes. It is the one fixed edge of the app,
    * and holding it constant is what lets the content beside it stay pale
@@ -343,8 +361,8 @@
    * The same three-step ladder inverted: accent ink LIGHTER than muted text
    * (0.7) and darker than body text (0.96), so a link still sits between them.
    */
-  --primary: oklch(0.82 0.055 120); /* a pale sage — 9.4:1 on the dark card */
-  --primary-foreground: oklch(0.19 0.035 138);
+  --primary: oklch(0.78 0.1 245); /* #7fbef3 — 7.8:1 on the dark card */
+  --primary-foreground: oklch(0.2 0.04 250);
   --secondary: oklch(0.29 0.045 138);
   --secondary-foreground: oklch(0.955 0.012 107);
   --muted: oklch(0.29 0.045 138);
@@ -388,7 +406,7 @@
   --border: oklch(1 0 0 / 11%);
   --border-strong: oklch(1 0 0 / 18%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.055 120);
+  --ring: oklch(0.78 0.1 245);
   /*
    * The ramp inverted: the heaviest series is the LIGHTEST value on a dark
    * ground. 12.3:1 and 4.1:1 on the dark card, 3.0:1 against each other.

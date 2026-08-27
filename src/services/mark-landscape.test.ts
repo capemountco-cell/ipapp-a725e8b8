@@ -552,3 +552,25 @@ describe("the register voice", () => {
     expect(landscape.status.active + landscape.status.inactive).toBe(landscape.marks.length);
   });
 });
+
+describe("a class count is the count its own filter returns", () => {
+  /*
+   * A chip reading 25 above a list of 18 is two numbers for one filter, and
+   * § Quantification requires every headline number to equal what the
+   * corresponding filter returns. `classes` counts a mark once per class it is
+   * filed in — the right denominator for "how crowded is this class" and the
+   * wrong one for a chip that narrows a list.
+   */
+  it("counts each class over the marks the filter would keep", () => {
+    const landscape = buildLandscape("alpha", [
+      mark("ALPHA", { classes: ["009"] }),
+      mark("ALPHA BETA", { classes: ["009", "025"] }),
+      mark("ALPHA GAMMA", { classes: ["025"] }),
+    ]);
+
+    for (const entry of landscape.classes) {
+      const filtered = landscape.marks.filter((m) => m.niceClasses.includes(entry.code));
+      expect(filtered.length, `class ${entry.code}`).toBe(entry.marks);
+    }
+  });
+});

@@ -3893,6 +3893,34 @@ configured` did not match "…key IS configured", because the negation sat
 
 ### What a screen says twice
 
+**A ROW CARRIED TWO DOTS FOR ONE STATUS.** A swatch at the mark and a swatch at
+the status label 300px away, the same colour, saying the same thing — with the
+register's own wording underneath saying it a third time. The leading dot is
+the copy that said it with no label attached, so it is the one that went: at
+11px a bare dot is a tone a reader has to remember the key for, while the one
+at the right edge sits against the word it encodes.
+
+**A CONTROL IS 44px, WHICH § DESIGN ALREADY SAID AND THE BUTTON DID NOT DO.**
+`default` was `h-9` and `icon` was `h-9 w-9` — 36px, on a product that commits
+to a phone. The segmented controls that switch a page take `fill`, which
+already existed for exactly this and was being used on none of them.
+
+**AND AN ODD SET OF METRICS WAS SQUARED BY STRETCHING THE ORPHAN.** A profile
+whose records are all trademarks demotes the `trademarks` card, which left
+three — so the third ran the full width and the row read as two sizes of metric
+rather than one set. `partitionMetrics` completes the SET instead, promoting the
+first secondary measure. It may never reach for a card demoted ON PURPOSE for
+saying the same number twice: pulling "Trademarks 53" back up beside
+"Identifiable assets 53" to square a grid is undoing a fix to serve a layout,
+and `metrics-view.test.ts` caught exactly that on the first run.
+
+**A CHIP CARRIES THE NUMBER ITS OWN FILTER RETURNS.** `landscape.classes`
+counts a mark once per class it is filed in — the right denominator for "how
+crowded is this class" and the wrong one for a chip that narrows a list, which
+is how a chip reading 25 came to sit above a list of 18. § Quantification
+requires every headline number to equal what the corresponding filter returns,
+and `mark-landscape.test.ts` now walks every class asserting it.
+
 **EVERY RECORD SURFACE SAID ITS STATUS TWICE AND A LANDSCAPE ROW SAID IT THREE
 TIMES.** A pill reading "Registered" sat beside the register's own wording,
 which for most records is the word "Registered" — so the line read
@@ -3963,11 +3991,14 @@ share card's wordmark — and nowhere a hue has to mean something. Naming it
 separately is what stops a later ink change quietly taking the brand with it,
 and `INK.brand` on the share card is the same rule in the second copy.
 
-**WHAT IS STILL OPEN: `--primary` IS STILL A GREEN.** The accent and
-`--positive` remain the same hue family, so a link and a live status pill are
-still told apart by value rather than by hue. Green carries a register meaning
-in this product and an interactive accent should carry none; moving the accent
-off green is measured and drawn but not decided.
+**AND THE ACCENT IS NOT A GREEN, BECAUSE GREEN IS SPOKEN FOR.** `--positive`
+means REGISTERED on every landscape, every row and every share card, and the
+moss accent sat 1.85:1 from it — so a reader was being asked to tell a LINK
+from a LIVE REGISTRATION by value alone, which nobody does at a glance on a
+phone. `--primary` is `#00579a` now: 7.4:1 on a card, 6.6:1 on the ground,
+white on it 7.4:1 so a filled control needs no separate treatment, and no
+register meaning of its own. Green means exactly one thing on the whole
+screen, which is what this palette has said since it was written.
 
 **THE ACCENT IS A VALUE, NOT A HUE, AND STATUS IS THE ONLY COLOUR LEFT.** It was
 indigo — a filled blue submit button, a blue focus ring, blue links, a blue

@@ -1073,7 +1073,10 @@ function Home() {
             */}
             {searching ? (
               <div className="mt-3 flex justify-center">
+                {/* 44px targets, per § Design — this is a primary control on
+                    the one screen the whole product opens on. */}
                 <SegmentedControl
+                  fill
                   value={registers}
                   options={REGISTER_OPTIONS}
                   onChange={setRegisters}
