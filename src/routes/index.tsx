@@ -1096,10 +1096,34 @@ function Home() {
               <div className="mt-3 flex justify-center">
                 {/* 44px targets, per § Design — this is a primary control on
                     the one screen the whole product opens on. */}
+                {/*
+                  A COUNT ON TRADEMARKS, AND ON NOTHING ELSE.
+
+                  `landscape.marks.length` is the figure the landscape itself
+                  prints two panels down — "35 US marks have this name" — so
+                  the chip and its own view reconcile exactly, which is what
+                  § Quantification asks of every number on a screen.
+
+                  PATENTS DELIBERATELY CARRIES NONE. That route retrieves a
+                  capped page of a much larger set, and its own panel has to
+                  say so in a sentence: "read from 100 of the 20,431 the
+                  register records for this applicant". A chip cannot carry
+                  that, so "Patents 3" would be the class-chip defect in a new
+                  place — a number above a view that does not return it.
+
+                  AND `ALL` IS NOT A THIRD QUANTITY. A mark and a patent are
+                  different rights and Bird does not add them into one figure,
+                  which is the rule that keeps the US and EU landscapes as two
+                  panels with two counts.
+                */}
                 <SegmentedControl
                   fill
                   value={registers}
-                  options={REGISTER_OPTIONS}
+                  options={REGISTER_OPTIONS.map((option) =>
+                    option.value === "trademark" && landscape
+                      ? { ...option, count: landscape.marks.length }
+                      : option,
+                  )}
                   onChange={setRegisters}
                   label="Which registers to search"
                 />

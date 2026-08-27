@@ -12,130 +12,139 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Hanken+Grotesk:wght@400;500;600&display=swap">
   <style>
     body{margin:0;background:#f2f2ea;color:#2f2e29;
-      font-family:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+      font-family:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased}
     a{color:#00579a} a:hover{color:#2f2e29}
     .eyebrow{font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#6a6965;font-weight:500;margin:0}
     .num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-    .card{background:#fff;border:1px solid #e2e2d6;border-radius:12px;
-      box-shadow:0 1px 2px rgba(47,46,41,.05),0 1px 3px -1px rgba(47,46,41,.05)}
-    /* A control is 44px minimum and its label is centred in real padding, not squeezed. */
-    .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-      padding:0 18px;border-radius:10px;font-size:15px;font-weight:500;white-space:nowrap;
-      border:1px solid #d3d3c8;background:linear-gradient(#fff,#f4f4ec);color:#2f2e29;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(47,46,41,.09)}
-    .btn-icon{width:44px;padding:0}
-    .metric{padding:16px;display:flex;flex-direction:column;gap:5px;min-width:0}
+    .note{margin:0;font-size:13px;line-height:1.55;color:#6a6965}
+    .bad{color:#8f4322}
+
+    /* The search bar, exactly as the app builds it: h-12, rounded-full. */
+    .searchbar{height:48px;border-radius:999px;border:1px solid #e2e2d6;background:#fff;
+      box-shadow:0 1px 2px rgba(47,46,41,.05),0 1px 3px -1px rgba(47,46,41,.05);
+      display:flex;align-items:center;padding:0 6px 0 20px;gap:10px}
+    .searchbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#2f2e29}
+
+    /* The toggle. Track padding and border are what set the total height. */
+    .seg{display:flex;align-items:center;gap:4px;border-radius:999px;background:#e4e4da}
+    .seg button{flex:1;border:0;border-radius:999px;background:transparent;font:inherit;
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      color:#6a6965;cursor:pointer}
+    .seg button[aria-selected="true"]{background:#fff;color:#2f2e29;font-weight:600;
+      box-shadow:0 1px 2px rgba(47,46,41,.06),0 1px 3px -1px rgba(47,46,41,.06)}
+    .count{font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;color:#6a6965}
+    button[aria-selected="true"] .count{color:#2f2e29}
+
+    .old{border:1px solid #e2e2d6;padding:4px}
+    .old button{height:44px;font-size:15px}
+    .new{border:0;padding:2px}
+    .new button{height:44px;font-size:15px}
+
+    .ruler{position:relative;padding-left:52px}
+    .ruler::before{content:attr(data-h);position:absolute;left:0;top:50%;transform:translateY(-50%);
+      font-size:11px;font-variant-numeric:tabular-nums;color:#6a6965;letter-spacing:.02em}
+    .tick{position:absolute;left:40px;width:7px;border-left:1px solid #d3d3c8;
+      border-top:1px solid #d3d3c8;border-bottom:1px solid #d3d3c8}
   </style>
 </helmet>
 
-<div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="padding:28px;display:flex;flex-direction:column;gap:28px;max-width:520px">
 
-  <!-- Back -->
-  <a href="#" style="display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#6a6965;text-decoration:none;width:max-content">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
-    New search
-  </a>
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <p class="eyebrow">Register toggle</p>
+    <h1 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2">Match the search bar, and only count what ran.</h1>
+  </header>
 
-  <!--
-    THE HEADER. Two things gone: the LIVE RECORDS pill (every record in Bird is
-    retrieved live, so it distinguished nothing — and it was wearing the green
-    that means REGISTERED), and the wall of same-weight green. The mark keeps
-    the display serif; everything under it is neutral.
-  -->
-  <div style="display:flex;flex-direction:column;gap:9px">
-    <h1 style="margin:0;font-family:'Instrument Serif',ui-serif,Georgia,serif;font-size:32px;line-height:1.1;font-weight:400;letter-spacing:-.01em;color:#2f2e29;text-wrap:pretty">Constellation Brands U.S. Operations, Inc.</h1>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="display:inline-flex;align-items:center;border:1px solid #e2e2d6;background:#fff;border-radius:999px;padding:3px 11px;font-size:12px;color:#6a6965">United States</span>
-      <span style="font-size:12px;color:#6a6965">Verified moments ago</span>
-    </div>
-  </div>
+  <!-- ── HEIGHT ───────────────────────────────────────────── -->
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <p class="eyebrow">The six pixels</p>
 
-  <!--
-    THE BUTTON ROW. 44px minimum, one gap, and the two icon controls are square
-    at the same height rather than three different shapes in one row. The
-    primary action is the ONLY filled thing on the screen.
-  -->
-  <div style="display:flex;gap:8px;align-items:center">
-    <button class="btn" style="flex:1;background:#00579a;border-color:#00579a;color:#fff;box-shadow:0 1px 2px rgba(47,46,41,.12)">Save profile</button>
-    <button class="btn" style="flex:1">Refresh</button>
-    <button class="btn btn-icon" aria-label="Share">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-    </button>
-    <button class="btn btn-icon" aria-label="More">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="5" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="19" cy="12" r=".6"/></svg>
-    </button>
-  </div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div class="ruler" data-h="48px">
+        <div class="tick" style="top:0;height:48px"></div>
+        <div class="searchbar">
+          <input value="Instagram" readonly>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(#fff,#f4f4ec);border:1px solid #d3d3c8;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(47,46,41,.09)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2f2e29" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+        </div>
+      </div>
 
-  <!-- Segmented control, full width so it is a real switch rather than a floating pill -->
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#e8e8dd;border-radius:11px;padding:4px">
-    <button style="min-height:38px;border:0;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(47,46,41,.09);font-size:14px;font-weight:600;color:#2f2e29">Overview</button>
-    <button style="min-height:38px;border:0;border-radius:8px;background:transparent;font-size:14px;color:#6a6965">Records <span class="num">188</span></button>
-  </div>
+      <div class="ruler" data-h="54px">
+        <div class="tick" style="top:0;height:54px;border-color:#8f4322"></div>
+        <div class="seg old">
+          <button type="button">Patents</button>
+          <button type="button">All</button>
+          <button type="button" aria-selected="true">Trademarks</button>
+        </div>
+      </div>
+    </div>
 
-  <!--
-    THE METRICS. A UNIFORM GRID, not two-then-one. Every card is the same
-    height and the same anatomy, so the eye reads them as one set — and the
-    figure is the only large thing in each, which is what a figure is for.
-    "View records" appeared three times in three cards; it is now one link
-    under the set.
-  -->
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-    <div class="card metric">
-      <p class="eyebrow">Identifiable assets</p>
-      <p class="num" style="margin:0;font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.03em">188</p>
-      <p style="margin:0;font-size:12px;line-height:1.45;color:#6a6965">Canonical rights, all trademarks</p>
-    </div>
-    <div class="card metric">
-      <p class="eyebrow">Active</p>
-      <p class="num" style="margin:0;font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.03em">24</p>
-      <p style="margin:0;font-size:12px;line-height:1.45;color:#6a6965">Registered or granted</p>
-    </div>
-    <div class="card metric">
-      <p class="eyebrow">Patents</p>
-      <p class="num" style="margin:0;font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#6a6965">0</p>
-      <p style="margin:0;font-size:12px;line-height:1.45;color:#6a6965">Granted and published</p>
-    </div>
-    <div class="card metric">
-      <p class="eyebrow">Jurisdictions</p>
-      <p class="num" style="margin:0;font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.03em">1</p>
-      <p style="margin:0;font-size:12px;line-height:1.45;color:#6a6965">Distinct registers</p>
-    </div>
-  </div>
+    <p class="note bad">
+      Today: <span class="num">44</span>px buttons + <span class="num">8</span>px track padding + <span class="num">2</span>px border = <span class="num">54</span>px, against the bar&rsquo;s <span class="num">48</span>. Six pixels, and the wide pill makes it read as more.
+    </p>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-    <a href="#" style="font-size:14px;text-decoration:underline;text-decoration-color:#a8c6de;text-underline-offset:4px">All 10 measures</a>
-    <a href="#" style="font-size:14px;text-decoration:underline;text-decoration-color:#a8c6de;text-underline-offset:4px">View records</a>
-  </div>
+    <div class="ruler" data-h="48px" style="margin-top:4px">
+      <div class="tick" style="top:0;height:48px;border-color:#00579a"></div>
+      <div class="seg new">
+        <button type="button">Patents</button>
+        <button type="button">All</button>
+        <button type="button" aria-selected="true">Trademarks</button>
+      </div>
+    </div>
 
-  <!--
-    STATUS, WHERE COLOUR FINALLY DOES SOMETHING. On a neutral field the four
-    register tones separate at a glance instead of competing with the chrome.
-  -->
-  <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
-      <h2 style="margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em">Status</h2>
-      <span style="font-size:12px;color:#6a6965">of <span class="num">188</span></span>
-    </div>
-    <div style="display:flex;height:28px;gap:2px;border-radius:6px;overflow:hidden">
-      <div style="width:12.8%;background:#068a44;box-shadow:inset 0 0 0 1px rgba(47,46,41,.45)"></div>
-      <div style="width:24.5%;background:#ffab00;box-shadow:inset 0 0 0 1px rgba(47,46,41,.45);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#5c3d00" class="num">46</div>
-      <div style="width:60.6%;background:#171613;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#f2f2ea" class="num">118</div>
-      <div style="width:2.1%;background:repeating-linear-gradient(45deg,#9a9a95 0 3px,#c9c9c4 3px 6px);box-shadow:inset 0 0 0 1px rgba(47,46,41,.45)"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px">
-      <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:#068a44;box-shadow:inset 0 0 0 1px rgba(47,46,41,.45);flex-shrink:0"></span><span style="color:#6a6965">Registered</span><span class="num" style="margin-left:auto;font-weight:600">24</span></div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:#ffab00;box-shadow:inset 0 0 0 1px rgba(47,46,41,.45);flex-shrink:0"></span><span style="color:#6a6965">Pending</span><span class="num" style="margin-left:auto;font-weight:600">46</span></div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:#171613;flex-shrink:0"></span><span style="color:#6a6965">Dead</span><span class="num" style="margin-left:auto;font-weight:600">118</span></div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:repeating-linear-gradient(45deg,#9a9a95 0 2px,#c9c9c4 2px 4px);box-shadow:inset 0 0 0 1px rgba(47,46,41,.45);flex-shrink:0"></span><span style="color:#6a6965">Undetermined</span><span class="num" style="margin-left:auto;font-weight:600">0</span></div>
-    </div>
+    <p class="note">
+      Proposed: the track loses its border and drops to <span class="num">2</span>px of padding. <span class="num">44</span> + <span class="num">4</span> = <span class="num">48</span> &mdash; the bar&rsquo;s height exactly, with the buttons still at the <span class="num">44</span>px target the rest of the app uses. The pill still reads as inset because the track is a fill, not an outline.
+    </p>
   </section>
 
-  <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:5px">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
-      <h2 style="margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em">What these counts do not include</h2>
-      <span style="font-size:12px;color:#6a6965;white-space:nowrap"><span class="num">1</span> note</span>
+  <!-- ── COUNTS ───────────────────────────────────────────── -->
+  <section style="display:flex;flex-direction:column;gap:14px;border-top:1px solid #e2e2d6;padding-top:22px">
+    <p class="eyebrow">The count, where there is one</p>
+
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <p class="note" style="font-size:12px">Before a search &mdash; nothing has been counted</p>
+      <div class="seg new">
+        <button type="button">Patents</button>
+        <button type="button">All</button>
+        <button type="button" aria-selected="true">Trademarks</button>
+      </div>
     </div>
-    <p style="margin:0;font-size:13px;line-height:1.55;color:#6a6965">Limits of the retrieval itself. A gap here is missing coverage, not a finding about the entity.</p>
+
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <p class="note" style="font-size:12px">After a trademark search &mdash; one register ran</p>
+      <div class="seg new">
+        <button type="button">Patents</button>
+        <button type="button">All</button>
+        <button type="button" aria-selected="true">Trademarks <span class="count num">35</span></button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <p class="note" style="font-size:12px">Under All &mdash; still only the count that reconciles</p>
+      <div class="seg new">
+        <button type="button">Patents</button>
+        <button type="button" aria-selected="true">All</button>
+        <button type="button">Trademarks <span class="count num">35</span></button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;border-left:1px solid #d3d3c8;padding-left:14px">
+      <p class="note">
+        <strong style="color:#2f2e29;font-weight:600">The count is the one the landscape itself prints.</strong>
+        <span class="num">35</span> is &ldquo;35 US marks have this name&rdquo;, two panels down &mdash; chip and view reconcile exactly, which is what every number on a Bird screen has to do.
+      </p>
+      <p class="note">
+        <strong style="color:#2f2e29;font-weight:600">Patents carries none, and that is a correction to this canvas.</strong>
+        It first drew one. But that route retrieves a capped page of a much larger set and its own panel needs a sentence to say so &mdash; &ldquo;read from 100 of the 20,431 the register records for this applicant&rdquo;. A chip cannot carry that, so a number there would be the class-chip defect in a new place. And under Trademarks the patent search never runs at all, where a <span class="num">0</span> would report an unasked register as an empty one.
+      </p>
+      <p class="note">
+        <strong style="color:#2f2e29;font-weight:600">All is not a third quantity.</strong>
+        A mark and a patent are different rights and Bird does not add them into one figure &mdash; the rule that keeps the US and EU landscapes as two panels with two counts.
+      </p>
+    </div>
   </section>
 </div>
 </x-dc>

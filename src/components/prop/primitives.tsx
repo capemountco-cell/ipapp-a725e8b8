@@ -345,7 +345,12 @@ export function SegmentedControl<T extends string>({
   fill = false,
 }: {
   value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
+  /**
+   * `count` is optional and `undefined` is NOT zero: an option whose register
+   * was never searched carries no number, because a `0` there would report an
+   * unasked register as an empty one.
+   */
+  options: ReadonlyArray<{ value: T; label: string; count?: number | undefined }>;
   onChange: (value: T) => void;
   label: string;
   className?: string;
@@ -361,8 +366,20 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "items-center gap-1 rounded-full border border-border bg-secondary p-1",
-        fill ? "flex w-full" : "inline-flex",
+        "items-center gap-1 rounded-full bg-secondary",
+        /*
+          A FILLED CONTROL MATCHES THE SEARCH BAR IT SITS UNDER, AND THE HEIGHT
+          IS SET BY THE TRACK RATHER THAN THE BUTTON. 44px buttons inside 8px
+          of padding and a 2px border came to 54 against the bar's 48 — six
+          pixels, which a pill this wide reads as more, and the control looked
+          vast beside the thing it belongs to.
+
+          Dropping the border and halving the inset gets 44 + 4 = 48 exactly,
+          with the buttons still at the 44px target the rest of the app uses.
+          The pill still reads as inset because the track is a FILL: an outline
+          was never what said "these are segments of one control".
+        */
+        fill ? "flex w-full p-0.5" : "inline-flex border border-border p-1",
         className,
       )}
     >
@@ -384,6 +401,24 @@ export function SegmentedControl<T extends string>({
             )}
           >
             {option.label}
+            {/*
+              A COUNT ONLY WHERE A SEARCH ACTUALLY RETURNED.
+              `undefined` is not zero — an option whose register was never
+              asked draws no number at all, because "Patents 0" would report a
+              register Bird did not search as one that came back empty, which
+              is § Live sources rule 6 broken on the control that chooses what
+              to search.
+            */}
+            {option.count === undefined ? null : (
+              <span
+                className={cn(
+                  "num ml-1.5 text-[13px] font-medium",
+                  selected ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {option.count}
+              </span>
+            )}
           </button>
         );
       })}
