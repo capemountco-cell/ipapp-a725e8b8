@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+  <style>
+    body {
+      margin: 0; background: #f2f2ea;
+      font-family: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: #1c3810; -webkit-font-smoothing: antialiased;
+    }
+    a { color: #34502c; } a:hover { color: #1c3810; }
+    .eyebrow { font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #5e6a48; font-weight: 500; margin: 0; }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .flat { margin: 0; font-size: 14px; line-height: 1.55; color: #1c3810; }
+  </style>
+</helmet>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+  <section style="background: #ffffff; border: 1px solid #e2e2d6; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(64,58,40,0.05); display: flex; flex-direction: column; gap: 12px">
+
+    <div>
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #1c3810">Why this status</h2>
+      <p style="margin: 2px 0 0; font-size: 12px; color: #5e6a48">What the register&rsquo;s own rules say about a record in this state.</p>
+    </div>
+
+    <div>
+      <p class="eyebrow">The register&rsquo;s own words</p>
+      <p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; font-weight: 500; color: #1c3810">
+        Abandoned &mdash; Failure to Respond <span style="font-weight: 400; color: #5e6a48">&middot; USPTO status code <span class="num">602</span></span>
+      </p>
+    </div>
+
+    <!-- Three paragraphs, one weight, one colour, no entry point. -->
+    <p class="flat">USPTO issued an office action &mdash; a letter from the examining attorney raising a refusal, a requirement, or both &mdash; and the period to answer it ran out with no complete response on file. The application went abandoned when it did.</p>
+    <p class="flat">The ending here is a clock running out, not a decision. Whatever was last put to the applicant was never answered, so it was never decided either &mdash; nothing on this record says the mark could not have been registered.</p>
+    <p class="flat">The response period is set by when the office action issued. Actions issued before 3 December 2022 allowed six months; from that date the Trademark Modernization Act shortened it to three months for most applications, extendable once by a further three on request and a fee.</p>
+
+    <div style="border-top: 1px solid #e2e2d6; padding-top: 12px">
+      <p class="eyebrow">What the register allows from here</p>
+      <p style="margin: 6px 0 0; font-size: 14px; font-weight: 500; color: #1c3810">A petition to revive the application</p>
+      <p style="margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: #5e6a48">USPTO revives an application abandoned for failure to respond where the delay was unintentional. The petition carries a fee, a statement that the delay was unintentional, and the response that was never filed. It is decided by the Office; filing one is not the same as it being granted.</p>
+      <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #5e6a48">This window closed <span class="num">30 October 2021</span>. Measured from the date USPTO issued the notice of abandonment, which this record dates <span class="num">30 August 2021</span>. The register does not publish the notice date in the record Bird retrieved, so this is measured from the date the abandonment itself was recorded. The two are usually close and are not the same date.</p>
+      <p style="margin: 4px 0 0; font-size: 11px; color: #5e6a48">37 CFR 2.66</p>
+    </div>
+
+    <div>
+      <p style="margin: 6px 0 0; font-size: 14px; font-weight: 500; color: #1c3810">A new application for the same mark</p>
+      <p style="margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: #5e6a48">Nothing on the register bars filing again. An abandoned application is not itself a ground of refusal &mdash; only a live registration or an earlier pending application is cited against a later one under 15 U.S.C. &sect;1052(d). A new application is examined from the beginning and takes a new filing date; the earlier one&rsquo;s date is not recovered, and anything filed in between now sits ahead of it.</p>
+      <p style="margin: 4px 0 0; font-size: 11px; color: #5e6a48">15 U.S.C. &sect;1052(d)</p>
+    </div>
+
+  </section>
+</div>
+</x-dc>
+</body>
+</html>

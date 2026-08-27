@@ -7,70 +7,217 @@
 <body>
 <x-dc>
 <helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Hanken+Grotesk:wght@400;500;600&display=swap">
   <style>
-    body { margin: 0; font-family: "Hanken Grotesk", ui-sans-serif, Helvetica, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f2f2ea;
+      font-family: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: #1c3810;
+      -webkit-font-smoothing: antialiased;
+    }
     a { color: #34502c; } a:hover { color: #1c3810; }
-    .num { font-variant-numeric: tabular-nums; }
-    .serif { font-family: "Instrument Serif", ui-serif, Georgia, serif; font-weight: 400; }
+    .eyebrow {
+      font-size: 11px; line-height: 16px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #5e6a48; font-weight: 500; margin: 0;
+    }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .body { font-size: 14px; line-height: 1.55; color: #5e6a48; margin: 0; }
+    .rule { height: 1px; background: #e2e2d6; border: 0; margin: 0; }
   </style>
 </helmet>
-<div style="width: 390px; min-height: 1265px; background: #f2f2ea; color: #1c3810; box-sizing: border-box; display: flex; flex-direction: column;">
 
-  <div style="display: flex; flex-direction: column; gap: 7px; padding: 26px 22px 0;">
-    <span style="font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #34502c; font-weight: 600;">Recommended</span>
-    <h2 class="serif" style="margin: 0; font-size: 27px; line-height: 1.06; letter-spacing: -0.01em;">Deep green, bright amber.</h2>
-    <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #5e6a48; text-wrap: pretty;">
-      You were right about pending. Making <em>both</em> live states bright was the error &mdash; registered goes deep and pending goes bright, so the two are 26 points of lightness apart as well as opposite in hue.
-    </p>
-  </div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
 
-  <div style="margin: 20px 22px 0; background: #fbfbf5; border: 1px solid #e2e2d6; border-radius: 12px; padding: 18px 18px 20px;">
-    <span style="font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">Marks reading &ldquo;Altavista&rdquo;</span>
-    <p style="margin: 9px 0 0; font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em;">47 US marks have this name. 11 are live.</p>
-    <div style="margin-top: 15px;"><div style="display: flex; height: 30px; border-radius: 8px; overflow: hidden; gap: 2px;"><div style="width: 19%; background: #068a44;box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55); display: flex; align-items: center; justify-content: center;"><span class="num" style="font-size: 12px; font-weight: 600; color: #ffffff;">9</span></div><div style="width: 4%; background: #ffab00;box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55); display: flex; align-items: center; justify-content: center;"></div><div style="width: 72%; background: #1f1e1a;box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55); display: flex; align-items: center; justify-content: center;"><span class="num" style="font-size: 12px; font-weight: 600; color: #e5e5df;">34 dead</span></div><div style="width: 4%; background: repeating-linear-gradient(45deg, #9a9a95 0 3px, #b7b7b2 3px 6px);box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55); display: flex; align-items: center; justify-content: center;"></div></div></div>
-    <div style="margin-top: 13px; display: flex; flex-wrap: wrap; gap: 6px;">
-      <span style="display: inline-flex; align-items: center; gap: 6px; background: #dff0e5; border: 1px solid #a9d6bd; color: #046437; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #068a44; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Registered<span class="num" style="font-weight: 600;">9</span></span><span style="display: inline-flex; align-items: center; gap: 6px; background: #fff2cf; border: 1px solid #f2d489; color: #8a5b00; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #ffab00; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Pending<span class="num" style="font-weight: 600;">2</span></span><span style="display: inline-flex; align-items: center; gap: 6px; background: #e3e3db; border: 1px solid #c6c6bb; color: #1f1e1a; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1f1e1a; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Dead<span class="num" style="font-weight: 600;">34</span></span><span style="display: inline-flex; align-items: center; gap: 6px; background: #ededea; border: 1px solid #d3d3ce; color: #67675f; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: repeating-linear-gradient(45deg, #9a9a95 0 3px, #b7b7b2 3px 6px); box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Undetermined<span class="num" style="font-weight: 600;">2</span></span>
+  <!-- The panel. White on bone, hairline, 12px radius — the app's Panel. -->
+  <section style="background: #ffffff; border: 1px solid #e2e2d6; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(64,58,40,0.05), 0 1px 3px -1px rgba(64,58,40,0.05); display: flex; flex-direction: column; gap: 14px">
+
+    <!-- Disclosure header, open -->
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+      <div style="min-width: 0">
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #1c3810">Why this status</h2>
+        <p style="margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: #5e6a48">What the register&rsquo;s own rules say about a record in this state.</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 12px; color: #5e6a48">
+        <span style="text-decoration: underline; text-decoration-color: #e2e2d6; text-underline-offset: 4px">Hide</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(180deg)"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
     </div>
-    <p style="margin: 14px 0 0; font-size: 11.5px; line-height: 1.55; color: #5e6a48; text-wrap: pretty;">
-      Counted from the US register only. Unregistered and common-law rights never appear here.
-    </p>
-  </div>
 
-  <div style="margin: 16px 22px 0; background: #fbfbf5; border: 1px solid #e2e2d6; border-radius: 12px; overflow: hidden;">
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #e2e2d6;">
-      <span style="font-size: 12px; font-weight: 600;">Every mark reading the term</span>
-      <span class="num" style="font-size: 11px; color: #5e6a48;">47</span>
+    <!--
+      THE QUOTE BOX. The register's own words are a QUOTATION from an
+      authority, and they were set as ordinary body text with the code
+      trailing off the end of the line. Bone ground, no border: the one
+      tinted block in the panel, so it cannot be mistaken for anything
+      else. Attribution beneath a hairline, the way a citation sets.
+    -->
+    <figure style="margin: 0; background: #ececdf; border-radius: 8px; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px">
+      <blockquote style="margin: 0; font-size: 19px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em; color: #1c3810; text-wrap: pretty">
+        Abandoned &mdash; Failure to Respond
+      </blockquote>
+      <figcaption style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #d3d3c8; padding-top: 9px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5e6a48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M4 19.5V6a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2Z"/><path d="M8 8h7"/><path d="M8 11.5h5"/></svg>
+        <p class="eyebrow" style="letter-spacing: 0.06em">USPTO&rsquo;s wording &middot; status code <span class="num">602</span></p>
+      </figcaption>
+    </figure>
+
+    <!--
+      THE LEAD. One sentence at reading size carrying the ANSWER, with the
+      background dropping to muted beneath it. Three paragraphs at one
+      weight is the wall this exists to break.
+    -->
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; color: #1c3810; text-wrap: pretty">
+        This ended on a deadline, not on a decision.
+      </p>
+      <p class="body">
+        USPTO issued an office action &mdash; a letter from the examining attorney raising a refusal, a requirement, or both &mdash; and the period to answer it ran out with no complete response on file.
+      </p>
+      <p class="body">
+        Whatever was last put to the applicant was never answered, so it was never decided either. Nothing on this record says the mark could not have been registered.
+      </p>
     </div>
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px;"><div style="min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span class="serif" style="font-size: 16px; line-height: 1.1;">ALTAVISTA</span><span class="num" style="font-size: 11px; color: #5e6a48;">Yahoo! Inc. &middot; 74538765</span></div><span style="display: inline-flex; align-items: center; gap: 6px; background: #dff0e5; border: 1px solid #a9d6bd; color: #046437; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #068a44; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Registered</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-top: 1px solid #e2e2d6;"><div style="min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span class="serif" style="font-size: 16px; line-height: 1.1;">ALTAVISTA LIVE</span><span class="num" style="font-size: 11px; color: #5e6a48;">Overture Services &middot; 76271980</span></div><span style="display: inline-flex; align-items: center; gap: 6px; background: #e3e3db; border: 1px solid #c6c6bb; color: #1f1e1a; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1f1e1a; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Dead</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-top: 1px solid #e2e2d6;"><div style="min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span class="serif" style="font-size: 16px; line-height: 1.1;">ALTA VISTA</span><span class="num" style="font-size: 11px; color: #5e6a48;">Alta Vista Cellars &middot; 78092013</span></div><span style="display: inline-flex; align-items: center; gap: 6px; background: #fff2cf; border: 1px solid #f2d489; color: #8a5b00; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #ffab00; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Pending</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-top: 1px solid #e2e2d6;"><div style="min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span class="serif" style="font-size: 16px; line-height: 1.1;">ALTAVISTA CO</span><span class="num" style="font-size: 11px; color: #5e6a48;">Compaq Computer &middot; 75701299</span></div><span style="display: inline-flex; align-items: center; gap: 6px; background: #ededea; border: 1px solid #d3d3ce; color: #67675f; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 500; white-space: nowrap;"><span style="width: 8px; height: 8px; border-radius: 999px; background: repeating-linear-gradient(45deg, #9a9a95 0 3px, #b7b7b2 3px 6px); box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>Undetermined</span></div>
-  </div>
 
-  <div style="margin: 18px 22px 0;">
-    <span style="font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">The set</span>
-    <div style="margin-top: 9px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;"><div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 46px; border-radius: 7px; background: #068a44; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></div><span style="font-size: 10.5px; font-weight: 600;">Registered</span><span class="num" style="font-size: 9.5px; color: #5e6a48;">#068a44</span></div><div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 46px; border-radius: 7px; background: #ffab00; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></div><span style="font-size: 10.5px; font-weight: 600;">Pending</span><span class="num" style="font-size: 9.5px; color: #5e6a48;">#ffab00</span></div><div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 46px; border-radius: 7px; background: #1f1e1a; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></div><span style="font-size: 10.5px; font-weight: 600;">Dead</span><span class="num" style="font-size: 9.5px; color: #5e6a48;">#1f1e1a</span></div><div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 46px; border-radius: 7px; background: repeating-linear-gradient(45deg, #9a9a95 0 3px, #b7b7b2 3px 6px); box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></div><span style="font-size: 10.5px; font-weight: 600;">Undet.</span><span class="num" style="font-size: 9.5px; color: #5e6a48;">#9a9a95</span></div></div>
-  </div>
+    <hr class="rule">
 
-  <div style="margin: 18px 22px 0; background: #fbfbf5; border: 1px solid #e2e2d6; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;">
-    <span style="font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">Two things doing quiet work</span>
-    <div style="display: flex; gap: 11px; align-items: flex-start;">
-      <span style="flex-shrink: 0; width: 26px; height: 26px; border-radius: 6px; background: #ffab00; box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>
-      <span style="font-size: 12.5px; line-height: 1.45; text-wrap: pretty;"><strong>A hairline of ink around every bright fill.</strong> That is what lets an amber this bright sit on a near-white card at all &mdash; the edge carries the boundary, so the fill is free to be the hue.</span>
+    <!-- WHAT THE FILE SAYS WAS ASKED -->
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <p class="eyebrow">What the file says was asked</p>
+
+      <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #1c3810">
+        The last thing the Office put to this application was <strong style="font-weight: 600">a final refusal</strong>, on <span class="num">16 February 2021</span>. Nothing the register recognises as an answer to it is recorded after that date.
+      </p>
+
+      <!--
+        The timeline is a two-column grid so every date shares one left
+        edge and the events read as a column of their own — gap spacing,
+        never margins, so a viewer can reorder or delete a row.
+      -->
+      <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 7px 12px; align-items: baseline">
+        <span class="num" style="font-size: 12px; color: #5e6a48">14 Apr 2020</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #5e6a48">the application was filed</span>
+
+        <span class="num" style="font-size: 12px; color: #5e6a48">5 May 2020</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #5e6a48">an office action</span>
+
+        <span class="num" style="font-size: 12px; color: #5e6a48">26 Oct 2020</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #5e6a48">a response was filed</span>
+
+        <span class="num" style="font-size: 12px; color: #1c3810; font-weight: 500">16 Feb 2021</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #1c3810; font-weight: 600">a final refusal</span>
+
+        <span class="num" style="font-size: 12px; color: #5e6a48">30 Aug 2021</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #5e6a48">the application went abandoned</span>
+      </div>
+
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5e6a48">
+        <span class="num">9</span> further entries on this file are the Office&rsquo;s own housekeeping and are not shown.
+      </p>
+
+      <!--
+        WHAT THAT ASKED FOR, ATTACHED TO THE ROW IT EXPLAINS. It floated as
+        a separate tinted card, so nothing tied it to the final refusal
+        above. Indented under a hairline stem it reads as a note on that
+        line — and the two questions inside it get labels rather than
+        running together as prose.
+      -->
+      <div style="display: flex; gap: 12px; padding-top: 2px">
+        <div style="width: 1px; background: #d3d3c8; flex-shrink: 0; border-radius: 1px"></div>
+        <div style="min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <p class="eyebrow">What that asked for</p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #1c3810">
+              A final refusal is the examining attorney maintaining a refusal or requirement after the applicant has already responded once. It closes ordinary back-and-forth on that point.
+            </p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <p class="eyebrow">What a reply had to do</p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #1c3810">
+              The options narrow here. A final refusal is answered by a request for reconsideration, by an appeal to the Trademark Trial and Appeal Board, or by both &mdash; filed within the response period.
+            </p>
+            <p style="margin: 2px 0 0; font-size: 11px; line-height: 1.45; color: #5e6a48" class="num">37 CFR 2.63(b), 2.141, 15 U.S.C. &sect;1070</p>
+          </div>
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5e6a48">
+            The letter itself is a document in USPTO&rsquo;s file under this serial number, and it is what says which refusals and requirements were raised. Bird reads the register&rsquo;s record of what happened, not the correspondence.
+          </p>
+        </div>
+      </div>
     </div>
-    <div style="display: flex; gap: 11px; align-items: flex-start;">
-      <span style="flex-shrink: 0; width: 26px; height: 26px; border-radius: 6px; background: repeating-linear-gradient(45deg, #9a9a95 0 3px, #b7b7b2 3px 6px); box-shadow: inset 0 0 0 1px rgba(28,56,16,0.55);"></span>
-      <span style="font-size: 12.5px; line-height: 1.45; text-wrap: pretty;"><strong>Undetermined is hatched, not just grey.</strong> A second channel that no colour vision or greyscale can flatten &mdash; and it looks like what it means.</span>
-    </div>
-  </div>
 
-  <div style="margin-top: auto; padding: 20px 22px 24px; border-top: 1px solid #e2e2d6; display: flex; flex-direction: column; gap: 8px;">
-    <span style="font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #5e6a48; font-weight: 500;">Registered vs pending, measured</span>
-    <div style="display: flex; gap: 22px;">
-      <div style="display: flex; flex-direction: column;"><span class="num" style="font-size: 26px; font-weight: 600; color: #8f4322;">1.12</span><span style="font-size: 11px; color: #5e6a48;">today</span></div>
-      <div style="display: flex; flex-direction: column;"><span class="num" style="font-size: 26px; font-weight: 600; color: #068a44;">2.34</span><span style="font-size: 11px; color: #5e6a48;">with amber</span></div>
-      <div style="display: flex; flex-direction: column;"><span class="num" style="font-size: 26px; font-weight: 600; color: #068a44;">2.08</span><span style="font-size: 11px; color: #5e6a48;">worst colour vision</span></div>
-    </div>
-  </div>
+    <hr class="rule">
 
-</div></x-dc>
+    <!--
+      WHAT THE REGISTER ALLOWS FROM HERE — the actions.
+
+      Each is a CARD with the window as a chip on its own line, so the
+      thing a reader scans for (is this still open?) is findable without
+      reading a paragraph to the end. Monochrome throughout: green,
+      yellow, black and grey already mean four register facts on this
+      screen, so open and closed are carried by WEIGHT and by the chip's
+      border — never by a fifth hue.
+    -->
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <p class="eyebrow">What the register allows from here</p>
+
+      <!-- A route whose window has closed -->
+      <article style="border: 1px solid #e2e2d6; border-radius: 10px; padding: 12px 13px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+          <h3 style="margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #5e6a48; min-width: 0">A petition to revive the application</h3>
+          <span style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e2e2d6; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 500; color: #5e6a48; white-space: nowrap">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#5e6a48" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            Closed
+          </span>
+        </div>
+        <p class="body">
+          USPTO revives an application abandoned for failure to respond where the delay was unintentional. The petition carries a fee, a statement that the delay was unintentional, and the response that was never filed.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #e2e2d6; padding-top: 8px">
+          <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #1c3810">
+            This window closed <span class="num">30 October 2021</span>.
+          </p>
+          <p style="margin: 0; font-size: 11px; line-height: 1.5; color: #5e6a48">
+            Two months from the notice of abandonment, which this record dates <span class="num">30 August 2021</span>. The register does not publish the notice date here, so the two are close and not the same.
+          </p>
+          <p class="num" style="margin: 4px 0 0; font-size: 11px; color: #5e6a48">37 CFR 2.66</p>
+        </div>
+      </article>
+
+      <!-- A route that is open -->
+      <article style="border: 1px solid #e2e2d6; border-radius: 10px; padding: 12px 13px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+          <h3 style="margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #1c3810; min-width: 0">A new application for the same mark</h3>
+          <span style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; background: #ececdf; border: 1px solid #d3d3c8; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 600; color: #1c3810; white-space: nowrap">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1c3810" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            Open
+          </span>
+        </div>
+        <p class="body">
+          Nothing on the register bars filing again. An abandoned application is not itself a ground of refusal &mdash; only a live registration or an earlier pending application is cited against a later one.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #e2e2d6; padding-top: 8px">
+          <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #1c3810">No deadline. A new application takes a new filing date.</p>
+          <p style="margin: 0; font-size: 11px; line-height: 1.5; color: #5e6a48">
+            The earlier one&rsquo;s date is not recovered, and anything filed in between now sits ahead of it.
+          </p>
+          <p class="num" style="margin: 4px 0 0; font-size: 11px; color: #5e6a48">15 U.S.C. &sect;1052(d)</p>
+        </div>
+      </article>
+    </div>
+
+    <hr class="rule">
+
+    <!-- The caveats, smallest thing on the panel. -->
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p class="eyebrow">What this does not say</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5e6a48">It describes the register&rsquo;s procedure. Bird has the register&rsquo;s own record of what happened and when &mdash; never the correspondence, the evidence, or the reasoning behind any refusal.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5e6a48">It is not advice about this mark and does not say whether anything here would succeed. Deadlines run on the register&rsquo;s own dates.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5e6a48">A right that is off the register can still matter. Rights that were never registered do not appear in a register search at all.</p>
+    </div>
+
+  </section>
+</div>
+</x-dc>
 </body>
 </html>

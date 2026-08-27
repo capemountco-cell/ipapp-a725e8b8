@@ -1,47 +1,17 @@
 {
   "artboards": [
-    {
-      "file": "Main.dc.html",
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 1265,
-      "title": "Recommended \u2014 deep green, bright amber"
-    },
-    {
-      "file": "Pending.dc.html",
-      "x": 480,
-      "y": 0,
-      "w": 430,
-      "h": 1000,
-      "title": "Pick the pending tone"
-    },
-    {
-      "file": "Diagnosis.dc.html",
-      "x": 1000,
-      "y": 0,
-      "w": 720,
-      "h": 1320,
-      "title": "Why nothing pops"
-    }
+    { "file": "Before.dc.html", "x": 0, "y": 0, "w": 390, "h": 1180, "title": "Before — today" },
+    { "file": "Main.dc.html", "x": 510, "y": 0, "w": 390, "h": 2180, "title": "Why this status" },
+    { "file": "Anatomy.dc.html", "x": 1020, "y": 0, "w": 960, "h": 1560, "title": "Anatomy — states & quote box" }
   ],
   "annotations": [
     {
       "id": "brief",
       "x": 0,
-      "y": -215,
-      "w": 520,
-      "text": "You said pending needs to be bright orange or yellow. Agreed \u2014 and the earlier round was wrong in a way worth naming: I capped every swatch so it would clear contrast on its own, which rules out any bright tone. A hairline of ink around a bright fill carries that job instead, so the fill can be as vivid as it likes.\n\nThe other correction: making BOTH live states bright was the error. Registered goes deep, pending goes bright."
-    },
-    {
-      "id": "choose",
-      "x": 480,
-      "y": -140,
-      "w": 400,
-      "text": "Amber is the recommendation. Yellow measures better and orange is warmer \u2014 all three are drawn at real sizes so you can pick by eye rather than by number."
+      "y": -150,
+      "w": 420,
+      "text": "Three paragraphs at one weight, and the deadline buried at the end of a fourth.\n\nThe fix: quote the register, lead with one sentence that answers the question, and turn each route into a row whose window is a chip you can scan."
     }
   ],
-  "launch": {
-    "view": "canvas"
-  }
+  "launch": { "view": "canvas" }
 }
