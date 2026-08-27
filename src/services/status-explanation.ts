@@ -386,8 +386,16 @@ const US_TM_CODES: Record<string, Note> = {
   },
   "602": {
     meaning: [
-      "USPTO issued an office action — a letter from the examining attorney raising a refusal, a requirement, or both — and the register records no complete response within the period allowed. The application went abandoned when that period ran out.",
-      "The ending here is a clock running out, not a decision. Whatever the examining attorney raised was never answered, so it was never decided either — nothing on this record says the mark could not have been registered, only that nobody replied.",
+      "USPTO issued an office action — a letter from the examining attorney raising a refusal, a requirement, or both — and the period to answer it ran out with no complete response on file. The application went abandoned when it did.",
+      /*
+       * IT DOES NOT SAY NOBODY REPLIED, AND IT USED TO. A `602` says a period
+       * ran out; it cannot say WHICH one. On serial 88867949 the applicant
+       * answered the first office action and it was the FINAL refusal that
+       * lapsed — so the flat sentence was false on the record this panel was
+       * built for. Which action went unanswered is a question only the file
+       * can settle, and the section above settles it when the file is reached.
+       */
+      "The ending here is a clock running out, not a decision. Whatever was last put to the applicant was never answered, so it was never decided either — nothing on this record says the mark could not have been registered.",
       "The response period is set by when the office action issued. Actions issued before 3 December 2022 allowed six months; from that date the Trademark Modernization Act shortened it to three months for most applications, extendable once by a further three on request and a fee.",
     ],
     routes: [REVIVE, REFILE],
@@ -978,7 +986,7 @@ function courseFor(asset: IpAsset, register: RegisterId | undefined): CourseNote
     (asset.status === "abandoned" || asset.status === "pending")
   ) {
     notes.push({
-      text: "No office action is dated on this record. A register search returns a case's status, dates and classifications; the examining attorney's letters are documents in the file USPTO keeps under this serial number, and they are what say what was raised.",
+      text: "A register search returns a case's status, dates and classifications. What the Office actually asked, and what came back, is above — read from the register's own file for this serial number.",
     });
   }
 
@@ -1005,7 +1013,7 @@ function limitsFor(asset: IpAsset, basis: StatusExplanation["basis"]): string[] 
   }
 
   limits.push(
-    "It describes the register's procedure, not this file. Bird has the record's status, dates and classifications; it does not have the correspondence, the evidence, or anything a party filed.",
+    "It describes the register's procedure. Where the file was reached, Bird has the register's own record of what happened and when — never the correspondence itself, the evidence, or the reasoning behind any refusal.",
   );
   limits.push(
     "It is not advice about this mark and does not say whether anything here would succeed. Deadlines run on the register's own dates, which may differ from the ones shown above.",

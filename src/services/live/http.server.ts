@@ -98,7 +98,33 @@ function backoffMs(attempt: number, retryAfter: string | null): number {
  *
  * @throws {HttpError} with `retryable` set, and with credentials redacted.
  */
-export async function requestJson<T>(url: string, options: RequestOptions = {}): Promise<T> {
+export function requestJson<T>(url: string, options: RequestOptions = {}): Promise<T> {
+  return request(url, options, "application/json", (r) => r.json() as Promise<T>);
+}
+
+/**
+ * The same request, decoded as text.
+ *
+ * TSDR's prosecution history is served as a PAGE, not as a feed — see
+ * § What the file says was asked. It still has to time out, back off and
+ * redact exactly as every other live request does, and a second copy of that
+ * loop is the defect this codebase has paid for in two logo runners and two
+ * saved-record lists. One core, two decoders.
+ */
+export function requestText(
+  url: string,
+  options: RequestOptions = {},
+  accept = "text/html",
+): Promise<string> {
+  return request(url, options, accept, (r) => r.text());
+}
+
+async function request<T>(
+  url: string,
+  options: RequestOptions,
+  accept: string,
+  decode: (response: Response) => Promise<T>,
+): Promise<T> {
   const {
     method = "GET",
     headers,
@@ -138,7 +164,7 @@ export async function requestJson<T>(url: string, options: RequestOptions = {}):
       const response = await fetch(url, {
         method,
         headers: {
-          accept: "application/json",
+          accept,
           ...(body === undefined
             ? {}
             : {
@@ -150,7 +176,7 @@ export async function requestJson<T>(url: string, options: RequestOptions = {}):
         signal: controller.signal,
       });
 
-      if (response.ok) return (await response.json()) as T;
+      if (response.ok) return await decode(response);
 
       // Body is read for diagnostics only, and truncated.
       const detail = (await response.text().catch(() => "")).slice(0, 500);

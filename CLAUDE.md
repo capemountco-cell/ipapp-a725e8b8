@@ -3474,9 +3474,12 @@ happened.
 International adapters are **not** implemented — EUIPO, UKIPO and WIPO. Every
 screen that would otherwise imply coverage says so instead. `ports.ts` defines
 the interfaces; `README.md § Integrations` records what each one needs. Do not
-add API keys to client code, and do not add scraping — with the one bounded
-exception § What an article cites describes, which retrieves a page the reader
-pasted and takes REGISTER IDENTIFIERS out of it and nothing else.
+add API keys to client code, and do not add scraping — with two bounded
+exceptions, both of which take STRUCTURED FACTS out of a page and never a
+sentence: § What an article cites, which retrieves a page the reader pasted and
+takes register identifiers out of it, and § What the file says was asked, which
+retrieves USPTO's own status view for a serial Bird already cites and takes the
+prosecution-history table out of it.
 
 Also deferred: a production database. A server-side share store and
 authentication were both on this list and are now built — see § Sharing a result
@@ -3640,6 +3643,96 @@ record — it is in the register's own procedure, which USPTO publishes.
   list of the five, so a sixth surface is the moment somebody decides whether
   it explains its own status rather than discovering months later that it does
   not — the bell's lesson, arriving before the second copy existed.
+
+#### What the file says was asked
+
+`tsdr-prosecution.ts` is pure — the parse, the event vocabulary, the reply
+rules; `tsdr-prosecution.server.ts` makes the one request; `ProsecutionSection`
+in `RecordDetail.tsx` renders it inside § Why this status.
+
+**PROP TOLD A READER NOBODY REPLIED, AND SOMEBODY HAD.** The panel above
+explained `602` as a period running out with nothing on file, which is what the
+code means. USPTO's own file for serial 88867949 says this:
+
+```
+05 May 2020  NON-FINAL ACTION E-MAILED
+26 Oct 2020  TEAS RESPONSE TO OFFICE ACTION RECEIVED
+16 Feb 2021  FINAL REFUSAL E-MAILED
+30 Aug 2021  ABANDONMENT - FAILURE TO RESPOND OR LATE RESPONSE
+```
+
+They answered the first action. What went unanswered was the FINAL refusal —
+and a final refusal is answered by a request for reconsideration or an appeal to
+the Board, not by an ordinary response, so even the route Bird offered was the
+wrong one. **A status code says a period ran out; it cannot say which one**, and
+Bird was filling that in.
+
+- **IT IS THE REGISTER'S OWN RECORD, RETRIEVED BY SERIAL, AND THAT IS WHY IT IS
+  NOT THE SCRAPING § Deferred integrations FORBIDS.** That rule's stated reason
+  is the one that decides this: lifting claims, parties or conclusions out of
+  somebody's prose. Nothing here reads prose. It reads a three-column table of
+  dates and USPTO's own controlled event vocabulary out of USPTO's own status
+  view, for a serial Bird already displays and already cites — the same bargain
+  § What an article cites strikes, and against the authority rather than a third
+  party. The page is fetched, parsed and dropped.
+- **NO CREDENTIAL, WHICH IS THE ONLY REASON IT IS POSSIBLE.** Probed live:
+  `tsdrapi.uspto.gov/ts/cd/casestatus/…` answers `401` without a TSDR key and so
+  does every document route under it, while `tsdr.uspto.gov/statusview/sn{n}` is
+  server-rendered and public — the same keyless surface a mark's drawing comes
+  from.
+- **THE DOCUMENTS ARE NAMED, NEVER READ.** The office action exists in the file
+  and what it SAYS is the examining attorney's reasoning about this mark.
+  Summarising that is a legal conclusion Bird would be paraphrasing, which
+  § Out of scope forbids. What is stated is that a letter of that kind issued,
+  when, and what a reply to one has to do — a rule, not a reading.
+- **`REPLY_RULES` IS KEYED ON THE KIND OF ACTION AND CITES THE RULE.** "A final
+  refusal is answered by a request for reconsideration, an appeal to the Board,
+  or both, within the response period" is 37 CFR 2.63(b) and anybody can check
+  it. "They should have argued the marks are dissimilar" is an opinion about a
+  file Bird has not opened, and it would be wrong exactly when it mattered.
+- **THREE ROWS ARE ONE EVENT.** USPTO records an office action as WRITTEN, then
+  E-MAILED, then NOTIFICATION … E-MAILED, all on one date. Collapsing is on the
+  PAIR of date and kind, so it needs no rule about which of the three is the
+  real one — the profile header's duplicate-name defect, with a register
+  supplying the repetition.
+- **AND A REPLY IS NOT ANOTHER LETTER FROM THE EXAMINER.** The register writes
+  one as "TEAS RESPONSE TO OFFICE ACTION RECEIVED", so a bare `OFFICE ACTION`
+  rule matched first files the applicant's own reply as a second office action —
+  inverting the one fact this module exists to establish. The catch-all is last
+  and the test pins it.
+- **AN ACTION ANYTHING MOVED PAST WAS ANSWERED, AND THE FIRST VERSION DID NOT
+  KNOW THAT.** It walked back from the end of the list for the last office
+  action, so serial 75975473 — examined in 1994, published in 1995, registered
+  in 1996, cancelled in 2020 for a missed maintenance filing — was reported as
+  having left a 1994 office action unanswered, directly above a timeline showing
+  the registration. Every fact retrieved, the sentence false. A response,
+  approval, publication, allowance, statement of use, registration or
+  maintenance filing after an action means it was dealt with; an ENDING is not
+  progress.
+- **PAST TENSE ONLY WHEN THE FILE ENDED.** An outstanding action on a live
+  application is a clock still running, and "nothing was recorded after that
+  date" reads as a verdict on it. The same distinction the deadline lines draw
+  with weight.
+- **WHAT IS DROPPED IS COUNTED.** A long-lived registration carries forty rows
+  and thirty are changes of attorney address. The panel shows the milestones and
+  says how many housekeeping entries it left out — `matchTerm`'s excluded
+  near-misses, arriving at a prosecution history.
+- **FETCHED ON THE TAP, NEVER ON THE ROW.** This is the one panel whose content
+  costs a round trip, and a landscape of thirty marks would otherwise spend
+  thirty requests answering a question nobody asked.
+  `CollapsiblePanel.onOpenChange` exists for exactly this.
+- **AND AN UNREACHED FILE IS SAID OUT LOUD.** `absent` is the register answering
+  with a page carrying no history; `unavailable` is the request not completing.
+  § Live sources rule 6 at its most expensive — a reader looking at a panel that
+  has just told them their mark was abandoned must never be shown "nothing was
+  asked of you" because a request timed out.
+- **The fixture is a LIVE CAPTURE of two shapes**, per § Test fixtures: the
+  record this was built for, and a registration whose file is mostly
+  housekeeping. Re-capture rather than hand-edit.
+- **`requestText` IS `requestJson`'S OWN LOOP WITH ANOTHER DECODER.** The status
+  view is a page, and it still has to time out, back off and redact exactly as
+  every other live request does. A second copy of that loop is the defect this
+  codebase has paid for in two logo runners and two saved-record lists.
 
 ## Where a reader is never sent
 

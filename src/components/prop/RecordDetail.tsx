@@ -22,9 +22,16 @@ import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
 import { getRegister } from "@/domain/registers";
+import { useProsecution } from "@/hooks/use-ip-data";
+import {
+  type Milestone,
+  type ProsecutionResult,
+  REPLY_RULES,
+  unansweredAction,
+} from "@/services/live/tsdr-prosecution";
 import { explainStatus, longDate } from "@/services/status-explanation";
 import type { ResolvedWindow } from "@/services/status-explanation";
-import { CollapsiblePanel, KeyValue, Panel, SectionHeading } from "./primitives";
+import { CollapsiblePanel, KeyValue, Panel, PendingBar, SectionHeading } from "./primitives";
 import { EVENT_TONE_STYLE, statusLabel } from "./asset-view";
 
 /**
@@ -345,11 +352,24 @@ export function StatusExplanationPanel({
 }) {
   const explanation = explainStatus(asset, now);
 
+  /*
+    THE FILE IS RETRIEVED ON THE TAP, NOT ON THE ROW. This is the one panel
+    whose content costs a round trip, and `onOpenChange` is what
+    `CollapsiblePanel` documents for exactly that — the body stays mounted
+    while closed, so mounting cannot be the trigger.
+  */
+  const [opened, setOpened] = useState(false);
+  const serial = asset.type === "trademark" ? asset.applicationNumber : undefined;
+  const prosecution = useProsecution(serial, opened);
+
   return (
     <CollapsiblePanel
       title="Why this status"
       hint="What the register's own rules say about a record in this state."
       defaultOpen={false}
+      onOpenChange={(open) => {
+        if (open) setOpened(true);
+      }}
       meta={(open) => (
         <>
           {explanation.routes.length ? (
@@ -381,6 +401,13 @@ export function StatusExplanationPanel({
           </p>
         ))}
       </div>
+
+      {serial ? (
+        <ProsecutionSection
+          result={prosecution.data}
+          pending={prosecution.isPending || prosecution.isFetching}
+        />
+      ) : null}
 
       {explanation.course.length > 0 ? (
         <div className="mt-3 border-t border-border pt-3">
@@ -478,4 +505,208 @@ function WindowLine({ window: w }: { window: ResolvedWindow }) {
       </span>
     </p>
   );
+}
+
+/**
+ * What the Office asked, what came back, and what a reply had to do.
+ *
+ * PROP TOLD A READER NOBODY REPLIED, AND SOMEBODY HAD. "Abandoned — Failure to
+ * Respond" is a status code, and a status code says a period ran out without
+ * saying WHICH one. On serial 88867949 the applicant answered the first office
+ * action, USPTO issued a FINAL refusal, and it was that one that lapsed — so
+ * the sentence was wrong and the route Bird offered was the wrong route, since
+ * a final refusal is answered by a request for reconsideration or an appeal
+ * rather than by an ordinary response.
+ *
+ * Three things this section does and one it refuses.
+ *
+ * - **THE ACTION THAT WENT UNANSWERED LEADS.** It is the whole of what a reader
+ *   is asking, and it is the one fact neither the status nor the event list can
+ *   give them.
+ * - **WHAT A REPLY HAD TO DO IS A RULE, NOT A READING.** `REPLY_RULES` is keyed
+ *   on the KIND of action and cites the rule beside it. What this applicant
+ *   should have argued is a legal opinion on a file Bird has not opened, and
+ *   § Out of scope forbids it.
+ * - **THE DOCUMENT IS NAMED, NEVER SUMMARISED.** The office action exists in
+ *   USPTO's file and says what was raised. Paraphrasing it would be Bird
+ *   restating somebody's reasoning as fact.
+ * - **AND AN UNREACHED FILE IS SAID OUT LOUD.** § Live sources rule 6 at its
+ *   most expensive: a reader looking at a panel that has just told them their
+ *   mark was abandoned must never be shown "nothing was asked of you" because
+ *   a request timed out.
+ */
+function ProsecutionSection({
+  result,
+  pending,
+}: {
+  result: ProsecutionResult | undefined;
+  pending: boolean;
+}) {
+  if (pending && !result) {
+    return (
+      <div className="mt-3 border-t border-border pt-3">
+        <p className="label-eyebrow">What the file says was asked</p>
+        <PendingBar label="Reading the register's file for this mark…" />
+      </div>
+    );
+  }
+
+  if (!result || result.outcome !== "found") {
+    return (
+      <div className="mt-3 border-t border-border pt-3">
+        <p className="label-eyebrow">What the file says was asked</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          {result?.outcome === "absent"
+            ? "The register holds no prosecution history for this serial number. That is what it published, not a gap in what Bird read."
+            : "The register's file for this mark could not be read just now. Trying again may work — and until it does, nothing here says what was or was not filed."}
+        </p>
+      </div>
+    );
+  }
+
+  const unanswered = unansweredAction(result);
+  const rule = unanswered ? REPLY_RULES[unanswered.kind] : undefined;
+  const ended = result.milestones.some(
+    (m) => m.kind === "abandoned" || m.kind === "cancelled" || m.kind === "expired",
+  );
+
+  return (
+    <div className="mt-3 border-t border-border pt-3">
+      <p className="label-eyebrow">What the file says was asked</p>
+
+      {/*
+        PAST TENSE ONLY WHEN THE FILE ENDED. An outstanding action on a live
+        application is a clock still running, and "nothing was recorded after
+        that date" reads as a verdict on it — the same difference between a
+        window that has closed and one that is open, which the deadline lines
+        below already draw with weight.
+      */}
+      {unanswered ? (
+        <p className="mt-1 text-sm leading-relaxed text-foreground">
+          {ended ? (
+            <>
+              The last thing the Office put to this application was{" "}
+              <span className="font-medium">{plainAction(unanswered)}</span>, on{" "}
+              <span className="num">{longDate(unanswered.at)}</span>. Nothing the register
+              recognises as an answer to it is recorded after that date.
+            </>
+          ) : (
+            <>
+              The Office is waiting on an answer to{" "}
+              <span className="font-medium">{plainAction(unanswered)}</span>, issued{" "}
+              <span className="num">{longDate(unanswered.at)}</span>. Nothing the register
+              recognises as a reply to it is recorded yet.
+            </>
+          )}
+        </p>
+      ) : null}
+
+      <ol className="mt-2 space-y-1.5">
+        {result.milestones.map((milestone) => (
+          <li key={`${milestone.at}-${milestone.kind}`} className="flex gap-3 text-sm">
+            <span className="num w-24 shrink-0 text-xs leading-relaxed text-muted-foreground">
+              {longDate(milestone.at)}
+            </span>
+            <span
+              className={cn(
+                "min-w-0 leading-relaxed",
+                milestone === unanswered ? "font-medium text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {plainAction(milestone)}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      {/*
+        WHAT WAS LEFT OUT IS COUNTED, never silently dropped — the rule the
+        landscape's excluded near-misses already follow. A long-lived
+        registration carries forty rows and thirty of them are changes of
+        attorney address; showing them would bury the four that answer the
+        question, and hiding them without saying so would make this list look
+        like the whole file.
+      */}
+      {result.administrative + result.unclassified > 0 ? (
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          <span className="num">{result.administrative + result.unclassified}</span> further{" "}
+          {result.administrative + result.unclassified === 1 ? "entry" : "entries"} on this file are
+          the Office&rsquo;s own housekeeping — notifications, filing receipts, changes of
+          correspondence address — and are not shown.
+        </p>
+      ) : null}
+
+      {rule ? (
+        <div className="mt-3 rounded-md border border-border bg-secondary/40 p-3">
+          <p className="label-eyebrow">What that asked for</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{rule.asked}</p>
+          <p className="mt-2 label-eyebrow">What a reply had to do</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{rule.reply}</p>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">{rule.authority}</p>
+          {/*
+            The document exists and Bird will not read it to you. What it SAYS
+            is the examining attorney's reasoning about this particular mark,
+            and restating that would be Bird asserting a conclusion it took out
+            of somebody's prose — the one thing § What an article cites refuses
+            even where it does retrieve a page.
+          */}
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            The letter itself is a document in USPTO&rsquo;s file under this serial number, and it
+            is what says which refusals and requirements were raised on this mark. Bird reads the
+            register&rsquo;s record of what happened, not the correspondence.
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * USPTO's event wording, made readable — and NEVER reinterpreted.
+ *
+ * "NON-FINAL ACTION E-MAILED" is precise and shouts; "an office action" is the
+ * same fact in the voice the rest of this panel uses. The kind is what decides
+ * the words, so nothing here depends on parsing the register's string twice.
+ */
+function plainAction(milestone: Milestone): string {
+  switch (milestone.kind) {
+    case "filed":
+      return "the application was filed";
+    case "office-action":
+      return "an office action";
+    case "final-refusal":
+      return "a final refusal";
+    case "priority-action":
+      return "a priority action";
+    case "suspended":
+      return "the application was suspended";
+    case "response":
+      return "a response was filed";
+    case "examiners-amendment":
+      return "an examiner’s amendment, made by agreement";
+    case "approved":
+      return "approved for publication";
+    case "published":
+      return "published for opposition";
+    case "opposed":
+      return `an opposition${milestone.proceedingNumber ? ` (${milestone.proceedingNumber})` : ""}`;
+    case "opposition-extension":
+      return "someone asked for more time to oppose";
+    case "allowed":
+      return "a Notice of Allowance";
+    case "statement-of-use":
+      return "a Statement of Use, or a request for more time to file one";
+    case "registered":
+      return "the mark registered";
+    case "maintenance":
+      return "a maintenance filing";
+    case "abandoned":
+      return "the application went abandoned";
+    case "cancelled":
+      return "the registration was cancelled";
+    case "expired":
+      return "the registration expired";
+    case "petition":
+      return "a petition was filed";
+  }
 }
