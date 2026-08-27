@@ -592,7 +592,7 @@ export function readIntent(input: string): SearchIntent {
       reading:
         asset.asset === "patent"
           ? `Read as a request for ${asset.patentKind ?? ""}${asset.patentKind ? " " : ""}patents. Searching for “${asset.term}” — the company recorded as holding it, and patent titles.`
-          : `Read as a request for trade marks. Searching the register for “${asset.term}”.`,
+          : `Read as a request for trademarks. Searching the register for “${asset.term}”.`,
       raw,
     };
   }
