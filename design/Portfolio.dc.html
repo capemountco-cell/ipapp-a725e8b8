@@ -1,0 +1,106 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{--ground:#12150f;--panel:#181c14;--raise:#1f241a;--hair:rgba(220,223,209,.10);--hair2:rgba(220,223,209,.17);
+  --body:#dcdfd1;--bright:#eef0e5;--mut:#9aa08d;--dim:#6f7566;
+  --pos:#4ec27d;--warn:#ffab00;--dead:#8d9382;--undet:#6f7566;--link:#8fc9f5;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:390px;min-height:1240px;background:var(--ground);font-family:var(--sans);color:var(--body);
+    padding:16px 14px 26px;-webkit-font-smoothing:antialiased}
+ .back{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+ h1{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;margin-top:12px;color:var(--bright)}
+ .sub{margin-top:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+ .tag{font-size:11.5px;border:1px solid var(--hair2);border-radius:6px;padding:3px 8px;color:var(--mut)}
+ .ver{font-size:12px;color:var(--dim)}
+ .acts{display:flex;gap:8px;margin-top:14px}
+ .btn{flex:1;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+      font-size:13.5px;font-weight:600;background:var(--raise);border:1px solid var(--hair2);color:var(--bright)}
+ .btn.q{background:none;color:var(--mut);font-weight:500}
+ .ic{width:42px;height:42px;flex:none;border-radius:10px;background:none;border:1px solid var(--hair);
+     display:flex;align-items:center;justify-content:center}
+ .tabs{display:flex;background:var(--panel);border:1px solid var(--hair);border-radius:11px;padding:3px;margin-top:16px}
+ .tb{flex:1;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13.5px;color:var(--mut)}
+ .tb.on{background:var(--raise);color:var(--bright);font-weight:600;box-shadow:inset 0 0 0 1px var(--hair2)}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+ .m{background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:13px 14px}
+ .m .k{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+ .m .v{margin-top:6px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--bright);line-height:1}
+ .m .h{margin-top:5px;font-size:11.5px;line-height:1.45;color:var(--mut)}
+ .m.lead{grid-column:1/-1;display:flex;align-items:center;gap:15px}
+ .gauge{width:58px;height:58px;flex:none;position:relative}
+ .gauge svg{transform:rotate(-90deg)}
+ .gauge span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+             font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--bright)}
+ .p{background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:15px;margin-top:11px}
+ .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .ph b{font-size:14px;font-weight:600;color:var(--bright)}
+ .ph em{font-style:normal;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+ .bar{margin-top:13px;height:26px;display:flex;gap:2px;border-radius:7px;overflow:hidden;background:rgba(220,223,209,.06)}
+ .bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;
+        font-variant-numeric:tabular-nums}
+ .leg{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px 16px}
+ .leg div{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+ .leg b{color:var(--bright);font-weight:600;font-variant-numeric:tabular-nums}
+ .dot{width:8px;height:8px;border-radius:50%}
+ .hint{margin-top:4px;font-size:12px;line-height:1.5;color:var(--dim)}
+</style>
+<div class="b">
+  <p class="back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> New search</p>
+  <h1>SIG SAUER Inc.</h1>
+  <div class="sub"><span class="tag">United States</span><span class="ver">Verified moments ago</span></div>
+  <div class="acts">
+    <span class="btn">Save profile</span><span class="btn q">Refresh</span>
+    <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+  </div>
+
+  <div class="tabs"><span class="tb on">Overview</span><span class="tb">Records 124</span></div>
+
+  <div class="grid">
+    <div class="m lead">
+      <div class="gauge">
+        <svg width="58" height="58" viewBox="0 0 58 58">
+          <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(220,223,209,.12)" stroke-width="5"/>
+          <circle cx="29" cy="29" r="24" fill="none" stroke="#4ec27d" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="150.8" stroke-dashoffset="25.6"/>
+        </svg><span>83%</span>
+      </div>
+      <div style="min-width:0">
+        <p class="k">Ownership clarity</p>
+        <p class="h" style="margin-top:5px">103 of 124 canonical assets have exactly one resolved recorded
+          owner and no unresolved conflict.</p>
+      </div>
+    </div>
+    <div class="m"><p class="k">Identifiable assets</p><p class="v">124</p>
+      <p class="h">Canonical rights after collapsing 31 duplicate source records</p></div>
+    <div class="m"><p class="k">Active</p><p class="v">61</p><p class="h">Registered or granted</p></div>
+    <div class="m"><p class="k">Jurisdictions</p><p class="v">1</p><p class="h">Distinct registers</p></div>
+    <div class="m"><p class="k">Assignments</p><p class="v">18</p><p class="h">Recorded chain-of-title events</p></div>
+  </div>
+
+  <div class="p">
+    <div class="ph"><b>Status</b><em>39 pending · 24 dead</em></div>
+    <p class="hint">Normalized register status across every canonical asset.</p>
+    <div class="bar">
+      <i style="width:49.2%;background:var(--pos);color:#0b2415">61</i>
+      <i style="width:31.5%;background:var(--warn);color:#3a2600">39</i>
+      <i style="width:19.3%;background:var(--dead);color:#15180f">24</i>
+    </div>
+    <div class="leg">
+      <div><span class="dot" style="background:var(--pos)"></span>Registered <b>61</b></div>
+      <div><span class="dot" style="background:var(--warn)"></span>Pending <b>39</b></div>
+      <div><span class="dot" style="background:var(--dead)"></span>Dead <b>24</b></div>
+    </div>
+  </div>
+
+  <div class="p">
+    <div class="ph"><b>What these counts do not include</b>
+      <em style="display:flex;align-items:center;gap:7px">1 note
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6f7566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></em></div>
+    <p class="hint">Limits of the retrieval itself. A gap here is missing coverage, not a finding about
+      the entity.</p>
+  </div>
+</div>

@@ -1,74 +1,72 @@
 <script src="./support.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
  :root{
-  /* the dark desk — Bird's own --sidebar, extended */
-  --desk:#142b0c; --desk-lift:#1b3311; --desk-edge:rgba(242,242,233,.10);
-  --desk-ink:#f2f2e9; --desk-muted:#a7af93;
-  /* the paper — unchanged from today */
-  --paper:#f2f2ea; --card:#fff; --ink:#2f2e29; --muted:#6a6965; --border:#e2e2d6; --strong:#d3d3c8;
-  --pos:#068a44; --posfg:#046437; --warn:#ffab00; --warnfg:#7a5200;
-  --dead-on-paper:#171613; --dead-on-desk:#e8e8df; --undet:#9a9a95;
-  --link-on-paper:#00579a; --link-on-desk:#7fbef3;
-  --ring:rgba(47,46,41,.55); --ring-dark:rgba(242,242,233,.45);
+  --ground:#12150f; --panel:#181c14; --raise:#1f241a;
+  --hair:rgba(220,223,209,.10); --hair2:rgba(220,223,209,.16);
+  --body:#dcdfd1; --mut:#9aa08d; --dim:#6f7566;
+  --pos:#4ec27d; --warn:#ffab00; --dead:#8d9382; --undet:#6f7566; --link:#8fc9f5;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;}
  *{box-sizing:border-box;margin:0;padding:0}
- .b{width:390px;min-height:1240px;background:var(--desk);font-family:var(--sans);color:var(--desk-ink);
-    display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+ .b{width:390px;min-height:1420px;background:var(--ground);font-family:var(--sans);color:var(--body);
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+ .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;flex:none}
+ .back{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+ .ics{display:flex;gap:2px}
+ .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px}
+ .hd{padding:2px 16px 16px;border-bottom:1px solid var(--hair)}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+ h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.02;margin-top:5px;color:#eef0e5}
+ .meta{margin-top:13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+ .pill{display:flex;align-items:center;gap:6px;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;
+       background:rgba(255,171,0,.12);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(255,171,0,.24)}
+ .dot{width:6px;height:6px;border-radius:50%;flex:none}
+ .adds{font-size:12.5px;color:var(--mut)}
+ .own{margin-top:9px;font-size:13px;color:var(--mut)}
+ .own a{color:var(--link);text-decoration:none}
+ .own a:hover{text-decoration:underline}
+ .wrap{padding:14px;display:flex;flex-direction:column;gap:11px}
+ .p{background:var(--panel);border:1px solid var(--hair);border-radius:13px;padding:15px}
+ .ph{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .ph b{font-size:14px;font-weight:600;color:#eef0e5}
+ .ph span{font-size:12px;color:var(--dim)}
+ .hint{margin-top:3px;font-size:12px;line-height:1.5;color:var(--dim)}
 
- /* ---------- the desk: chrome, dense, dark ---------- */
- .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 12px;flex:none}
- .back{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--desk-muted)}
- .icons{display:flex;gap:2px}
- .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px}
- .hd{padding:0 16px 15px;flex:none}
- .eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--desk-muted)}
- h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin-top:4px}
- .meta{margin-top:11px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
- .pill{display:flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;
-       background:rgba(255,171,0,.15);color:#ffc74d;box-shadow:inset 0 0 0 1px rgba(255,199,77,.3)}
- .dot{width:7px;height:7px;border-radius:50%;flex:none}
- .adds{font-size:12.5px;color:var(--desk-muted)}
- .own{margin-top:8px;font-size:13px;color:var(--desk-muted)}
- .own a{color:var(--link-on-desk);text-decoration:underline;text-decoration-color:rgba(127,190,243,.4);text-underline-offset:2px}
+ /* ---- THE READING SURFACE: measure, leading and weight are the craft ---- */
+ .read{margin-top:12px;font-size:14.5px;line-height:1.72;font-weight:450;letter-spacing:.004em;
+       max-width:62ch;color:var(--body)}
+ .read b{font-weight:600;color:#eef0e5}
+ .more{margin-top:9px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--link)}
 
- /* ---------- the document: a sheet laid on the desk ---------- */
- .sheet{margin:0 10px;background:var(--paper);border-radius:14px 14px 0 0;padding:18px 16px 26px;
-        box-shadow:0 -1px 0 rgba(255,255,255,.06), 0 -18px 40px -22px rgba(0,0,0,.8);
-        color:var(--ink);flex:1}
- .sheettab{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:600;letter-spacing:.09em;
-           text-transform:uppercase;color:var(--muted);padding:0 2px 12px}
- .panel{background:var(--card);border-radius:11px;padding:14px;margin-bottom:11px;
-        box-shadow:0 1px 2px rgba(64,60,50,.05),0 1px 3px -1px rgba(64,60,50,.05)}
- .ph{font-size:14.5px;font-weight:600}
- .phint{margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--muted)}
- .gs{font-size:14px;line-height:1.55;margin-top:9px}
- .showall{margin-top:7px;font-size:13px;text-decoration:underline;text-decoration-color:rgba(47,46,41,.32);text-underline-offset:3px}
- ol{list-style:none;position:relative;padding-left:23px;margin-top:12px}
- li{position:relative;padding-bottom:15px}
+ ol{list-style:none;position:relative;padding-left:22px;margin-top:14px}
+ li{position:relative;padding-bottom:16px}
  li:last-child{padding-bottom:0}
- li .rail{position:absolute;left:-17px;top:12px;bottom:-4px;width:1px;background:var(--border)}
+ li .rail{position:absolute;left:-16px;top:13px;bottom:-3px;width:1px;background:var(--hair2)}
  li:last-child .rail{display:none}
- li .pip{position:absolute;left:-23px;top:4px;width:9px;height:9px;border-radius:50%;
-         box-shadow:0 0 0 4px var(--card), inset 0 0 0 1px var(--ring)}
- .when{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
- .ev{margin-top:1px;font-size:13.5px;font-weight:600}
- .sum{margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--muted)}
- .cite{color:var(--ink);font-weight:500}
- .note{margin:14px 4px 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+ li .pip{position:absolute;left:-22px;top:4px;width:9px;height:9px;border-radius:50%;
+         box-shadow:0 0 0 3px var(--panel)}
+ .when{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+ .ev{margin-top:2px;font-size:13.5px;font-weight:600;color:#eef0e5}
+ .sum{margin-top:3px;font-size:12.5px;line-height:1.62;color:var(--mut);max-width:56ch}
+ .cite{color:var(--body);font-weight:500}
+ .opp{display:flex;align-items:flex-start;gap:11px}
+ .opp b{display:block;font-size:14px;font-weight:600;color:#eef0e5}
+ .opp p{margin-top:3px;font-size:12.5px;line-height:1.55;color:var(--mut)}
+ .win{margin-top:8px;display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;
+      border:1px solid var(--hair2);border-radius:999px;padding:3px 9px;color:var(--mut)}
+ .foot{margin-top:auto;border-top:1px solid var(--hair);height:56px;display:flex;align-items:center;
+       justify-content:center;font-size:15px;font-weight:600;color:var(--mut)}
 </style>
 
 <div class="b">
   <div class="bar">
-    <span class="back">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a7af93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      SIG SAUER Inc.</span>
-    <span class="icons">
-      <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#a7af93" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
-      <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#a7af93" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+    <span class="back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> SIG SAUER Inc.</span>
+    <span class="ics">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
     </span>
   </div>
 
@@ -76,41 +74,58 @@
     <p class="eyebrow">Trademark record</p>
     <h1>TANGO</h1>
     <div class="meta">
-      <span class="pill"><span class="dot" style="background:#ffab00"></span>Pending</span>
+      <span class="pill"><span class="dot" style="background:var(--warn)"></span>Pending</span>
       <span class="adds">Published for Opposition</span>
     </div>
     <p class="own"><a href="#">Black Jet Innovations, Inc.</a> · serial 98873245</p>
   </div>
 
-  <div class="sheet">
-    <p class="sheettab">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
-      The record, as the register publishes it</p>
-
-    <div class="panel">
-      <p class="ph">Goods and services</p>
-      <p class="gs">Hand grips, stands, and mounts adapted for handheld electronic devices, namely, smart
-        phones, tablet computers, cameras, and portable sound and video players; hand grips, stands, and
-        mounts for hands-free use of handheld electronic devices…</p>
-      <div class="showall">Show all</div>
+  <div class="wrap">
+    <div class="p">
+      <div class="opp">
+        <span style="flex:none;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7Z"/><path d="M9 12h6"/></svg></span>
+        <div>
+          <b>No opposition filed</b>
+          <p>The register records no notice of opposition and no extension of time against this serial.</p>
+          <span class="win">Window closes 3 Jul 2025</span>
+        </div>
+      </div>
     </div>
 
-    <div class="panel">
-      <p class="ph">Status history</p>
-      <p class="phint">Dated milestones as the register recorded them, oldest first.</p>
+    <div class="p">
+      <div class="ph"><b>Goods and services</b><span>class 009</span></div>
+      <p class="read">Hand grips, stands, and mounts adapted for handheld electronic devices, namely,
+        smart phones, tablet computers, cameras, and portable sound and video players; hand grips,
+        stands, and mounts for hands-free use of handheld electronic devices, namely, smart phones,
+        tablet computers, cameras, and portable sound and video players.</p>
+      <div class="more">Show all 4,719 characters
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fc9f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+
+    <div class="p">
+      <div class="ph"><b>Status history</b></div>
+      <p class="hint">Dated milestones as the register recorded them, oldest first.</p>
       <ol>
-        <li><span class="rail"></span><span class="pip" style="background:var(--dead-on-paper)"></span>
-          <p class="when">26 Nov 2024</p><p class="ev">Application filed</p>
+        <li><span class="rail"></span><span class="pip" style="background:var(--dead)"></span>
+          <p class="when">26 NOV 2024</p><p class="ev">Application filed</p>
           <p class="sum">The application entered the US register and joined the examination queue.</p></li>
+        <li><span class="rail"></span><span class="pip" style="background:var(--dead)"></span>
+          <p class="when">14 MAR 2025</p><p class="ev">Approved for publication</p>
+          <p class="sum">The examining attorney raised no further refusal and sent the mark to be published.</p></li>
         <li><span class="pip" style="background:var(--warn)"></span>
-          <p class="when">3 Jun 2025</p><p class="ev">Published for Opposition</p>
-          <p class="sum">The mark was published in the Official Gazette. Anyone who believes they would be
-            damaged may oppose it within 30 days. <span class="cite">37 CFR 2.101</span></p></li>
+          <p class="when">3 JUN 2025</p><p class="ev">Published for Opposition</p>
+          <p class="sum">Anyone who believes they would be damaged by the registration may oppose it, or
+            ask for more time to decide, within 30 days of this date. <span class="cite">37 CFR 2.101</span></p></li>
       </ol>
     </div>
 
-    <p class="note">Everything above this fold is chrome — navigation, identity, status, the controls.
-      Everything below it is the register's own document, and it sits on paper because that is what it
-      is. The join is a real edge, not a change of theme.</p>
+    <div class="p">
+      <div class="ph"><b>Why this status</b>
+        <span style="display:flex;align-items:center;gap:6px">Show
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6f7566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+      <p class="hint">What the register's own rules say about a record in this state.</p>
+    </div>
   </div>
+
+  <div class="foot">Close</div>
 </div>

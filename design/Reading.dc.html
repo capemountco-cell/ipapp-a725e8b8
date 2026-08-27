@@ -1,85 +1,103 @@
 <script src="./support.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&display=swap" rel="stylesheet">
 <style>
- :root{--desk:#142b0c;--desk-ink:#f2f2e9;--desk-muted:#a7af93;
-  --paper:#f2f2ea;--card:#fff;--ink:#2f2e29;--muted:#6a6965;--border:#e2e2d6;--strong:#d3d3c8;
+ :root{--ground:#12150f;--panel:#181c14;--hair:rgba(220,223,209,.10);--hair2:rgba(220,223,209,.17);
+  --body:#dcdfd1;--bright:#eef0e5;--mut:#9aa08d;--dim:#6f7566;--link:#8fc9f5;--bad:#e8a48c;--ok:#8fd6a6;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;}
  *{box-sizing:border-box;margin:0;padding:0}
- .b{width:780px;min-height:1040px;background:var(--desk);font-family:var(--sans);color:var(--desk-ink);
-    padding:26px;-webkit-font-smoothing:antialiased}
- h2{font-size:20px;font-weight:600}
- .lede{margin-top:7px;font-size:13.5px;line-height:1.6;color:var(--desk-muted);max-width:66ch}
- .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
- .col h3{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-bottom:9px}
- .bad{color:#e0a08a}.good{color:#a9d68b}
- .dark-read{background:#0f2209;border:1px solid rgba(242,242,233,.09);border-radius:12px;padding:16px;
-            font-size:13.5px;line-height:1.62;color:#9aa38c}
- .paper-read{background:var(--card);border-radius:12px;padding:16px;font-size:13.5px;line-height:1.62;color:var(--ink)}
- .paper-read b,.dark-read b{font-weight:600}
- .dark-read b{color:#c8cfba}
- .cap{margin-top:9px;font-size:12px;line-height:1.55;color:var(--desk-muted)}
- .cap b{color:var(--desk-ink);font-weight:600}
- .rule{height:1px;background:rgba(242,242,233,.1);margin:26px 0}
- .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
- .fact{border:1px solid rgba(242,242,233,.1);border-radius:11px;padding:13px 14px}
- .fact b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
- .fact span{display:block;margin-top:3px;font-size:11.5px;line-height:1.45;color:var(--desk-muted)}
- .note{margin-top:16px;font-size:12.5px;line-height:1.6;color:var(--desk-muted);max-width:78ch}
- .note b{color:var(--desk-ink);font-weight:600}
+ .b{width:820px;min-height:1120px;background:var(--ground);font-family:var(--sans);color:var(--body);
+    padding:28px;-webkit-font-smoothing:antialiased}
+ h2{font-size:21px;font-weight:600;color:var(--bright);letter-spacing:-.01em}
+ .lede{margin-top:8px;font-size:14px;line-height:1.68;color:var(--mut);max-width:70ch}
+ .lede b{color:var(--bright);font-weight:600}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+ h3{font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;margin-bottom:10px}
+ .h-bad{color:var(--bad)}.h-ok{color:var(--ok)}
+ .demo{border-radius:12px;padding:18px;height:290px;overflow:hidden}
+ .naive{background:#000;color:#fff;font-size:14px;line-height:1.45;font-weight:400}
+ .tuned{background:var(--panel);border:1px solid var(--hair);color:var(--body);
+        font-size:14.5px;line-height:1.72;font-weight:450;letter-spacing:.004em}
+ .demo b{font-weight:600}
+ .naive b{color:#fff}.tuned b{color:var(--bright)}
+ .cap{margin-top:10px;font-size:12px;line-height:1.6;color:var(--dim)}
+ .cap b{color:var(--body);font-weight:600}
+ .rule{height:1px;background:var(--hair);margin:28px 0}
+ table{width:100%;border-collapse:collapse;margin-top:6px}
+ th{text-align:left;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+    padding:0 12px 9px 0;border-bottom:1px solid var(--hair2)}
+ td{padding:11px 12px 11px 0;border-bottom:1px solid var(--hair);font-size:12.5px;line-height:1.5;vertical-align:top}
+ tr:last-child td{border-bottom:0}
+ td.k{font-weight:600;color:var(--bright);width:158px}
+ td.v{font-variant-numeric:tabular-nums;font-weight:600;width:78px;color:var(--ok)}
+ td.r{color:var(--mut)}
+ .note{margin-top:20px;font-size:12.5px;line-height:1.68;color:var(--mut);max-width:82ch}
+ .note b{color:var(--bright);font-weight:600}
 </style>
 <div class="b">
-  <h2>The case that decides it: a goods and services recitation</h2>
-  <p class="lede">STAY TOONED's runs to 4,719 characters. A prosecution history runs to forty rows. These
-     are the documents somebody opens Bird to read carefully, and they are the reason an all-dark
-     interface does not work here.</p>
+  <h2>Why this dark is readable and most dark modes are not</h2>
+  <p class="lede">The instinct is maximum contrast — white on black, 21:1. That is the single worst
+     setting for reading a paragraph. Light strokes on a black ground <b>bloom</b>: the letterforms
+     spread optically into the background, the counters fill in, and the effect compounds over every
+     line. It is worst in low light — a dilated pupil takes in more of the glare — which is exactly
+     when a dark interface gets used.</p>
 
   <div class="pair">
-    <div class="col">
-      <h3 class="bad">On the desk — 96 words of register prose</h3>
-      <div class="dark-read">
+    <div>
+      <h3 class="h-bad">#ffffff on #000000 — 21:1</h3>
+      <div class="demo naive">
         <b>Goods and services.</b> Clothing, namely, tops, bottoms, shirts, t-shirts, sweatshirts,
         hooded sweatshirts, jackets, coats, pants, trousers, jeans, shorts, skirts, dresses, sleepwear,
         loungewear, underwear, socks, hosiery, gloves, scarves, belts; headwear, namely, hats, caps,
-        beanies, visors; footwear, namely, shoes, boots, sandals, slippers, athletic footwear; all of
-        the foregoing excluding goods for use in connection with motorsport.
+        beanies, visors; footwear, namely, shoes, boots, sandals, slippers, athletic footwear.
       </div>
-      <p class="cap">Light type on a dark ground blooms — the strokes spread into the background, and the
-        effect compounds over a paragraph. It is worst for readers with astigmatism, which is a large
-        minority, and in daylight, which is where a phone gets used.</p>
+      <p class="cap">Maximum contrast, tight leading, full-width measure. Legible for a line and
+        exhausting for a page — and a recitation runs to <b>4,719 characters</b>.</p>
     </div>
-    <div class="col">
-      <h3 class="good">On paper — the same 96 words</h3>
-      <div class="paper-read">
+    <div>
+      <h3 class="h-ok">#dcdfd1 on #12150f — 13.6:1</h3>
+      <div class="demo tuned">
         <b>Goods and services.</b> Clothing, namely, tops, bottoms, shirts, t-shirts, sweatshirts,
         hooded sweatshirts, jackets, coats, pants, trousers, jeans, shorts, skirts, dresses, sleepwear,
         loungewear, underwear, socks, hosiery, gloves, scarves, belts; headwear, namely, hats, caps,
-        beanies, visors; footwear, namely, shoes, boots, sandals, slippers, athletic footwear; all of
-        the foregoing excluding goods for use in connection with motorsport.
+        beanies, visors; footwear, namely, shoes, boots, sandals, slippers, athletic footwear.
       </div>
-      <p class="cap"><b>12.09:1</b> — ink on bone, unchanged from what Bird ships today. Nothing about the
-        reading surface is being traded for the darker chrome around it.</p>
+      <p class="cap">Same words. The contrast is <b>deliberately lower</b>, the leading is open and the
+        measure is bounded — and it is the version somebody can stay in.</p>
     </div>
   </div>
 
   <div class="rule"></div>
 
-  <h2>Where the dark actually earns its place</h2>
-  <p class="lede">Not everywhere, and that is the whole design. The chrome is what a reader looks
-     THROUGH — navigation, identity, search, a list they are scanning for one row. Dark chrome recedes,
-     which makes the paper the brightest thing on the screen and therefore the thing the eye lands on.</p>
-  <div class="facts">
-    <div class="fact"><b>13.51:1</b><span>Bird's existing sidebar ink on its existing sidebar. The dark
-      surface is already in the palette.</span></div>
-    <div class="fact"><b>13.52:1</b><span>Paper against that chrome — a sheet on a desk reads
-      unmistakably as a separate object.</span></div>
-    <div class="fact"><b>6.66:1</b><span>Muted label on the chrome, so a secondary line is still
-      comfortably readable rather than a whisper.</span></div>
-  </div>
+  <h2>The five decisions, each one measured</h2>
+  <table>
+    <thead><tr><th>Decision</th><th>Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Ground is not black</td><td class="v">#12150f</td>
+          <td class="r">A lifted near-black with a trace of the brand forest. Pure #000 maximises the
+            luminance step at every stroke edge, which is what blooms.</td></tr>
+      <tr><td class="k">Body is not white</td><td class="v">13.61:1</td>
+          <td class="r">#dcdfd1, not #ffffff. Dropping from 18–21:1 to the low teens is the single
+            biggest reduction in halation available, and it stays far above the 4.5:1 floor.</td></tr>
+      <tr><td class="k">Leading opens up</td><td class="v">1.72</td>
+          <td class="r">Light-on-dark needs more room between baselines than dark-on-light before the
+            lines stop interfering with each other.</td></tr>
+      <tr><td class="k">Weight goes up, not down</td><td class="v">450</td>
+          <td class="r">Light type on dark optically thins. 450 restores the stroke that 400 loses,
+            without reading as bold.</td></tr>
+      <tr><td class="k">Measure is bounded</td><td class="v">62ch</td>
+          <td class="r">The return sweep is the hardest movement in reading and the one glare
+            interferes with most. A recitation is exactly where an unbounded line hurts.</td></tr>
+    </tbody>
+  </table>
 
-  <p class="note"><b>The metaphor is not decoration — it is what Bird already claims to be.</b> Every
-    number in this product traces back to a register record, and a register record is a document. Putting
-    the document on paper and the tooling on a dark desk says that out loud, and it answers the dilemma
-    without a mode switch anybody has to find, remember or set per screen.</p>
+  <p class="note">
+    <b>And one rule from the light palette inverts.</b> Bird's own system says a card is separated by
+    its own value rather than by a heavy border — white on bone, 1.125:1, and it works. On this ground
+    the panel sits at <b>1.07:1</b> against it, which is nothing. So the hairline stops being trim and
+    becomes the separator: every panel here carries a 10%-opacity rule, and that single line is what
+    holds the layout together. It is the light rule turned exactly inside out, and it is the reason a
+    dark interface built by tinting a light one always looks flat.
+  </p>
 </div>

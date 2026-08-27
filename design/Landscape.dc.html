@@ -1,0 +1,112 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{--ground:#12150f;--panel:#181c14;--raise:#1f241a;--hair:rgba(220,223,209,.10);--hair2:rgba(220,223,209,.17);
+  --body:#dcdfd1;--bright:#eef0e5;--mut:#9aa08d;--dim:#6f7566;
+  --pos:#4ec27d;--warn:#ffab00;--dead:#8d9382;--undet:#6f7566;--link:#8fc9f5;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:390px;min-height:1360px;background:var(--ground);font-family:var(--sans);color:var(--body);
+    padding:16px 14px 26px;-webkit-font-smoothing:antialiased}
+ .search{display:flex;align-items:center;gap:11px;height:50px;border-radius:13px;padding:0 8px 0 16px;
+         background:var(--panel);border:1px solid var(--hair2);color:var(--dim);font-size:15px}
+ .go{margin-left:auto;width:36px;height:36px;border-radius:9px;background:var(--raise);
+     display:flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--hair)}
+ .seg{display:flex;background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:3px;margin-top:11px}
+ .s{flex:1;height:38px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;
+    font-size:13.5px;color:var(--mut)}
+ .s.on{background:var(--raise);color:var(--bright);font-weight:600;box-shadow:inset 0 0 0 1px var(--hair2)}
+ .s b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut)}
+ .p{background:var(--panel);border:1px solid var(--hair);border-radius:13px;padding:15px;margin-top:14px}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+ .verdict{margin-top:9px;font-size:22px;font-weight:600;line-height:1.24;letter-spacing:-.012em;color:var(--bright)}
+ .verdict em{font-style:normal;color:var(--mut);font-weight:500}
+ .bar{margin-top:15px;height:26px;display:flex;gap:2px;border-radius:7px;overflow:hidden;background:rgba(220,223,209,.06)}
+ .bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;
+        font-variant-numeric:tabular-nums}
+ .leg{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px 16px}
+ .leg div{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+ .leg b{color:var(--bright);font-weight:600;font-variant-numeric:tabular-nums}
+ .dot{width:8px;height:8px;border-radius:50%}
+ .cav{margin-top:13px;padding-top:13px;border-top:1px solid var(--hair);font-size:12px;line-height:1.6;color:var(--dim);max-width:58ch}
+ .chips{margin-top:13px;display:flex;gap:7px;overflow:hidden}
+ .chip{display:flex;align-items:center;gap:7px;border:1px solid var(--hair2);border-radius:999px;
+       padding:6px 12px;font-size:12.5px;white-space:nowrap;color:var(--body)}
+ .chip.on{background:var(--raise);border-color:rgba(143,201,245,.4);color:var(--bright)}
+ .chip span{color:var(--dim);font-variant-numeric:tabular-nums}
+ h3{margin:20px 2px 9px;font-size:13px;font-weight:600;color:var(--bright);display:flex;align-items:center;gap:8px}
+ h3 span{font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+ .list{background:var(--panel);border:1px solid var(--hair);border-radius:13px;overflow:hidden}
+ .row{display:flex;gap:11px;padding:13px 14px;border-top:1px solid var(--hair)}
+ .row:first-child{border-top:0}
+ .t{width:21px;height:21px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;
+    font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
+ .t1{background:var(--body);color:var(--ground)}
+ .t2{border:1.5px solid var(--body);color:var(--body)}
+ .t3{border:1px solid var(--hair2);color:var(--mut)}
+ .rb{min-width:0;flex:1}
+ .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+ .mk{font-size:14.5px;font-weight:500;color:var(--bright)}
+ .st{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;flex:none}
+ .meta{margin-top:3px;font-size:12px;color:var(--mut)}
+ .nat{margin-top:2px;font-size:11px;color:var(--dim)}
+ .fold{display:flex;align-items:center;justify-content:space-between;padding:14px;margin-top:11px;
+       background:var(--panel);border:1px solid var(--hair);border-radius:13px}
+ .fold b{font-size:13px;font-weight:600;color:var(--bright);display:flex;align-items:center;gap:9px}
+ .fold b em{font-style:normal;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+</style>
+<div class="b">
+  <div class="search">Search a name or link
+    <span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span></div>
+  <div class="seg"><span class="s">Patents</span><span class="s">All</span><span class="s on">Trademarks <b>54</b></span></div>
+
+  <div class="p">
+    <p class="eyebrow">Marks reading “TANGO”</p>
+    <p class="verdict">54 US marks have this name. <em>18 are live.</em></p>
+    <div class="bar">
+      <i style="width:29.6%;background:var(--pos);color:#0b2415">16</i>
+      <i style="width:3.7%;background:var(--warn)"></i>
+      <i style="width:66.7%;background:var(--dead);color:#15180f">36</i>
+    </div>
+    <div class="leg">
+      <div><span class="dot" style="background:var(--pos)"></span>Registered <b>16</b></div>
+      <div><span class="dot" style="background:var(--warn)"></span>Pending <b>2</b></div>
+      <div><span class="dot" style="background:var(--dead)"></span>Dead <b>36</b></div>
+    </div>
+    <p class="cav">A count of what the register records, not a clearance opinion. Unregistered and
+      common-law rights do not appear here.</p>
+    <div class="chips">
+      <span class="chip on">All classes <span>54</span></span>
+      <span class="chip">009 <span>31</span></span>
+      <span class="chip">042 <span>9</span></span>
+    </div>
+  </div>
+
+  <h3>Live <span>18</span></h3>
+  <div class="list">
+    <div class="row"><span class="t t1">1</span><div class="rb">
+      <div class="top"><span class="mk">TANGO</span><span class="st" style="color:var(--pos)"><span class="dot" style="width:6px;height:6px;background:var(--pos)"></span>Registered</span></div>
+      <p class="meta">SIG SAUER Inc. · class 009 · filed 2014</p>
+      <p class="nat">Renewed Post Reg.</p></div></div>
+    <div class="row"><span class="t t2">2</span><div class="rb">
+      <div class="top"><span class="mk">TANGO SIX</span><span class="st" style="color:var(--pos)"><span class="dot" style="width:6px;height:6px;background:var(--pos)"></span>Registered</span></div>
+      <p class="meta">SIG SAUER Inc. · class 009, 038 · filed 2016</p>
+      <p class="nat">Section 8 and 15 — Accepted and acknowledged</p></div></div>
+    <div class="row"><span class="t t2">2</span><div class="rb">
+      <div class="top"><span class="mk">TANGO ECHO</span><span class="st" style="color:var(--warn)"><span class="dot" style="width:6px;height:6px;background:var(--warn)"></span>Pending</span></div>
+      <p class="meta">Black Jet Innovations, Inc. · class 042 · filed 2024</p>
+      <p class="nat">Published for Opposition</p></div></div>
+    <div class="row"><span class="t t3">3</span><div class="rb">
+      <div class="top"><span class="mk">MY TANGO DOCK</span><span class="st" style="color:var(--pos)"><span class="dot" style="width:6px;height:6px;background:var(--pos)"></span>Registered</span></div>
+      <p class="meta">Modality, LLC · class 009 · filed 2019</p></div></div>
+  </div>
+
+  <div class="fold">
+    <b><span class="dot" style="background:var(--dead)"></span>Dead <em>36</em></b>
+    <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)">Show
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6f7566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+  </div>
+</div>
