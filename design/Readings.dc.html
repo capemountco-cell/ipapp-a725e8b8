@@ -1,0 +1,120 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#f2f2ea; --card:#fff; --ink:#2f2e29; --muted:#6a6965; --brand:#1c3810;
+    --border:#e2e2d6; --border-strong:#d3d3c8; --mutedbg:#e8e8df;
+    --positive:#068a44; --positive-fg:#046437; --warning:#ffab00; --warning-fg:#7a5200;
+    --dead:#171613; --undet:#9a9a95; --undet-fg:#63635d; --ring:rgba(47,46,41,.55);
+    --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  .b{width:620px;min-height:820px;background:var(--bone);font-family:var(--sans);color:var(--ink);
+     padding:24px;-webkit-font-smoothing:antialiased}
+  h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-.01em}
+  .kick{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .lede{margin-top:8px;font-size:14px;line-height:1.55;color:var(--muted);max-width:52ch}
+  .panel{background:var(--card);border-radius:12px;
+         box-shadow:0 1px 2px rgba(64,60,50,.05),0 1px 3px -1px rgba(64,60,50,.05)}
+  .num{font-variant-numeric:tabular-nums}
+  .swatch{box-shadow:inset 0 0 0 1px var(--ring)}
+  .t{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+     font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+  .t1{background:var(--ink);color:var(--card)}
+  .t2{border:1.5px solid var(--ink);color:var(--ink)}
+  .t3{border:1px solid var(--border-strong);color:var(--ink)}
+  .t4{border:1px dashed var(--border-strong);color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin-top:18px}
+  th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+     color:var(--muted);padding:0 12px 8px;border-bottom:1px solid var(--border-strong)}
+  td{padding:13px 12px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.45}
+  td.m{font-weight:600;font-size:14px}
+  td.r{color:var(--muted)}
+  tbody tr:last-child td{border-bottom:0}
+  .row{display:flex;gap:10px;padding:13px 14px;border-top:1px solid var(--border)}
+  .row:first-child{border-top:0}
+  .body{min-width:0;flex:1}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .mark{font-size:15px;font-weight:500;text-decoration:underline;
+        text-decoration-color:rgba(47,46,41,.32);text-underline-offset:2px}
+  .st{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;flex:none}
+  .dot{width:6px;height:6px;border-radius:50%}
+  .meta{margin-top:2px;font-size:12px;color:var(--muted)}
+  .cap{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .note{margin-top:22px;padding:14px 16px;background:var(--mutedbg);border-radius:10px;
+        font-size:12.5px;line-height:1.55;color:var(--ink)}
+  .note b{font-weight:600}
+</style>
+
+<div class="b">
+  <p class="kick">Mark landscape &middot; the reading</p>
+  <h1>Four readings, and each one is the mark&rsquo;s own text</h1>
+  <p class="lede">Not a risk band. Every level is a string fact a reader can check against the mark
+     sitting beside it &mdash; which is what lets it be printed, exported and argued with.</p>
+
+  <div class="panel" style="margin-top:20px;padding:4px 4px 6px">
+    <table>
+      <thead><tr><th style="width:52px"></th><th style="width:118px">Reading</th><th>The rule, stated on screen</th><th style="width:150px">On &ldquo;iPod&rdquo;</th></tr></thead>
+      <tbody>
+        <tr><td><span class="t t1">1</span></td><td class="m">Identical</td>
+            <td class="r">The mark is this name and nothing else.</td><td class="r">IPOD</td></tr>
+        <tr><td><span class="t t2">2</span></td><td class="m">Leads with it</td>
+            <td class="r">The mark begins with this name, then carries more.</td><td class="r">IPOD TOUCH</td></tr>
+        <tr><td><span class="t t3">3</span></td><td class="m">Contains it</td>
+            <td class="r">This name is a run of whole words inside the mark.</td><td class="r">MY IPOD DOCK</td></tr>
+        <tr><td><span class="t t4">4</span></td><td class="m">Partial</td>
+            <td class="r">A truncated reading &mdash; the last word is cut short, or runs on into another.</td>
+            <td class="r">IPODIUM</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap"><b style="color:var(--ink);font-weight:600">The ladder is weight, never hue.</b>
+     Filled &rarr; heavy outline &rarr; hairline &rarr; dashed. Green, amber, black and grey already mean
+     registered, pending, dead and undetermined on the same row; a fifth and sixth hue would blunt four
+     that carry register facts. It reads in greyscale and on a monochrome printer.</p>
+
+  <div class="panel" style="margin-top:24px">
+    <div class="row">
+      <span class="t t2">2</span>
+      <div class="body">
+        <div class="top"><span class="mark">IPOD TOUCH</span>
+          <span class="st" style="color:var(--positive-fg)"><span class="dot swatch" style="background:var(--positive)"></span>Registered</span></div>
+        <p class="meta">APPLE INC. &middot; class 009 &middot; filed 2007</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="t t3">3</span>
+      <div class="body">
+        <div class="top"><span class="mark">MY IPOD DOCK</span>
+          <span class="st" style="color:var(--warning-fg)"><span class="dot swatch" style="background:var(--warning)"></span>Pending</span></div>
+        <p class="meta">MODALITY, LLC &middot; class 009 &middot; filed 2023</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="t t4">4</span>
+      <div class="body">
+        <div class="top"><span class="mark">IPODIUM</span>
+          <span class="st" style="color:var(--dead)"><span class="dot swatch" style="background:var(--dead)"></span>Dead</span></div>
+        <p class="meta">PODIUM SYSTEMS INC &middot; class 042 &middot; filed 2009</p>
+      </div>
+    </div>
+    <div class="row" style="background:#faf9f4">
+      <span style="width:22px;flex:none"></span>
+      <div class="body">
+        <div class="top"><span class="mark">IPAD</span>
+          <span class="st" style="color:var(--positive-fg)"><span class="dot swatch" style="background:var(--positive)"></span>Registered</span></div>
+        <p class="meta">APPLE INC. &middot; class 009 &middot; near-miss &mdash; not counted, so no reading</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>A near-miss carries no reading, and the gap in the column is the point.</b>
+    Those rows are what the index returned and Bird refuses to count. Giving them a level would make them
+    look counted; the empty slot says they sit outside the arithmetic, in the one place a reader is
+    already looking.
+  </div>
+</div>

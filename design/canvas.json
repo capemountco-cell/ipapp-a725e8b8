@@ -1,6 +1,38 @@
 {
   "artboards": [
-    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 520, "h": 1180, "title": "Register toggle" }
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1120,
+      "title": "Results — the shipping design"
+    },
+    {
+      "file": "Readings.dc.html",
+      "x": 510,
+      "y": 0,
+      "w": 620,
+      "h": 820,
+      "title": "The four readings, and the rule"
+    },
+    {
+      "file": "Stress.dc.html",
+      "x": 510,
+      "y": 940,
+      "w": 390,
+      "h": 880,
+      "title": "Stress — filters, zeroes, caps, folds"
+    },
+    {
+      "file": "Report.dc.html",
+      "x": 1250,
+      "y": 0,
+      "w": 816,
+      "h": 1056,
+      "title": "Exported report — US Letter",
+      "print": "fixed"
+    }
   ],
-  "launch": { "view": "focused", "file": "Main.dc.html" }
+  "launch": { "view": "canvas" }
 }
