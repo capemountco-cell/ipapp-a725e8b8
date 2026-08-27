@@ -1,0 +1,85 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+ :root{--desk:#142b0c;--desk-ink:#f2f2e9;--desk-muted:#a7af93;
+  --paper:#f2f2ea;--card:#fff;--ink:#2f2e29;--muted:#6a6965;--border:#e2e2d6;--strong:#d3d3c8;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:780px;min-height:1040px;background:var(--desk);font-family:var(--sans);color:var(--desk-ink);
+    padding:26px;-webkit-font-smoothing:antialiased}
+ h2{font-size:20px;font-weight:600}
+ .lede{margin-top:7px;font-size:13.5px;line-height:1.6;color:var(--desk-muted);max-width:66ch}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+ .col h3{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-bottom:9px}
+ .bad{color:#e0a08a}.good{color:#a9d68b}
+ .dark-read{background:#0f2209;border:1px solid rgba(242,242,233,.09);border-radius:12px;padding:16px;
+            font-size:13.5px;line-height:1.62;color:#9aa38c}
+ .paper-read{background:var(--card);border-radius:12px;padding:16px;font-size:13.5px;line-height:1.62;color:var(--ink)}
+ .paper-read b,.dark-read b{font-weight:600}
+ .dark-read b{color:#c8cfba}
+ .cap{margin-top:9px;font-size:12px;line-height:1.55;color:var(--desk-muted)}
+ .cap b{color:var(--desk-ink);font-weight:600}
+ .rule{height:1px;background:rgba(242,242,233,.1);margin:26px 0}
+ .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+ .fact{border:1px solid rgba(242,242,233,.1);border-radius:11px;padding:13px 14px}
+ .fact b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+ .fact span{display:block;margin-top:3px;font-size:11.5px;line-height:1.45;color:var(--desk-muted)}
+ .note{margin-top:16px;font-size:12.5px;line-height:1.6;color:var(--desk-muted);max-width:78ch}
+ .note b{color:var(--desk-ink);font-weight:600}
+</style>
+<div class="b">
+  <h2>The case that decides it: a goods and services recitation</h2>
+  <p class="lede">STAY TOONED's runs to 4,719 characters. A prosecution history runs to forty rows. These
+     are the documents somebody opens Bird to read carefully, and they are the reason an all-dark
+     interface does not work here.</p>
+
+  <div class="pair">
+    <div class="col">
+      <h3 class="bad">On the desk — 96 words of register prose</h3>
+      <div class="dark-read">
+        <b>Goods and services.</b> Clothing, namely, tops, bottoms, shirts, t-shirts, sweatshirts,
+        hooded sweatshirts, jackets, coats, pants, trousers, jeans, shorts, skirts, dresses, sleepwear,
+        loungewear, underwear, socks, hosiery, gloves, scarves, belts; headwear, namely, hats, caps,
+        beanies, visors; footwear, namely, shoes, boots, sandals, slippers, athletic footwear; all of
+        the foregoing excluding goods for use in connection with motorsport.
+      </div>
+      <p class="cap">Light type on a dark ground blooms — the strokes spread into the background, and the
+        effect compounds over a paragraph. It is worst for readers with astigmatism, which is a large
+        minority, and in daylight, which is where a phone gets used.</p>
+    </div>
+    <div class="col">
+      <h3 class="good">On paper — the same 96 words</h3>
+      <div class="paper-read">
+        <b>Goods and services.</b> Clothing, namely, tops, bottoms, shirts, t-shirts, sweatshirts,
+        hooded sweatshirts, jackets, coats, pants, trousers, jeans, shorts, skirts, dresses, sleepwear,
+        loungewear, underwear, socks, hosiery, gloves, scarves, belts; headwear, namely, hats, caps,
+        beanies, visors; footwear, namely, shoes, boots, sandals, slippers, athletic footwear; all of
+        the foregoing excluding goods for use in connection with motorsport.
+      </div>
+      <p class="cap"><b>12.09:1</b> — ink on bone, unchanged from what Bird ships today. Nothing about the
+        reading surface is being traded for the darker chrome around it.</p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>Where the dark actually earns its place</h2>
+  <p class="lede">Not everywhere, and that is the whole design. The chrome is what a reader looks
+     THROUGH — navigation, identity, search, a list they are scanning for one row. Dark chrome recedes,
+     which makes the paper the brightest thing on the screen and therefore the thing the eye lands on.</p>
+  <div class="facts">
+    <div class="fact"><b>13.51:1</b><span>Bird's existing sidebar ink on its existing sidebar. The dark
+      surface is already in the palette.</span></div>
+    <div class="fact"><b>13.52:1</b><span>Paper against that chrome — a sheet on a desk reads
+      unmistakably as a separate object.</span></div>
+    <div class="fact"><b>6.66:1</b><span>Muted label on the chrome, so a secondary line is still
+      comfortably readable rather than a whisper.</span></div>
+  </div>
+
+  <p class="note"><b>The metaphor is not decoration — it is what Bird already claims to be.</b> Every
+    number in this product traces back to a register record, and a register record is a document. Putting
+    the document on paper and the tooling on a dark desk says that out loud, and it answers the dilemma
+    without a mode switch anybody has to find, remember or set per screen.</p>
+</div>

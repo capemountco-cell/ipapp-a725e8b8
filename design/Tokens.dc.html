@@ -1,0 +1,79 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+ :root{--desk:#142b0c;--ink:#f2f2e9;--mut:#a7af93;--edge:rgba(242,242,233,.1);
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:720px;min-height:800px;background:var(--desk);font-family:var(--sans);color:var(--ink);padding:26px;-webkit-font-smoothing:antialiased}
+ h2{font-size:20px;font-weight:600}
+ .lede{margin-top:7px;font-size:13.5px;line-height:1.6;color:var(--mut);max-width:64ch}
+ table{width:100%;border-collapse:collapse;margin-top:20px}
+ th{text-align:left;font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);
+    padding:0 10px 8px 0;border-bottom:1px solid rgba(242,242,233,.22)}
+ td{padding:11px 10px 11px 0;border-bottom:1px solid var(--edge);font-size:12.5px;vertical-align:middle}
+ tr:last-child td{border-bottom:0}
+ .sw{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:13px}
+ .chip{width:26px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(242,242,233,.4)}
+ .n{font-variant-numeric:tabular-nums;font-weight:600}
+ .ok{color:#8fd6a6}.no{color:#f0a98f}
+ .verdict{font-size:11.5px;color:var(--mut)}
+ .note{margin-top:20px;font-size:12.5px;line-height:1.6;color:var(--mut);max-width:80ch}
+ .note b{color:var(--ink);font-weight:600}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+ .box{border:1px solid var(--edge);border-radius:11px;padding:14px}
+ .box h4{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+ .box code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.85;display:block;color:var(--ink)}
+ .box code em{font-style:normal;color:var(--mut)}
+</style>
+<div class="b">
+  <h2>What two surfaces actually cost</h2>
+  <p class="lede">Measured, not estimated. Four status tones, two grounds. Two carry across unchanged and
+     two have to invert — that is the whole bill, and it is a bill Bird's dark mode already half-pays.</p>
+
+  <table>
+    <thead><tr><th style="width:190px">Token</th><th style="width:96px">On paper</th><th style="width:96px">On the desk</th><th>What that means</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sw"><span class="chip" style="background:#068a44"></span>positive</span></td>
+          <td class="n ok">4.44</td><td class="n ok">3.42</td>
+          <td class="verdict">Carries across. Clears 3:1 as a graphical object on both.</td></tr>
+      <tr><td><span class="sw"><span class="chip" style="background:#ffab00"></span>warning</span></td>
+          <td class="n">1.90</td><td class="n ok">8.02</td>
+          <td class="verdict">Carries across — it already takes its 3:1 from the ink hairline on paper, and needs none here.</td></tr>
+      <tr><td><span class="sw"><span class="chip" style="background:#171613"></span>dead</span></td>
+          <td class="n ok">18.09</td><td class="n no">1.19</td>
+          <td class="verdict"><b style="color:#f0a98f">Must invert.</b> The strongest swatch on paper is invisible on the desk.</td></tr>
+      <tr><td><span class="sw"><span class="chip" style="background:#9a9a95"></span>undetermined</span></td>
+          <td class="n">2.83</td><td class="n ok">5.38</td>
+          <td class="verdict">Carries across. Hatched on both, so it survives losing hue entirely.</td></tr>
+      <tr><td><span class="sw"><span class="chip" style="background:#00579a"></span>primary — the link</span></td>
+          <td class="n ok">7.42</td><td class="n no">2.05</td>
+          <td class="verdict"><b style="color:#f0a98f">Must lighten.</b> Bird's dark mode already defines the value.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two">
+    <div class="box"><h4>Already in the palette</h4>
+      <code>--sidebar: <em>#142b0c</em>
+--sidebar-foreground: <em>#f2f2e9</em>
+--sidebar-muted: <em>#a7af93</em>
+--background: <em>#f2f2ea</em>
+--card: <em>#ffffff</em></code></div>
+    <div class="box"><h4>What the two surfaces add</h4>
+      <code>--desk-lift: <em>#1b3311</em>
+--desk-edge: <em>rgba(242,242,233,.10)</em>
+--dead-on-desk: <em>#e8e8df</em>
+--link-on-desk: <em>#7fbef3</em></code></div>
+  </div>
+
+  <p class="note">
+    <b>Bird already ships the dark surface — it is the sidebar</b>, at 13.51:1 for its ink and 6.66:1 for
+    its muted label. This direction does not introduce a dark theme; it extends a forest that has been in
+    the product since the rebrand across the chrome, and leaves the paper exactly where it is.
+    <br><br>
+    <b>And the rule that a colour encodes a register fact or nothing survives intact.</b> Two tones get a
+    second value for a second ground — which is what a token pair is for — and no tone gains a second
+    MEANING. Green still means registered on both surfaces; nothing new is spent.
+  </p>
+</div>
