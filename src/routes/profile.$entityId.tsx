@@ -369,7 +369,14 @@ function ProfilePage() {
       </header>
 
       <div className="print-hidden mt-5 flex justify-center sm:justify-start">
+        {/*
+          FULL WIDTH, BECAUSE IT SWITCHES THE PAGE. Centred and shrink-wrapped
+          it read as a floating pill with no relationship to the panels beneath
+          it — and its two targets were 36px on a screen where § Design puts
+          the floor at 44. `fill` is the prop that already existed for this.
+        */}
         <SegmentedControl
+          fill
           label="Profile sections"
           value={tab}
           onChange={(value) => patch({ tab: value })}

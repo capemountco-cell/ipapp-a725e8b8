@@ -173,15 +173,41 @@ export function partitionMetrics(defs: MetricDef[]): {
   if (defs.some((d) => d.key === "undetermined")) keys.add("undetermined");
 
   const total = defs.find((d) => d.key === "assets")?.value ?? 0;
+  /*
+    Demoted ON PURPOSE, for saying the same number twice — so these are the one
+    thing the odd-set promotion below must never reach for. Pulling
+    "Trademarks 53" back up beside "Identifiable assets 53" to square a grid
+    would undo the demotion to fix a layout, which is the wrong way round.
+  */
+  const demoted = new Set<string>();
   for (const key of ["trademarks", "patents"] as const) {
     const def = defs.find((d) => d.key === key);
-    if (def && !def.notChecked && total > 0 && def.value === total) keys.delete(key);
+    if (def && !def.notChecked && total > 0 && def.value === total) {
+      keys.delete(key);
+      demoted.add(key);
+    }
   }
 
-  return {
-    primary: defs.filter((d) => keys.has(d.key)),
-    secondary: defs.filter((d) => !keys.has(d.key)),
-  };
+  let primary = defs.filter((d) => keys.has(d.key));
+  let secondary = defs.filter((d) => !keys.has(d.key));
+
+  /*
+    AN ODD PRIMARY SET LEAVES A HOLE IN A TWO-COLUMN GRID, AND THE OLD FIX WAS
+    TO STRETCH THE ORPHAN. A profile whose records are all trademarks drops the
+    `trademarks` card above, which left three — so the third card ran the full
+    width and the row read as two sizes of metric rather than one set. The
+    stretch is a patch on the symptom; completing the SET is the fix, and the
+    promoted measure is a real one the reader would otherwise have to open
+    "All measures" to see.
+  */
+  const promoted =
+    primary.length % 2 === 1 ? secondary.find((d) => !demoted.has(d.key)) : undefined;
+  if (promoted) {
+    primary = [...primary, promoted];
+    secondary = secondary.filter((d) => d !== promoted);
+  }
+
+  return { primary, secondary };
 }
 
 /**

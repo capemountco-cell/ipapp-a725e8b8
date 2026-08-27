@@ -373,11 +373,21 @@ export function MarkLandscape({
                 selected={classFilter === undefined}
                 onSelect={() => setClassFilter(undefined)}
               />
+              {/*
+                THE CHIP CARRIES THE NUMBER THE LIST WILL ACTUALLY SHOW.
+                `landscape.classes` counts a mark once per class it is filed
+                in, which is the right denominator for "how crowded is this
+                class" and the wrong one for a chip that filters a list: a chip
+                reading 25 above a list of 18 is two numbers for one filter
+                with nothing on screen reconciling them, and § Quantification
+                requires every headline number to equal what its own filter
+                returns.
+              */}
               {landscape.classes.map((entry) => (
                 <ClassChip
                   key={entry.code}
                   label={entry.code}
-                  count={entry.marks}
+                  count={landscape.marks.filter((m) => m.niceClasses.includes(entry.code)).length}
                   selected={classFilter === entry.code}
                   onSelect={() =>
                     setClassFilter(classFilter === entry.code ? undefined : entry.code)
@@ -687,14 +697,19 @@ function MarkRow({ mark, onOpen }: { mark: LandscapeMark; onOpen: (mark: Landsca
   return (
     <li
       className={cn(
-        "relative flex min-w-0 gap-2.5 px-4 py-3.5 transition-colors",
+        "relative flex min-w-0 px-4 py-3.5 transition-colors",
         record && "hover:bg-muted/50",
       )}
     >
-      <span
-        aria-hidden
-        className={cn("swatch mt-1.5 size-1.5 shrink-0 rounded-full", bucket?.dot)}
-      />
+      {/*
+        ONE DOT PER ROW, AND IT IS THE ONE BESIDE THE WORD. A row carried a
+        swatch at the mark AND a swatch at the status label 300px away, both
+        the same colour, both saying the same thing — with the register's own
+        wording underneath saying it a third time. The leading dot was the copy
+        that said it without a label attached, so it is the one that goes: at
+        11px a bare dot is a tone a reader has to remember the key for, while
+        the one at the right edge sits against the word it encodes.
+      */}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2.5">
           {record ? (
