@@ -9,7 +9,11 @@ import {
   RecentResearchList,
   SavedProfileList,
 } from "@/components/prop/research-lists";
-import { partitionCandidates, restLabel } from "@/components/prop/candidate-view";
+import {
+  partitionCandidates,
+  readCompanySearch,
+  restLabel,
+} from "@/components/prop/candidate-view";
 import { Drawing } from "@/components/prop/LogoResults";
 import { LogoRun } from "@/components/prop/LogoRun";
 import {
@@ -389,9 +393,35 @@ function Home() {
     mentions the words, and a search that turns up one exact owner and a tail of
     those is not ambiguous — the tail is what the fold underneath is for.
   */
-  const strongCandidates = leadCandidates.filter((candidate) => candidate.matchStrength === "high");
-  const resolvedOwner =
-    patentTerm && strongCandidates.length === 1 ? strongCandidates[0] : undefined;
+  /*
+    WHAT THE SEARCH TURNED OUT TO BE ABOUT. The rules live in
+    `readCompanySearch` where they can be asserted without a register: a legal
+    form settles it deterministically, an empty landscape settles it after the
+    walk, and one exact owner match is opened rather than offered.
+  */
+  const { companySearch, owner: resolvedCompany } = readCompanySearch(
+    submitted?.organisation ?? false,
+    landscape?.marks.length,
+    leadCandidates,
+  );
+  const resolvedOwner = patentTerm || companySearch ? resolvedCompany : undefined;
+
+  /*
+    ONE EXACT MATCH IS NOT A CHOICE, SO IT IS OPENED RATHER THAN OFFERED.
+
+    Guarded by a ref rather than by the render, so a re-render on the same
+    search cannot fire it twice, and keyed by the query so the next search can
+    open its own.
+  */
+  const openedFor = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!companySearch || !resolvedCompany) return;
+    if (openedFor.current === entityQuery) return;
+    openedFor.current = entityQuery;
+    startResearch(resolvedCompany, submitted?.raw ?? entityQuery);
+    // `startResearch` navigates and is stable for the life of this component.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companySearch, resolvedCompany, entityQuery]);
 
   /*
     THE TEST IS `leading`, NOT THE READING. `readBrandOwner` ALWAYS returns a
@@ -1379,7 +1409,17 @@ function Home() {
         */}
         {landscape ? (
           <section className="mt-8">
-            <MarkLandscape landscape={landscape} collapsed={registers === "patent"} />
+            {/*
+              AND IT FOLDS FOR A COMPANY SEARCH FOR THE SAME REASON IT FOLDS
+              UNDER PATENTS. Somebody who typed "Helion Energy, Inc." asked
+              about a company, and "No US mark has this name" above the answer
+              is the wrong question first — the count stays on the header, so
+              nothing goes missing.
+            */}
+            <MarkLandscape
+              landscape={landscape}
+              collapsed={registers === "patent" || companySearch}
+            />
           </section>
         ) : null}
 

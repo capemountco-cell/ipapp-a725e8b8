@@ -447,3 +447,68 @@ describe("a comma between digits", () => {
     expect(readIntent("12345678, 87654321").terms).toHaveLength(2);
   });
 });
+
+/*
+  A COMPANY NAME IS ONE NAME, AND ITS LEGAL FORM SAYS WHAT IT IS.
+
+  Both halves shipped wrong together. "Helion Energy, Inc." split on the comma
+  and Bird checked the register for marks reading "Inc." — 120 of them, 44
+  live, under a heading reading "2 names checked against the register". And
+  "Helion Energy Inc." with no comma was read as an ordinary term, so the
+  screen led with "No US mark has this name" while the company sat in a card
+  below it holding 30 patent applications and 4 trademark records.
+*/
+describe("readIntent, for a name carrying a legal form", () => {
+  it("does not split a company name at the comma before its legal form", () => {
+    const intent = readIntent("Helion Energy, Inc.");
+    expect(intent.kind).toBe("entity");
+    expect(intent.terms).toEqual(["Helion Energy, Inc."]);
+    expect(intent.organisation).toBe(true);
+  });
+
+  it.each([
+    "Helion Energy Inc.",
+    "Helion Energy, Inc.",
+    "Fitbit, Inc",
+    "Acme LLC",
+    "Halcyon Tech, L.L.C.",
+    "Buc-ee's, Ltd.",
+    "Adidas AG",
+    "Some Holdings Pty Ltd",
+  ])("reads %s as a company", (typed) => {
+    expect(readIntent(typed).organisation).toBe(true);
+  });
+
+  it.each([
+    "Instagram",
+    "Helion Energy",
+    "iPod",
+    // A legal form INSIDE a phrase is part of a mark, not a suffix.
+    "THE COMPANY STORE",
+    // And a legal form on its own is not a company name at all — which is
+    // exactly the term the comma split was inventing.
+    "Inc.",
+    "LLC",
+  ])("leaves %s alone", (typed) => {
+    expect(readIntent(typed).organisation).toBeUndefined();
+  });
+
+  it("still splits a list of companies into one term each", () => {
+    const intent = readIntent("Helion Energy, Inc., Fitbit, Inc.");
+    expect(intent.kind).toBe("list");
+    expect(intent.terms).toEqual(["Helion Energy, Inc.", "Fitbit, Inc."]);
+  });
+
+  it("still splits an ordinary list", () => {
+    expect(readIntent("icq, America online, aim").terms).toEqual(["icq", "America online", "aim"]);
+  });
+
+  it("keeps a patent number whole, which is the same rule from the other side", () => {
+    expect(readIntent("US Patent No. RE47,533").kind).toBe("patent");
+  });
+
+  it("says what it did, so the reading can be argued with", () => {
+    expect(readIntent("Helion Energy, Inc.").reading).toMatch(/company name/i);
+    expect(readIntent("Helion Energy, Inc.").raw).toBe("Helion Energy, Inc.");
+  });
+});
