@@ -1,0 +1,130 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#f2f2ea; --card:#fff; --ink:#2f2e29; --muted:#6a6965; --brand:#1c3810;
+    --primary:#00579a; --secondary:#e4e4da; --mutedbg:#e8e8df;
+    --border:#e2e2d6; --border-strong:#d3d3c8;
+    --positive:#068a44; --warning:#ffab00; --dead:#171613; --undet:#9a9a95;
+    --ring:rgba(47,46,41,.55);
+    --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  .b{width:390px;min-height:880px;background:var(--bone);font-family:var(--sans);color:var(--ink);
+     padding:16px;-webkit-font-smoothing:antialiased}
+  .panel{background:var(--card);border-radius:12px;padding:16px;
+         box-shadow:0 1px 2px rgba(64,60,50,.05),0 1px 3px -1px rgba(64,60,50,.05)}
+  .lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+       margin:22px 0 8px}
+  .lbl:first-child{margin-top:0}
+  .num{font-variant-numeric:tabular-nums}
+  .swatch{box-shadow:inset 0 0 0 1px var(--ring)}
+  .t{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+     font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+  .t1{background:var(--ink);color:var(--card)}
+  .t2{border:1.5px solid var(--ink);color:var(--ink)}
+  .t3{border:1px solid var(--border-strong);color:var(--ink)}
+  .t4{border:1px dashed var(--border-strong);color:var(--muted)}
+  .tiers{display:flex;gap:6px}
+  .tier{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+        background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:left}
+  .tier.on{border-color:var(--primary);background:var(--secondary)}
+  .tier.zero{opacity:.45}
+  .tier b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .tier em{font-style:normal;font-size:10px;line-height:1.15;color:var(--muted)}
+  .chips{margin-top:12px;display:flex;gap:8px}
+  .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card);
+        border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+  .chip.on{border-color:var(--primary);background:var(--secondary)}
+  .chip span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .empty{margin-top:14px;padding:20px 16px;border:1px dashed var(--border-strong);border-radius:10px;
+         text-align:center}
+  .empty p{font-size:13.5px;line-height:1.5}
+  .empty p+p{margin-top:6px;font-size:12px;color:var(--muted)}
+  .empty button{margin-top:12px;font-size:13px;font-weight:500;color:var(--primary);background:none;
+                border:0;text-decoration:underline;text-decoration-color:rgba(0,87,154,.32);
+                text-underline-offset:2px;cursor:pointer}
+  .cov{margin-top:12px;padding:11px 13px;background:var(--mutedbg);border-radius:9px;
+       font-size:11.5px;line-height:1.5;color:var(--ink)}
+  .disc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .mini{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+  .mini .t{width:16px;height:16px;border-radius:4px;font-size:9px}
+</style>
+
+<div class="b">
+
+  <p class="lbl">Two filters composing to nothing</p>
+  <section class="panel">
+    <div class="tiers">
+      <button class="tier on"><span class="t t1">1</span><b class="num">6</b><em>Identical</em></button>
+      <button class="tier"><span class="t t2">2</span><b class="num">29</b><em>Leads with it</em></button>
+      <button class="tier"><span class="t t3">3</span><b class="num">11</b><em>Contains it</em></button>
+      <button class="tier"><span class="t t4">4</span><b class="num">8</b><em>Partial</em></button>
+    </div>
+    <div class="chips">
+      <span class="chip">009 <span>31</span></span>
+      <span class="chip on">042 <span>9</span></span>
+      <span class="chip">035 <span>6</span></span>
+    </div>
+    <div class="empty">
+      <p>No mark is both an identical reading and in class 042.</p>
+      <p>Six marks read the term identically; nine sit in class 042; none is in both.</p>
+      <button>Clear the class filter</button>
+    </div>
+  </section>
+
+  <p class="lbl">A reading with none of its own</p>
+  <section class="panel">
+    <div class="tiers">
+      <button class="tier"><span class="t t1">1</span><b class="num">2</b><em>Identical</em></button>
+      <button class="tier"><span class="t t2">2</span><b class="num">9</b><em>Leads with it</em></button>
+      <button class="tier zero"><span class="t t3">3</span><b class="num">0</b><em>Contains it</em></button>
+      <button class="tier"><span class="t t4">4</span><b class="num">36</b><em>Partial</em></button>
+    </div>
+    <p style="margin-top:11px;font-size:12px;line-height:1.5;color:var(--muted)">
+      A zero is a real count and stays on screen &mdash; the level exists and nothing answered to it.
+      Removing the tile would leave a reader counting three levels and wondering which one went.
+      It is dimmed and not pressable, never hidden.</p>
+  </section>
+
+  <p class="lbl">The walk stopped before the register did</p>
+  <section class="panel">
+    <div class="tiers">
+      <button class="tier"><span class="t t1">1</span><b class="num">14</b><em>Identical</em></button>
+      <button class="tier"><span class="t t2">2</span><b class="num">51</b><em>Leads with it</em></button>
+      <button class="tier"><span class="t t3">3</span><b class="num">38</b><em>Contains it</em></button>
+      <button class="tier"><span class="t t4">4</span><b class="num">17</b><em>Partial</em></button>
+    </div>
+    <div class="cov">
+      <b style="font-weight:600">These four count the 120 marks Bird read, not the register.</b>
+      The walk stopped at its page cap while matches were still arriving, so the levels below are a
+      reading of what was retrieved. The proportions are not a sample of anything larger.
+    </div>
+  </section>
+
+  <p class="lbl">Folded &mdash; the header still states it</p>
+  <section class="panel" style="padding:0;overflow:hidden">
+    <div class="disc">
+      <div style="min-width:0">
+        <p style="font-size:14px;font-weight:600">Marks reading &ldquo;iPod&rdquo;</p>
+        <p style="margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span class="num" style="font-size:12px;color:var(--muted)">54 marks &middot; 18 live</span>
+          <span class="mini"><span class="t t1">1</span>6</span>
+          <span class="mini"><span class="t t2">2</span>29</span>
+        </p>
+      </div>
+      <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex:none">Show
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </div>
+  </section>
+  <p style="margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)">
+    Under <b style="font-weight:600;color:var(--ink)">Patents</b> the landscape folds and the header
+    carries the verdict. It gains the two strongest readings and stops &mdash; four tiles in an eyebrow
+    is the panel again, and a fold may move an answer, never hide one.</p>
+
+</div>
