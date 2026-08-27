@@ -27,6 +27,7 @@
 import type { SearchSubject } from "@/domain/types";
 import { readArticleUrl } from "./article-intent";
 import { printNumber } from "./live/patent-drawing";
+import { isLegalSuffix, normalizeOwnerName } from "./normalize";
 
 export type IntentKind =
   /** 7–8 digits: a USPTO application serial number. Looked up directly. */
@@ -94,6 +95,18 @@ export interface SearchIntent {
   asset?: AssetIntent | undefined;
   /** Which kind of patent, when the qualifier said. See `PatentKind`. */
   patentKind?: PatentKind | undefined;
+  /**
+   * Set when the term carries a LEGAL FORM — "Helion Energy, Inc.", "Fitbit
+   * Inc.", "Acme LLC".
+   *
+   * A legal form is the one thing in a typed name that says "this is an
+   * organisation" and cannot mean anything else, so it settles the question
+   * every other input leaves open: is this a MARK or a COMPANY? The screen
+   * leads with entity resolution rather than with the mark landscape, because
+   * a company's own name usually reads on no mark at all — searching one and
+   * announcing "No US mark has this name" answers a question nobody asked.
+   */
+  organisation?: boolean | undefined;
   /** The original text, unmodified, so a screen can offer to search it as-is. */
   raw: string;
 }
@@ -329,6 +342,55 @@ export const MAX_LIST_TERMS = 8;
 const LIST_SEPARATOR = /(?<!\d),|,(?!\d)/;
 
 /**
+ * Whether a term NAMES AN ORGANISATION, by ending in a legal form.
+ *
+ * ASKED OF `normalizeOwnerName` RATHER THAN OF A LIST KEPT HERE. That function
+ * already strips exactly this vocabulary in order to compare owner strings, so
+ * "the normalizer recognised a legal form and a name remained" is the whole
+ * test — and it needs no second copy of the suffixes to drift from the first.
+ * Invariant 5: normalization lives in `normalize.ts`.
+ *
+ * A term that is NOTHING but a legal form is not a company name either, and
+ * falls out for free: `normalizeOwnerName("Inc.")` returns `inc` unchanged, so
+ * nothing was stripped. That is the term the comma split was inventing.
+ */
+export function namesOrganisation(term: string): boolean {
+  const bare = term
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const key = normalizeOwnerName(term);
+  return key.length > 0 && key !== bare;
+}
+
+/**
+ * A COMMA BEFORE A LEGAL FORM IS PART OF THE NAME, NOT A DELIMITER.
+ *
+ * `Helion Energy, Inc.` is how a US company writes itself, and splitting on
+ * that comma made Bird check the register for marks reading "Inc." — 120 of
+ * them, 44 live, on a panel headed "2 names checked against the register".
+ * The count was right and the question was absurd.
+ *
+ * Same shape as the thousands-separator rule above and fixed the same way: the
+ * split is done, then the fragments that were never terms are put back. A
+ * fragment qualifies only when it is NOTHING but a legal form and something
+ * precedes it, so `Nike, Inc., Adidas AG` still reads as two companies and a
+ * lone `Inc` typed on its own is left exactly as typed.
+ */
+function rejoinLegalForms(terms: string[]): string[] {
+  return terms.reduce<string[]>((joined, term) => {
+    const previous = joined.at(-1);
+    if (previous !== undefined && isLegalSuffix(term)) {
+      joined[joined.length - 1] = `${previous}, ${term}`;
+      return joined;
+    }
+    joined.push(term);
+    return joined;
+  }, []);
+}
+
+/**
  * Reads a typed input.
  *
  * Order matters and is from most specific to least: an eight-digit string is a
@@ -485,10 +547,12 @@ export function readIntent(input: string): SearchIntent {
     anybody would actually type, they are two.
   */
   if (text.includes(",")) {
-    const terms = text
-      .split(LIST_SEPARATOR)
-      .map((term) => term.trim())
-      .filter(Boolean);
+    const terms = rejoinLegalForms(
+      text
+        .split(LIST_SEPARATOR)
+        .map((term) => term.trim())
+        .filter(Boolean),
+    );
     if (terms.length > 1) {
       const taken = terms.slice(0, MAX_LIST_TERMS);
       return {
@@ -529,6 +593,30 @@ export function readIntent(input: string): SearchIntent {
         asset.asset === "patent"
           ? `Read as a request for ${asset.patentKind ?? ""}${asset.patentKind ? " " : ""}patents. Searching for “${asset.term}” — the company recorded as holding it, and patent titles.`
           : `Read as a request for trade marks. Searching the register for “${asset.term}”.`,
+      raw,
+    };
+  }
+
+  /*
+    A LEGAL FORM SETTLES WHAT EVERY OTHER NAME LEAVES OPEN.
+
+    "Helion Energy Inc." is a COMPANY, and nothing else it could be. Bird read
+    it as an ordinary term, led with the mark landscape, and announced "No US
+    mark has this name" — correct, and the answer to a question nobody asked,
+    with the company sitting in a candidate card below it holding 30 patent
+    applications and 4 trademark records.
+
+    The kind stays `entity`, like the register qualifier above and for the same
+    reason: the search that runs IS the search for the name. What this changes
+    is which half of the screen leads.
+  */
+  if (namesOrganisation(text)) {
+    return {
+      kind: "entity",
+      query: text,
+      terms: [text],
+      organisation: true,
+      reading: `Read as a company name. Looking for the company on the register rather than for a mark reading “${text}”.`,
       raw,
     };
   }

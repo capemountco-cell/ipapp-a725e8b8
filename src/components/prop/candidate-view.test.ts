@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Candidate } from "@/domain/types";
-import { LEAD_LIMIT, partitionCandidates, restLabel } from "./candidate-view";
+import { LEAD_LIMIT, partitionCandidates, readCompanySearch, restLabel } from "./candidate-view";
 
 const candidate = (id: string, matchStrength: Candidate["matchStrength"]): Candidate => ({
   entityId: `usp:${id}`,
@@ -115,5 +115,70 @@ describe("restLabel", () => {
     // Folding is only honest while the control says what is inside it.
     expect(restLabel(18, "Instagram")).toBe("18 other owners mention “Instagram”");
     expect(restLabel(1, "Halcyon")).toBe("1 other owner mentions “Halcyon”");
+  });
+});
+
+/*
+  A COMPANY SEARCH, AND THE ONE THAT MUST NOT BECOME ONE.
+
+  Typing "Helion Energy, Inc." led with the mark landscape and announced "No US
+  mark has this name" — correct, and the answer to a question nobody asked,
+  with the company in a card below it holding 30 patent applications and 4
+  trademark records. The fix redirects to that company; the risk is redirecting
+  a BRAND search, which would undo the oldest correction on this screen.
+*/
+describe("readCompanySearch", () => {
+  const strong = [candidate("usp:helion energy", "high")];
+
+  it("is a company search when a legal form was typed", () => {
+    const reading = readCompanySearch(true, undefined, strong);
+    expect(reading.companySearch).toBe(true);
+    expect(reading.owner).toBe(strong[0]);
+  });
+
+  it("is a company search when no mark reads the term", () => {
+    const reading = readCompanySearch(false, 0, strong);
+    expect(reading.companySearch).toBe(true);
+    expect(reading.owner).toBe(strong[0]);
+  });
+
+  /*
+    THE CASE THIS MUST NOT BREAK. "Instagram" resolves to exactly one strong
+    owner AND 35 US marks read it — a brand word is a question about the mark,
+    and sending it to a company profile is the failure § Searching a term, not
+    a company exists to prevent.
+  */
+  it("is NOT a company search for a brand word that marks do read", () => {
+    const reading = readCompanySearch(false, 35, strong);
+    expect(reading.companySearch).toBe(false);
+    expect(reading.owner).toBeUndefined();
+  });
+
+  /*
+    AN UNFINISHED WALK IS NOT AN EMPTY ONE. `markCount` is undefined while the
+    landscape is still paging, and reading that as "no marks" would redirect
+    every search a moment before its own answer arrived.
+  */
+  it("waits for the landscape rather than reading a pending walk as empty", () => {
+    const reading = readCompanySearch(false, undefined, strong);
+    expect(reading.companySearch).toBe(false);
+    expect(reading.owner).toBeUndefined();
+  });
+
+  /* Two companies is a choice, and invariant 8 forbids Bird making it. */
+  it("opens nothing when two companies matched exactly", () => {
+    const two = [candidate("usp:one", "high"), candidate("usp:two", "high")];
+    const reading = readCompanySearch(true, 0, two);
+    expect(reading.companySearch).toBe(true);
+    expect(reading.owner).toBeUndefined();
+  });
+
+  it("opens nothing when the only matches are partial", () => {
+    const weak = [candidate("usp:one", "medium"), candidate("usp:two", "low")];
+    expect(readCompanySearch(true, 0, weak).owner).toBeUndefined();
+  });
+
+  it("opens nothing when nothing matched at all", () => {
+    expect(readCompanySearch(true, 0, []).owner).toBeUndefined();
   });
 });

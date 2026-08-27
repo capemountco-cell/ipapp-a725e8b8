@@ -214,6 +214,30 @@ What each kind does, and the rules behind the awkward ones:
   and nothing in the string decides which; the words are what resolve it. It
   opens `/patent/{number}` rather than answering inline — that page already
   loads on the server, shows the published drawing and shares as a link.
+- **AND A COMMA BEFORE A LEGAL FORM IS PART OF A COMPANY'S NAME.**
+  `Helion Energy, Inc.` is how a US company writes itself, and splitting on
+  that comma made Bird check the register for marks reading **"Inc."** — 120 of
+  them, 44 live — under a heading reading "2 names checked against the
+  register". The count was right and the question was absurd. Same shape as the
+  thousands-separator rule below and fixed the same way: the split runs, then
+  `rejoinLegalForms` puts back a fragment that is NOTHING but a legal form and
+  has something before it. `Nike, Inc., Adidas AG` still reads as two
+  companies; a lone `Inc` typed on its own is left exactly as typed.
+- **A LEGAL FORM SETTLES WHAT EVERY OTHER NAME LEAVES OPEN — MARK OR COMPANY.**
+  "Helion Energy Inc." is an organisation and can be nothing else, so
+  `SearchIntent.organisation` is set and the screen leads with entity
+  resolution instead of the landscape. Bird used to lead with "No US mark has
+  this name" — correct, and the answer to a question nobody asked, with the
+  company sitting in a card below it holding 30 patent applications and 4
+  trademark records. The KIND stays `entity`, like the register qualifier
+  above: the search that runs is still the search for the name, and a fifth
+  branch is one more thing every downstream check has to learn about.
+- **AND THE VOCABULARY IS `normalize.ts`'s, NOT A SECOND LIST.** That module
+  already strips exactly these suffixes to compare owner strings, so
+  `namesOrganisation` asks it: "the normalizer recognised a legal form and a
+  name remained". No second copy to drift — invariant 5 — and a term that is
+  nothing BUT a legal form falls out for free, since `normalizeOwnerName("Inc.")`
+  returns `inc` unchanged. That is the term the comma split was inventing.
 - **A COMMA BETWEEN DIGITS IS A THOUSANDS SEPARATOR, NOT A DELIMITER.**
   `LIST_SEPARATOR` is every comma except one sitting directly between two
   digits, because US patent numbers are written with one. `aim, icq` still
@@ -1037,6 +1061,22 @@ away.
   list stays on screen underneath either way. It counts the HIGH matches only:
   a weaker candidate merely mentions the words, and one exact owner beside a
   tail of those is not ambiguous.
+- **SO A COMPANY SEARCH OPENS THAT COMPANY RATHER THAN OFFERING IT.**
+  `readCompanySearch` holds the rule, pure, in `candidate-view.ts`. Two things
+  can settle that a search is about a company and neither is a guess: a LEGAL
+  FORM, which is deterministic and known before a request goes out, and an
+  EMPTY LANDSCAPE, which settles it after the walk — a term no mark reads is
+  not a mark search whatever it looked like.
+- **AND THE EMPTY-LANDSCAPE HALF IS WHY THIS IS NOT SIMPLY "ONE STRONG
+  CANDIDATE".** "Instagram" resolves to exactly one strong owner too — and 35
+  US marks read it, 16 of them live, which is the answer somebody typing a
+  brand word wants. Redirecting every such search to a company profile would
+  undo § Searching a term, not a company, the oldest correction on this screen.
+  It takes a legal form or an empty landscape to override it.
+- **`markCount` IS `undefined` WHILE THE WALK IS STILL RUNNING**, and reading
+  that as "no marks" would redirect every search a moment before its own answer
+  arrived. § Live sources rule 6 in miniature: an unfinished search is not an
+  empty one.
 - **THE SENTENCE IS DIFFERENT BECAUSE THE ARGUMENT IS.** The landscape route
   earns its company from counted marks and prints the two counts it acted on;
   this one is the register's own applicant name matching what was typed, so it

@@ -222,6 +222,23 @@ const LEGAL_SUFFIXES = [
 ];
 
 /**
+ * Whether a fragment is NOTHING BUT a legal form — `Inc.`, `L.L.C.`, `Pty`.
+ *
+ * Exported so `search-intent.ts` can tell a company's suffix from a real term
+ * without keeping a second list of legal forms. It is the same vocabulary
+ * `normalizeOwnerName` strips, and a second copy of it would drift — invariant
+ * 5 keeps normalization here for exactly this reason.
+ */
+export function isLegalSuffix(fragment: string): boolean {
+  const value = fragment
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return value.length > 0 && LEGAL_SUFFIXES.includes(value);
+}
+
+/**
  * Owner string → stable comparison key.
  * Lowercased, punctuation removed, trailing legal-form suffixes stripped.
  */
