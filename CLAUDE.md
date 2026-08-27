@@ -3978,10 +3978,30 @@ fresh retrieval must label itself, not that a fresh one must announce it.
 cache or an offline mode would have to set, and the `demo` and `mixed` badges
 still render. `SourceBadge` returns null for `live` and nothing else changes.
 
-**A COUNT IS STATED ON THE HEADING IT BELONGS TO.** The class filter said
-"Showing 18 in class 009 — 12 live." and the "Live 12" heading forty pixels
-below said it again. The sentence keeps the DENOMINATOR, which is the only
-thing it can say that the heading cannot.
+**A COUNT IS STATED ON THE HEADING IT BELONGS TO — AND THE SENTENCE ABOVE IT IS
+GONE TOO, WHICH TOOK TWO PASSES.** The class filter said "Showing 18 in class
+009 — 12 live." and the "Live 12" heading forty pixels below said it again. The
+first pass took the live count off the sentence and left it stating the
+DENOMINATOR, on the argument that a heading cannot say that. It can, and the
+sentence had meanwhile become a second restatement of something else: the chip
+was fixed to carry the count its own filter returns, so "Showing 18 of 54 in
+class 009" says what the selected chip already says. The heading reads
+`Live 12 of 31 in class 009` and there is one line where there were two.
+
+**AND `statusAdds` SHIPPED ON THREE OF THE FIVE RECORD SURFACES, FAILING IN
+OPPOSITE DIRECTIONS ON THE OTHER TWO.** The rule is one: the pill is the
+summary, and the only part of the register's own wording worth a second line is
+what it ADDS to that. `PatentRecordSheet` printed the native wording beside the
+pill unconditionally, so a record whose status normalizes to the pill's own word
+read "Pending Pending" — the exact defect this section exists for, surviving on
+the surface a reader reaches from a hundred patent rows. `/asset/$assetId`
+printed no wording at all, so the qualifier saying WHY a record is dead —
+"Failure to respond", the reason the second line exists — was missing from the
+page reached out of somebody's own portfolio. § One logo runner, not two, with
+one rule and two failure modes, which is why the guard is on the LIST:
+`record-surface-guards.test.ts` now requires every one of the five to run its
+status through the one function that decides how much of it to print. Measured
+against the code before the fix, it fails on two.
 
 **AND A SHEET OPENS AT A HEIGHT, NOT UNDER A CEILING.** `max-h-[88svh]` alone
 let a short record open under half the screen — the record became a letterbox
@@ -4255,6 +4275,31 @@ look like a solid fact. `.hatch-undetermined` is the one definition, and the
 share card's painter draws the same 45° stripe rather than a flat fill — the
 card and the screen disagreeing about what a bucket looks like is the
 second-copy defect that palette already paid for once.
+
+**AND THE PROFILE DREW NONE OF THIS, ON THE ONE PANEL WHOSE WHOLE SUBJECT IS THE
+STATUS SPLIT.** Everything below was built on the mark landscape and never
+reached `DistributionPanel`, which rendered four separate 6px rails — and
+painted every one of them `bg-primary/70`. That is the LINK colour, the hue
+moved to `#00579a` precisely so it could carry no register meaning, so
+registered, pending, dead and undetermined were one colour on the profile and
+four on a landscape two hundred pixels away. The "one colour, two jobs"
+diagnosis the whole palette change came out of, surviving on the surface it was
+least defensible on. It was also folded shut behind a summary, which is a bar
+both too small to read a tone off AND hidden — "a fold may move an answer, never
+hide one" broken twice in one panel.
+
+`StatusBar.tsx` is the one definition now: the buckets, the 28px bar, the label
+rule and the legend, used by the landscape and the profile alike. A screen
+chooses WHICH counts to show and never gets its own opinion about what a bucket
+looks like. `status-colour-guards.test.ts` pins both halves — the buckets are
+defined in exactly one module, and a status distribution is rendered by the
+component that owns them, never by the generic accent-coloured `Bars` that
+remain correct for asset type and jurisdiction. It fails on three of its four
+assertions against the code before the fix. **It also caught itself on its first
+run**: the comment explaining that a bucket must never be `bg-primary` contains
+the string `bg-primary`, so the guard strips comments before scanning — a guard
+that fails on clean source is one somebody switches off, which
+`operator-detail.test.ts` already documents one directory over.
 
 **THE BAR IS 28px, NOT 10px, AND IT LABELS ITSELF.** The old bar spent about 28
 square pixels of colour on each category — the whole finding of the panel,

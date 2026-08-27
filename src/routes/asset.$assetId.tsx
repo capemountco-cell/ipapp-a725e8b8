@@ -12,7 +12,11 @@ import {
   SectionHeading,
   StatusPill,
 } from "@/components/prop/primitives";
-import { isNotableConfidence, isNotableProvenance } from "@/components/prop/asset-view";
+import {
+  isNotableConfidence,
+  isNotableProvenance,
+  statusLabel,
+} from "@/components/prop/asset-view";
 import {
   RecordedDetail,
   StatusExplanationPanel,
@@ -22,7 +26,7 @@ import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { exactTime, relativeTime } from "@/services/display";
+import { exactTime, relativeTime, statusAdds } from "@/services/display";
 import { statusEventTone } from "@/services/normalize";
 import { fingerprintOf } from "@/services/watch/fingerprint";
 import { summarizeProvenance } from "@/domain/types";
@@ -171,6 +175,21 @@ function AssetPage() {
             ) : null}
             {isNotableProvenance(provenance) ? <SourceBadge provenance={provenance} /> : null}
           </div>
+          {/*
+            AND THE REGISTER'S OWN QUALIFIER, WHICH THIS SURFACE ALONE DROPPED.
+            The other four record surfaces print what the register's wording
+            ADDS to the pill — "Abandoned — Failure to Respond" keeping only
+            "Failure to Respond", which is the reason the second line exists at
+            all. Here the pill stood alone, so the one word saying WHY a record
+            is dead was missing on the page a reader reaches from their own
+            portfolio. § One logo runner, not two, from the other direction:
+            not a repetition, an omission. See `statusAdds`.
+          */}
+          {statusAdds(asset.nativeStatuses[0]?.value, statusLabel(asset.status)) ? (
+            <p className="mt-1.5 text-pretty text-xs leading-snug text-muted-foreground">
+              {statusAdds(asset.nativeStatuses[0]?.value, statusLabel(asset.status))}
+            </p>
+          ) : null}
         </div>
         {/*
           THIS PAGE RESOLVES AN ASSET OUT OF ITS OWNER'S PROFILE — no register

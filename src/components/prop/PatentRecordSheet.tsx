@@ -28,7 +28,8 @@ import { RecordedDetail, StatusExplanationPanel, StatusHistory } from "./RecordD
 import { ShareButton } from "./ShareButton";
 import { WatchButton } from "./WatchButton";
 import { usePatentRecord } from "@/hooks/use-ip-data";
-import { collapseRepeatedName } from "@/services/display";
+import { collapseRepeatedName, statusAdds } from "@/services/display";
+import { statusLabel } from "./asset-view";
 import { fingerprintOf } from "@/services/watch/fingerprint";
 import type { PatentSubjectRow } from "@/services/live/source-status";
 
@@ -124,8 +125,22 @@ export function PatentRecordSheet({
                   record only ever sharpens it.
                 */}
                 {asset ? <StatusPill status={asset.status} /> : null}
-                {row.status ? (
-                  <span className="text-xs text-muted-foreground">{row.status}</span>
+                {/*
+                  ONLY WHAT THE REGISTER ADDS TO THE PILL. This printed the
+                  native wording beside the pill unconditionally, so a record
+                  whose status normalizes to the pill's own word read
+                  "Pending  Pending" — one status stated twice, which looks
+                  like a rendering fault rather than like two facts. Three of
+                  the five record surfaces already ran it through `statusAdds`
+                  and this one did not; § One logo runner, not two.
+
+                  Until the record lands there is no pill, so the register's
+                  own words stand alone and are printed whole.
+                */}
+                {(asset ? statusAdds(row.status, statusLabel(asset.status)) : row.status) ? (
+                  <span className="text-xs text-muted-foreground">
+                    {asset ? statusAdds(row.status, statusLabel(asset.status)) : row.status}
+                  </span>
                 ) : null}
               </div>
 

@@ -24,6 +24,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { statusAdds } from "@/services/display";
+import { BUCKETS, StatusBar } from "./StatusBar";
 import { CollapsiblePanel, Panel } from "./primitives";
 import { RecordSheet } from "./RecordSheet";
 import { ShareButton } from "./ShareButton";
@@ -36,69 +37,6 @@ import {
   type RegisterVoice,
 } from "@/services/mark-landscape";
 import type { StatusBucket } from "@/domain/types";
-
-/**
- * The buckets in the order a reader weighs them: living rights first.
- *
- * DEAD IS BLACK, NOT GREY, and undetermined takes the grey. Measured on
- * "Pixate" the whole landscape is four dead marks, so the divided bar was 100%
- * `border-strong` — a bar so pale it read as an EMPTY track, on a panel whose
- * entire finding is that four marks exist. Grey said "nothing here" about the
- * one bucket that had everything in it.
- *
- * The ladder tracks certainty rather than importance: black is a settled fact,
- * grey is one Bird could not resolve. That keeps the rule the dashed
- * `StatusPill` border already states — "we could not tell" must not look like
- * "dead" — and widens the gap between them rather than narrowing it.
- *
- * DEAD IS `--dead` AND NOT `--foreground`, WHICH IS A CORRECTION. The two were
- * the same value, so the widest segment of this bar was painted byte for byte
- * the colour of the verdict above it: 1.00:1 between the data and the
- * furniture. `--dead` is a neutral near-black that inverts to a bone in dark
- * mode — the strongest swatch the surface has, at either end.
- *
- * AND UNDETERMINED IS HATCHED RATHER THAN FILLED. Every other bucket is told
- * apart by hue and value, and a reader can lose both; a texture survives
- * greyscale and every kind of colour blindness. It is also the honest picture
- * of the bucket — a status the register did not state should not look like a
- * solid fact.
- */
-const BUCKETS: { key: StatusBucket; label: string; bar: string; dot: string; ink: string }[] = [
-  { key: "active", label: "Registered", bar: "bg-positive", dot: "bg-positive", ink: "text-white" },
-  {
-    key: "pending",
-    label: "Pending",
-    bar: "bg-warning",
-    dot: "bg-warning",
-    /*
-      The amber is bright enough that its own label has to be DARK — white on
-      #ffab00 is 1.9:1. Every other segment takes the light ink.
-    */
-    ink: "text-warning-foreground",
-  },
-  { key: "inactive", label: "Dead", bar: "bg-dead", dot: "bg-dead", ink: "text-background" },
-  {
-    key: "undetermined",
-    label: "Undetermined",
-    bar: "hatch-undetermined",
-    dot: "hatch-undetermined",
-    ink: "text-dead",
-  },
-];
-
-/**
- * A SEGMENT ONLY GETS TO SAY ITS COUNT IF THE COUNT FITS.
- *
- * The bar is 28px now rather than 10px, which is enough room for a figure —
- * and a labelled segment is the one thing that survives greyscale, colour
- * blindness and a bad screen all at once. But a 4%-wide sliver cannot hold
- * "34" without clipping it, and a clipped number is worse than none: it reads
- * as a different number. Measured at 320px, the narrowest viewport this
- * product supports, a two-digit figure needs about 11% of the width.
- */
-const LABEL_MIN_PERCENT = 12;
-
-const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) * 100);
 
 /** Every class filter is "all" plus one code. `undefined` is all. */
 type ClassFilter = string | undefined;
@@ -298,62 +236,7 @@ export function MarkLandscape({
              * proportion — how much of this field is still alive — and that is
              * what a single bar shows and four separate figures do not.
              */}
-            <div
-              /*
-                28px, not 10px. The old bar spent about 28 square pixels of
-                colour on each category — the whole finding of the panel,
-                rendered too small to read a tone off. At this height the
-                segments can also carry their own counts, which is the one
-                channel no colour vision or greyscale takes away.
-              */
-              className="mt-4 flex h-7 w-full gap-0.5 overflow-hidden rounded-lg bg-muted"
-              role="img"
-              aria-label={BUCKETS.filter((b) => landscape.status[b.key] > 0)
-                .map((b) => `${String(landscape.status[b.key])} ${b.label.toLowerCase()}`)
-                .join(", ")}
-            >
-              {BUCKETS.map((bucket) => {
-                const count = landscape.status[bucket.key];
-                if (count === 0) return null;
-                const width = pct(count, total);
-                return (
-                  <span
-                    key={bucket.key}
-                    className={cn(
-                      /*
-                        `swatch` is the ink hairline. It is what lets the amber
-                        be a real amber: a bright fill needs a contrasting
-                        BOUNDARY rather than a darker fill, and requiring the
-                        fill to carry it is what made every tone an olive.
-                      */
-                      "swatch spring flex items-center justify-center transition-[width]",
-                      bucket.bar,
-                    )}
-                    style={{ width: `${String(width)}%` }}
-                  >
-                    {width >= LABEL_MIN_PERCENT ? (
-                      <span aria-hidden className={cn("num text-[11px] font-semibold", bucket.ink)}>
-                        {count}
-                      </span>
-                    ) : null}
-                  </span>
-                );
-              })}
-            </div>
-
-            <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-              {BUCKETS.filter((b) => landscape.status[b.key] > 0 || b.key !== "undetermined").map(
-                (bucket) => (
-                  <div key={bucket.key} className="flex min-w-0 items-center gap-1.5">
-                    <span aria-hidden className={cn("swatch size-2 rounded-full", bucket.dot)} />
-                    <dt className="text-xs text-muted-foreground">{bucket.label}</dt>
-                    <dd className="text-xs font-semibold tabular-nums text-foreground">
-                      {landscape.status[bucket.key]}
-                    </dd>
-                  </div>
-                ),
-              )}
-            </dl>
+            <StatusBar counts={landscape.status} total={total} className="mt-4" />
           </>
         ) : null}
 
@@ -400,26 +283,23 @@ export function MarkLandscape({
           {/* ---------- live marks, then the dead ones folded away ---------- */}
           {total > 0 ? (
             <div className="space-y-3">
-              {classFilter ? (
-                /*
-                  THE LIVE COUNT IS STATED ONCE, ON THE HEADING IT BELONGS TO.
-                  This sentence said "12 live" and the "Live 12" heading forty
-                  pixels below said it again — one number, twice, with nothing
-                  distinguishing the two. What only this line can say is the
-                  DENOMINATOR: how many of the class are being shown at all.
-                */
-                <p className="text-xs text-muted-foreground">
-                  Showing <span className="tabular-nums">{shown.length}</span> of{" "}
-                  <span className="tabular-nums">{total}</span> in class {classFilter}.
-                </p>
-              ) : null}
-
               {live.length > 0 ? (
                 <div>
+                  {/*
+                    THE DENOMINATOR RIDES ON THE HEADING, NOT ON A SENTENCE
+                    ABOVE IT. A filtered landscape printed "Showing 18 of 54 in
+                    class 009." and then "Live 12" forty pixels below — two
+                    lines for one narrowing, and the first of them restating
+                    what the selected class chip already says. The chip carries
+                    the count its own filter returns, so what is left to state
+                    is how many of THOSE are live, which is the heading's own
+                    job. § What a screen says twice.
+                  */}
                   <h3 className="mb-2 text-sm font-semibold text-foreground">
                     Live{" "}
                     <span className="tabular-nums font-normal text-muted-foreground">
                       {live.length}
+                      {classFilter ? ` of ${String(shown.length)} in class ${classFilter}` : ""}
                     </span>
                   </h3>
                   <Panel className="p-0">
