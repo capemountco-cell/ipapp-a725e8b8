@@ -183,10 +183,17 @@ const EXAMPLES = [
  */
 type RegisterChoice = "both" | "patent" | "trademark";
 
+/*
+  PATENTS, ALL, TRADEMARKS — and the order is the reason "All" is in the
+  middle. It is the widening option between the two narrow ones, so it sits
+  between them rather than at an end, and a reader moving off the default
+  passes through it. "Both" named a count; "All" names the coverage, and it
+  stays right whatever a later register adds.
+*/
 const REGISTER_OPTIONS = [
-  { value: "both", label: "Both" },
   { value: "patent", label: "Patents" },
-  { value: "trademark", label: "Trade marks" },
+  { value: "both", label: "All" },
+  { value: "trademark", label: "Trademarks" },
 ] as const satisfies ReadonlyArray<{ value: RegisterChoice; label: string }>;
 
 const NO_TERMS: string[] = [];
@@ -270,7 +277,23 @@ function Home() {
     instead of it. A default of one register would be prop making exactly the
     choice it refuses to make everywhere else.
   */
-  const [registers, setRegisters] = useState<RegisterChoice>("both");
+  /*
+    TRADEMARKS IS THE DEFAULT, WHICH REVERSES A RULE THIS FILE USED TO HOLD.
+
+    It was `both`, on the argument that a default of one register would be Bird
+    making the choice it refuses to make everywhere else. That argument was
+    about a VERDICT — the landscape renders above entity resolution rather than
+    choosing between them, and it still does. A default is not a verdict: it is
+    where a search starts, and "All" is one tap away in the middle of the
+    control.
+
+    What it costs is real and worth knowing: `wantsPatents` is false under
+    `trademark`, so an unqualified search no longer runs the owner route into
+    the patent register. Entity resolution still counts a candidate's patent
+    filings, so the number is still on the screen — it is the RECORDS that wait
+    for a tap.
+  */
+  const [registers, setRegisters] = useState<RegisterChoice>("trademark");
   const [submitted, setSubmitted] = useState<SearchIntent | undefined>(
     /*
       A link that carries a query runs it. Landing on a box someone has to press
@@ -616,9 +639,7 @@ function Home() {
       a `?q=` arrival routes through it too — so this is the one place it needs
       to happen.
     */
-    setRegisters(
-      intent.asset === "patent" ? "patent" : intent.asset === "trademark" ? "trademark" : "both",
-    );
+    setRegisters(intent.asset === "patent" ? "patent" : "trademark");
     if (syncUrl) void navigate({ to: "/", search: { q: intent.raw }, replace: true });
 
     /*

@@ -53,7 +53,7 @@ import { recentIdOf } from "@/services/store";
  * So type takes the shape and the label, and hue stays with state.
  */
 const SUBJECT_LABEL: Record<SearchSubject, string> = {
-  marks: "Trade marks",
+  marks: "Trademarks",
   patents: "Patents",
   both: "Marks + patents",
   check: "Name check",

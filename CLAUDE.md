@@ -1265,7 +1265,7 @@ would print the same company a hundred times.
 
 ### Which registers a search answers from
 
-A segmented `Both | Patents | Trade marks` under the box, from `start()`.
+A segmented `Patents | All | Trademarks` under the box, from `start()`.
 
 - **IT TURNS A GUESS INTO A STATEMENT.** `readAssetIntent` reads an intention
   out of a trailing word, which works for the phrasings it knows and says
@@ -1275,10 +1275,22 @@ A segmented `Both | Patents | Trade marks` under the box, from `start()`.
   reinterpretation the reader could only READ becomes a state they can flip
   back. Set in `start()`, which is the single place a search begins — a `?q=`
   arrival routes through it too.
-- **BOTH IS THE DEFAULT**, because "show both and do not decide" is the rule the
-  landscape already follows by rendering above entity resolution instead of
-  choosing. A default of one register would be Bird making exactly the choice
-  it refuses to make everywhere else.
+- **TRADEMARKS IS THE DEFAULT, WHICH REVERSES A RULE HELD HERE.** It was
+  `Both`, on the argument that a default of one register would be Bird making
+  exactly the choice it refuses to make everywhere else. That argument was
+  about a VERDICT — the landscape renders above entity resolution rather than
+  choosing between them, and it still does — and a default is not a verdict.
+  It is where a search starts, on a product whose trademark path is live with
+  no credential and whose headline answer is the landscape.
+  **AND IT COSTS SOMETHING WORTH KNOWING**: `wantsPatents` is false under
+  `trademark`, so an unqualified search no longer runs the owner route into the
+  patent register. Entity resolution still counts a candidate's filings, so the
+  NUMBER is still on the screen — it is the records that wait for a tap.
+- **`ALL` SITS IN THE MIDDLE, AND THE ORDER IS THE REASON.** It is the widening
+  option between two narrow ones, so a reader moving off the default passes
+  through it rather than reaching an end of the control. It is also named for
+  the COVERAGE rather than for a count: "Both" was a number that a third
+  register would have made wrong.
 - **Only `Patents` runs the TITLE search.** It is the speculative channel — it
   answers a subject, and a product name appears in no title — so under `Both` it
   would buy an empty panel for a rate-limited call on most searches. `Both`
