@@ -13,7 +13,11 @@ import {
   StatusPill,
 } from "@/components/prop/primitives";
 import { isNotableConfidence, isNotableProvenance } from "@/components/prop/asset-view";
-import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
+import {
+  RecordedDetail,
+  StatusExplanationPanel,
+  StatusHistory,
+} from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Button } from "@/components/ui/button";
@@ -218,6 +222,7 @@ function AssetPage() {
         <div className="min-w-0 space-y-4 lg:col-span-2">
           <RecordedDetail asset={asset} familyLabel={family?.label} />
 
+          <StatusExplanationPanel asset={asset} />
           <StatusHistory asset={asset} />
 
           {/*

@@ -86,6 +86,16 @@ export interface SourceRecord {
   /** Status text exactly as the source states it, before normalization. */
   nativeStatus: string;
   /**
+   * The status CODE the source published, kept beside the wording it resolved
+   * to. Invariant 6 in its ordinary form — a source-native value is preserved
+   * alongside the normalized one — and the code is the more useful half of the
+   * pair here, because register procedure is keyed on it. USPTO's `602` is
+   * "abandoned because no response was filed to an office action within the
+   * response period"; the label "Abandoned — Failure to Respond" is that
+   * sentence's summary and cannot be matched back to the rule with confidence.
+   */
+  nativeStatusCode?: string | undefined;
+  /**
    * Normalized status, when the source published a status CODE rather than free
    * text. Set it and downstream never re-parses `nativeStatus` — which matters
    * because USPTO's own trademark wording defeats keyword matching: "Renewed
@@ -212,8 +222,11 @@ export interface IpAsset {
   /** Normalized status derived from `nativeStatuses`. */
   status: AssetStatus;
   statusBucket: StatusBucket;
-  /** Every source-native status string that contributed, for transparency. */
-  nativeStatuses: Array<{ register: RegisterId; value: string }>;
+  /**
+   * Every source-native status string that contributed, for transparency —
+   * with the code the register published it under, where it published one.
+   */
+  nativeStatuses: Array<{ register: RegisterId; value: string; code?: string | undefined }>;
 
   /** Normalized jurisdiction. */
   jurisdiction: string;

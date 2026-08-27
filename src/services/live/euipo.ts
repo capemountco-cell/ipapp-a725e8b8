@@ -312,6 +312,8 @@ export function toEuipoRecords(
        */
       nativeOwnerName: owner ?? "Not published by the register",
       nativeStatus: status.label,
+      // The register's own enum value, kept beside the readable form of it.
+      nativeStatusCode: trimmed(row.status)?.toUpperCase(),
       resolvedStatus: status.status,
       filingDate: toIsoDate(row.applicationDate),
       registrationDate: toIsoDate(row.registrationDate),
