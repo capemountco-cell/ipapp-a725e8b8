@@ -24,11 +24,13 @@ import type {
   PatentSubjectResult,
   SourceStatus,
 } from "@/services/live/source-status";
+import type { ProsecutionResult } from "@/services/live/tsdr-prosecution";
 import {
   UNCONFIGURED_STATUS,
   findDesignMatches,
   getLiveProfile,
   getMarkRecord,
+  getProsecution,
   getPatentDrawing,
   readArticleIdentifiers,
   getPatentRecord,
@@ -366,6 +368,28 @@ export function useMarkRecord(
     staleTime: 10 * 60_000,
     retry: 1,
     ...(initialData ? { initialData } : {}),
+  });
+}
+
+/**
+ * A mark's prosecution history — what the Office asked and what came back.
+ *
+ * `enabled` is the panel being OPEN, not the record being on screen. A
+ * landscape of thirty rows would otherwise spend thirty requests answering a
+ * question nobody asked, and this is the one panel whose whole content costs a
+ * round trip.
+ *
+ * `staleTime: Infinity` because a prosecution history is a file's past: the
+ * only thing that can change it is a new event, which is what the watch bell
+ * on the same screen is for.
+ */
+export function useProsecution(serial: string | undefined, enabled: boolean) {
+  return useQuery<ProsecutionResult>({
+    queryKey: ["prosecution", serial ?? ""],
+    queryFn: () => getProsecution({ data: serial ?? "" }),
+    enabled: enabled && !!serial?.trim(),
+    staleTime: Infinity,
+    retry: 1,
   });
 }
 

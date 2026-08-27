@@ -344,12 +344,16 @@ describe("what this record's own dates add", () => {
     expect(e.course[0]?.text).toContain("1 year, 4 months");
   });
 
-  it("says the correspondence is not in a record of this kind", () => {
-    expect(
-      explainStatus(asset(), NOW)
-        .course.map((c) => c.text)
-        .join(" "),
-    ).toContain("office action is dated");
+  it("does not claim which action went unanswered — only the file can say", () => {
+    /*
+     * A `602` says a period ran out and cannot say WHICH one. On serial
+     * 88867949 the applicant answered the first office action and it was the
+     * FINAL refusal that lapsed, so "nobody replied" was false on the very
+     * record this panel was built for.
+     */
+    const prose = explainStatus(asset(), NOW).meaning.join(" ");
+    expect(prose).not.toMatch(/nobody replied|no response was (ever )?filed|never replied/i);
+    expect(prose).toContain("clock running out");
   });
 
   it("does not claim a span for a record with one dated event", () => {

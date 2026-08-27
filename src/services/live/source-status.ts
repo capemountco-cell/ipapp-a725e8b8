@@ -10,6 +10,7 @@
  * Nothing here returns a secret — only booleans and human-readable labels.
  */
 import { createServerFn } from "@tanstack/react-start";
+import type { ProsecutionResult } from "./tsdr-prosecution";
 import { printNumber } from "./patent-drawing";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
@@ -635,6 +636,21 @@ export interface MarkRecordResult {
   /** When the index was asked. Absent when it was never reached. */
   retrievedAt?: string | undefined;
 }
+
+/**
+ * A mark's prosecution history, on the tap that opens the panel.
+ *
+ * FETCHED ON OPEN, NEVER ON THE ROW. A landscape of thirty marks would
+ * otherwise make thirty requests to answer a question nobody asked — the bound
+ * `PatentDrawingThumb` already documents for the drawings, and
+ * `CollapsiblePanel.onOpenChange` exists for exactly this.
+ */
+export const getProsecution = createServerFn({ method: "GET" })
+  .inputValidator((serial: string) => serial)
+  .handler(async ({ data }): Promise<ProsecutionResult> => {
+    const { fetchProsecution } = await import("./tsdr-prosecution.server");
+    return fetchProsecution(data);
+  });
 
 export const getMarkRecord = createServerFn({ method: "GET" })
   .inputValidator((serial: string) => serial)
