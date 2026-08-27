@@ -1375,7 +1375,21 @@ function Home() {
         {isFetching && entityQuery ? (
           <PendingBar
             className="mt-8"
-            label={`Resolving “${entityQuery}” against both registers…`}
+            /*
+              IT NAMES WHAT IS ACTUALLY BEING SEARCHED. "against both
+              registers" was hardcoded and was already only true under one
+              setting of the control above it — and it stopped being the
+              default one. A sentence that describes a search Bird is not
+              running is the same defect as a count for a request that never
+              went out, in the one place a reader is watching for progress.
+            */
+            label={`Resolving “${entityQuery}” against the ${
+              registers === "patent"
+                ? "patent register"
+                : registers === "trademark"
+                  ? "trademark register"
+                  : "registers"
+            }…`}
           />
         ) : null}
 

@@ -4364,6 +4364,31 @@ parks them on the FINAL frame — a travelling band ends up off the edge of a
 track that then looks empty, and gradient-clipped text stays transparent. Both
 are given explicit static states; the guard test requires it of any new one.
 
+**RETURNING TO A TAB IS NOT A REQUEST TO RE-RUN A SEARCH.** React Query
+refetches on window focus by default and every search hook carried a
+one-minute `staleTime`, so leaving Bird open for three minutes and coming back
+re-ran the whole landscape — the progress band and "Resolving …" drawn over an
+answer already on the screen. Nothing on a register moves that fast: USPTO
+publishes daily and the index Bird reads refreshes daily, so the re-run spends
+a metered call and a rate-limited page walk to redraw the same records, and a
+one-minute `staleTime` was claiming a freshness the source does not have.
+
+Bird already has both halves of the honest answer to "has this changed?" — a
+profile's "Verified N ago" beside a Refresh control, which is a re-check
+somebody ASKED for, and § Watching a record for a change they did not stay to
+watch. `refetchOnWindowFocus` is a third mechanism that answers neither and
+moves the timestamp while nobody is looking. `refetchOnReconnect` is left
+alone deliberately: a request that failed because the network was gone should
+retry when it returns, which is recovering from a failure rather than
+re-running a success.
+
+**AND A PROGRESS LABEL NAMES THE SEARCH THAT IS ACTUALLY RUNNING.** "Resolving
+“Instagram” against both registers…" was hardcoded, so it was only ever true
+under one setting of the control directly above it — and then stopped being
+the default one. A sentence describing a search Bird is not running is a count
+for a request that never went out, in the one place a reader is watching for
+progress.
+
 **A progress bar states what is measured, or it is indeterminate.** The research
 retrieval is one server request that reports no milestones, so while it runs the
 bar shows a travelling band and a live elapsed time — both true — and no
