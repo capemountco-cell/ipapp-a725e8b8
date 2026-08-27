@@ -3767,6 +3767,53 @@ record — it is in the register's own procedure, which USPTO publishes.
   it explains its own status rather than discovering months later that it does
   not — the bell's lesson, arriving before the second copy existed.
 
+#### What a milestone means
+
+`milestone-summary.ts` is pure — the code table, the wording rules and the one
+line each produces; `canonicalize.ts` calls it where it used to write a constant.
+
+**EVERY NON-FILING EVENT CARRIED THE SAME SENTENCE, AND IT WAS ABOUT PROP.**
+`canonicalize.ts` wrote `Status change recorded by ${record.register}.` for all
+of them, so a status history read "Published for Opposition / Status change
+recorded by uspto-tsdr." and then "USPTO status 653 — suspension / Status change
+recorded by uspto-tsdr." Two failures in one line: it is IDENTICAL every time,
+so a timeline of five milestones stated five dates and explained none of them,
+and what it did say named the register id Bird retrieved from — a fact about the
+retrieval on a screen about somebody's mark, which is § What a reader is never
+told in the place a reader is looking hardest.
+
+- **AUTHORED AND CITED, NEVER GENERATED**, the discipline § Why this status
+  already applies one panel down. Each line is written against a rule and names
+  it — 37 CFR 2.101, 2.62, TMEP 716 — because a deadline a model invents is
+  indistinguishable from one the statute sets until somebody misses it.
+- **IT DESCRIBES PROCEDURE AND NEVER ADVISES.** "The applicant must answer
+  within 40 days" is 37 CFR 2.106; "you should answer" is legal advice on
+  evidence Bird does not hold. The test scans every reachable line for the
+  vocabulary of recommendation, as `status-explanation.test.ts` does.
+- **AND EVERY CODE IS ONE `tm-status-codes.ts` ALREADY DEFINES, WHICH IS NOT
+  TIDINESS.** The first draft was authored from memory and had **681 and 686 the
+  wrong way round**, so a mark PUBLISHED FOR OPPOSITION was summarised as
+  somebody having asked for more time to oppose it — confidently wrong, on the
+  one milestone a reader most needs, and invisible without checking it against
+  the table sitting one directory over. 606 and 711 were wrong too. That module
+  is the single place that says what a code means, and authoring a second
+  remembered opinion about the same numbers is invariant 5 broken.
+  `milestone-summary.test.ts` asserts every key exists there, so a code this
+  file invents fails rather than ships.
+- **The fallback says only what is certain** — "The register recorded a change
+  of status on this date" — and names no register. A reader cannot act on which
+  system answered.
+
+**AND THE HISTORY NOW COMES BEFORE THE EXPLANATION, ON ALL FIVE SURFACES.** "Why
+this status" sat above the timeline, so a reader met an offer to explain a state
+before they had seen how the record reached it — and the panel is closed, so the
+first thing after the mark's own facts was a question with nothing behind it.
+The milestones are the evidence and the explanation is what the register's rules
+make of them; evidence then reading is the order `verdictLines` already follows
+above its own arithmetic. It is on `record-surface-guards.test.ts` because an
+order corrected on one surface is an order still wrong on the other four —
+measured against the code before the fix, it fails on all five.
+
 #### What the file says was asked
 
 `tsdr-prosecution.ts` is pure — the parse, the event vocabulary, the reply

@@ -5,32 +5,24 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 640,
-      "title": "The search bar — the placeholder does not fit"
+      "h": 1500,
+      "title": "Record sheet — reordered, oppositions up front"
     },
     {
-      "file": "History.dc.html",
+      "file": "Opposed.dc.html",
       "x": 510,
       "y": 0,
       "w": 390,
-      "h": 1180,
-      "title": "Recent research — one search, one row"
+      "h": 1480,
+      "title": "Opposed — who, which case, when"
     },
     {
-      "file": "Unfinished.dc.html",
+      "file": "Milestones.dc.html",
       "x": 1020,
       "y": 0,
-      "w": 390,
+      "w": 640,
       "h": 900,
-      "title": "Unfinished — the state keeps the hue"
-    },
-    {
-      "file": "Records.dc.html",
-      "x": 1530,
-      "y": 0,
-      "w": 390,
-      "h": 1080,
-      "title": "Records filter — the orphan and the siblings"
+      "title": "Which milestones open, and what each says"
     }
   ],
   "launch": { "view": "canvas" }
