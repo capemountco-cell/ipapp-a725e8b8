@@ -229,7 +229,7 @@ export function capabilityReport(
       which half is missing; this line can, which is the whole reason it names
       the pair rather than one variable.
     */
-    `  ${mark(status.euTrademarks)}  EU trade marks          EUIPO_CLIENT_ID + EUIPO_CLIENT_SECRET (+ EUIPO_AUTH_URL off sandbox)`,
+    `  ${mark(status.euTrademarks)}  EU trade marks          EUIPO_CLIENT_ID + EUIPO_CLIENT_SECRET`,
     `  ${mark(status.logoVision)}  logo vision             ${
       status.logoVision ? "a vendor key reached the server" : "no vendor configured"
     }`,
