@@ -22,7 +22,9 @@ import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
 import { getRegister } from "@/domain/registers";
-import { KeyValue, Panel, SectionHeading } from "./primitives";
+import { explainStatus, longDate } from "@/services/status-explanation";
+import type { ResolvedWindow } from "@/services/status-explanation";
+import { CollapsiblePanel, KeyValue, Panel, SectionHeading } from "./primitives";
 import { EVENT_TONE_STYLE, statusLabel } from "./asset-view";
 
 /**
@@ -309,5 +311,171 @@ function LongText({ text, label }: { text: string; label: string }) {
         </button>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Why the record has the status it has, one tap from every record surface.
+ *
+ * THE PAGE STATED A FACT AND ANSWERED NOTHING. "Abandoned — Failure to
+ * Respond", filed 10 April 2020, abandoned 30 August 2021 — retrieved, true,
+ * and no help at all to somebody trying to work out what happened, whether
+ * anybody decided the mark was unregistrable, or whether the register allows
+ * anything from here. `status-explanation.ts` holds the answer and every rule
+ * that keeps it safe; this renders it.
+ *
+ * FOLDED BY DEFAULT, BECAUSE IT IS AN ANSWER TO A QUESTION NOT EVERY READER IS
+ * ASKING. A reader scanning a portfolio wants the status; a reader stopped by
+ * one wants the whole of this. `CollapsiblePanel` is the same fold the dead
+ * marks use, so the body stays mounted and a printed report carries it.
+ *
+ * NO HUE ANYWHERE IN IT, and that is § Design rather than restraint. Green,
+ * yellow, black and grey already mean registered, pending, dead and
+ * undetermined on this very screen. A deadline that is open and one that has
+ * closed is a real distinction and a fifth meaning for a colour would blunt the
+ * four that carry register facts — so it is carried by WEIGHT, which is what
+ * the research steps already do to say which one is live.
+ */
+export function StatusExplanationPanel({
+  asset,
+  now = new Date(),
+}: {
+  asset: IpAsset;
+  now?: Date;
+}) {
+  const explanation = explainStatus(asset, now);
+
+  return (
+    <CollapsiblePanel
+      title="Why this status"
+      hint="What the register's own rules say about a record in this state."
+      defaultOpen={false}
+      meta={(open) => (
+        <>
+          {explanation.routes.length ? (
+            <span className="hidden sm:inline">
+              <span className="num">{explanation.routes.length}</span> route
+              {explanation.routes.length === 1 ? "" : "s"}
+            </span>
+          ) : null}
+          <span className="underline decoration-border underline-offset-4">
+            {open ? "Hide" : "Show"}
+          </span>
+        </>
+      )}
+    >
+      <p className="label-eyebrow">The register&rsquo;s own words</p>
+      <p className="mt-1 text-sm font-medium text-foreground">
+        {explanation.headline}
+        {explanation.code ? (
+          <span className="ml-1.5 font-normal text-muted-foreground">
+            &middot; USPTO status code <span className="num">{explanation.code}</span>
+          </span>
+        ) : null}
+      </p>
+
+      <div className="mt-3 space-y-2">
+        {explanation.meaning.map((paragraph) => (
+          <p key={paragraph} className="text-sm leading-relaxed text-foreground">
+            {paragraph}
+          </p>
+        ))}
+      </div>
+
+      {explanation.course.length > 0 ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">On this record</p>
+          <div className="mt-1 space-y-2">
+            {explanation.course.map((note) => (
+              <p key={note.text} className="text-sm leading-relaxed text-foreground">
+                {note.text}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {explanation.routes.length > 0 ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">What the register allows from here</p>
+          <ul className="mt-1 space-y-3">
+            {explanation.routes.map((route) => (
+              <li key={route.title}>
+                <p className="text-sm font-medium text-foreground">{route.title}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                  {route.detail}
+                </p>
+                {route.window ? <WindowLine window={route.window} /> : null}
+                <p className="mt-1 text-[11px] text-muted-foreground">{route.authority}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-3 border-t border-border pt-3">
+        <p className="label-eyebrow">What this does not say</p>
+        <ul className="mt-1 space-y-1">
+          {explanation.limits.map((limit) => (
+            <li key={limit} className="text-xs leading-relaxed text-muted-foreground">
+              {limit}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </CollapsiblePanel>
+  );
+}
+
+/**
+ * A deadline the register publishes, measured against a date this record
+ * carries — and it always says WHICH date, because the statute's anchor and the
+ * one the index publishes are not always the same field. A window computed off
+ * a stand-in and printed as though it were exact is the confident wrong answer
+ * this codebase keeps paying for; naming the stand-in costs one sentence.
+ */
+function WindowLine({ window: w }: { window: ResolvedWindow }) {
+  const closes = longDate(w.closesOn);
+  const opens = longDate(w.opensOn);
+  const grace = longDate(w.graceEndsOn);
+  const measured = longDate(w.measuredFrom);
+  if (!closes) return null;
+
+  const live = w.state === "open" || w.state === "grace";
+
+  return (
+    <p
+      /*
+        THE STATE SENTENCE IS ALWAYS THE INK, AND ONLY A LIVE WINDOW TAKES
+        WEIGHT. "This window closed 30 October 2021" is the most
+        decision-relevant line on the panel and it was set in exactly the same
+        muted grey as the arithmetic behind it, so the fact and its apparatus
+        read as one paragraph of small print. Weight separates a window still
+        open from one that has closed; ink separates both from the sentence
+        explaining what they were measured against. No hue, per § Design — four
+        colours on this screen already mean four register facts.
+      */
+      className={cn("mt-1.5 text-sm leading-relaxed text-foreground", live && "font-medium")}
+    >
+      {w.state === "not-yet" && opens ? `Opens ${opens} and closes ${closes}.` : null}
+      {w.state === "open" ? `Open until ${closes}.` : null}
+      {w.state === "grace" && grace
+        ? `The main period closed ${closes}. A further period runs to ${grace} on a surcharge.`
+        : null}
+      {w.state === "closed"
+        ? grace
+          ? `This window closed ${closes}, and the further period on a surcharge closed ${grace}.`
+          : `This window closed ${closes}.`
+        : null}{" "}
+      <span className="font-normal text-muted-foreground">
+        Measured from {w.anchorName}
+        {measured ? (
+          <>
+            , which this record dates <span className="num">{measured}</span>
+          </>
+        ) : null}
+        .{w.proxyNote ? ` ${w.proxyNote}` : ""}
+      </span>
+    </p>
   );
 }

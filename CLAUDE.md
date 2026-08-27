@@ -778,6 +778,9 @@ Break one of these and the product stops being trustworthy.
    owner-string munging anywhere else.
 6. **Source-native values are always preserved** alongside normalized ones
    (`nativeStatuses`, `SourceRecord.nativeOwnerName`, `nativeJurisdiction`).
+   `nativeStatusCode` is the one that earned its keep twice: the register's own
+   status code is what its own PROCEDURE is keyed on, so it is what an
+   explanation of a status can be keyed on — see § Why this status.
 7. **Ownership conflicts are derived, not authored.** If two source records for
    one asset normalize to different owner keys, `canonicalize.ts` sets
    `hasOwnershipConflict`, clears `recordedOwnerId`, and emits a discrepancy.
@@ -3553,6 +3556,90 @@ scores, and only because their calculation is stated on screen.
   recitation cannot live in a right-hand column; in the old two-column grid they
   wrapped against a label that had scrolled out of sight. Short values stay on
   one line with their label.
+
+#### Why this status
+
+`status-explanation.ts` is pure — the tables, the windows, the caveats;
+`StatusExplanationPanel` in `RecordDetail.tsx` renders it, folded, on all five
+record surfaces. It answers the question a record page raised and left hanging.
+
+**THE PAGE STATED A FACT AND ANSWERED NOTHING.** Mark "V", serial 88867949:
+"Abandoned — Failure to Respond", filed 10 April 2020, abandoned 30 August 2021. Every word retrieved and true, and a reader looking at it still cannot
+tell what happened, whether anybody decided the mark was unregistrable, or
+whether the register allows anything from here. The answer was never in the
+record — it is in the register's own procedure, which USPTO publishes.
+
+- **IT IS AUTHORED AND CITED, NEVER GENERATED.** Every sentence is written
+  against a rule named beside it — 37 CFR, 15 U.S.C., TMEP, EUTMR. A model
+  asked "why was this abandoned?" writes a fluent paragraph about a file it has
+  not read, and a deadline it invents is indistinguishable from one the statute
+  sets until somebody misses it. Same discipline `tm-status-codes.ts` already
+  applies to the labels: the register's vocabulary is a table, not a guess.
+- **KEYED ON THE CODE, WHICH IS WHY THE CODE IS NOW CARRIED.**
+  `SourceRecord.nativeStatusCode` and `IpAsset.nativeStatuses[].code` are
+  invariant 6 in its ordinary form, and the code is the more useful half of the
+  pair: USPTO's procedure is keyed on the number. `602` IS "the response period
+  ran out under 37 CFR 2.65(a)"; "Abandoned — Failure to Respond" is that
+  sentence's summary and cannot be matched back to the rule with confidence. A
+  code with no entry falls to its documented RANGE, a record with no code falls
+  to the normalized status, and each step SAYS which it took — a general
+  explanation offered as a specific one is this codebase's oldest failure in a
+  new coat.
+- **IT DESCRIBES PROCEDURE AND NEVER ADVISES.** "USPTO publishes a petition to
+  revive under 37 CFR 2.66, filed within two months of the notice of
+  abandonment" is a fact about the register. "You should petition to revive" is
+  legal advice on evidence Bird does not hold, and § Out of scope forbids it as
+  it forbids saying whether this mark was registrable or what it is worth. A
+  route whose window has CLOSED still prints: "this cannot be revived any more"
+  is the most decision-relevant sentence on the panel and hiding it would be
+  the worst kind of tact. `status-explanation.test.ts` scans every reachable
+  record shape for the vocabulary of recommendation and of the refused scores,
+  because copy added later in good faith slips past a reviewer's eye.
+- **AND IT DOES NOT SHOUT.** This file writes its emphasis in capitals and the
+  first draft carried the habit onto a customer's screen — "ABANDONMENT HERE IS
+  THE CLOCK RUNNING OUT" in a panel where every other sentence in Bird is
+  sentence case. Emphasis belongs in the word order. The guard allows `USPTO`,
+  `TMEP`, `EUTMR`, `EUIPO` and `CFR` and nothing else.
+- **A DEADLINE IS COMPUTED FROM A DATE ON THIS RECORD AND SAYS WHAT IT MEASURED
+  FROM.** The statute measures revival from the date USPTO issued the NOTICE of
+  abandonment; the index publishes the date the abandonment was RECORDED, which
+  is close and is not the same date. So a window names its anchor, says when
+  Bird used a stand-in, and shows the arithmetic. Inventing the missing anchor
+  would produce a confident wrong deadline. A window whose anchor is absent is
+  omitted rather than measured from something else.
+- **A REPEATING WINDOW ROLLS FORWARD.** A renewal is not one deadline, it is
+  one every ten years — so a 1998 registration still live has had two and has a
+  third coming, and printing the first would tell its owner their window closed
+  in 2008. True, useless, and it reads as the registration being in trouble.
+- **AND MONTHS ARE CALENDAR MONTHS, IN BOTH DIRECTIONS.** Adding them clamps to
+  the end of a short month, or 31 December plus two lands in March. Counting
+  them by dividing elapsed days by 30.44 put 10 April 2020 to 30 August 2021 at
+  "1 year, 5 months" — a month past where a reader counting on their fingers
+  lands, and this span is printed beside two dates they can see.
+- **A ROUTE OUT OF A STATE THE RECORD IS NOT IN IS NOT A ROUTE.** "The register
+  does not reinstate this" shipped on live registrations, where "this" is a
+  cancellation that has not happened — a dead end printed under a healthy mark.
+  It belongs on the cancelled and the expired; the fact a live registration
+  needs is folded into the maintenance route that could cause it.
+- **NO HUE ANYWHERE IN THE PANEL.** Green, yellow, black and grey already mean
+  registered, pending, dead and undetermined on the same screen, and a fifth
+  meaning would blunt four that carry register facts. An open window takes
+  WEIGHT and the state sentence takes the ink, while the arithmetic behind it
+  stays muted — the rule the research steps already follow.
+- **AND WHAT THE RECORD'S OWN DATES ADD IS NOT WHAT THE HISTORY ALREADY SAYS.**
+  The status history prints the events; repeating them here would be the
+  profile header's duplicate-name defect in a new panel. What it cannot show is
+  the SPAN between them and what is missing from between them — "no office
+  action is dated on this record" is a fact about what a register SEARCH
+  returns, which is exactly what this panel is for, and it is the difference
+  between "Bird cannot find it" and "it is not in a record of this kind".
+- **`limits` IS NEVER EMPTY**, the rule `PortfolioReading` already follows: the
+  caveat is what keeps a general explanation from reading as a finding about
+  this particular record.
+- **AND IT IS ON THE SURFACE GUARD.** `record-surface-guards.test.ts` holds the
+  list of the five, so a sixth surface is the moment somebody decides whether
+  it explains its own status rather than discovering months later that it does
+  not — the bell's lesson, arriving before the second copy existed.
 
 ## Where a reader is never sent
 

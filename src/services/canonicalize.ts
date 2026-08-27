@@ -204,6 +204,7 @@ export function canonicalize(input: CanonicalizeInput): CanonicalizeResult {
     const nativeStatuses = group.records.map((r) => ({
       register: r.register,
       value: r.nativeStatus,
+      code: r.nativeStatusCode,
     }));
     const status = resolveStatus(
       group.records.map((r) => ({ value: r.nativeStatus, resolved: r.resolvedStatus })),

@@ -47,6 +47,20 @@ describe("every record surface", () => {
   });
 
   /*
+   * AND EVERY ONE OF THEM EXPLAINS ITS OWN STATUS.
+   *
+   * The explanation is the answer to the question a record page raises and
+   * used to leave hanging — why this status, and what the register allows from
+   * here. It lives in `RecordDetail` beside the body for the same reason the
+   * body itself does, and it goes on this list for the same reason the bell
+   * did: a control added to some of the surfaces is a control the reader meets
+   * on whichever one they did not open.
+   */
+  it.each(RECORD_SURFACES)("%s explains the status it prints", (relative) => {
+    expect(source(relative)).toContain("StatusExplanationPanel");
+  });
+
+  /*
    * AND THE BASELINE IS TAKEN FROM THE RECORD ON SCREEN. A watch created with
    * no fingerprint is one whose first sweep has nothing to compare against, so
    * the change that happened while nobody was watching is silently swallowed

@@ -244,6 +244,10 @@ export function toTrademarkRecords(
       title: mark,
       nativeOwnerName: owner,
       nativeStatus: status.label,
+      // The code itself, kept beside the wording. It is what the register's own
+      // procedure is keyed on, so it is what an explanation of the status can
+      // be keyed on too — see `status-explanation.ts`.
+      nativeStatusCode: trimmed(row.status_code),
       // Resolved from the numeric code. Without this, canonicalization would
       // re-read the label and file "Renewed Post Reg." as undetermined.
       resolvedStatus: status.status,

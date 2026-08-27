@@ -18,7 +18,11 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
-import { RecordedDetail, StatusHistory } from "@/components/prop/RecordDetail";
+import {
+  RecordedDetail,
+  StatusExplanationPanel,
+  StatusHistory,
+} from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
@@ -216,6 +220,7 @@ function MarkPage() {
 
             <div className="mt-5 space-y-4">
               <RecordedDetail asset={asset} />
+              <StatusExplanationPanel asset={asset} />
               <StatusHistory asset={asset} />
 
               {/*
