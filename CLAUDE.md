@@ -412,6 +412,19 @@ gesture already documents**: iOS refuses to focus an input outside a user
 gesture and the activation window closes the moment the handler yields. A focus
 in an effect after the clear is a keyboard that never rises.
 
+**THE PLACEHOLDER IS MEASURED AT 320px, NOT AT THE WIDTH IT HAPPENS TO BE READ
+AT.** It said "Search a name, paste a link, or drop a logo" and the field cut it
+at "or drop a" — mid-phrase, no ellipsis, on the first thing anybody sees. The
+bar spends 96px of its right edge on the upload and search controls, so the text
+gets 170px at 320px, 210px at 360px and 240px at 390px against the 213px it
+needed: it clipped on two of the three widths this product supports. A first
+shortening to "…or paste a link" still needed 213px and still clipped on two —
+the fix has to be MEASURED, not merely shorter. "Search a name or link" needs
+156px and clears the narrowest case by 14px, real slack for a font stack that
+resolves differently on every platform. **The dropped-logo route is not lost**:
+the upload glyph inside the bar IS that affordance, and a placeholder describing
+a control sitting next to it was the redundancy that made it not fit.
+
 **PULL DOWN AT THE TOP TO REACH THE BOX, because `autoFocus` does nothing on a
 phone.** iOS refuses to focus an input and raise the keyboard without a user
 gesture, so the box's `autoFocus` works on a desktop and is inert on the one
@@ -3964,6 +3977,17 @@ at the right edge sits against the word it encodes.
 to a phone. The segmented controls that switch a page take `fill`, which
 already existed for exactly this and was being used on none of them.
 
+**AND THE RECORD FILTERS HAD THE SAME ORPHAN AND A MISMATCHED PAIR.** Three
+controls in a two-column grid left half a row of white space under Type, so the
+panel read as two filters and a mistake; Sort spans the row it is alone on,
+which also says it is a different KIND of control — Type and Status narrow the
+list, Sort orders it. And the two actions under one hairline were a raised
+button beside plain `ghost` text, so one of the two things a reader can do to
+the list looked like an afterthought. They are siblings: one takes the rows away
+with you, the other puts them back. Both are outlines at the same footprint now,
+and "Export these 24" drops the format — the CSV is named by the file that
+arrives, and the count is the part somebody checks before pressing it.
+
 **AND AN ODD SET OF METRICS WAS SQUARED BY STRETCHING THE ORPHAN.** A profile
 whose records are all trademarks demotes the `trademarks` card, which left
 three — so the third ran the full width and the row read as two sizes of metric
@@ -4552,12 +4576,53 @@ broken rather than as it meaning something narrower than its heading.
   leaves six competing, and the one a reader must not miss — a failed step —
   stops being the only red thing on the page. Type takes the shape; hue stays
   with state.
-- **A ROW KEEPS WHAT THE NEXT WRITE DOES NOT KNOW.** Two writers reach one row
-  from different directions: `pushRecent` runs on SUBMIT with the subject and no
-  job, then again when a candidate is picked with the job and no subject. A
-  straight replace dropped whichever half arrived first — and losing
-  `researchId` put the list straight back to being inert. Only an ABSENT field
-  falls back; a new value always wins.
+- **A LABEL THAT IS REMEMBERED GOES STALE; A LABEL THAT IS READ CANNOT.**
+  `RecentSearch.subject` was written once and rendered forever, so a real history
+  showed `RE47533` and `RE47,533` side by side reading "MARKS + PATENTS" and "NAME
+  CHECK" — two wrong labels on one patent citation, neither able to correct
+  itself. `searchSubject(readIntent(query))` is the same pure function `start()`
+  used to write the field, so re-deriving costs nothing, cannot disagree with what
+  a new search would record, and says what the input means TODAY. The stored value
+  survives as the FALLBACK for a query the reader can no longer parse; an absent
+  one still claims nothing.
+
+**AND DE-DUPLICATION KEYS ON THE READING, NOT ON THE CHARACTERS.** Those two rows
+were one patent written the two ways anybody writes it. `readIntent` already
+normalizes the separator away, so `recentKey` asks it what the input MEANS
+rather than lower-casing the string — no second spelling rule to drift from the
+first, which is invariant 5 arriving in the history list. **It drifted
+immediately anyway**: `pushRecent` built the superseded-row key by hand as
+`q:${query}`, so the moment `recentKey` changed, a search that reached a company
+stopped clearing the term row it left on the way through, and `store.test.ts`
+caught it on the first run. One definition, asked rather than reproduced.
+
+**A ROW GOES WHERE IT CAN GO.** A patent number and a serial each address a
+record page that already exists, so the row opens `/patent/{number}` or
+`/mark/{serial}` rather than re-running a search to arrive at the same place
+with a register walk in the middle. "Search again" is what is left for a row
+that reached no single record, which is the honest destination for those.
+
+**AND AN ADDRESS DROPS ITS SCHEME.** `https://news.bloomberglaw.com/b…` spent a
+third of the row on eight characters every URL carries and truncated away the
+path that would have told it from the next one. `shortenTyped` is display ONLY —
+the stored query keeps its scheme, because that is what `readIntent` reads and
+what `?q=` re-runs.
+
+**THE STATE KEEPS THE HUE AND THE CONTROL TAKES THE INK.** `tone.ink` was on the
+destination link, so "Resume →" was drawn in the amber that means OUTSTANDING —
+the one thing on the card a reader is meant to press, wearing the colour of the
+problem rather than of the way out of it. The rail and the eyebrow already say
+the state twice. A FAILED search is the exception and it is the same rule rather
+than a break in it: there the destination is "Review →" and reviewing IS the
+failure.
+
+**A ROW KEEPS WHAT THE NEXT WRITE DOES NOT KNOW.** Two writers reach one row
+from different directions: `pushRecent` runs on SUBMIT with the subject and no
+job, then again when a candidate is picked with the job and no subject. A
+straight replace dropped whichever half arrived first — and losing
+`researchId` put the list straight back to being inert. Only an ABSENT field
+falls back; a new value always wins.
+
 - **A TRACK APPEARS ONLY WHERE THERE ARE STEPS.** A term search is one answer,
   complete on arrival, and giving it a bar would be the "0 of 0 steps"
   measurement this card already had to remove once. A settled job has no tone at

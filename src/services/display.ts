@@ -261,3 +261,22 @@ export function visibleAliases(
     sharedKind: kinds.size === 1 ? kept[0]?.kind : undefined,
   };
 }
+
+/**
+ * A typed value, shortened for a row that has one line to say it in.
+ *
+ * AN ADDRESS DROPS ITS SCHEME. `https://news.bloomberglaw.com/b…` spent a third
+ * of a history row on eight characters every URL carries, and truncated away
+ * the path that would have distinguished it from the next one — so the row was
+ * mostly punctuation and the identifying part was the bit that got cut. The
+ * host is what names the publication, which is what a reader recognises.
+ *
+ * DISPLAY ONLY. The stored query keeps its scheme, because that is what
+ * `readIntent` reads and what `?q=` re-runs — the same rule
+ * `collapseRepeatedName` follows for a register's own doubled string.
+ */
+export function shortenTyped(value: string): string {
+  const typed = value.trim();
+  if (!/^https?:\/\//i.test(typed)) return typed;
+  return typed.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+}

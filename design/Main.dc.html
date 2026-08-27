@@ -3,192 +3,61 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bone:#f2f2ea; --card:#fff; --ink:#2f2e29; --muted:#6a6965;
-    --brand:#1c3810; --primary:#00579a; --secondary:#e4e4da; --mutedbg:#e8e8df;
-    --border:#e2e2d6; --border-strong:#d3d3c8;
-    --positive:#068a44; --positive-fg:#046437;
-    --warning:#ffab00; --warning-fg:#7a5200;
-    --dead:#171613; --undet:#9a9a95; --undet-fg:#63635d;
-    --ring:rgba(47,46,41,.55);
-    --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-    --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  .b{width:390px;min-height:1120px;background:var(--bone);font-family:var(--sans);
-     color:var(--ink);-webkit-font-smoothing:antialiased;padding:14px 16px 28px}
-  .panel{background:var(--card);border-radius:12px;padding:16px;
-         box-shadow:0 1px 2px rgba(64,60,50,.05),0 1px 3px -1px rgba(64,60,50,.05)}
-  .panel.flush{padding:0;overflow:hidden}
-  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .num{font-variant-numeric:tabular-nums}
-  .swatch{box-shadow:inset 0 0 0 1px var(--ring)}
-
-  /* ---- verdict ---- */
-  .verdict{margin-top:10px;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em}
-  .verdict span{display:inline-block}
-  .bar{margin-top:16px;height:28px;display:flex;gap:2px;border-radius:8px;overflow:hidden;background:var(--mutedbg)}
-  .bar > i{display:flex;align-items:center;justify-content:center;font-style:normal;
-           font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
-  .legend{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px}
-  .legend div{display:flex;align-items:center;gap:6px}
-  .dot{width:8px;height:8px;border-radius:50%}
-  .legend dt{font-size:12px;color:var(--muted)}
-  .legend dd{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
-
-  /* ---- the new tier strip ---- */
-  .rule{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
-  .rule p{font-size:12px;line-height:1.45;color:var(--muted)}
-  .tiers{margin-top:10px;display:flex;gap:6px}
-  .tier{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;
-        background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 8px 9px;text-align:left}
-  .tier.on{border-color:var(--primary);background:var(--secondary)}
-  .tier b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-  .tier em{font-style:normal;font-size:10px;line-height:1.15;color:var(--muted);letter-spacing:.01em}
-
-  /* the tier mark: a WEIGHT ladder, never a hue */
-  .t{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;
-     font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
-  .t1{background:var(--ink);color:var(--card)}
-  .t2{border:1.5px solid var(--ink);color:var(--ink)}
-  .t3{border:1px solid var(--border-strong);color:var(--ink)}
-  .t4{border:1px dashed var(--border-strong);color:var(--muted)}
-
-  /* ---- class chips ---- */
-  .chips{margin-top:14px;display:flex;gap:8px;overflow:hidden}
-  .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card);
-        border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
-  .chip span{color:var(--muted);font-variant-numeric:tabular-nums}
-
-  /* ---- rows ---- */
-  h3{margin:0 0 8px;font-size:14px;font-weight:600}
-  h3 span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-  ul{list-style:none}
-  li{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--border)}
-  li:first-child{border-top:0}
-  .body{min-width:0;flex:1}
-  .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .mark{font-size:15px;font-weight:500;text-decoration:underline;text-decoration-color:rgba(47,46,41,.32);
-        text-underline-offset:2px}
-  .st{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;flex:none}
-  .meta{margin-top:2px;font-size:12px;line-height:1.35;color:var(--muted)}
-  .native{margin-top:2px;font-size:11px;line-height:1.35;color:var(--muted)}
-  .disc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
-  .note{margin-top:14px;font-size:12px;line-height:1.5;color:var(--muted)}
+ :root{--bone:#f2f2ea;--card:#fff;--ink:#2f2e29;--muted:#6a6965;--brand:#1c3810;--primary:#00579a;
+  --secondary:#e4e4da;--mutedbg:#e8e8df;--border:#e2e2d6;--strong:#d3d3c8;--warnfg:#7a5200;--warn:#ffab00;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:390px;min-height:640px;background:var(--bone);font-family:var(--sans);color:var(--ink);padding:18px 16px;-webkit-font-smoothing:antialiased}
+ .lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:26px 0 9px}
+ .lbl:first-child{margin-top:0}
+ .bad{color:#8f4322}
+ .bar{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--primary);
+      border-radius:999px;padding:6px 6px 6px 18px;height:56px}
+ .bar input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--ink)}
+ .bar input::placeholder{color:var(--muted)}
+ .ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:none}
+ .go{width:44px;height:44px;border-radius:50%;background:var(--mutedbg);display:flex;align-items:center;justify-content:center;flex:none}
+ .clip{position:relative;overflow:hidden}
+ .clip .ghost{position:absolute;inset:0;pointer-events:none}
+ .note{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+ .note b{color:var(--ink);font-weight:600}
+ .read{margin-top:12px;text-align:center;font-size:13px;color:var(--muted)}
+ .read b{color:var(--ink);font-weight:600}
 </style>
-
 <div class="b">
-  <!-- ============ the answer ============ -->
-  <section class="panel">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
-      <p class="eyebrow">Marks reading &ldquo;iPod&rdquo;</p>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round" style="margin:-4px -2px 0 0;flex:none">
-        <path d="M12 3v13M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
-      </svg>
-    </div>
 
-    <p class="verdict"><span class="num">54 US marks have this name.</span> <span class="num">18 are live.</span></p>
-
-    <div class="bar" role="img" aria-label="6 registered, 12 pending, 33 dead, 3 undetermined">
-      <i class="swatch" style="width:11.1%;background:var(--positive);color:#fff">6</i>
-      <i class="swatch" style="width:22.2%;background:var(--warning);color:var(--warning-fg)">12</i>
-      <i class="swatch" style="width:61.1%;background:var(--dead);color:#fff">33</i>
-      <i class="swatch" style="width:5.6%;background:var(--undet)"></i>
-    </div>
-
-    <dl class="legend">
-      <div><span class="dot swatch" style="background:var(--positive)"></span><dt>Registered</dt><dd>6</dd></div>
-      <div><span class="dot swatch" style="background:var(--warning)"></span><dt>Pending</dt><dd>12</dd></div>
-      <div><span class="dot swatch" style="background:var(--dead)"></span><dt>Dead</dt><dd>33</dd></div>
-      <div><span class="dot swatch" style="background:var(--undet)"></span><dt>Undetermined</dt><dd>3</dd></div>
-    </dl>
-
-    <!-- ============ NEW: how closely each mark reads the term ============ -->
-    <div class="rule">
-      <p><b style="color:var(--ink);font-weight:600">How closely each mark reads the term.</b>
-         Four readings, from the mark&rsquo;s own text. Every counted mark is in exactly one.</p>
-      <div class="tiers">
-        <button class="tier on">
-          <span class="t t1">1</span><b class="num">6</b><em>Identical</em>
-        </button>
-        <button class="tier">
-          <span class="t t2">2</span><b class="num">29</b><em>Leads with it</em>
-        </button>
-        <button class="tier">
-          <span class="t t3">3</span><b class="num">11</b><em>Contains it</em>
-        </button>
-        <button class="tier">
-          <span class="t t4">4</span><b class="num">8</b><em>Partial</em>
-        </button>
-      </div>
-    </div>
-
-    <div class="chips">
-      <span class="chip">009 <span>31</span></span>
-      <span class="chip">042 <span>9</span></span>
-      <span class="chip">035 <span>6</span></span>
-    </div>
-
-    <p class="note">Showing <b class="num" style="font-weight:600;color:var(--ink)">3</b> of
-      <b class="num" style="font-weight:600;color:var(--ink)">54</b> — identical readings only.</p>
-  </section>
-
-  <!-- ============ live ============ -->
-  <div style="margin-top:16px">
-    <h3>Live <span class="num">3</span></h3>
-    <section class="panel flush">
-      <ul>
-        <li>
-          <span class="t t1">1</span>
-          <div class="body">
-            <div class="top"><span class="mark">IPOD</span>
-              <span class="st" style="color:var(--positive-fg)"><span class="dot swatch" style="width:6px;height:6px;background:var(--positive)"></span>Registered</span></div>
-            <p class="meta">APPLE INC. &middot; class 009 &middot; filed 2004</p>
-            <p class="native">Renewed Post Reg.</p>
-          </div>
-        </li>
-        <li>
-          <span class="t t1">1</span>
-          <div class="body">
-            <div class="top"><span class="mark">IPOD</span>
-              <span class="st" style="color:var(--positive-fg)"><span class="dot swatch" style="width:6px;height:6px;background:var(--positive)"></span>Registered</span></div>
-            <p class="meta">APPLE INC. &middot; class 042 &middot; filed 2011</p>
-            <p class="native">Section 8 and 15 &mdash; Accepted and acknowledged</p>
-          </div>
-        </li>
-        <li>
-          <span class="t t1">1</span>
-          <div class="body">
-            <div class="top"><span class="mark">IPOD</span>
-              <span class="st" style="color:var(--warning-fg)"><span class="dot swatch" style="width:6px;height:6px;background:var(--warning)"></span>Pending</span></div>
-            <p class="meta">APPLE INC. &middot; class 035 &middot; filed 2024</p>
-            <p class="native">Non-final action mailed</p>
-          </div>
-        </li>
-      </ul>
-    </section>
+  <p class="lbl bad">Today — the placeholder does not fit</p>
+  <div class="bar">
+    <input placeholder="Search a name, paste a link, or drop a" readonly>
+    <span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#2f2e29" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 14 3-3 3 3"/><path d="M11 11v6"/></svg></span>
+    <span class="go"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
   </div>
+  <p class="note">The string is <b>“Search a name, paste a link, or drop a logo”</b> and the field clips it
+     mid-phrase, with no ellipsis. It reads as a rendering fault, and it is the first thing on the
+     product. Two icons take 90px of a 390px bar; the placeholder was written for the width it does
+     not get.</p>
 
-  <!-- ============ dead, folded ============ -->
-  <div style="margin-top:16px">
-    <section class="panel flush">
-      <div class="disc">
-        <span style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">
-          <span class="dot swatch" style="background:var(--dead)"></span>
-          Dead <span class="num" style="font-weight:400;color:var(--muted)">0 in this reading</span>
-        </span>
-        <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">Show
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </span>
-      </div>
-    </section>
+  <p class="lbl">Fixed — one clause per affordance, and it fits</p>
+  <div class="bar">
+    <input placeholder="Search a name or paste a link" readonly>
+    <span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#2f2e29" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 14 3-3 3 3"/><path d="M11 11v6"/></svg></span>
+    <span class="go"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
   </div>
+  <p class="read">or <b>drop a logo</b> anywhere on this page</p>
+  <p class="note"><b>The logo affordance moves out of the placeholder, because the icon beside it already
+     is one.</b> A placeholder has to survive the narrowest supported width — 320px — and three clauses
+     never will. The dropped-logo route is stated once underneath, where it can be read whole, and the
+     upload glyph inside the bar is the control it names.</p>
 
-  <p class="note" style="padding:0 2px">
-    The index also returned <b class="num" style="font-weight:600;color:var(--ink)">14</b> marks whose text
-    does not read &ldquo;iPod&rdquo; &mdash; its search is fuzzy &mdash; so Bird does not count them.
-    They are listed below, unranked and without a reading.
-  </p>
+  <p class="lbl">And the reading still prints under the box</p>
+  <div class="bar">
+    <input value="RE47,533" readonly style="font-weight:500">
+    <span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#2f2e29" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 14 3-3 3 3"/><path d="M11 11v6"/></svg></span>
+    <span class="go"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6a6965" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+  </div>
+  <p class="read">Read as a <b>US patent number</b> — opening the record directly.</p>
+  <p class="note">Unchanged, and the reason it matters here: the reading is what makes the shortened
+     placeholder safe. Whatever somebody types, Bird says what it made of it before it runs.</p>
+
 </div>

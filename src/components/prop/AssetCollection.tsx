@@ -39,14 +39,16 @@ function FilterSelect({
   value,
   onValueChange,
   options,
+  className,
 }: {
   label: string;
   value: string;
   onValueChange: (v: string) => void;
   options: Array<{ value: string; label: string }>;
+  className?: string | undefined;
 }) {
   return (
-    <label className="block">
+    <label className={cn("block", className)}>
       <span className="label-eyebrow">{label}</span>
       <Select value={value} onValueChange={onValueChange}>
         {/* The value ellipsises rather than hard-clipping in the narrow
@@ -192,7 +194,18 @@ export function AssetCollection({
                 : []),
             ]}
           />
+          {/*
+            SORT SPANS THE ROW IT IS ALONE ON. Three controls in a two-column
+            grid leaves half a row of white space under Type, so the panel reads
+            as two filters and a mistake rather than as a set. It is also a
+            different KIND of control — Type and Status narrow the list, Sort
+            orders it — so the full width says that as well as squaring the
+            grid. The profile's metric grid already completes an odd set for the
+            same reason; at `sm:` and up all three fit a row and the span is
+            harmless.
+          */}
           <FilterSelect
+            className="col-span-2 sm:col-span-1"
             label="Sort"
             value={sort}
             onValueChange={(v) => onSort(v as AssetSortKey)}
@@ -302,13 +315,32 @@ export function AssetCollection({
               ? ` · ${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""} applied`
               : ""}
           </p>
+          {/*
+            TWO SIBLINGS, TWO CONTROLS OF THE SAME FOOTPRINT. Export was a
+            raised button and Clear was `ghost` — plain text beside it — so one
+            of the two things a reader can do to the list looked like an
+            afterthought, and on a phone the pair sat at two different weights
+            under one hairline. They are the same kind of act: one takes the
+            rows away with you, the other puts them back. Export keeps the
+            bezel because it produces something; Clear takes an outline of the
+            same size rather than nothing at all.
+
+            "Export these 24" rather than "Export 24 as CSV": the format is
+            named by the file that arrives, and the COUNT is the part somebody
+            checks before pressing it.
+          */}
           <div className="flex flex-wrap gap-2">
             {onExport ? (
               <Button variant="outline" size="sm" onClick={onExport}>
-                Export {visible.length} as CSV
+                Export these {visible.length}
               </Button>
             ) : null}
-            <Button variant="ghost" size="sm" onClick={onReset} disabled={activeFilterCount === 0}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onReset}
+              disabled={activeFilterCount === 0}
+            >
               Clear filters
             </Button>
           </div>

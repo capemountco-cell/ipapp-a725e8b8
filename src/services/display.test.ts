@@ -9,6 +9,7 @@ import {
   shortDate,
   visibleAliases,
   statusAdds,
+  shortenTyped,
 } from "./display";
 import type { EntityAlias } from "@/domain/types";
 
@@ -254,5 +255,23 @@ describe("what the register's wording adds to the pill", () => {
   it("returns nothing for a record the register left blank", () => {
     expect(statusAdds(undefined, "registered")).toBeUndefined();
     expect(statusAdds("   ", "registered")).toBeUndefined();
+  });
+});
+
+describe("shortenTyped", () => {
+  it("drops the scheme from an address", () => {
+    // A history row has one line, and eight characters every URL carries were
+    // pushing the path that identifies it off the end.
+    expect(shortenTyped("https://news.bloomberglaw.com/ip-law/jpmorgan")).toBe(
+      "news.bloomberglaw.com/ip-law/jpmorgan",
+    );
+    expect(shortenTyped("http://example.com/")).toBe("example.com");
+  });
+
+  it("leaves anything that is not an address alone", () => {
+    expect(shortenTyped("Helion Energy, Inc.")).toBe("Helion Energy, Inc.");
+    expect(shortenTyped("RE47,533")).toBe("RE47,533");
+    // Not a scheme, so not touched — a mark may legitimately contain a slash.
+    expect(shortenTyped("AC/DC")).toBe("AC/DC");
   });
 });

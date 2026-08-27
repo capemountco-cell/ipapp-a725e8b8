@@ -976,7 +976,31 @@ function Home() {
                       void acceptFiles(e.clipboardData.files);
                     }
                   }}
-                  placeholder="Search a name, paste a link, or drop a logo"
+                  /*
+                    TWO CLAUSES, NOT THREE, BECAUSE THE THIRD NEVER FIT. The
+                    placeholder read "Search a name, paste a link, or drop a
+                    logo" and the field clipped it at "or drop a" — mid-phrase,
+                    with no ellipsis, on the first thing anybody sees. The bar
+                    spends 96px of its right edge on the upload and search
+                    controls (`pr-24`), so the text has about 250px at 390px
+                    wide and less at the 320px this product supports.
+
+                    The dropped-logo route is not lost: the upload glyph inside
+                    the bar IS that affordance, and the line under the box names
+                    it where it can be read whole. A placeholder that has to be
+                    truncated to fit was describing a control sitting next to it.
+
+                    AND THE LENGTH IS MEASURED AT 320px, NOT AT THE WIDTH IT
+                    HAPPENS TO BE READ AT. Measured in a browser against the
+                    real field: the original needs 213px and has 170px at
+                    320px, 210px at 360px and 240px at 390px — so it clipped on
+                    two of the three widths this product supports, and a first
+                    shortening to "…or paste a link" still needed 213px and
+                    still clipped on two. This one needs 156px, which clears
+                    the narrowest case by 14px — real slack for a font stack
+                    that resolves differently on every platform.
+                  */
+                  placeholder="Search a name or link"
                   /*
                     The native search-clear control is hidden, not styled.
                     Chromium draws it inside the text area rather than in the

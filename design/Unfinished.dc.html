@@ -1,0 +1,98 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+ :root{--bone:#f2f2ea;--card:#fff;--ink:#2f2e29;--muted:#6a6965;--warn:#ffab00;--warnfg:#7a5200;
+  --border:#e2e2d6;--bad:#8f4322;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .b{width:390px;min-height:900px;background:var(--bone);font-family:var(--sans);color:var(--ink);padding:18px 16px;-webkit-font-smoothing:antialiased}
+ .lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:24px 0 9px}
+ .lbl:first-child{margin-top:0}
+ .bad{color:var(--bad)}
+ .head{text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px}
+ .card{position:relative;background:var(--card);border-radius:12px;padding:13px 14px 13px 16px;margin-top:10px;overflow:hidden;
+       box-shadow:0 1px 2px rgba(64,60,50,.05),0 1px 3px -1px rgba(64,60,50,.05)}
+ .card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--warnfg)}
+ .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .eyebrow{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.08em;
+          text-transform:uppercase;color:var(--warnfg);min-width:0}
+ .when{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);flex:none}
+ .nm{margin-top:6px;font-size:16px;font-weight:600}
+ .det{margin-top:2px;font-size:12.5px;color:var(--muted)}
+ .foot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px}
+ .go{font-size:13px;font-weight:600}
+ .old .eyebrow,.old .go{color:var(--warnfg)}
+ .new .go{color:var(--ink)}
+ .note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+ .note b{color:var(--ink);font-weight:600}
+ .x{opacity:.55}
+</style>
+<div class="b">
+
+<p class="lbl bad">Today</p>
+<div class="card old">
+  <div class="top"><span class="eyebrow">Unfinished name check</span><span class="when">8 hours ago <span class="x">✕</span></span></div>
+  <p class="nm">Helion Energy, Inc.</p>
+  <div class="foot"><span class="det">2 names checked against the register</span><span class="go">Resume →</span></div>
+</div>
+<div class="card old">
+  <div class="top"><span class="eyebrow">Unfinished research</span><span class="when">8 hours ago <span class="x">✕</span></span></div>
+  <p class="nm">Helion Energy, Inc.</p>
+  <div class="foot"><span class="det">searched “Helion Energy Inc.”</span><span class="go">Resume →</span></div>
+</div>
+<p class="note"><b>Resume is drawn in the state's own colour.</b> The amber means OUTSTANDING — it is
+  right on the rail and right on the eyebrow, and putting it on the control makes the one thing a
+  reader is meant to press look like the warning rather than the way out of it. Two cards for one
+  company, eight hours apart to the minute, with nothing but a small-caps line telling them apart.</p>
+
+<p class="lbl">Fixed</p>
+<p class="head">3 unfinished &nbsp;·&nbsp; Clear all</p>
+
+<div class="card new">
+  <div class="top">
+    <span class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h13M3 18h9"/><path d="m17 15 2.5 2.5L24 13" transform="translate(-2)"/></svg>
+      Name check</span>
+    <span class="when">8 hours ago <span class="x">✕</span></span></div>
+  <p class="nm">Helion Energy, Inc.</p>
+  <div class="foot"><span class="det">2 of 2 names checked</span><span class="go">Resume →</span></div>
+</div>
+
+<div class="card new">
+  <div class="top">
+    <span class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Research</span>
+    <span class="when">8 hours ago <span class="x">✕</span></span></div>
+  <p class="nm">Helion Energy, Inc.</p>
+  <div class="foot"><span class="det">6 of 8 steps settled</span><span class="go">Resume →</span></div>
+</div>
+
+<div class="card new">
+  <div class="top">
+    <span class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Research</span>
+    <span class="when">yesterday <span class="x">✕</span></span></div>
+  <p class="nm">Fitbit, Inc.</p>
+  <div class="foot"><span class="det">searched “Fitbit”</span><span class="go">Resume →</span></div>
+</div>
+
+<p class="note">
+  <b>The state keeps the hue; the control takes the ink.</b> Rail and eyebrow stay amber, which is what
+  says “you left this open”. Resume goes to `foreground` — the rule the palette states everywhere
+  else, that a colour encodes a register fact and a control is not one.
+  <br><br>
+  <b>A glyph separates the two kinds before the words do.</b> They are genuinely different objects — a
+  check has NAMES and a job has STEPS — and at 10px small-caps that distinction arrives last. The
+  eyebrow also drops the word “Unfinished”, because the section heading, the rail and the amber all
+  already say it three times.
+  <br><br>
+  <b>And each says how far it got.</b> “2 of 2 names checked” and “6 of 8 steps settled” are the fact a
+  reader needs to decide which to resume; “searched X” restates the name above it and stays only where
+  there is nothing better to say.
+</p>
+
+</div>

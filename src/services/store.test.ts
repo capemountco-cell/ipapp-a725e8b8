@@ -109,6 +109,28 @@ describe("pushRecent", () => {
     expect(listRecent()[0]?.query).toBe("orkut");
   });
 
+  it("collapses two spellings of one patent citation", () => {
+    /*
+      A citation is written both ways and means one patent. Keyed on the raw
+      characters these were two rows side by side in the history, each offering
+      to run the same search again — and `readIntent` already normalizes the
+      separator away, so asking it what the input MEANS costs nothing.
+    */
+    pushRecent({ query: "RE47533", ...at("2026-08-25T10:00:00.000Z") });
+    pushRecent({ query: "RE47,533", ...at("2026-08-25T10:04:00.000Z") });
+
+    expect(listRecent()).toHaveLength(1);
+    expect(listRecent()[0]?.at).toBe("2026-08-25T10:04:00.000Z");
+  });
+
+  it("keeps two genuinely different searches apart", () => {
+    // The collapse above must not become "anything that looks similar".
+    pushRecent({ query: "Instagram", ...at("2026-08-25T10:00:00.000Z") });
+    pushRecent({ query: "Instacart", ...at("2026-08-25T10:01:00.000Z") });
+
+    expect(listRecent()).toHaveLength(2);
+  });
+
   it("keeps the query that FOUND an entity across a refresh", () => {
     // A profile refresh has no idea what was typed to get there, so it pushes
     // the entity's own name. Without the merge, "searched Media Temple" — the
