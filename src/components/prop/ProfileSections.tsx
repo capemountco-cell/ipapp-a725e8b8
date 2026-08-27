@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import type { AssetFilters, Discrepancy, DistributionSlice, IpProfile } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import { StatusBar, statusCountsOf } from "./StatusBar";
 import type { MetricDef } from "./metrics-view";
 import {
   conflictsOpenByDefault,
@@ -420,14 +421,31 @@ export function DistributionPanel({
 
   return (
     <>
+      {/*
+        THE SAME BAR THE LANDSCAPE DRAWS, WHICH THIS PANEL SPENT ITS WHOLE LIFE
+        NOT DRAWING. It rendered four separate 6px rails, every one of them
+        `bg-primary/70` — the LINK colour, chosen precisely because it carries
+        no register meaning — so registered, pending, dead and undetermined
+        were one hue here and four on a landscape two hundred pixels away.
+        § Design's oldest rule is that a colour encodes a register fact or
+        nothing, and the single place a status colour is unambiguously correct
+        was the place it was not used. See `StatusBar`.
+
+        AND IT OPENS, because the bar IS the answer. Folded behind a summary it
+        was both too small to read a tone off and shut: "a fold may move an
+        answer, never hide one", and this one did both at once.
+      */}
       <CollapsiblePanel
         title="Status"
         hint="Normalized register status across every canonical asset."
         meta={statusMeta || undefined}
-        defaultOpen={false}
         className="print-keep"
       >
-        <Bars slices={profile.statusDistribution} onPick={onPickStatus} />
+        <StatusBar
+          counts={statusCountsOf(profile.statusDistribution)}
+          total={profile.metrics.identifiableAssets}
+          onPick={onPickStatus}
+        />
       </CollapsiblePanel>
 
       <CollapsiblePanel

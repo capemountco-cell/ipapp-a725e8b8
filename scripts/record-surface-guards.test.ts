@@ -69,4 +69,27 @@ describe("every record surface", () => {
   it.each(RECORD_SURFACES)("%s seeds the watch with the record's current state", (relative) => {
     expect(source(relative)).toMatch(/fingerprint=\{/);
   });
+
+  /*
+   * AND EVERY ONE OF THEM SAYS ITS STATUS EXACTLY ONCE.
+   *
+   * The rule is `statusAdds`: the pill is the summary, and the only part of the
+   * register's own wording worth a second line is what it ADDS to that. It
+   * landed on three of the five and the two it missed failed in opposite
+   * directions — `PatentRecordSheet` printed the native wording beside the pill
+   * unconditionally, so a record whose status normalizes to the pill's own word
+   * read "Pending  Pending"; `/asset/$assetId` printed no wording at all, so
+   * the qualifier that says WHY a record is dead was missing from the page a
+   * reader reaches out of their own portfolio.
+   *
+   * One rule, two failure modes, and a guard on the LIST is what catches both:
+   * a surface that shows a status has to run it through the one function that
+   * decides how much of it to print.
+   */
+  it.each(RECORD_SURFACES)("%s states its status once", (relative) => {
+    expect(
+      source(relative),
+      "the register's wording is printed through `statusAdds` or not at all",
+    ).toContain("statusAdds");
+  });
 });

@@ -1,0 +1,118 @@
+/**
+ * A STATUS IS DRAWN IN A STATUS COLOUR, AND THERE IS ONE DEFINITION OF WHAT
+ * THAT LOOKS LIKE.
+ *
+ * § Design's oldest rule is that a colour on these screens encodes a register
+ * fact or nothing: green, amber, black and grey mean registered, pending, dead
+ * and undetermined, and `--primary` was deliberately moved to a hue with no
+ * register meaning at all so a LINK could never be mistaken for a live
+ * registration.
+ *
+ * The profile broke it in the one place it was least defensible. Its status
+ * panel drew four separate 6px rails and painted every one of them
+ * `bg-primary/70` — so the four buckets were one hue there and four on a mark
+ * landscape two hundred pixels away, and the single surface whose whole subject
+ * IS the status split was the surface not using the status palette. It was also
+ * folded shut behind a summary, which is the bar being too small to read a tone
+ * off AND hidden.
+ *
+ * Two rules, because the defect had two halves and either one alone comes back:
+ * the buckets are defined once, and a status distribution is rendered by the
+ * component that owns them.
+ */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The one module allowed to say what a status bucket looks like. */
+const OWNER = "src/components/prop/StatusBar.tsx";
+
+/**
+ * The share card is exempt and states why in its own file: a canvas takes a
+ * colour STRING where the app takes a token, so `card.ts` holds resolved sRGB
+ * that `card.test.ts` pins against `styles.css` by parsing the tokens. That is
+ * a second copy with a test keeping it in step, which is the only kind allowed.
+ */
+const EXEMPT = new Set(["src/services/share/card.ts"]);
+
+const walk = (dir: string): string[] =>
+  readdirSync(dir).flatMap((entry) => {
+    const full = path.join(dir, entry);
+    return statSync(full).isDirectory()
+      ? walk(full)
+      : /\.tsx?$/.test(entry) && !/\.test\.tsx?$/.test(entry)
+        ? [full]
+        : [];
+  });
+
+/**
+ * A CLASS NAME BEING DESCRIBED IS NOT A CLASS NAME BEING RENDERED, and this
+ * guard failed on its own file the first time it ran: the comment explaining
+ * that a bucket must never be `bg-primary` contains the string `bg-primary`.
+ * That is `operator-detail.test.ts`'s documented trap arriving one directory
+ * over — a guard that fails on clean source is one somebody switches off.
+ */
+const stripComments = (text: string) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+
+const sources = walk(path.join(root, "src")).map((full) => ({
+  relative: path.relative(root, full),
+  text: stripComments(readFileSync(full, "utf8")),
+}));
+
+describe("status colour", () => {
+  it("is defined in exactly one module", () => {
+    const definers = sources
+      .filter(({ relative }) => relative !== OWNER && !EXEMPT.has(relative))
+      .filter(({ text }) => /\bconst BUCKETS(_[A-Z]+)?\s*[:=]/.test(text))
+      .map(({ relative }) => relative);
+
+    expect(
+      definers,
+      `only ${OWNER} may define the status buckets — import BUCKETS from it`,
+    ).toEqual([]);
+  });
+
+  it("never paints a status bucket in the interactive accent", () => {
+    const owner = sources.find(({ relative }) => relative === OWNER);
+    expect(owner, `${OWNER} is the one definition and has to exist`).toBeDefined();
+
+    for (const bucket of ["bg-positive", "bg-warning", "bg-dead", "hatch-undetermined"]) {
+      expect(owner?.text, `${bucket} is the swatch for one bucket`).toContain(bucket);
+    }
+    /*
+     * `--primary` is the LINK, and a bucket drawn in it is the defect this file
+     * exists for. It is checked on the owner rather than everywhere, because
+     * `bg-primary` is correct on every control in the product.
+     */
+    expect(owner?.text, "a bucket is never the accent").not.toMatch(/bg-primary/);
+  });
+
+  it("draws the profile's status split with the same bar the landscape uses", () => {
+    const profile = sources.find(
+      ({ relative }) => relative === "src/components/prop/ProfileSections.tsx",
+    );
+    const text = profile?.text ?? "";
+
+    expect(text, "the status distribution goes through StatusBar").toMatch(
+      /<StatusBar[\s\S]{0,200}statusCountsOf\(profile\.statusDistribution\)/,
+    );
+    expect(
+      text,
+      "the generic accent-coloured Bars are for breakdowns that are not statuses",
+    ).not.toMatch(/<Bars slices=\{profile\.statusDistribution\}/);
+  });
+
+  it("leaves the profile's status panel open, because the bar is the answer", () => {
+    const profile = sources.find(
+      ({ relative }) => relative === "src/components/prop/ProfileSections.tsx",
+    );
+    const panel = /title="Status"[\s\S]*?<\/CollapsiblePanel>/.exec(profile?.text ?? "")?.[0] ?? "";
+
+    expect(panel, "the Status panel has to be findable").toContain("StatusBar");
+    expect(panel, "a fold may move an answer, never hide one").not.toContain("defaultOpen={false}");
+  });
+});
