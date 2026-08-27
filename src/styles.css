@@ -142,17 +142,31 @@
    * where green means REGISTERED and has to stay the only green that carries
    * information.
    *
-   * The ground is a warm bone and the card is LIGHTER than it, which is the
-   * relationship this product has always used: a card separated by its own
-   * value rather than by a heavy border or shadow.
+   * THE GROUND IS A WARM BONE AND THE CARD IS WHITE, and the premise behind
+   * that has finally been rechecked.
+   *
+   * "A white card on a near-white ground is invisible" was true, and is why
+   * the card used to be an off-white `#fbfbf5`: against the OLD ground
+   * (`#f7f6f3`, L* 97) pure white had barely two points of lightness to work
+   * with. The rebrand moved the ground down to bone (L* 95.3) and nobody
+   * re-derived the card from it, so every panel kept a value chosen for a
+   * surface that no longer existed and stood off its ground by 1.083:1 —
+   * which on a phone in daylight is no separation at all, and reads as one
+   * flat field with the panel edges lost in it.
+   *
+   * White against bone is 1.125:1 and 4.7 points of lightness, about half as
+   * much again, and every value on a panel gains with it: body text 12.5 ->
+   * 12.9, muted 5.6 -> 5.8, the registered swatch 4.3 -> 4.4. The rule itself
+   * is unchanged — a card is still separated by its own value rather than by
+   * a heavy border or shadow.
    */
   --background: oklch(0.959 0.011 107); /* #f2f2ea — bone */
   --foreground: oklch(0.308 0.073 138); /* #1c3810 — forest, 11.5:1 on the ground */
   --surface: oklch(0.94 0.012 107);
   --surface-foreground: oklch(0.308 0.073 138);
-  --card: oklch(0.986 0.008 107); /* #fbfbf5 */
+  --card: oklch(1 0 0); /* #ffffff */
   --card-foreground: oklch(0.308 0.073 138);
-  --popover: oklch(0.986 0.008 107);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.308 0.073 138);
   /*
    * THE ACCENT IS STILL A VALUE, NOT A HUE. It was a warm graphite; it is a
@@ -180,7 +194,7 @@
   --accent-foreground: oklch(0.35 0.07 138);
   /* The two ends of a raised control's bezel: the card at the top, the panel
      at the bottom. */
-  --control: oklch(0.986 0.008 107);
+  --control: oklch(1 0 0);
   --control-edge: oklch(0.93 0.013 107);
   --control-shadow:
     inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.308 0.073 138 / 12%),
@@ -290,9 +304,16 @@
   --foreground: oklch(0.955 0.012 107);
   --surface: oklch(0.235 0.04 138);
   --surface-foreground: oklch(0.955 0.012 107);
-  --card: oklch(0.235 0.04 138);
+  /*
+   * The same correction inverted. On forest, "lighter than the ground" is the
+   * whole separation, and 0.235 against a 0.19 ground is the dark-mode twin of
+   * the 1.08:1 the light theme had been living with. Lifted to 0.26 — the
+   * analogue of white against bone: as far off the ground as a panel can go
+   * before it stops reading as forest at all.
+   */
+  --card: oklch(0.26 0.042 138);
   --card-foreground: oklch(0.955 0.012 107);
-  --popover: oklch(0.235 0.04 138);
+  --popover: oklch(0.26 0.042 138);
   --popover-foreground: oklch(0.955 0.012 107);
   /*
    * The same three-step ladder inverted: accent ink LIGHTER than muted text

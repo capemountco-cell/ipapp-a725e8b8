@@ -19,6 +19,18 @@ a migration, not a rename, and none of them is on a screen. Older commentary in
 this file and in the source uses `prop` as the product's name in prose; read it
 as Bird.
 
+**AND THE RENAME WAS VERIFIED BY EYE, SO TWO SENTENCES SURVIVED IT ONTO A
+CUSTOMER'S SCREEN.** A landscape panel said "so prop does not count them" and an
+article panel said "prop could not confirm it" — both found in a screenshot,
+months of edits later. A rename is exactly the sweep that looks complete when it
+is not, and the misses land in the branches hardest to reach by hand: an
+`unconfirmed` count above zero, an index that returned near-misses.
+`scripts/product-name-guard.test.ts` scans rendered strings and JSX text for the
+retired name as a WORD — not followed by a letter, digit, `_`, `.`, `-`, `/` or
+`:`, which is what leaves every identifier above alone — and it asserts both
+halves: that the two shipped sentences match, and that `props`, `prop_marks`,
+`prop.jobs.v1`, `prop-admin-password` and `prop:store` do not.
+
 One promise: search a company, person, brand, product, trademark or patent, and
 get back a normalized, quantified IP profile where every number is traceable to
 the records behind it.
@@ -3660,11 +3672,30 @@ font. `fonts.gstatic.com` needs the `crossorigin` flag, because the font files
 are CORS requests and a preconnect without it opens a connection the fetch
 cannot use.
 
-**The ground is a warm bone and cards are LIGHTER than it.** A card is separated
+**THE GROUND IS A WARM BONE AND CARDS ARE WHITE, AND THE PREMISE BEHIND THAT
+WAS CARRIED FOR A WHOLE REBRAND WITHOUT BEING RECHECKED.** A card is separated
 by its own value, not by a heavy border or shadow — that single relationship
-carries most of the surface design, and it is why panels can stay quiet. On a
-near-white ground a white card is invisible and every panel has to be outlined
-to read at all, which is what the interface used to do.
+carries most of the surface design, and it is why panels can stay quiet.
+
+"On a near-white ground a white card is invisible" was true, and is why the card
+was an off-white `#fbfbf5`: against the OLD ground (`#f7f6f3`, L\* 97) pure white
+had barely two points of lightness to work with. The rebrand moved the ground
+down to bone (L\* 95.3) and nobody re-derived the card from it, so every panel
+kept a value chosen for a surface that no longer existed and stood off its
+ground by **1.083:1** — no separation at all on a phone in daylight, and it read
+as one flat field with the panel edges lost in it.
+
+White against bone is **1.125:1** and 4.7 points of lightness, half as much
+again, and every value on a panel gains with it: body text 12.5 → 12.9, muted
+5.6 → 5.8, the registered swatch 4.3 → 4.4. **The same correction runs in dark
+mode**, where "lighter than the ground" is the whole separation and the card had
+the identical problem — lifted from `0.235` to `0.26` against a `0.19` ground.
+
+**THE SHARE CARD DOES NOT FOLLOW.** In the app a card is white so it stands off
+the paper; the share picture is not a card on anything — it arrives alone in a
+message — so its surface is Bird's paper, the bone. `INK.card` points at
+`--background` and `card.test.ts` pins it there. Following `--card` would turn
+the one branded artifact Bird sends into a white rectangle.
 
 Radius is 12px (`--radius: 0.75rem`): soft, but short of the pill-shaped cards
 of a neumorphic kit. Recurring patterns: a **segmented pill control** for
