@@ -55,7 +55,7 @@ export const BUCKET_FILL: Record<StatusBucket, string> = {
   active: "#068a44",
   pending: "#ffab00",
   inactive: "#212121",
-  undetermined: "#9a9a95",
+  undetermined: "#8c8c87",
 };
 
 /**
@@ -66,21 +66,17 @@ export const BUCKET_FILL: Record<StatusBucket, string> = {
  * segment's BOUNDARY instead, exactly as `.swatch` does in the app, and that
  * is what lets the fill be the hue rather than a darker olive of it.
  *
- * IT IS THE BUCKET'S OWN HUE, WHERE IT WAS ONE INK AT 55%. A black stroke
- * round a green bar and an amber one is a foreign object on a surface where a
- * colour is supposed to mean a register fact — and it drew that stroke round
- * the near-black `dead` segment too, which is the widest one on most cards.
- * Each value is the LIGHTEST of its own hue still holding 3:1 against the
- * track, solved rather than chosen; the app's `--ring-*` tokens are the same
- * four values and `card.test.ts` pins them together, because a card that
- * disagrees with the screen about what a bucket looks like is this module's
- * documented defect.
+ * AND IT IS THE ONLY ONE. Every segment used to take an ink stroke, which
+ * framed the near-black `dead` segment — the widest on most cards — in a
+ * hairline louder than any fill boundary on it. The rule is whether the FILL
+ * already clears 3:1: `active`, `inactive` and `undetermined` all do, so an
+ * edge on them is decoration. `pending` alone cannot, which is exactly why it
+ * gets one. Same rule and same value as the app's `--ring-warning`, because a
+ * card that disagrees with the screen about what a bucket looks like is this
+ * module's documented defect.
  */
-export const SEGMENT_EDGE: Record<StatusBucket, string> = {
-  active: "#00702c",
+export const SEGMENT_EDGE: Partial<Record<StatusBucket, string>> = {
   pending: "#c97900",
-  inactive: "#8c8c8c",
-  undetermined: "#7f7f7a",
 };
 
 export const INK = {

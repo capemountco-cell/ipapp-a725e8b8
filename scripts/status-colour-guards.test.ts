@@ -92,29 +92,43 @@ describe("status colour", () => {
   });
 
   /*
-   * EVERY BUCKET CARRIES ITS OWN RING, AND THE RING IS WHAT MAKES THE FILL
-   * LEGAL.
+   * A RING ONLY WHERE THE FILL CANNOT CARRY ITSELF, AND THAT IS ONE BUCKET.
    *
-   * `--warning` is 1.70:1 against the track it sits in, below the 3:1 a
-   * graphical object needs, so the segment takes its contrast from the
-   * BOUNDARY — that is the whole reason the amber is allowed to be a real
-   * amber instead of an olive. A fill painted without one is a segment a
-   * reader cannot find the edge of, and it is one forgotten class away at
-   * every call site.
+   * The ring exists for one reason: a graphical object needs 3:1 against its
+   * surroundings, and a fill too light to manage that takes it from its
+   * BOUNDARY instead. So the question is never what colour the ring should be
+   * — it is whether the FILL already clears the bar.
    *
-   * The ring is per bucket rather than one ink because a black stroke round a
-   * green bar is a foreign object on a surface where a colour means a register
-   * fact. Each value is the lightest of its own hue still holding 3:1 against
-   * the track.
+   * Measured against the track: positive 3.98, dead 14.41, undetermined 3.02,
+   * warning 1.70. Three of four carry themselves, and drawing an edge anyway
+   * is what framed the near-black `dead` segment in a hairline measuring
+   * 4.79:1 against its own fill — three and a half times louder than any other
+   * edge on the bar, on the widest segment most bars have.
    */
-  it("gives every bucket a ring in its own hue", () => {
+  it("rings the amber and nothing else", () => {
     const owner = sources.find(({ relative }) => relative === OWNER);
-    for (const hue of ["positive", "warning", "dead", "undetermined"]) {
+
+    expect(
+      owner?.text,
+      "the amber is 1.70:1 on the track and cannot be seen without an edge",
+    ).toContain("[--swatch-ring:var(--ring-warning)]");
+
+    for (const hue of ["positive", "dead", "undetermined"]) {
       expect(
         owner?.text,
-        `${hue} must rebind --swatch-ring, or its fill has no legible edge`,
-      ).toContain(`[--swatch-ring:var(--ring-${hue})]`);
+        `${hue} clears 3:1 unaided — an edge on it is decoration, and on dead it was a frame`,
+      ).not.toContain(`--ring-${hue}`);
     }
+  });
+
+  /*
+   * AND THE DEFAULT IS TRANSPARENT, which is what makes the rule hold for any
+   * swatch drawn outside `BUCKETS` too.
+   */
+  it("draws no edge unless a bucket asks for one", () => {
+    const css = readFileSync(path.join(root, "src/styles.css"), "utf8");
+    expect(css, "the ring is opt-in").toMatch(/--swatch-ring:\s*transparent/);
+    expect(css, "and the amber's value is documented").toContain("#c97900");
   });
 
   /*
@@ -122,17 +136,16 @@ describe("status colour", () => {
    * A card is drawn once, sent, and never seen beside the screen it came from,
    * so the only reader who can notice a drift is a test.
    */
-  it("paints the card's segment edges from the same four values", () => {
+  it("paints the card's one segment edge from the same value", () => {
     const card = readFileSync(path.join(root, "src/services/share/card.ts"), "utf8");
-    const css = readFileSync(path.join(root, "src/styles.css"), "utf8");
 
-    for (const hex of ["#00702c", "#c97900", "#8c8c8c", "#7f7f7a"]) {
-      expect(card, `${hex} is a segment edge on the card`).toContain(hex);
-      expect(css, `${hex} is documented beside its token`).toContain(hex);
-    }
+    expect(card, "the amber edge matches --ring-warning").toContain("#c97900");
     expect(card, "the card no longer strokes every segment in one ink").not.toContain(
       "rgba(33, 33, 33, 0.55)",
     );
+    for (const gone of ["#00702c", "#8c8c8c", "#7f7f7a"]) {
+      expect(card, `${gone} was an edge on a fill that never needed one`).not.toContain(gone);
+    }
   });
 
   it("draws the profile's status split with the same bar the landscape uses", () => {
