@@ -16,7 +16,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -30,6 +30,7 @@ import { useAdvancedSearch } from "@/hooks/use-ip-data";
 import { cn } from "@/lib/utils";
 import type { AdvancedFilters } from "@/services/live/markbase";
 import { MAX_MARKS_PER_SEARCH, parseMarkList, parseSerialList } from "@/services/live/markbase";
+import { termMatchRank } from "@/services/mark-landscape";
 import type { AdvancedSearchOutcome, AdvancedSearchRow } from "@/services/live/source-status";
 import { assetSubtitle } from "./asset-view";
 import { Panel, SectionHeading, StatusPill } from "./primitives";
@@ -49,21 +50,80 @@ const STATUS_OPTIONS = [
   { value: "900", label: "Expired (900)" },
 ] as const;
 
+/*
+ * THREE OF THESE ARE THE INDEX'S OWN VOCABULARY AND ONE IS BIRD'S.
+ *
+ * `relevance` and the two `filing_date` orders are sent to the index as a query
+ * parameter, because that is what it takes. "Exact match" is not in that
+ * vocabulary and inventing a value for it would be unverified query syntax —
+ * the thing this codebase refuses everywhere else — so it is Bird's OWN
+ * ordering, applied to what the index returned.
+ *
+ * That is the same division retrieval and ranking already use for the design
+ * search and the landscape: the index over-fetches, the pure rule decides. And
+ * it has the same honest consequence, which the panel states rather than
+ * hides — it orders what was RETRIEVED, so an exact match sitting past the
+ * per-mark ceiling was never fetched and cannot be sorted to the top.
+ */
 const SORT_OPTIONS = [
   { value: "relevance", label: "Best match" },
+  { value: "exact", label: "Exact match first" },
   { value: "filing_date:desc", label: "Newest filing" },
   { value: "filing_date:asc", label: "Oldest filing" },
 ] as const;
 
-/** `all` and `relevance` are the UI's way of saying "no filter". */
+/**
+ * `all` and `relevance` are the UI's way of saying "no filter".
+ *
+ * `exact` joins them, and for a different reason worth keeping separate: it is
+ * not "no sort", it is a sort the INDEX cannot perform. Sending it would put a
+ * value the index does not define into a query parameter, which either errors
+ * or is silently ignored — and a silently ignored sort is a control that does
+ * nothing while looking like it worked.
+ */
 const real = (value: string): string | undefined =>
-  value === "all" || value === "relevance" || value.trim() === "" ? undefined : value.trim();
+  value === "all" || value === "relevance" || value === "exact" || value.trim() === ""
+    ? undefined
+    : value.trim();
 
 /** `2019-03-04` from a date input to the `YYYYMMDD` the index wants. */
 const toIndexDate = (value: string): string | undefined =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.replace(/-/g, "") : undefined;
 
-function ResultRow({ row, from }: { row: AdvancedSearchRow; from: string }) {
+function ResultRow({
+  row,
+  from,
+  exactFirst,
+}: {
+  row: AdvancedSearchRow;
+  from: string;
+  exactFirst: boolean;
+}) {
+  /*
+    ORDERED HERE, NOT AT THE INDEX — see SORT_OPTIONS. `termMatchRank` is the
+    landscape's own grading of how closely a mark answers to a term, so "exact"
+    means the same thing on this panel as it does in a count two screens over.
+    A mark that answers not at all sorts last rather than disappearing: this is
+    an ordering, and one that removes rows is a filter wearing the wrong name.
+  */
+  const assets = useMemo(() => {
+    if (!exactFirst) return row.assets;
+    return (
+      [...row.assets]
+        .map((asset, i) => ({ asset, i, rank: termMatchRank(asset.title, row.query) }))
+        // The index's own order is kept inside each grade, so this reorders by
+        // exactness and changes nothing else.
+        .sort((a, b) => a.rank - b.rank || a.i - b.i)
+        .map((entry) => entry.asset)
+    );
+  }, [row.assets, row.query, exactFirst]);
+
+  const exactCount = useMemo(
+    () =>
+      exactFirst ? row.assets.filter((a) => termMatchRank(a.title, row.query) === 0).length : 0,
+    [row.assets, row.query, exactFirst],
+  );
+
   return (
     <li className="border-b border-border py-3 last:border-0">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -80,6 +140,15 @@ function ResultRow({ row, from }: { row: AdvancedSearchRow; from: string }) {
             {row.saturated
               ? `1,000+ matches`
               : `${row.totalMatched} match${row.totalMatched === 1 ? "" : "es"}`}
+            {/*
+              AN ORDERING THAT MOVES NOTHING LOOKS EXACTLY LIKE ONE THAT DID
+              NOT RUN. With "Exact match first" chosen, the count says how many
+              of the retrieved rows are exact — including none, which is a real
+              answer and the one a reader most needs to see.
+            */}
+            {exactFirst
+              ? ` · ${exactCount === 0 ? "none" : String(exactCount)} exact of ${String(row.assets.length)} retrieved`
+              : ""}
           </span>
         )}
       </div>
@@ -95,7 +164,7 @@ function ResultRow({ row, from }: { row: AdvancedSearchRow; from: string }) {
         </p>
       ) : (
         <ul className="mt-2 space-y-2">
-          {row.assets.map((asset) => (
+          {assets.map((asset) => (
             <li key={asset.id} className="min-w-0">
               <Link
                 to="/asset/$assetId"
@@ -132,11 +201,22 @@ export function SearchOutcome({
   title,
   hint,
   empty,
+  exactFirst = false,
 }: {
   outcome: AdvancedSearchOutcome;
   title?: string;
   hint?: string;
   empty?: string;
+  /**
+   * THE ORDERING FOLLOWS THE SEARCH THAT RAN, NOT THE CONTROL AS IT STANDS.
+   *
+   * The two `filing_date` sorts are the index's, so changing the dropdown does
+   * nothing until the search is run again. If this one read the live control
+   * instead, the same control would behave two ways — one option reordering
+   * results on the spot and two doing nothing — and the rows on screen would
+   * stop matching the search that produced them.
+   */
+  exactFirst?: boolean;
 }) {
   const searched = outcome.rows.length;
   if (
@@ -197,7 +277,7 @@ export function SearchOutcome({
       <Panel>
         <ul>
           {outcome.rows.map((row) => (
-            <ResultRow key={row.query} row={row} from="tm-search" />
+            <ResultRow key={row.query} row={row} from="tm-search" exactFirst={exactFirst} />
           ))}
         </ul>
       </Panel>
@@ -215,6 +295,8 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [sort, setSort] = useState("relevance");
+  // The sort the RESULTS on screen were produced under — see `exactFirst`.
+  const [ranSort, setRanSort] = useState("relevance");
 
   const search = useAdvancedSearch();
 
@@ -231,6 +313,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
       filingDateTo: toIndexDate(to),
       sort: real(sort),
     };
+    setRanSort(sort);
     search.mutate({ query, mode, filters, perMark: 10 });
   }
 
@@ -431,7 +514,16 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                       onChange={(e) => setCountry(e.target.value)}
                       placeholder="Any country"
                       maxLength={2}
-                      className="mt-1 h-9 w-full min-w-0 uppercase"
+                      /*
+                        `uppercase` is for the VALUE — a typed `us` should show
+                        as US, because that is how the index wants it. It caught
+                        the placeholder too, so "Any country" rendered as ANY
+                        COUNTRY: a shouted phrase in the slot where a value
+                        goes, which reads as an entry somebody made rather than
+                        as an empty field. That is the same defect the "US"
+                        placeholder had, in a new costume.
+                      */
+                      className="mt-1 h-9 w-full min-w-0 uppercase placeholder:normal-case"
                     />
                     <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
                       Two-letter code, e.g. US
@@ -525,7 +617,9 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
             ) : null}
           </Panel>
 
-          {search.data ? <SearchOutcome outcome={search.data} /> : null}
+          {search.data ? (
+            <SearchOutcome outcome={search.data} exactFirst={ranSort === "exact"} />
+          ) : null}
         </div>
       </div>
     </div>

@@ -493,6 +493,31 @@ export function verdictFigure(
 }
 
 /**
+ * HOW CLOSELY A MARK ANSWERS TO A TERM, AS A SORTABLE NUMBER.
+ *
+ * `matchTerm` already grades every match — `exact` when a run of words spells
+ * the term AND spans the whole mark, `contains` when the term sits inside a
+ * longer one, `prefix` when the mark carries the term and runs on. That grading
+ * was internal to the count; this exposes it so a screen can ORDER by it.
+ *
+ * INSTAGRAM is exact for "Instagram"; INSTAGRAM DIRECT is not. BUC-EE'S is
+ * exact for `buc-ees.com`, because both fold to `bucees` — the register's
+ * punctuation does not decide the answer, which is the rule `matchTerm`
+ * already holds and this must not get a second opinion about.
+ *
+ * A mark that answers to the term not at all sorts LAST rather than being
+ * dropped: this is an ordering, and an ordering that removes rows is a filter
+ * wearing the wrong name. The screen that uses it says how many were exact, so
+ * a reader can tell the difference between "sorted, and two are exact" and
+ * "sorted, and none is".
+ */
+export function termMatchRank(text: string, term: string): number {
+  const match = matchTerm(text, term);
+  if (!match) return 3;
+  return match === "exact" ? 0 : match === "contains" ? 1 : 2;
+}
+
+/**
  * The sentence describing what was counted and what was not.
  *
  * Composed here rather than in the component so the claim and the arithmetic
