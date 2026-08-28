@@ -166,18 +166,18 @@
    * AND 2px READS AS A CUT EDGE RATHER THAN A DRAWN ONE. That is what a
    * near-square corner costs on a ground this warm: the hairline is doing the
    * separating and there is no shadow to soften anything, so a control's
-   * corner is a hard point at the exact size a thumb lands on. Measured
-   * against 4, 6 and 8 on the real field-and-submit pair, 4px is the one that
-   * is visibly a corner without becoming a shape anybody notices; past 6 the
-   * panel starts floating again, which is the 12px card this surface
-   * deliberately left behind.
+   * corner is a hard point at the exact size a thumb lands on. It went to 4px,
+   * and then to 6px on the same judgement one step further: 4 reads as a
+   * corner and 6 reads as a DRAWN one, which is what the warm ground wanted.
+   * 8 is where a panel starts floating again — the 12px card this surface
+   * deliberately left behind — so 6 is the ceiling rather than a waypoint.
    *
    * It still settles the three-radii problem: pills at 999px, cards at 12px
    * and fields at 6px were three shapes for one system. There is one now, and
    * `rounded-full` is reserved for things that are actually CIRCLES — an
    * avatar, a status dot, a spinner — never for a lozenge.
    */
-  --radius: 0.25rem;
+  --radius: 0.375rem;
   /*
    * BIRD — A VALUE PALETTE, AND NOW IT IS NOT A GREEN AT ALL.
    *
