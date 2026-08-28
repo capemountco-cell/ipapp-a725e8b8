@@ -4066,6 +4066,56 @@ withholds it and Bird reorders what the index returned.
   on the spot, two inert — and the rows on screen would stop matching the search
   that produced them. `ranSort` is captured at submit.
 
+### One radius, one control height
+
+**THE RADIUS IS 2px, AND THAT SETTLES THREE SHAPES INTO ONE.** It was 12px,
+chosen when the ground was a bone page with rounded cards floating on it — and
+the app shipped pills at 999px, cards at 12px and fields at 6px, three shapes
+for one system. The reference sets almost everything on a near-square edge and
+lets SPACE separate, which is the same argument that took the cards, the
+shadows and most of the borders off a section; a 12px radius on a panel with no
+border left is a rounded rectangle of nothing.
+
+- **`rounded-full` IS RESERVED FOR CIRCLES.** An avatar, a status dot, a step
+  pip, the rounded caps of a 2px progress rail. Never a lozenge: thirteen chips,
+  badges, pills and buttons carried it as a SHAPE and now take the token.
+- **AND THE SCALE IS MULTIPLICATIVE, because subtraction goes negative at a
+  small base.** `calc(2px - 3px)` is -1px; browsers clamp it to 0 and the value
+  silently stops meaning anything. `sm` is a true square edge, `lg` is the base,
+  `xl` and `2xl` are two and three times it.
+
+**AND A CONTROL IS 44px — WHICH THE BUTTON ALREADY OBEYED AND THE INPUT NEVER
+DID.** § What a screen says twice states the rule and fixed `Button`; `Input`
+and `SelectTrigger` stayed at `h-9`, 36px, and the advanced search pinned that
+height again on four fields of its own. Every text field, select and date input
+is 44px now, and the landing search bar is 56px because it is the one field on
+that screen.
+
+**THE LANDING'S SUBMIT TAKES THE INK.** The default variant is the bezel — a
+top-lit gradient between `control` and `control-edge` — which reads as a raised
+control ON a surface. Inside a white search field it has nothing to rise off:
+the two values are a point apart and the button vanished into the input it sits
+in. It is the only thing to press on that screen, so it is a solid block of the
+ink.
+
+**AND ONE FORM CARRIES ONE LABEL WEIGHT.** The metric card's rule — a label
+competing with a caption takes the ink — was applied field by field in the
+advanced search, so a grid row showed STATUS muted beside NICE CLASS in ink and
+the difference read as an accident. Where SOME fields carry a hint, they ALL
+take the ink; the competing-caption rule is for a set where every member has
+one.
+
+**A METRIC BLOCK IS ONE OBJECT WITH FOUR CELLS.** Four rounded cards with a gap
+and a shadow each were four objects. The dividing hairline is the grid's own
+background showing through a 1px gap, so no cell draws a border and none of
+them can disagree about which edges to carry.
+
+**AND A LABEL IN A FILLED LOZENGE OUTWEIGHED THE HEADING IT LABELLED.**
+COVERAGE sat in a grey pill two sizes below the summary beside it, so the
+quietest word on the note carried the most ink. The fill survives on `warning`
+alone, where it is doing a different job: a note that affects the totals has to
+be findable in a list of eight.
+
 ### What a control says about itself
 
 **A PLACEHOLDER THAT LOOKS LIKE AN ANSWER IS WORSE THAN AN EMPTY FIELD.** The
@@ -4396,8 +4446,7 @@ message — so its surface is Bird's paper, the bone. `INK.card` points at
 `--background` and `card.test.ts` pins it there. Following `--card` would turn
 the one branded artifact Bird sends into a white rectangle.
 
-Radius is 12px (`--radius: 0.75rem`): soft, but short of the pill-shaped cards
-of a neumorphic kit. Recurring patterns: a **segmented pill control** for
+Radius is 2px (`--radius: 0.125rem`) — see § One radius, one control height. Recurring patterns: a **segmented pill control** for
 switching between views of the same thing, **rounded status chips**, grouped
 cards under an eyebrow label, and a left sidebar for navigation on interior
 routes — the landing page deliberately has none.

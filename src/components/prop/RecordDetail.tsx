@@ -507,7 +507,7 @@ export function StatusExplanationPanel({
                     {chip ? (
                       <span
                         className={cn(
-                          "num shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px]",
+                          "num shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-[11px]",
                           chip.live
                             ? "border-border-strong bg-surface font-semibold text-foreground"
                             : "border-border font-medium text-muted-foreground",

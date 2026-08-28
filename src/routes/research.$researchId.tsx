@@ -192,7 +192,7 @@ function ResearchPage() {
                   </p>
                   {done ? null : (
                     <span
-                      className={`spring-snappy shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors ${stateStyles[step.state]}`}
+                      className={`spring-snappy shrink-0 rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors ${stateStyles[step.state]}`}
                     >
                       {stateLabel[step.state]}
                     </span>

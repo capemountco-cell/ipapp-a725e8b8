@@ -267,27 +267,32 @@ function ProfilePage() {
           </div>
 
           {/*
-            Three controls, not six. Save / Refresh / Share are the things a
-            reader does to the profile; CSV, JSON and Print are three ways of
-            taking the same thing away, so they belong behind one verb rather
-            than competing with each other for the header.
-          */}
-          {/*
-            THREE CONTROLS, NOT FOUR, AND ONE ARCHITECTURE AT BOTH WIDTHS.
+            FOUR CONTROLS, AND THE COMMENT ABOVE THEM SAID THREE FOR MONTHS.
 
-            Save and Refresh are the two things a reader DOES to a profile.
-            Share, CSV, JSON and Print are four spellings of one verb — handing
-            this to someone else — so they fold behind a single control instead
-            of competing with each other and with Save for a 320px row.
+            Two comments used to stand here — "Three controls, not six", then
+            "THREE CONTROLS, NOT FOUR" — describing an architecture where Share
+            and export were one folded control. Then `ShareButton` arrived as
+            its own glyph and the reasoning did not move with it, so the header
+            shipped four while explaining three. A stale rationale is worse than
+            none: the next person reads it, believes the count, and does not
+            look.
 
-            Only the third control's LABEL is responsive: "Share & export" where
-            there is room, an ellipsis where there is not. Four buttons on
-            desktop and three on a phone would be two menus to keep right, and
-            this codebase has already paid for one duplicated pair of those.
+            Four is right, and the reason is that these are not four spellings
+            of one verb — they are three:
 
-            The two visible buttons stretch to fill a phone row and size to
-            their content from `sm` up, where the cluster sits opposite the
-            entity name.
+              SAVE and REFRESH are what a reader DOES to the profile.
+              SHARE hands the PAGE to someone else: one tap, the OS sheet, and
+                nothing to choose.
+              EXPORT hands the DATA away, and CSV / JSON / Print are three
+                spellings of that one, so they fold behind the overflow.
+
+            Share does not belong in that menu precisely because it needs no
+            menu — burying a one-tap action behind a chooser is the cost the
+            fold was meant to avoid.
+
+            Only the overflow's LABEL is responsive: "Export" where there is
+            room, an ellipsis where there is not. The two buttons stretch to
+            fill a phone row and size to their content from `sm` up.
           */}
           <div className="print-hidden flex w-full gap-2 sm:w-auto">
             <Button

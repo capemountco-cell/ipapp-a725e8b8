@@ -532,7 +532,7 @@ function ClassChip({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        "spring-snappy flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-[color,background-color,border-color,transform] active:scale-95",
+        "spring-snappy flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] transition-[color,background-color,border-color,transform] active:scale-95",
         selected
           ? "border-primary bg-accent font-medium text-accent-foreground"
           : "border-border bg-card text-foreground hover:border-border-strong",
