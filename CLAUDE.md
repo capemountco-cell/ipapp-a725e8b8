@@ -4133,9 +4133,26 @@ which is what the warm ground wanted. 8 is where a panel starts floating again,
 the 12px card this surface deliberately left behind, so **6 is the ceiling
 rather than a waypoint**. Nothing but the curve changed at either step.
 
-- **`rounded-full` IS RESERVED FOR CIRCLES.** An avatar, a status dot, a step
-  pip, the rounded caps of a 2px progress rail. Never a lozenge: thirteen chips,
-  badges, pills and buttons carried it as a SHAPE and now take the token.
+- **`rounded-full` IS RESERVED FOR CIRCLES AND TWO NAMED PILLS.** An avatar, a
+  status dot, a step pip, the rounded caps of a 2px progress rail. Never a
+  lozenge: thirteen chips, badges, pills and buttons carried it as a SHAPE and
+  now take the token.
+- **AND THE SWEEP THAT DID THAT WENT TWO CONTROLS TOO FAR.** It also took the
+  pill off the LANDING SEARCH BAR and off `SegmentedControl`, and both of those
+  are shapes doing a job rather than a style on a rectangle:
+  - **The search bar is the object, not a field on a page.** It is the single
+    thing the landing page is for, at 56px with the wordmark above it and
+    nothing else on the screen; the two glyph controls inside it are circles,
+    which only reads as deliberate inside a pill.
+  - **A segmented control is a TRACK holding a selection that MOVES.** The ends
+    say the row is a closed set, and the tile reads as sliding within it rather
+    than as three buttons that happen to touch. It is also the shape that sits
+    happily under the search bar's own pill, which is what
+    `fill` was already matching heights to.
+
+  The carve-out is those two and their parts — a track, its tile, a control
+  INSIDE the bar. Never a chip, a badge, or a button anywhere else.
+
 - **AND THE SCALE IS MULTIPLICATIVE, because subtraction goes negative at a
   small base.** `calc(2px - 3px)` is -1px; browsers clamp it to 0 and the value
   silently stops meaning anything. `sm` is half the base, `md` and `lg` are the

@@ -875,7 +875,7 @@ function Home() {
           void acceptFiles(event.dataTransfer.files);
         }}
         className={cn(
-          "spring-snappy mx-auto w-full max-w-2xl rounded-xl transition-colors",
+          "spring-snappy mx-auto w-full max-w-2xl rounded-3xl transition-colors",
           dragging && "bg-accent/40 outline-dashed outline-2 outline-offset-4 outline-primary",
         )}
       >
@@ -1020,7 +1020,14 @@ function Home() {
                     a pasted URL — and it duplicates the two controls to its
                     right, which are the ones this page actually needs.
                   */
-                  className="h-14 truncate rounded-lg pl-5 pr-24 text-base shadow-panel [&::-webkit-search-cancel-button]:appearance-none"
+                  /*
+                    A PILL, AND IT IS THE ONE FIELD IN BIRD THAT IS.
+                    See § One radius — `rounded-full` is reserved for circles
+                    and this is the named exception, because the shape IS the
+                    object here rather than a style on a rectangle.
+                    `pl-6` rather than `pl-5`: the text has to clear the curve.
+                  */
+                  className="h-14 truncate rounded-full pl-6 pr-24 text-base shadow-panel [&::-webkit-search-cancel-button]:appearance-none"
                   autoComplete="off"
                   autoFocus={!searching}
                   type="search"
@@ -1037,7 +1044,7 @@ function Home() {
                   variant="ghost"
                   aria-label="Check a logo image"
                   title="Check a logo — an image, several, or a ZIP of them"
-                  className="size-10 rounded-lg text-muted-foreground"
+                  className="size-10 rounded-full text-muted-foreground"
                   onClick={() => fileRef.current?.click()}
                 >
                   <ImageUp />
@@ -1048,7 +1055,7 @@ function Home() {
                   size="icon"
                   variant="ink"
                   aria-label="Research"
-                  className="size-10 rounded-lg shadow-none"
+                  className="size-10 rounded-full shadow-none"
                   disabled={!query.trim()}
                 >
                   <SearchIcon />
