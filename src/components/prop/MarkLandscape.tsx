@@ -121,7 +121,7 @@ export function MarkLandscape({
   };
 
   /*
-    REFINE NARROWS AND ORDERS THE LIST ON SCREEN. IT DOES NOT RUN A SEARCH.
+    FILTER NARROWS AND ORDERS THE LIST ON SCREEN. IT DOES NOT RUN A SEARCH.
 
     This was a panel under the search box with its own filters, its own submit
     and its own results — so a reader who wanted to narrow the 120 marks in
@@ -142,19 +142,19 @@ export function MarkLandscape({
     applies as it changes, which is what lets the heading say "12 of 49" and
     mean it.
   */
-  const refineId = useId();
-  const [refineOpen, setRefineOpen] = useState(false);
+  const filterId = useId();
+  const [filterOpen, setFilterOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"all" | StatusBucket>("all");
   const [sort, setSort] = useState<"relevance" | "exact" | "newest" | "oldest">("relevance");
-  const [fromYear, setFromYear] = useState("");
-  const [toYear, setToYear] = useState("");
-  const refined =
-    statusFilter !== "all" || sort !== "relevance" || fromYear !== "" || toYear !== "";
-  const clearRefine = () => {
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const filtered =
+    statusFilter !== "all" || sort !== "relevance" || fromDate !== "" || toDate !== "";
+  const clearFilter = () => {
     setStatusFilter("all");
     setSort("relevance");
-    setFromYear("");
-    setToYear("");
+    setFromDate("");
+    setToDate("");
   };
 
   const total = landscape.marks.length;
@@ -167,21 +167,27 @@ export function MarkLandscape({
    * clear the name is.
    */
   const shown = useMemo(() => {
-    const from = /^\d{4}$/.test(fromYear) ? Number(fromYear) : undefined;
-    const to = /^\d{4}$/.test(toYear) ? Number(toYear) : undefined;
+    /*
+      COMPARED AS `YYYY-MM-DD` STRINGS, WHICH IS AN ORDERING RATHER THAN A
+      SHORTCUT: an ISO date sorts lexically exactly as it sorts chronologically,
+      so this needs no parsing and cannot drift a day across a timezone — which
+      `new Date("2015-03-14")` genuinely can.
+    */
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(fromDate) ? fromDate : undefined;
+    const to = /^\d{4}-\d{2}-\d{2}$/.test(toDate) ? toDate : undefined;
     const kept = landscape.marks.filter((mark) => {
       if (classFilter && !mark.niceClasses.includes(classFilter)) return false;
       if (statusFilter !== "all" && mark.status !== statusFilter) return false;
       /*
-        A MARK WITH NO FILING YEAR IS NOT EXCLUDED BY A YEAR BOUND IT CANNOT BE
+        A MARK WITH NO FILING DATE IS NOT EXCLUDED BY A BOUND IT CANNOT BE
         COMPARED AGAINST. The register publishes some marks with no filing date
         at all, and dropping those on a `from` bound would report them as
         outside a range Bird never measured them against — a gap presented as a
         finding, which is § Live sources rule 6 arriving in a filter.
       */
-      if (mark.filingYear !== undefined) {
-        if (from !== undefined && mark.filingYear < from) return false;
-        if (to !== undefined && mark.filingYear > to) return false;
+      if (mark.filingDate) {
+        if (from !== undefined && mark.filingDate < from) return false;
+        if (to !== undefined && mark.filingDate > to) return false;
       }
       return true;
     });
@@ -213,7 +219,7 @@ export function MarkLandscape({
         return a.i - b.i;
       })
       .map((entry) => entry.mark);
-  }, [landscape.marks, landscape.term, classFilter, statusFilter, sort, fromYear, toYear]);
+  }, [landscape.marks, landscape.term, classFilter, statusFilter, sort, fromDate, toDate]);
   /*
    * Live and dead are DIFFERENT QUESTIONS, so they are different sections.
    * "Which rights could bite me" is answered by eleven rows; "what has been
@@ -430,17 +436,17 @@ export function MarkLandscape({
                     </h3>
                     <button
                       type="button"
-                      onClick={() => setRefineOpen((v) => !v)}
-                      aria-expanded={refineOpen}
-                      aria-controls={refineId}
+                      onClick={() => setFilterOpen((v) => !v)}
+                      aria-expanded={filterOpen}
+                      aria-controls={filterId}
                       className={cn(
                         "focus-ring spring-snappy flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
-                        refineOpen || refined
+                        filterOpen || filtered
                           ? "bg-secondary text-foreground"
                           : "text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      Refine
+                      Filter
                       <SlidersHorizontal aria-hidden className="size-3.5" />
                     </button>
                   </div>
@@ -450,11 +456,11 @@ export function MarkLandscape({
                     to its own height rather than a guessed one.
                   */}
                   <div
-                    id={refineId}
-                    {...(refineOpen ? {} : { inert: true })}
+                    id={filterId}
+                    {...(filterOpen ? {} : { inert: true })}
                     className={cn(
                       "spring grid transition-[grid-template-rows]",
-                      refineOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                      filterOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                     )}
                   >
                     <div className="min-h-0 overflow-hidden">
@@ -506,27 +512,41 @@ export function MarkLandscape({
                         <div className="mt-2.5">
                           <span className="label-eyebrow text-foreground">Filed between</span>
                           <div className="mt-1.5 flex items-center gap-2">
+                            {/*
+                              `type="date"` IS THE WHOLE POINT: it is what
+                              raises the platform's own date picker — the wheel
+                              on iOS, the calendar on a desktop — where a text
+                              field asking for a year raises a numeric keypad
+                              and leaves the reader to type one.
+
+                              It became possible when `LandscapeMark` started
+                              carrying `filingDate`. The bounds were YEARS
+                              because the mark carried only a year, and a date
+                              picker would then have promised a precision the
+                              filter did not have. That precision was never
+                              missing from the register — it was dropped in the
+                              mapper, so the honest fix was to carry it rather
+                              than to keep the control coarse.
+                            */}
                             <Input
-                              value={fromYear}
+                              type="date"
+                              value={fromDate}
                               onChange={(e) => {
-                                setFromYear(e.target.value.replace(/\D/g, "").slice(0, 4));
+                                setFromDate(e.target.value);
                               }}
-                              inputMode="numeric"
-                              aria-label="Filed in or after"
-                              placeholder="Any"
+                              aria-label="Filed on or after"
                               className="h-10 w-full min-w-0 flex-1"
                             />
                             <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
                               –
                             </span>
                             <Input
-                              value={toYear}
+                              type="date"
+                              value={toDate}
                               onChange={(e) => {
-                                setToYear(e.target.value.replace(/\D/g, "").slice(0, 4));
+                                setToDate(e.target.value);
                               }}
-                              inputMode="numeric"
-                              aria-label="Filed in or before"
-                              placeholder="Any"
+                              aria-label="Filed on or before"
                               className="h-10 w-full min-w-0 flex-1"
                             />
                           </div>
@@ -541,10 +561,10 @@ export function MarkLandscape({
                           <span className="tabular-nums">
                             {shown.length} of {total} shown
                           </span>
-                          {refined ? (
+                          {filtered ? (
                             <button
                               type="button"
-                              onClick={clearRefine}
+                              onClick={clearFilter}
                               className="focus-ring link rounded-sm font-medium"
                             >
                               Clear

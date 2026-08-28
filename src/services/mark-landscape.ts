@@ -41,6 +41,16 @@ export interface LandscapeMark {
   nativeStatus: string | undefined;
   niceClasses: string[];
   filingYear: number | undefined;
+  /**
+   * The filing date as the register publishes it, `YYYY-MM-DD`.
+   *
+   * `filingYear` alone is what the count and the year axis need, and carrying
+   * only that is what forced the Filter's date bounds to be YEAR inputs — which on
+   * a phone raises a numeric keypad rather than the date picker anybody
+   * expects. The precision was never missing from the record; it was dropped
+   * here on the way in.
+   */
+  filingDate: string | undefined;
   serialNumber: string | undefined;
 }
 
@@ -300,6 +310,7 @@ export function buildLandscape(
       nativeStatus: asset.nativeStatuses[0]?.value,
       niceClasses: asset.niceClasses ?? [],
       filingYear,
+      filingDate: asset.filingDate,
       serialNumber: asset.applicationNumber,
     };
 
