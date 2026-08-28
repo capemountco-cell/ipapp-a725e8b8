@@ -40,7 +40,7 @@ import { Panel, SectionHeading, StatusPill } from "./primitives";
  * on. The label says what the code means so nobody has to know the table.
  */
 const STATUS_OPTIONS = [
-  { value: "all", label: "Any status" },
+  { value: "all", label: "Any" },
   { value: "700", label: "Registered (700)" },
   { value: "710", label: "Cancelled — Section 8 (710)" },
   { value: "602", label: "Abandoned — no response (602)" },
@@ -455,24 +455,22 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                 platform rather than by anything in this file.
               */
               <div className="mt-4 space-y-3">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <label className="block min-w-0">
-                    <span className="label-eyebrow text-foreground">Status</span>
-                    <Select value={status} onValueChange={setStatus}>
-                      <SelectTrigger className="mt-1 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {STATUS_OPTIONS.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>
-                            {o.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </label>
+                {/*
+                  THE TYPED FIELDS TAKE THE WIDTH; THE TWO CHOSEN ONES PAIR.
 
-                  {/*
+                  Status, Nice class and Owner country were one three-column
+                  grid, which at two columns on a phone left Owner country
+                  alone beside an empty cell — the orphan the metric grid
+                  already had to fix once.
+
+                  The split is by KIND rather than by what happens to fit. A
+                  field somebody TYPES into may hold several values ("025, 035")
+                  and wants the room; a select shows one chosen value and does
+                  not. So the typed filters stack full width and the two
+                  selects sit side by side, which is what the canvas draws and
+                  what leaves no cell empty at any width.
+                */}
+                {/*
                     A PLACEHOLDER THAT LOOKS LIKE AN ANSWER IS WORSE THAN AN
                     EMPTY FIELD, AND THESE TWO WERE EXACTLY THAT.
 
@@ -493,28 +491,28 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     a hint UNDER the field where nothing can mistake it for an
                     entry.
                   */}
-                  <label className="block min-w-0">
-                    <span className="label-eyebrow text-foreground">Nice class</span>
-                    <Input
-                      value={niceClass}
-                      onChange={(e) => setNiceClass(e.target.value)}
-                      placeholder="Any class"
-                      inputMode="numeric"
-                      className="mt-1 w-full min-w-0"
-                    />
-                    <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
-                      One or more, e.g. 025, 035
-                    </span>
-                  </label>
+                <label className="block min-w-0">
+                  <span className="label-eyebrow text-foreground">Nice class</span>
+                  <Input
+                    value={niceClass}
+                    onChange={(e) => setNiceClass(e.target.value)}
+                    placeholder="Any class"
+                    inputMode="numeric"
+                    className="mt-1 w-full min-w-0"
+                  />
+                  <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                    One or more, e.g. 025, 035
+                  </span>
+                </label>
 
-                  <label className="block min-w-0">
-                    <span className="label-eyebrow text-foreground">Owner country</span>
-                    <Input
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      placeholder="Any country"
-                      maxLength={2}
-                      /*
+                <label className="block min-w-0">
+                  <span className="label-eyebrow text-foreground">Owner country</span>
+                  <Input
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="Any country"
+                    maxLength={2}
+                    /*
                         `uppercase` is for the VALUE — a typed `us` should show
                         as US, because that is how the index wants it. It caught
                         the placeholder too, so "Any country" rendered as ANY
@@ -523,15 +521,14 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                         as an empty field. That is the same defect the "US"
                         placeholder had, in a new costume.
                       */
-                      className="mt-1 w-full min-w-0 uppercase placeholder:normal-case"
-                    />
-                    <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
-                      Two-letter code, e.g. US
-                    </span>
-                  </label>
-                </div>
+                    className="mt-1 w-full min-w-0 uppercase placeholder:normal-case"
+                  />
+                  <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                    Two-letter code, e.g. US
+                  </span>
+                </label>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div>
                   {/*
                     A range, so it reads as one control with one label. Not a
                     <label> element: it governs two inputs, and a label may only
@@ -561,6 +558,24 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                       />
                     </div>
                   </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block min-w-0">
+                    <span className="label-eyebrow text-foreground">Status</span>
+                    <Select value={status} onValueChange={setStatus}>
+                      <SelectTrigger className="mt-1 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATUS_OPTIONS.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </label>
 
                   <label className="block min-w-0">
                     <span className="label-eyebrow text-foreground">Sort</span>
