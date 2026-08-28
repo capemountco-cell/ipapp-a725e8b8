@@ -317,6 +317,19 @@ the first and left behind by every fix the first one got.
   re-runnable from its history row; a card for every search anybody ever ran is
   the column of yellow the job list was already redesigned to avoid.
 
+**AND THE ADVANCED PANEL MOUNTS BEFORE THE SEARCH IT BELONGS TO.** Its `MARKS`
+field is `useState(initialQuery)`, and the panel is on the landing page from
+the first render — so at mount the term is always the empty string and the
+initialiser never runs again. Opening "Advanced search" after searching ORACLE
+therefore showed an empty field and a submit reading "Add a name to search": a
+panel offering to narrow a search it had not been told about, permanently
+disabled. The same trap `?q=` sprang twice below, in a third place.
+
+**IT SEEDS, AND IT NEVER CLOBBERS.** A reader may have typed their own list in
+there and then run a different search in the box above; overwriting that would
+throw away work they can see on screen. The panel remembers what it last put in
+the field and replaces only that — anything typed since is theirs and survives.
+
 **A `?q=` ARRIVAL SKIPS `start()`, AND THAT HAS NOW COST THE SAME BUG TWICE.**
 The initial state sets `submitted` straight from `?q=`, so a search that arrives
 as a LINK never passes through the function where every side effect lives: a
@@ -1306,18 +1319,21 @@ A segmented `Patents | All | Trademarks` under the box, from `start()`.
   the inset gets 44 + 4 = 48 exactly, with the buttons still at 44. The pill
   still reads as inset because the track is a FILL: an outline was never what
   said "these are segments of one control".
-- **A COUNT ONLY WHERE IT RECONCILES WITH THE VIEW BELOW IT.** `Trademarks`
-  carries `landscape.marks.length`, which is the figure the landscape itself
-  prints two panels down. `Patents` carries none: that route retrieves a capped
-  page of a much larger set and its own panel needs a sentence to say so — "read
-  from 100 of the 20,431 the register records for this applicant" — which a chip
-  cannot carry, so a number there would be the class-chip defect in a new place.
-  And under `Trademarks` the patent search never runs at all, where a `0` would
-  report an unasked register as an empty one. `undefined` is what draws nothing;
-  it is never zero.
-- **`ALL` CARRIES NO NUMBER, because it is not a third quantity.** A mark and a
-  patent are different rights and Bird does not add them into one figure — the
-  rule that keeps the US and EU landscapes as two panels with two counts.
+- **NO SEGMENT CARRIES A COUNT, AND ONE USED TO.** `Trademarks` showed
+  `landscape.marks.length` — the figure the landscape itself prints two panels
+  down, so it reconciled exactly, which is what § Quantification asks of every
+  number on a screen. It was still wrong HERE. This control chooses which
+  registers to SEARCH: a number on one segment and nothing on the other two
+  reads as a result rather than a choice, and it unbalances a row whose three
+  labels are otherwise the same weight. **A count belongs where it is the
+  answer, not on the switch that decides what to ask.**
+- **The other two could never have carried one anyway**, which is the tell that
+  the first should not have. `Patents` retrieves a capped page of a much larger
+  set and its own panel needs a sentence to say so — "read from 100 of the
+  20,431 the register records for this applicant" — which a chip cannot hold.
+  And `ALL` is not a third quantity: a mark and a patent are different rights
+  and Bird does not add them into one figure, the rule that keeps the US and EU
+  landscapes as two panels with two counts.
 - **`ALL` SITS IN THE MIDDLE, AND THE ORDER IS THE REASON.** It is the widening
   option between two narrow ones, so a reader moving off the default passes
   through it rather than reaching an end of the control. It is also named for

@@ -1142,33 +1142,21 @@ function Home() {
                 {/* 44px targets, per § Design — this is a primary control on
                     the one screen the whole product opens on. */}
                 {/*
-                  A COUNT ON TRADEMARKS, AND ON NOTHING ELSE.
+                  THE SCOPE CONTROL CARRIES NO COUNT, AND IT USED TO CARRY ONE.
 
-                  `landscape.marks.length` is the figure the landscape itself
-                  prints two panels down — "35 US marks have this name" — so
-                  the chip and its own view reconcile exactly, which is what
-                  § Quantification asks of every number on a screen.
-
-                  PATENTS DELIBERATELY CARRIES NONE. That route retrieves a
-                  capped page of a much larger set, and its own panel has to
-                  say so in a sentence: "read from 100 of the 20,431 the
-                  register records for this applicant". A chip cannot carry
-                  that, so "Patents 3" would be the class-chip defect in a new
-                  place — a number above a view that does not return it.
-
-                  AND `ALL` IS NOT A THIRD QUANTITY. A mark and a patent are
-                  different rights and Bird does not add them into one figure,
-                  which is the rule that keeps the US and EU landscapes as two
-                  panels with two counts.
+                  `Trademarks 120` reconciled exactly with the landscape two
+                  panels down, which is what § Quantification asks — and the
+                  figure was still wrong HERE. This control chooses which
+                  registers to search; a number on one segment and nothing on
+                  the other two reads as a result rather than a choice, and it
+                  unbalanced a row whose three labels are otherwise the same
+                  weight. The count belongs where it is the answer, not on the
+                  switch that decides what to ask.
                 */}
                 <SegmentedControl
                   fill
                   value={registers}
-                  options={REGISTER_OPTIONS.map((option) =>
-                    option.value === "trademark" && landscape
-                      ? { ...option, count: landscape.marks.length }
-                      : option,
-                  )}
+                  options={REGISTER_OPTIONS}
                   onChange={setRegisters}
                   label="Which registers to search"
                 />

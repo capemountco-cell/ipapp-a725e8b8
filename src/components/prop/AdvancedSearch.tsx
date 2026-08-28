@@ -16,7 +16,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -288,6 +288,30 @@ export function SearchOutcome({
 export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(initialQuery);
+  /*
+    THE PANEL MOUNTS BEFORE THE SEARCH IT BELONGS TO, AND `useState` RUNS ONCE.
+
+    `initialQuery` is the term the reader actually searched, and this panel is
+    on the landing page from the first render — so at mount it is always the
+    empty string, and the initialiser never runs again. Opening "Advanced
+    search" after searching ORACLE therefore showed an empty MARKS field and a
+    submit reading "Add a name to search": a panel offering to narrow a search
+    it had not been told about, permanently disabled. Exactly the trap `?q=`
+    has already sprung twice on this route — `submitted` set in an initialiser
+    that runs one time.
+
+    IT SEEDS, AND IT NEVER CLOBBERS. The reader may have typed their own list
+    in here and then run a different search in the box above; overwriting that
+    would throw away work they can see on screen. So the panel remembers what
+    it last put in the field and replaces only that — anything typed since is
+    theirs and survives.
+  */
+  const seeded = useRef(initialQuery);
+  useEffect(() => {
+    if (seeded.current === initialQuery) return;
+    setQuery((current) => (current === seeded.current ? initialQuery : current));
+    seeded.current = initialQuery;
+  }, [initialQuery]);
   const [mode, setMode] = useState<"marks" | "serials">("marks");
   const [status, setStatus] = useState("all");
   const [niceClass, setNiceClass] = useState("");
