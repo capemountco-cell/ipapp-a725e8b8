@@ -842,7 +842,24 @@ function Home() {
     // through `CoverageNote`, so the footer's disclosure is duplicated rather
     // than lost — see the trailing note below, which keeps it on screen once
     // results push the hero copy away.
-    <AppShell chrome="minimal" home={searching ? goHome : "none"}>
+    /*
+      THE EMPTY LANDING IS THE INSTRUMENT, AND THE SEAM IS `searching`.
+
+      Light is where a NUMBER is; paper is where a SENTENCE is. This page holds
+      no register prose at all — a wordmark, an input, and a list of what has
+      been searched — so it is the one whole page that belongs on the void. The
+      moment a result arrives the page has records on it and returns to silver.
+
+      One flag already decided two things here (the hero renders on
+      `searching ? null : …` and the masthead takes the inverse, so exactly one
+      wordmark is ever on screen); this is the third consequence of the same
+      flag rather than a fourth piece of state that could disagree with it.
+    */
+    <AppShell
+      chrome="minimal"
+      home={searching ? goHome : "none"}
+      surface={searching ? "page" : "instrument"}
+    >
       {/*
         The whole column is the drop target, not just a zone inside it. Someone
         dragging a logo onto a page whose only visible control is a text box

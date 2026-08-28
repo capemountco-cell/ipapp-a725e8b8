@@ -54,8 +54,8 @@ export const CARD = { width: 1200, pad: 72, minHeight: 660 } as const;
 export const BUCKET_FILL: Record<StatusBucket, string> = {
   active: "#068a44",
   pending: "#ffab00",
-  inactive: "#171613",
-  undetermined: "#9a9a95",
+  inactive: "#14161a",
+  undetermined: "#979a9f",
 };
 
 /**
@@ -66,31 +66,34 @@ export const BUCKET_FILL: Record<StatusBucket, string> = {
  * segment's BOUNDARY instead, exactly as `.swatch` does in the app, and that
  * is what lets the fill be the hue rather than a darker olive of it.
  */
-export const SEGMENT_EDGE = "rgba(28, 56, 16, 0.55)";
+export const SEGMENT_EDGE = "rgba(43, 46, 52, 0.55)";
 
 export const INK = {
-  foreground: "#2f2e29",
-  muted: "#6a6965",
+  foreground: "#2b2e34",
+  muted: "#5f656e",
   /*
-    THE WORDMARK IS THE ONE THING ON THE CARD THAT STAYS FOREST.
-    The chrome went neutral so the status tones are the only hues on a screen;
-    a card is not a screen — it is the one branded object Bird sends, and the
-    wordmark is where the brand lives. It is named separately so a later ink
-    change cannot quietly take the brand with it.
+    THE WORDMARK IS A VALUE MARK, AND ON THIS CARD THAT MEANS THE INK.
+
+    `--brand` is white, because the mark is a white tile with the bird cut out
+    of it and the brand is a VALUE rather than a hue. A white wordmark on the
+    card's own bone paper is 1.2:1 and invisible, so the card paints the mark
+    in the ink and states why: the tile is what carries the brand on a dark
+    surface, and on a light one the ink is. It is still named separately so a
+    later ink change cannot quietly take the brand with it.
   */
-  brand: "#1c3810",
-  border: "#e2e2d6",
-  track: "#e4e4da",
+  brand: "#2b2e34",
+  border: "#d7dbe1",
+  track: "#dde1e6",
   /*
     THE CARD'S OWN PAPER IS THE GROUND, NOT A PANEL.
 
     In the app a card is WHITE so it stands off the bone it sits on. This is
     not a card on anything: it is a picture that arrives alone in a message,
-    so the surface it wants is Bird's paper — the bone — rather than the white
+    so the surface it wants is Bird's paper — the silver — rather than the white
     a panel uses to separate itself from that paper. Following `--card` here
     would turn the one branded artifact Bird sends into a white rectangle.
   */
-  card: "#f2f2ea",
+  card: "#e6e9ec",
   /*
     THE GROUND, AND IT IS ON THIS CARD ONLY TO SEPARATE THE BAR'S SEGMENTS.
 
@@ -98,7 +101,7 @@ export const INK = {
     object needs against the TRACK it sits in (3.2:1 to 10.1:1) and no adjacent
     PAIR does — active against pending is 1.12:1, pending against undetermined
     1.10:1. On the old palette the four tones were far enough apart in value to
-    abut; on bone they are not, and a bar drawn without separation reads as one
+    abut; on silver they are not, and a bar drawn without separation reads as one
     block whose proportions cannot be seen.
 
     The painter used to overlap the segments by a pixel on purpose, so rounding
@@ -108,7 +111,7 @@ export const INK = {
     It is the same value as `card` above, and that is by construction rather
     than by accident: the separator IS the card's own paper showing through.
   */
-  ground: "#f2f2ea",
+  ground: "#e6e9ec",
 } as const;
 
 export interface CardSegment {

@@ -1,0 +1,192 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{
+  --void:#0a0c0f;--panel:#12151b;--glass:rgba(255,255,255,.055);
+  --edge:rgba(255,255,255,.14);--edge2:rgba(255,255,255,.26);--edge3:rgba(255,255,255,.05);
+  --ink:#d0d5dd;--bright:#f2f4f7;--ink2:#98a1ae;--ink3:#727b88;
+  --link:#8fc9f5;--pos:#25b56b;--warn:#ffab00;--dead:#dfe3ea;--undet:#5c6470;
+  --sil:#e6e9ec;--card:#fff;--line:#d7dbe1;--line2:#c6ccd4;
+  --sink:#14161a;--smut:#6a707a;--sdim:#949aa4;--slink:#00579a;--spos:#046437;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .mesh{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+ .mesh i{position:absolute;display:block;border-radius:50%;filter:blur(46px)}
+ .m1{width:460px;height:420px;left:-130px;top:-90px;background:rgba(109,92,255,.30)}
+ .m2{width:400px;height:360px;right:-140px;top:80px;background:rgba(60,170,230,.17)}
+ .m3{width:520px;height:340px;left:-60px;top:330px;background:rgba(63,127,255,.15)}
+ .grain{position:absolute;inset:0;pointer-events:none;opacity:.28;
+   background-image:radial-gradient(rgba(255,255,255,.5) .5px,transparent .5px);
+   background-size:3px 3px;mix-blend-mode:overlay}
+ .chrome{border:1px solid transparent;border-radius:16px;
+   background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.014)),
+     linear-gradient(180deg,var(--edge2),var(--edge3));
+   background-origin:border-box;background-clip:padding-box,border-box;
+   box-shadow:0 16px 34px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+ .b{width:880px;min-height:2110px;background:var(--void);font-family:var(--sans);color:var(--ink);
+    -webkit-font-smoothing:antialiased;position:relative;overflow:hidden}
+ .m1{width:640px;height:480px;left:-180px;top:-140px;background:rgba(109,92,255,.22)}
+ .m2{width:520px;height:420px;right:-180px;top:60px;background:rgba(60,170,230,.12)}
+ .m3{width:700px;height:360px;left:60px;top:640px;background:rgba(63,127,255,.10)}
+ .in{position:relative;padding:34px 36px 40px}
+ .kick{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+ h1{margin-top:10px;font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.04;color:var(--bright);max-width:20ch}
+ .lede{margin-top:14px;font-size:15px;line-height:1.65;color:var(--ink2);max-width:66ch}
+ .lede b{color:var(--bright);font-weight:600}
+ h2{margin-top:36px;font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3)}
+ .cols{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:11px}
+ .c3{margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+ .p{border-radius:15px;padding:16px}
+ .p b{display:block;font-size:13.5px;font-weight:600;color:var(--bright)}
+ .p p{margin-top:7px;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+ .p p em{font-style:normal;color:var(--bright);font-weight:500}
+ .p p b{color:var(--bright);font-weight:600}
+ /* swatches */
+ .sw{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+ .s{border-radius:12px;overflow:hidden;border:1px solid var(--edge)}
+ .s .chip{height:52px}
+ .s .meta{padding:9px 10px 10px;background:rgba(255,255,255,.03)}
+ .s .meta b{display:block;font-size:11.5px;font-weight:600;color:var(--ink)}
+ .s .meta code{display:block;margin-top:2px;font-size:10.5px;letter-spacing:.04em;color:var(--ink3);
+   font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+ .s .meta em{display:block;margin-top:4px;font-style:normal;font-size:10.5px;color:var(--ink3);
+   font-variant-numeric:tabular-nums}
+ /* text ladder */
+ .ladder{margin-top:14px;border-radius:15px;padding:18px 18px 16px}
+ .ld{display:flex;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--edge3)}
+ .ld:last-child{border-bottom:0}
+ .ld .t{flex:1;min-width:0}
+ .ld .r{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.04em;flex:none;width:64px;text-align:right}
+ .ld .u{font-size:11px;color:var(--ink3);flex:none;width:200px}
+ /* motion */
+ .track{margin-top:10px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+ .track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,rgba(143,201,245,.4),#8fc9f5)}
+ .num{font-variant-numeric:tabular-nums}
+ .yes{color:#66d79b;font-weight:600}
+ .no{color:#e08f6d;font-weight:600}
+ .tbl{margin-top:14px;border-radius:15px;overflow:hidden}
+ .tr{display:grid;grid-template-columns:200px 92px 1fr;gap:14px;padding:12px 16px;
+     border-bottom:1px solid var(--edge3);align-items:baseline}
+ .tr:last-child{border-bottom:0}
+ .tr b{font-size:12.5px;font-weight:600;color:var(--ink)}
+ .tr span{font-size:12px;line-height:1.55;color:var(--ink2)}
+ .th{background:rgba(255,255,255,.04)}
+ .th b,.th span{font-size:9.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3)}
+</style>
+<div class="b">
+  <div class="mesh"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
+  <div class="grain"></div>
+  <div class="in">
+    <p class="kick">Bird · the instrument</p>
+    <h1>Light is where a number is. Paper is where a sentence is.</h1>
+    <p class="lede">The silver system put black in the header and silver everywhere else. This is
+      the same rule one level deeper. A <b>figure</b> — a verdict, a count, a metric — sits on the
+      dark field and is the light source. A <b>document</b> — a recitation, a prosecution history,
+      an explanation — sits on white paper and is never lit. Nothing on this canvas asks a lawyer
+      to read four thousand characters of goods and services off a glowing surface.</p>
+
+    <h2>The ground and the ink</h2>
+    <div class="sw">
+      <div class="s"><div class="chip" style="background:#0a0c0f"></div>
+        <div class="meta"><b>Void</b><code>#0a0c0f</code><em>the ground</em></div></div>
+      <div class="s"><div class="chip" style="background:linear-gradient(135deg,#201e44,#102633)"></div>
+        <div class="meta"><b>Field</b><code>violet · cyan · blue</code><em>lifts ≤1.3:1</em></div></div>
+      <div class="s"><div class="chip" style="background:#e6e9ec"></div>
+        <div class="meta"><b>Silver</b><code>#e6e9ec</code><em>the reading ground</em></div></div>
+      <div class="s"><div class="chip" style="background:#fff"></div>
+        <div class="meta"><b>Paper</b><code>#ffffff</code><em>documents only</em></div></div>
+    </div>
+
+    <div class="ladder chrome" style="border-radius:15px">
+      <div class="ld"><span class="t" style="color:#f2f4f7;font-size:26px;font-weight:200;letter-spacing:-.03em">Bright 132</span>
+        <span class="u">Display figures only</span><span class="r">17.8:1</span></div>
+      <div class="ld"><span class="t" style="color:#d0d5dd;font-size:15px">Ink — body copy, row titles, answers</span>
+        <span class="u">Deliberately not 17.8:1</span><span class="r">13.3:1</span></div>
+      <div class="ld"><span class="t" style="color:#98a1ae;font-size:14px">Ink 2 — supporting sentences</span>
+        <span class="u">Secondary</span><span class="r">7.5:1</span></div>
+      <div class="ld"><span class="t" style="color:#727b88;font-size:12.5px">Ink 3 — eyebrows, coverage, timestamps</span>
+        <span class="u">Tertiary</span><span class="r">4.6:1</span></div>
+      <div class="ld"><span class="t" style="color:#8fc9f5;font-size:14px;border-bottom:1px solid rgba(143,201,245,.32);display:inline-block">Link — underlined, because hue is spoken for</span>
+        <span class="u">No register meaning</span><span class="r">11.0:1</span></div>
+    </div>
+
+    <div class="cols">
+      <div class="p chrome" style="border-radius:15px"><b>Body ink is 13.3:1, and that is a ceiling not a shortfall</b>
+        <p>White-on-black blooms worst between 18:1 and 21:1, and worst of all in the low light
+          this screen is for. <em>#f2f4f7 measures 17.8:1 and is reserved for display figures</em>
+          — a 132px hairline numeral is mostly negative space and does not halate. Body copy takes
+          #d0d5dd.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>The field is bounded by what text must survive on it</b>
+        <p>Every mesh tint lifts the ground by at most <em>1.32:1</em>, so body ink measures no
+          worse than <em>9.6:1</em> anywhere on the field. No scrim, no dimming layer behind a
+          panel, no text that needs the gradient moved out of its way.</p></div>
+    </div>
+
+    <h2>The one rule the references break, and Bird keeps</h2>
+    <div class="cols">
+      <div class="p chrome" style="border-radius:15px"><b>No yellow accent</b>
+        <p>Every reference lands on one sharp accent and three of them choose yellow. Bird cannot:
+          <em>amber already means pending</em> on the same screen. A hue here encodes a register
+          fact or nothing.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>So the accent is a value</b>
+        <p>The chrome edge, the white submit, the bright figure. The only hues left on the screen
+          are the four the register puts there — <em>green, amber, bone, hatched grey</em>.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>And the field carries no green</b>
+        <p>The mesh is violet, cyan and blue and stops there. <em>Green means registered</em> on
+          every landscape, row and share card, and a ground that drifts toward it puts the one
+          hue a reader must not misread in competition with the wallpaper.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>Segments separate, never abut</b>
+        <p>Adjacent status fills measure 1.4:1 to 1.9:1 against each other on this ground. A 2px
+          gap of the void between them carries what no pair of hues can.</p></div>
+    </div>
+
+    <h2>Where three.js earns its place — and where it does not</h2>
+    <div class="tbl chrome" style="border-radius:15px">
+      <div class="tr th"><b>Surface</b><span>Built with</span><span>Why</span></div>
+      <div class="tr"><b>The mesh field</b><span class="no">CSS</span>
+        <span>Three blurred radial gradients and a slow transform. A WebGL context, a shader and
+          150 KB buy nothing a 46px blur does not already do — and it costs a GPU on every phone
+          that opens the home screen.</span></div>
+      <div class="tr"><b>The filing-activity wave</b><span class="no">SVG</span>
+        <span>Four offset strokes of one path at falling opacity. It is a real series Bird already
+          computes; a canvas would make it harder to label and impossible to select.</span></div>
+      <div class="tr"><b>Panels, chips, the sheet</b><span class="no">CSS springs</span>
+        <span><em>--ease-spring</em> and <em>--ease-spring-snappy</em> are already in the app,
+          sampled from a damped-harmonic solution. Nothing here needs a physics loop.</span></div>
+      <div class="tr"><b>The design-code field</b><span class="yes">three.js</span>
+        <span>8 865 marks positioned by shared design codes, with a rank axis a reader can push
+          into. This is a point cloud at a scale the DOM cannot draw and a shape a bar chart
+          cannot hold — the one screen where the third dimension is the data, not the styling.</span></div>
+      <div class="tr"><b>The verdict figure</b><span class="no">CSS</span>
+        <span>It counts up on arrival through <em>useSpringNumber</em>, which already exists.
+          Reduced motion jumps to the target and the glow drops to a static state.</span></div>
+    </div>
+
+    <div class="cols">
+      <div class="p chrome" style="border-radius:15px"><b>The field is inert until it is asked for</b>
+        <p>No WebGL context is created on the home screen, on a landscape or on a record. It
+          mounts when a logo search returns and is released when the reader leaves. A device that
+          declines the context gets the ranked rows, which were always the answer.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>Reduced motion is a resting state, not a stop</b>
+        <p>The global rule collapses an animation to one 0.001 ms pass, which parks it on its
+          <em>final</em> frame — so a drifting mesh must be given an explicit still position and
+          the figure's glow an explicit opacity. Anything infinite needs both.</p></div>
+    </div>
+
+    <h2>Motion, unchanged</h2>
+    <div class="c3">
+      <div class="p chrome" style="border-radius:15px"><b>spring · 600 ms</b>
+        <div class="track"><i style="width:100%"></i></div>
+        <p>Layout: panels opening, bars filling, the sheet rising. 4.6% overshoot.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>spring-snappy · 300 ms</b>
+        <div class="track"><i style="width:74%"></i></div>
+        <p>Controls: chips, cards, press feedback. Barely overshoots.</p></div>
+      <div class="p chrome" style="border-radius:15px"><b>ease-out · exits</b>
+        <div class="track"><i style="width:38%"></i></div>
+        <p>A dismissed row. There is nothing past gone, so an exit may not overshoot.</p></div>
+    </div>
+  </div>
+</div>

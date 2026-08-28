@@ -16,6 +16,7 @@ import {
   buildLandscape,
   describeLandscape,
   matchTerm,
+  verdictFigure,
   verdictLines,
 } from "./mark-landscape";
 import { canonicalize } from "./canonicalize";
@@ -439,6 +440,47 @@ describe("near misses", () => {
 
     expect(landscape.excluded).toBe(30);
     expect(landscape.nearMisses).toHaveLength(NEAR_MISS_LIMIT);
+  });
+});
+
+describe("verdictFigure", () => {
+  const of = (marks: IpAsset[]) => verdictFigure(buildLandscape("Pixate", marks));
+
+  it("splits the count off the sentence it lives in", () => {
+    expect(
+      of([mark("PIXATE", { status: "inactive" }), mark("PIXATEL", { status: "active" })]),
+    ).toEqual({ figure: "2", unit: "US marks have this name", live: "1 is live." });
+  });
+
+  it("never disagrees with the sentence it was derived from", () => {
+    /*
+     * The figure and the words are ONE answer rendered two ways, so the panel
+     * cannot end up printing a number the sentence contradicts — the
+     * second-copy defect this module has already paid for in its owner map and
+     * the share card's palette.
+     */
+    for (const count of [1, 2, 9, 47, 120]) {
+      const marks = Array.from({ length: count }, (_, i) =>
+        mark(`PIXATE ${String(i)}`, { status: i === 0 ? "active" : "inactive" }),
+      );
+      const landscape = buildLandscape("Pixate", marks);
+      const figure = verdictFigure(landscape);
+      const lines = verdictLines(landscape);
+      expect(figure).toBeDefined();
+      expect(lines.count.startsWith(`${figure!.figure} `)).toBe(true);
+      expect(lines.count).toBe(`${figure!.figure} ${figure!.unit}.`);
+      expect(figure!.live).toBe(lines.live);
+    }
+  });
+
+  it("REFUSES the zero case rather than printing a giant nought", () => {
+    /*
+     * "No US mark has this name" is a finding stated in words. Set as a 128px
+     * numeral it would be a "0", which reads as a measurement of nothing rather
+     * than as the answer — so there is no figure and the screen falls back to
+     * the two-sentence treatment.
+     */
+    expect(of([])).toBeUndefined();
   });
 });
 

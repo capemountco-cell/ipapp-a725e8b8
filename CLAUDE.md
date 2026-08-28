@@ -4117,9 +4117,9 @@ implying a live government search ran when it did not.
 
 ## Design
 
-A premium research terminal simplified for a normal customer. Forest ink on a
-warm bone ground, hairline borders, generous spacing, tabular numerals for
-figures.
+A premium research terminal simplified for a normal customer. Cool near-black
+ink on a silver ground, white paper for documents, a dark instrument field
+where the figures live, hairline borders, generous spacing, tabular numerals.
 
 **AND THE REBRAND PUT THE BRAND IN THE INK SLOT, WHICH UNDID EXACTLY THAT
 RULE ONE LEVEL UP.** `--foreground` was the forest and `--primary` a moss, so
@@ -4440,6 +4440,103 @@ Two layout traps this codebase has already hit twice — see
 
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
+
+### The instrument surface
+
+**LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** The silver system
+put black in the header and silver everywhere else; this is that rule one level
+deeper. A FIGURE — a landscape verdict, a profile metric — sits on a dark field
+and is the light source. A DOCUMENT — a recitation, a prosecution history, a
+status explanation — sits on white paper and is never lit. Nobody is asked to
+read four thousand characters of goods and services off a glowing surface, and
+the sci-fi is therefore not bought at the reading's expense.
+
+`.instrument` in `styles.css`; `AppShell`'s `surface` prop puts a whole page on
+it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
+
+- **IT IS A TOKEN REBIND, NOT A SECOND COMPONENT SET.** `.instrument`
+  redefines the semantic tokens for its own subtree, so the `Panel`, the
+  `StatusBar`, the `MetricCard` and every chip inside are the SAME components
+  resolving `--card` to glass and `--dead` to a bone. § One logo runner, not
+  two, applied before the second copy existed.
+- **AND A MISSING TOKEN IS SILENT, WHICH IS WHY THE GUARD DERIVES ITS LIST.**
+  A rebind that forgets `--dead` paints the biggest bucket of a landscape in
+  the light theme's near-black ON the void — invisible, with nothing in the
+  type system or a screenshot to say so. `instrument-guards.test.ts` takes the
+  token list from `.dark`, the proven-complete dark set, minus the sidebar and
+  chart tokens that name surfaces which never appear inside an instrument
+  region. It caught `--destructive`, `--destructive-foreground` and
+  `--highlight` missing on its first run.
+- **BODY INK IS 13.3:1, AND THAT IS A CEILING RATHER THAN A SHORTFALL.**
+  White-on-black blooms worst between 18:1 and 21:1, and worst of all in the
+  low light this surface is for. `#f2f4f7` measures 17.8:1 and is reserved for
+  `figure-display` — a 128px hairline numeral is mostly negative space and does
+  not halate. Body copy takes `#d0d5dd`. The guard pins body ink between 12 and
+  15 and the display figure above 15, so neither can drift into the other.
+- **THE FIELD IS BOUNDED BY WHAT TEXT HAS TO SURVIVE ON IT.** Three blurred
+  radials, and every tint lifts the ground by at most 1.4:1 — measured in the
+  guard, over the void, at the alpha actually shipped — so body ink is never
+  worse than 7:1 anywhere on the field. That is what buys a real light source
+  with no scrim behind a panel and no sentence needing the gradient moved out
+  of its way.
+- **AND IT IS A LIGHT SOURCE, NOT A WALLPAPER.** The first alphas were measured
+  on a 390x1200 artboard and read as a violet PAGE on a real phone viewport:
+  the blobs are sized in pixels, so the taller the screen the more of it they
+  own. Halved, with the blur widened to 64px, which is what turns three discs
+  into one gradient with no edge a reader can find.
+- **THE FIELD CARRIES NO GREEN, AND THE ACCENT IS NOT THE YELLOW EVERY
+  REFERENCE REACHES FOR.** Green means REGISTERED and amber means PENDING on
+  the same screen. A ground drifting toward green puts the one hue a reader
+  must not misread in competition with the wallpaper, and a yellow accent puts
+  a link in the register's own vocabulary. The field is violet, cyan and blue;
+  the accent is a pale blue at 11:1 with no register meaning. Both are pinned
+  by hue in the guard.
+- **AND THE VERDICT FIGURE REFUSES THE ZERO CASE.** `verdictFigure` returns
+  `undefined` when no mark reads the term, because "No US mark has this name"
+  set as a 128px numeral is a giant nought — a measurement of nothing rather
+  than the answer — and the screen falls back to the two-sentence treatment
+  `verdictLines` was always for. It is DERIVED from `verdictLines` rather than
+  composed beside it, so a panel cannot print a figure its own sentence
+  contradicts; `mark-landscape.test.ts` asserts the two agree across every
+  count.
+- **THE MARK IS A VALUE MARK, SO IT HAS NO FIXED COLOUR.** It was indigo, then
+  forest. It is neither: a TILE and a BIRD at the widest value separation a
+  surface can hold — 19:1 either way — and which end is which follows the
+  ground. On silver the wordmark is the ink; on the void it is white. `--brand`
+  stays its own token because `:root` and `--foreground` agree by construction
+  and must not be assumed to. `favicon.svg` is the DARK tile, because a tab, an
+  app icon and a link preview all sit on a ground the file cannot see and
+  near-black reads on anything.
+- **`.dark` AND `.instrument` ARE ONE FAMILY.** The system dark theme was a
+  forest so deep it read as ground — right while the brand was a green, and a
+  second copy of a palette the moment it stopped being one. Same void, same ink
+  ladder, same status tones; the difference is SCOPE, not colour. `.dark` is
+  the whole page when a reader asks for it, `.instrument` is a region that is
+  dark because it holds a figure.
+
+**WHERE THREE.JS EARNS ITS PLACE, AND WHERE IT IS REFUSED.** The field is CSS —
+three blurred radials and a slow transform. A WebGL context, a shader and the
+library that draws them buy nothing a 64px blur does not already do, and they
+cost a GPU on every phone that opens the home screen. The filing-activity wave
+is SVG: four offset strokes of one path, a real series Bird already computes,
+which a canvas would make harder to label and impossible to select. Panels,
+chips and the sheet keep `--ease-spring` and `--ease-spring-snappy`, already
+sampled from a damped-harmonic solution. The ONE surface where the third
+dimension is the data rather than the styling is the **design-code field** —
+thousands of marks positioned by shared codes with a rank axis a reader can
+push into, a point cloud at a scale the DOM cannot draw and a shape a bar chart
+cannot hold. It is not built yet; when it is, the context mounts on a logo
+search and is released on leave, and a device that declines it gets the ranked
+rows, which were always the answer.
+
+**AN INFINITE ANIMATION NEEDS ITS OWN RESTING STATE, AND THE GUARD'S LIST IS NO
+LONGER HAND-HELD.** The global reduced-motion rule collapses an animation to
+one 0.001ms pass, which parks it on the FINAL frame — so the drifting field has
+to be given an explicit still position. `motion-guards.test.ts` used to hold two
+names written by hand, so the field became a third infinite animation with
+nothing requiring it to rest anywhere; it now reads every `animation:`
+shorthand that says `infinite` out of `styles.css` and demands each one name a
+selector inside the reduced-motion block. A lexicon always misses one.
 
 ### Design canvases
 
