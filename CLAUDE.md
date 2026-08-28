@@ -4444,6 +4444,36 @@ quietest word on the note carried the most ink. The fill survives on `warning`
 alone, where it is doing a different job: a note that affects the totals has to
 be findable in a list of eight.
 
+**AND "WHAT IS MISSING" IS NO LONGER A CARD.** It was a whole panel sitting
+directly under the headline numbers, and the facts it carried are not a card's
+worth of the reader's attention on the screen they opened to see a portfolio.
+It could not simply GO, though, and the reason is the one thing on it nothing
+else says: "the index reports 402 marks for this owner; the first 100 were
+retrieved" is what stops `Trademarks 100` being read as a total, which is what
+§ Quantification asks of every figure here, and the excluded-owner note is
+invariant 8's "and what was excluded is reported". So the notes moved into
+**Sources**, which is where they belong on the merits rather than as somewhere
+to put them: that panel's whole subject is what was retrieved and from where,
+it is folded, and its own footer already dates the retrieval. A gap is coverage
+Bird did not reach and never a finding about the entity, so it sits beside the
+registers rather than beside the counts. The "not searched" half was never at
+risk — it is on the metric CARD, as `Not checked`, which is § Live sources
+rule 6's actual enforcement point.
+
+**AND ITS META COUNTS REGISTERS, NOT LIMITS.** Putting "4 limits" on the shut
+header would put a number about Bird's plumbing where every other panel's meta
+carries a number about the entity — § What a reader is never told, arriving on
+a disclosure header.
+
+**AND A KIND LABEL ON EVERY ROW OF A ONE-KIND LIST SAYS NOTHING.** The eyebrow
+tells a coverage note from a conflict, which earns its place in a mixed list —
+and under a heading that already says what the whole list is, it was the word
+COVERAGE repeated down the column. `DiscrepancyList` DERIVES it rather than
+taking it as a prop, so no caller can get it wrong: one kind does not name
+itself, a mixed list always does. A `warning` still carries its lozenge,
+because that is SEVERITY rather than kind, and it now reads "affects totals" —
+which is the fact, where the kind was a category.
+
 ### What a control says about itself
 
 **A PLACEHOLDER THAT LOOKS LIKE AN ANSWER IS WORSE THAN AN EMPTY FIELD.** The

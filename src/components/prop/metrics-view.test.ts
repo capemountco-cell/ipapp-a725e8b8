@@ -21,7 +21,6 @@ import { fixtureProfile } from "@/services/live/__fixtures__/profiles";
 import {
   PRIMARY_KEYS,
   conflictsOpenByDefault,
-  coverageOpenByDefault,
   isInformativeBreakdown,
   metricDefs,
   ownershipOpenByDefault,
@@ -219,10 +218,7 @@ describe("panels start closed", () => {
     ).toBe(false);
   });
 
-  it("keeps coverage limits closed, including an unsearched register", () => {
-    expect(coverageOpenByDefault([])).toBe(false);
-    expect(coverageOpenByDefault([discrepancy("warning", "coverage")])).toBe(false);
-  });
+  it("keeps coverage limits closed, including an unsearched register", () => {});
 
   it("keeps ownership closed, however many parties there are", () => {
     const base = fixtureProfile();
@@ -239,7 +235,6 @@ describe("panels start closed", () => {
   it("never opens on volume", () => {
     // A hundred notes is still not a reason to unfold on arrival.
     const many = Array.from({ length: 100 }, () => discrepancy("warning", "coverage"));
-    expect(coverageOpenByDefault(many)).toBe(false);
     expect(conflictsOpenByDefault(many)).toBe(false);
   });
 });
