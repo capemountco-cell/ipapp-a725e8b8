@@ -1,11 +1,11 @@
 {
   "artboards": [
-    { "file": "Main.dc.html",      "x": 0,    "y": 0,   "w": 390, "h": 1180, "title": "Home — black, because nothing here is a document" },
-    { "file": "Searching.dc.html", "x": 510,  "y": 0,   "w": 390, "h": 1260, "title": "The seam — the hero shrinks to a header" },
-    { "file": "Record.dc.html",    "x": 1020, "y": 0,   "w": 390, "h": 1420, "title": "Record — silver, black header" },
-    { "file": "Landscape.dc.html", "x": 1530, "y": 0,   "w": 390, "h": 1380, "title": "Landscape — the dense scan" },
-    { "file": "Portfolio.dc.html", "x": 2040, "y": 0,   "w": 390, "h": 1260, "title": "Portfolio — metrics and status" },
-    { "file": "Palette.dc.html",   "x": 0,    "y": 1560, "w": 820, "h": 1000, "title": "One rule: black is the header" }
+    { "file": "Main.dc.html",          "x": 0,    "y": 0,    "w": 390, "h": 1120, "title": "Instrument — the home screen is the light source" },
+    { "file": "Verdict.dc.html",       "x": 510,  "y": 0,    "w": 390, "h": 1150, "title": "Verdict — the answer is the biggest thing on it" },
+    { "file": "Constellation.dc.html", "x": 1020, "y": 0,    "w": 390, "h": 1090, "title": "Constellation — the one screen three.js earns" },
+    { "file": "Portfolio.dc.html",     "x": 1530, "y": 0,    "w": 390, "h": 1075, "title": "Portfolio — four figures, one light" },
+    { "file": "Document.dc.html",      "x": 2040, "y": 0,    "w": 390, "h": 1440, "title": "Document — paper, because this is read and not scanned" },
+    { "file": "System.dc.html",        "x": 0,    "y": 1600, "w": 880, "h": 2110, "title": "The system — measured, and where three.js is refused" }
   ],
   "launch": { "view": "canvas" }
 }
