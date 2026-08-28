@@ -16,6 +16,7 @@ import {
   buildLandscape,
   describeLandscape,
   matchTerm,
+  termMatchRank,
   verdictFigure,
   verdictLines,
 } from "./mark-landscape";
@@ -440,6 +441,56 @@ describe("near misses", () => {
 
     expect(landscape.excluded).toBe(30);
     expect(landscape.nearMisses).toHaveLength(NEAR_MISS_LIMIT);
+  });
+});
+
+describe("termMatchRank", () => {
+  it("puts a mark that IS the term above one that merely contains it", () => {
+    expect(termMatchRank("INSTAGRAM", "Instagram")).toBe(0);
+    expect(termMatchRank("INSTAGRAM DIRECT", "Instagram")).toBe(1);
+    expect(termMatchRank("INSTAGRAMS", "Instagram")).toBe(2);
+  });
+
+  it("ignores the register's punctuation, exactly as matchTerm does", () => {
+    /*
+     * BUC-EE'S and `buc-ees.com` both fold to `bucees`, so the apostrophe and
+     * the hyphen cannot decide whether a mark is an exact answer. This is the
+     * rule `matchTerm` already holds; a second opinion about it here is the
+     * defect invariant 5 forbids.
+     */
+    expect(termMatchRank("BUC-EE'S", "buc ees")).toBe(0);
+    expect(termMatchRank("BUC-EE'S TRAVEL CENTER", "buc ees")).toBe(1);
+  });
+
+  it("sorts a non-match LAST rather than dropping it", () => {
+    // An ordering that removes rows is a filter wearing the wrong name.
+    expect(termMatchRank("PIRATE", "Pixate")).toBe(3);
+    expect(termMatchRank("PIRATE", "Pixate")).toBeGreaterThan(termMatchRank("PIXATEL", "Pixate"));
+  });
+
+  it("never disagrees with matchTerm about what an exact match is", () => {
+    for (const [text, term] of [
+      ["INSTAGRAM", "Instagram"],
+      ["INSTAGRAM DIRECT", "Instagram"],
+      ["HEY, YOU NEVER KNOW", "Hey you never know"],
+      ["HEY YOU", "Hey you never know"],
+      ["PIRATE", "Pixate"],
+    ] as const) {
+      const rank = termMatchRank(text, term);
+      const match = matchTerm(text, term);
+      expect(rank === 0).toBe(match === "exact");
+      expect(rank === 3).toBe(match === undefined);
+    }
+  });
+
+  it("is a stable ordering: equal grades keep the order they arrived in", () => {
+    const rows = ["INSTAGRAM DIRECT", "INSTAGRAM SHOP", "INSTAGRAM"];
+    const ordered = rows
+      .map((text, i) => ({ text, i, rank: termMatchRank(text, "Instagram") }))
+      .sort((a, b) => a.rank - b.rank || a.i - b.i)
+      .map((r) => r.text);
+    // The exact one leads; the two `contains` keep the index's own order.
+    expect(ordered).toEqual(["INSTAGRAM", "INSTAGRAM DIRECT", "INSTAGRAM SHOP"]);
   });
 });
 

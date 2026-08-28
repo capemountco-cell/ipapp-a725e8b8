@@ -4030,6 +4030,42 @@ configured` did not match "…key IS configured", because the negation sat
   which is the whole difference between `PROP_SUPABASE_URL` and
   `prop_saved_profiles`.
 
+### Sorting by how closely a mark answers
+
+**"EXACT MATCH FIRST" IS BIRD'S OWN ORDERING, NOT A PARAMETER THE INDEX
+TAKES.** The advanced search's other three sorts — `relevance` and the two
+`filing_date` orders — are the index's vocabulary and travel to it as a query
+parameter. There is no exact-match sort in that vocabulary, and inventing a
+value for one would be unverified query syntax; worse, a value the index does
+not define is either an error or is silently IGNORED, and a silently ignored
+sort is a control that does nothing while looking like it worked. So `real()`
+withholds it and Bird reorders what the index returned.
+
+- **THE GRADE ALREADY EXISTED.** `matchTerm` has always returned `exact` when a
+  run of words spells the term AND spans the whole mark, `contains` when it
+  sits inside a longer one, `prefix` when the mark runs on past it — and it
+  already ranked them internally. `termMatchRank` exposes that ordering so a
+  screen can sort by it. No second opinion about what "exact" means: INSTAGRAM
+  is exact for "Instagram" and INSTAGRAM DIRECT is not, and BUC-EE'S is exact
+  for `buc-ees.com` because both fold to `bucees` — invariant 5.
+- **A NON-MATCH SORTS LAST; IT IS NEVER DROPPED.** An ordering that removes
+  rows is a filter wearing the wrong name, and the fuzzy tail the index returns
+  is exactly what a reader may want to weigh.
+- **AND IT ORDERS WHAT WAS RETRIEVED, WHICH THE PANEL SAYS.** The count line
+  reads "1,000+ matches · 1 exact of 10 retrieved" — measured live on "Pixate".
+  Bird sorts the ten it fetched, so an exact match past the per-mark ceiling was
+  never retrieved and cannot be lifted to the top. That is `poolSize` /
+  `poolWithCodes` on the design search and `retrieved` / `totalAvailable` on the
+  patent kind filter, arriving at a sort control.
+- **"NONE" IS PRINTED, because an ordering that moves nothing looks exactly
+  like one that did not run.** Zero exact matches is a real answer and the one a
+  reader most needs.
+- **THE ORDERING FOLLOWS THE SEARCH THAT RAN, NOT THE CONTROL AS IT STANDS.**
+  The date sorts do nothing until the search is re-run, so if this one read the
+  live dropdown the same control would behave two ways — one option reordering
+  on the spot, two inert — and the rows on screen would stop matching the search
+  that produced them. `ranSort` is captured at submit.
+
 ### What a control says about itself
 
 **A PLACEHOLDER THAT LOOKS LIKE AN ANSWER IS WORSE THAN AN EMPTY FIELD.** The
