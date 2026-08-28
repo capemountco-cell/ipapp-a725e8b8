@@ -25,6 +25,23 @@ const buttonVariants = cva(
         */
         default:
           "border border-border-strong bg-gradient-to-b from-control to-control-edge text-foreground shadow-control hover:from-control-edge hover:to-control-edge active:shadow-none",
+        /*
+          THE INK BLOCK, FOR THE ONE ACTION THAT CLOSES A SCREEN.
+
+          `default` is the BEZEL — a top-lit gradient between `control` and
+          `control-edge` — which reads as a raised control ON a surface. Inside
+          a white field or on a white panel it has nothing to rise off: the two
+          values are a point apart and the button dissolves into what it sits
+          on. That happened twice, on the landing search's submit and on the
+          advanced search's, and both were being hand-rolled with the same four
+          classes — which is a missing variant, not two special cases.
+
+          A solid block of the ink, which is what the reference does with its
+          own primary and what the canvas draws. Disabled it drops to the band
+          with a hairline, so it still reads as a control rather than
+          disappearing.
+        */
+        ink: "bg-foreground text-background hover:bg-foreground/90 disabled:border disabled:border-border-strong disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",

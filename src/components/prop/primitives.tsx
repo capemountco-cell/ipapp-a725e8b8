@@ -469,10 +469,25 @@ export function SectionHeading({
       the reference's `--COLOR-ACCENT` doing the one job it does there: an edge,
       never a fill. See `--trim` in `styles.css` for why it can be nothing else.
     */
-    <div className="mb-5 flex items-end justify-between gap-3 border-b border-trim/45 pb-3">
+    <div className="mb-5 flex items-baseline justify-between gap-3.5 border-b border-trim/45 pb-3.5">
       <div>
-        <Tag className="text-[0.9375rem] font-semibold tracking-tight text-foreground">{title}</Tag>
-        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+        {/*
+          A SECTION HEADING IS SET IN THE DISPLAY SERIF, WHICH IS WHAT THE
+          CANVAS DRAWS AND WHAT THE REFERENCE DOES.
+
+          It was 15px sans semibold — a label rather than a heading, and on a
+          page whose sections are now separated by 60px of space with one gold
+          hairline apiece, a label is not enough weight to anchor one. § Design
+          puts the serif on MARKS AND TITLES, and a section title is a title:
+          the same face that sets a mark's own words sets the name of the
+          region holding them.
+
+          24px against the 15px body, which is the step the canvas measured —
+          large enough to lead a section without competing with the display
+          figure inside it.
+        */}
+        <Tag className="display text-2xl leading-none text-foreground">{title}</Tag>
+        {hint ? <p className="mt-2 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
       {action}
     </div>

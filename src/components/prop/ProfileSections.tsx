@@ -58,10 +58,10 @@ function MetricCard({
           no cell draws a border of its own and none of them can disagree
           about which edges to carry.
         */
-        "print-keep spring-snappy group flex flex-col bg-card p-4 text-left transition-[background-color,transform]",
+        "print-keep spring-snappy group flex flex-col bg-card px-[18px] pb-[18px] pt-5 text-left transition-[background-color,transform]",
         clickable && "hover:bg-accent/40 active:scale-[0.99]",
         metric.notChecked && "bg-surface/60",
-        size === "lead" && "sm:p-5",
+        size === "lead" && "sm:px-5 sm:pb-5 sm:pt-6",
       )}
     >
       {/*
@@ -79,7 +79,9 @@ function MetricCard({
         stay quiet; one competing with a caption on the same card needs the
         ink.
       */}
-      <p className="label-eyebrow leading-4 text-foreground">{metric.label}</p>
+      <p className="text-[10.5px] font-semibold uppercase leading-4 tracking-[0.14em] text-foreground">
+        {metric.label}
+      </p>
       {metric.notChecked ? (
         // Never "0". A source that was not searched has no count.
         <p
@@ -102,7 +104,7 @@ function MetricCard({
           className={cn(
             "num mt-1.5",
             size === "lead"
-              ? "figure-display text-4xl sm:text-5xl"
+              ? "figure-display mt-3.5 text-[2.75rem] font-light leading-[0.9] text-foreground"
               : "text-2xl font-semibold text-foreground",
           )}
         >
@@ -110,12 +112,13 @@ function MetricCard({
           {metric.suffix ?? ""}
         </p>
       )}
-      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{metric.hint}</p>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{metric.hint}</p>
       {clickable ? (
         // Always visible, never hover-revealed: Tailwind gates `hover:` behind
         // `@media (hover: hover)`, so a hover-only affordance is invisible for
         // the whole of touch.
-        <p className="print-hidden mt-1 text-[11px] font-medium text-primary">View records →</p>
+        // Underlined, because the accent is a value and a hue cannot say "link".
+        <p className="link print-hidden mt-3 w-fit text-[12.5px]">View records →</p>
       ) : null}
     </Wrapper>
   );
@@ -570,9 +573,18 @@ export function ActivityPanel({ profile }: { profile: IpProfile }) {
 /** Coverage limits and source conflicts render identically; only the framing differs. */
 function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: IpProfile }) {
   return (
-    <ul className="space-y-3">
+    /*
+      A LIST OF NOTES IS ONE LIST, NOT A STACK OF CARDS.
+
+      Each note sat in its own bordered, tinted box with a gap between them, so
+      eight coverage notes were eight objectscompeting for the same attention — the
+      defect the metric grid just had, one section down. They are rows now,
+      separated by the hairline that separates every other row in the product,
+      and the last one carries none because the section's own space ends it.
+    */
+    <ul>
       {items.map((d) => (
-        <li key={d.id} className="rounded-md border border-border bg-surface/60 p-3">
+        <li key={d.id} className="border-b border-border py-4 last:border-0 last:pb-0 first:pt-0">
           <div className="flex flex-wrap items-center gap-2">
             {/*
               A LABEL IN A FILLED LOZENGE OUTWEIGHED THE HEADING IT LABELS.
@@ -597,9 +609,9 @@ function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: Ip
             >
               {d.kind}
             </span>
-            <p className="text-sm font-medium text-foreground">{d.summary}</p>
+            <p className="text-[15px] font-medium leading-snug text-foreground">{d.summary}</p>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{d.detail}</p>
+          <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{d.detail}</p>
           {/* Portfolio-level notes carry no asset ids — nothing to link. */}
           <div className={cn("mt-2 flex flex-wrap gap-1.5", !d.assetIds.length && "hidden")}>
             {d.assetIds.map((id) => {
