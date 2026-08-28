@@ -61,12 +61,27 @@ export const BUCKET_FILL: Record<StatusBucket, string> = {
 /**
  * THE HAIRLINE ROUND EACH SEGMENT, AND IT IS NOT DECORATION.
  *
- * `pending` is a real amber now, which measures 1.8:1 against this card on its
- * own — below the 3:1 a graphical object needs. The contrast is carried by the
+ * `pending` is a real amber, which measures 1.8:1 against this card on its own
+ * — below the 3:1 a graphical object needs. The contrast is carried by the
  * segment's BOUNDARY instead, exactly as `.swatch` does in the app, and that
  * is what lets the fill be the hue rather than a darker olive of it.
+ *
+ * IT IS THE BUCKET'S OWN HUE, WHERE IT WAS ONE INK AT 55%. A black stroke
+ * round a green bar and an amber one is a foreign object on a surface where a
+ * colour is supposed to mean a register fact — and it drew that stroke round
+ * the near-black `dead` segment too, which is the widest one on most cards.
+ * Each value is the LIGHTEST of its own hue still holding 3:1 against the
+ * track, solved rather than chosen; the app's `--ring-*` tokens are the same
+ * four values and `card.test.ts` pins them together, because a card that
+ * disagrees with the screen about what a bucket looks like is this module's
+ * documented defect.
  */
-export const SEGMENT_EDGE = "rgba(33, 33, 33, 0.55)";
+export const SEGMENT_EDGE: Record<StatusBucket, string> = {
+  active: "#00702c",
+  pending: "#c97900",
+  inactive: "#8c8c8c",
+  undetermined: "#7f7f7a",
+};
 
 export const INK = {
   foreground: "#212121",

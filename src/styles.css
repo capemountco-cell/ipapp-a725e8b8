@@ -267,7 +267,7 @@
    * It was indigo, then a greyscale graphite, then a moss, then a blue. Each
    * hue was chosen to carry no register meaning, and each one still put a
    * sixth colour on a screen where green is REGISTERED, amber is PENDING, bone
-   * is DEAD, hatched grey is UNDETERMINED and terracotta is a failure. A
+   * is DEAD, grey is UNDETERMINED and terracotta is a failure. A
    * reader does not learn that one colour means nothing; they learn that
    * colour is unreliable here, which costs the five that do mean something.
    *
@@ -350,18 +350,48 @@
   --dead: oklch(0.2478 0 89.9); /* #212121 — the strongest swatch the surface has */
   --dead-foreground: oklch(0.2478 0 89.9);
   /*
-   * UNDETERMINED IS A TRUE NEUTRAL, AND IT IS ALSO HATCHED. Dropping its hue
-   * entirely is what "the register did not say" should look like, and the
-   * hatch is a SECOND CHANNEL: neither greyscale nor any colour vision can
-   * flatten it, which no pair of hues can promise. See `.hatch-undetermined`.
+   * UNDETERMINED IS A TRUE NEUTRAL. Dropping its hue entirely is what "the
+   * register did not say" should look like.
+   *
+   * IT WAS ALSO HATCHED, AND THE HATCH IS GONE. The argument for it was a
+   * SECOND CHANNEL — neither greyscale nor any colour vision can flatten a
+   * texture, which no pair of hues can promise. That is true, and it was
+   * buying protection this bucket does not need: undetermined sits at 5.70:1
+   * against `dead` and 2.53:1 against the track, so it is told apart by VALUE
+   * alone with the hue turned off, which is exactly what greyscale is. What
+   * the texture cost was legibility at the size it is actually drawn — a 10px
+   * bar segment and an 8px legend dot, where a 3px stripe reads as a
+   * rendering artefact rather than as a fourth status.
    */
   --undetermined: oklch(0.685 0.007 106.6); /* #9a9a95 — ringed, never bare */
   --undetermined-foreground: oklch(0.498 0.009 106.7); /* #63635d — 6.0:1 on card */
   /*
-   * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST. Ink at 55%, so it reads as an
-   * edge rather than as a border in its own right.
+   * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST, AND IT IS NOW THE BUCKET'S OWN
+   * HUE RATHER THAN INK.
+   *
+   * It was ink at 55%, which is what put a black stroke round a green bar and
+   * an amber one — a foreign object on a status bar whose whole point is that
+   * a colour there means a register fact. The JOB does not change: `--warning`
+   * is 1.70:1 against the track on its own, below the 3:1 a graphical object
+   * needs, so the segment takes its contrast from the BOUNDARY and the fill
+   * gets to stay a real amber instead of an olive.
+   *
+   * Each ring is the LIGHTEST value of its own hue that still holds 3:1
+   * against the track and 1.4:1 against its own fill — solved rather than
+   * chosen, because "lighter" and "still visible" pull against each other and
+   * only one of them is negotiable. Measured against the ink ring it replaces,
+   * every one is lighter: dead goes 0.015 -> 0.199 in luminance, which is the
+   * segment the complaint was really about.
+   *
+   * THE AMBER HAD NO ROOM AND THAT IS WHY IT MOVES LEAST. Its old ring already
+   * sat at 3.30:1 against the track, a third of a point above the floor, so
+   * #c97900 at 3.02:1 is as light as an amber edge can be drawn on this ground.
    */
   --swatch-ring: oklch(0.2478 0 89.9 / 55%);
+  --ring-positive: oklch(0.47 0.146 151.5); /* #00702c — 5.59:1 on track */
+  --ring-warning: oklch(0.645 0.1704 73.8); /* #c97900 — 3.02:1, at the floor */
+  --ring-dead: oklch(0.64 0 89.9); /* #8c8c8c — 3.01:1, and no longer black */
+  --ring-undetermined: oklch(0.595 0.007 106.6); /* #7f7f7a — 3.60:1 */
   /*
    * The pale chartreuse. NOT a bar segment: at 1.04:1 against the track it is
    * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
@@ -494,6 +524,15 @@
    * disappear into the ground, so the edge is drawn in the light.
    */
   --swatch-ring: oklch(1 0 0 / 30%);
+  /*
+   * The same rule with the ground inverted: the ring moves AWAY from the
+   * track's lightness in whichever direction has room, so `dead` — already a
+   * near-white here — darkens where the others lighten.
+   */
+  --ring-positive: oklch(0.773 0.1437 154.6);
+  --ring-warning: oklch(0.923 0.1534 73.8);
+  --ring-dead: oklch(0.85 0.0045 85);
+  --ring-undetermined: oklch(0.595 0.0054 85);
   --highlight: oklch(0.42 0.06 83); /* the sand inverts to a deep tan */
   --trim: oklch(0.656 0.085 82);
   --trim-wash: oklch(0.656 0.085 82 / 8%);
@@ -681,26 +720,6 @@ input[type="date"]::-webkit-date-and-time-value {
  */
 @utility swatch {
   box-shadow: inset 0 0 0 1px var(--swatch-ring);
-}
-
-/*
- * UNDETERMINED IS HATCHED, AND THE HATCH IS A SECOND CHANNEL.
- *
- * Every other status is told apart by hue and value, and both of those are
- * things a reader can lose: greyscale takes the hue, colour blindness takes
- * part of it, a bad screen takes some of the value. A texture survives all
- * three. It is also the honest picture of the bucket — "the register did not
- * say" should not look like a solid fact.
- *
- * The stripe is drawn from the token so a theme flip carries it, and the angle
- * is 45deg so it cannot be mistaken for the horizontal rules elsewhere.
- */
-@utility hatch-undetermined {
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--undetermined) 0 3px,
-    color-mix(in oklab, var(--undetermined) 55%, var(--card)) 3px 6px
-  );
 }
 
 /*
