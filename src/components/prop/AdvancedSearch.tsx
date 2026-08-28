@@ -343,7 +343,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="advanced-search"
-        className="focus-ring spring-snappy mx-auto flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="focus-ring spring-snappy mx-auto flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         {open ? "Hide advanced search" : "Advanced search"}
         <ChevronDown
@@ -380,7 +380,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                   onClick={() => setMode(option.value)}
                   aria-pressed={mode === option.value}
                   className={cn(
-                    "focus-ring spring-snappy rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-95",
+                    "focus-ring spring-snappy rounded-lg border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-95",
                     mode === option.value
                       ? "border-primary/40 bg-accent text-primary"
                       : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -392,7 +392,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
             </div>
 
             <label className="mt-3 block">
-              <span className="label-eyebrow">
+              <span className="label-eyebrow text-foreground">
                 {mode === "serials" ? "Serial numbers" : "Marks"}
               </span>
               <Input
@@ -457,9 +457,9 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
               <div className="mt-4 space-y-3">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <label className="block min-w-0">
-                    <span className="label-eyebrow">Status</span>
+                    <span className="label-eyebrow text-foreground">Status</span>
                     <Select value={status} onValueChange={setStatus}>
-                      <SelectTrigger className="mt-1 h-9 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                      <SelectTrigger className="mt-1 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -494,13 +494,13 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     entry.
                   */}
                   <label className="block min-w-0">
-                    <span className="label-eyebrow">Nice class</span>
+                    <span className="label-eyebrow text-foreground">Nice class</span>
                     <Input
                       value={niceClass}
                       onChange={(e) => setNiceClass(e.target.value)}
                       placeholder="Any class"
                       inputMode="numeric"
-                      className="mt-1 h-9 w-full min-w-0"
+                      className="mt-1 w-full min-w-0"
                     />
                     <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
                       One or more, e.g. 025, 035
@@ -508,7 +508,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                   </label>
 
                   <label className="block min-w-0">
-                    <span className="label-eyebrow">Owner country</span>
+                    <span className="label-eyebrow text-foreground">Owner country</span>
                     <Input
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
@@ -523,7 +523,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                         as an empty field. That is the same defect the "US"
                         placeholder had, in a new costume.
                       */
-                      className="mt-1 h-9 w-full min-w-0 uppercase placeholder:normal-case"
+                      className="mt-1 w-full min-w-0 uppercase placeholder:normal-case"
                     />
                     <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
                       Two-letter code, e.g. US
@@ -540,14 +540,14 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     two ends apart.
                   */}
                   <div className="min-w-0">
-                    <span className="label-eyebrow">Filed between</span>
+                    <span className="label-eyebrow text-foreground">Filed between</span>
                     <div className="mt-1 flex items-center gap-2">
                       <Input
                         type="date"
                         aria-label="Filed on or after"
                         value={from}
                         onChange={(e) => setFrom(e.target.value)}
-                        className="h-9 w-full min-w-0 flex-1"
+                        className="w-full min-w-0 flex-1"
                       />
                       <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
                         –
@@ -557,15 +557,15 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                         aria-label="Filed on or before"
                         value={to}
                         onChange={(e) => setTo(e.target.value)}
-                        className="h-9 w-full min-w-0 flex-1"
+                        className="w-full min-w-0 flex-1"
                       />
                     </div>
                   </div>
 
                   <label className="block min-w-0">
-                    <span className="label-eyebrow">Sort</span>
+                    <span className="label-eyebrow text-foreground">Sort</span>
                     <Select value={sort} onValueChange={setSort}>
-                      <SelectTrigger className="mt-1 h-9 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                      <SelectTrigger className="mt-1 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

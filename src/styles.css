@@ -61,11 +61,17 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
 
-  --radius-sm: calc(var(--radius) - 3px);
-  --radius-md: calc(var(--radius) - 1px);
+  /*
+   * THE SCALE IS MULTIPLICATIVE NOW, BECAUSE SUBTRACTION GOES NEGATIVE AT A
+   * SMALL BASE. `calc(2px - 3px)` is -1px: browsers clamp it to 0 and the
+   * value silently stops meaning anything, which is a scale that only worked
+   * while the base was large.
+   */
+  --radius-sm: 0px;
+  --radius-md: 1px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 3px);
-  --radius-2xl: calc(var(--radius) + 6px);
+  --radius-xl: calc(var(--radius) * 2);
+  --radius-2xl: calc(var(--radius) * 3);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -136,10 +142,22 @@
 }
 
 :root {
-  /* 12px. Enough to read as soft, short of the pill-shaped cards the
-     reference login screen uses — those belong to a neumorphic language this
-     product is not in. */
-  --radius: 0.75rem;
+  /*
+   * 2px, AND THAT IS THE EREWHON DIRECTION RATHER THAN A TASTE.
+   *
+   * It was 12px, chosen when the ground was a bone page with rounded cards
+   * floating on it. The reference sets almost everything on a near-square
+   * edge and lets SPACE do the separating — which is the same argument that
+   * took the cards, the shadows and most of the borders off a section. A 12px
+   * radius on a panel that no longer has a border is a rounded rectangle of
+   * nothing.
+   *
+   * It also settles the three-radii problem: pills at 999px, cards at 12px and
+   * fields at 6px were three shapes for one system. There is one now, and
+   * `rounded-full` is reserved for things that are actually CIRCLES — an
+   * avatar, a status dot, a spinner — never for a lozenge.
+   */
+  --radius: 0.125rem;
   /*
    * BIRD — A VALUE PALETTE, AND NOW IT IS NOT A GREEN AT ALL.
    *

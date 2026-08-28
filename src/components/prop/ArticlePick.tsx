@@ -79,7 +79,7 @@ export function ArticlePick({
                     type="button"
                     onClick={() => onPick(name)}
                     className={cn(
-                      "spring-snappy rounded-full border px-3 py-1.5 text-sm transition-[border-color,background-color,transform] active:scale-[0.98]",
+                      "spring-snappy rounded-lg border px-3 py-1.5 text-sm transition-[border-color,background-color,transform] active:scale-[0.98]",
                       index === 0
                         ? "border-primary/40 bg-accent font-medium text-accent-foreground hover:border-primary/60"
                         : "border-border bg-card text-foreground hover:border-border-strong",

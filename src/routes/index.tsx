@@ -1020,7 +1020,7 @@ function Home() {
                     a pasted URL — and it duplicates the two controls to its
                     right, which are the ones this page actually needs.
                   */
-                  className="h-12 truncate rounded-full pl-5 pr-24 text-base shadow-panel [&::-webkit-search-cancel-button]:appearance-none"
+                  className="h-14 truncate rounded-lg pl-5 pr-24 text-base shadow-panel [&::-webkit-search-cancel-button]:appearance-none"
                   autoComplete="off"
                   autoFocus={!searching}
                   type="search"
@@ -1030,23 +1030,35 @@ function Home() {
                 />
               </label>
 
-              <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
+              <div className="absolute right-2 top-2 flex items-center gap-1">
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
                   aria-label="Check a logo image"
                   title="Check a logo — an image, several, or a ZIP of them"
-                  className="size-9 rounded-full text-muted-foreground"
+                  className="size-10 rounded-lg text-muted-foreground"
                   onClick={() => fileRef.current?.click()}
                 >
                   <ImageUp />
                 </Button>
+                {/*
+                  THE ONE ACTION ON THE PAGE TAKES THE INK.
+
+                  The default variant is the bezel — a top-lit gradient between
+                  `control` and `control-edge` — which reads as a raised control
+                  ON a surface. Inside a white search field it has nothing to
+                  rise off: the two values are a point apart and the button
+                  vanished into the input it sits in. This is the only thing to
+                  press on the landing page, so it is a solid block of the ink,
+                  which is what the reference does with its own primary and what
+                  the canvas draws.
+                */}
                 <Button
                   type="submit"
                   size="icon"
                   aria-label="Research"
-                  className="size-9 rounded-full"
+                  className="size-10 rounded-lg bg-foreground text-background shadow-none hover:bg-foreground/90 disabled:bg-muted disabled:text-muted-foreground"
                   disabled={!query.trim()}
                 >
                   <SearchIcon />
@@ -1183,7 +1195,7 @@ function Home() {
                   type="button"
                   onClick={() => runSearch(example.query)}
                   title={example.note}
-                  className="focus-ring spring-snappy rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-[color,border-color,transform] hover:border-border-strong hover:text-foreground active:scale-95"
+                  className="focus-ring spring-snappy rounded-lg border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-[color,border-color,transform] hover:border-border-strong hover:text-foreground active:scale-95"
                 >
                   {example.query}
                 </button>

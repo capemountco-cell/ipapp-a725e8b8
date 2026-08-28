@@ -74,14 +74,14 @@ function PasswordField({
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className="h-14 rounded-full pl-5 pr-14 text-base"
+        className="h-14 rounded-lg pl-5 pr-14 text-base"
       />
       <button
         type="button"
         onClick={() => setShown((on) => !on)}
         aria-label={`Show ${placeholder.toLowerCase()}`}
         aria-pressed={shown}
-        className="focus-ring absolute inset-y-0 right-1 flex w-12 items-center justify-center rounded-full text-muted-foreground"
+        className="focus-ring absolute inset-y-0 right-1 flex w-12 items-center justify-center rounded-lg text-muted-foreground"
       >
         <Icon className="size-5" aria-hidden />
       </button>
@@ -227,7 +227,7 @@ function AccountPage() {
                 <PinDots value={pin} length={PIN_LENGTH} className="mb-4" />
                 <PinPad value={pin} length={PIN_LENGTH} onChange={setPin} disabled={busy} />
                 <Button
-                  className="mt-5 h-12 w-full rounded-full"
+                  className="mt-5 h-12 w-full rounded-lg"
                   disabled={!isValidPin(pin) || busy}
                   onClick={() => void armPin()}
                 >
@@ -375,7 +375,7 @@ function AccountPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="h-14 rounded-full px-5 text-base"
+              className="h-14 rounded-lg px-5 text-base"
             />
           </label>
 
@@ -436,7 +436,7 @@ function AccountPage() {
 
           <Button
             type="submit"
-            className="mt-2 h-14 w-full rounded-full text-[15px]"
+            className="mt-2 h-14 w-full rounded-lg text-[15px]"
             disabled={!canSubmit}
           >
             {mode === "login" ? "Log in" : "Continue"}

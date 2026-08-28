@@ -47,7 +47,7 @@ function SourceChip({ source, reachable }: { source: string; reachable: boolean 
   return (
     <span
       className={cn(
-        "inline-block rounded-full px-1.5 py-px align-middle text-[10px] leading-4",
+        "inline-block rounded-lg px-1.5 py-px align-middle text-[10px] leading-4",
         reachable
           ? "num border border-border bg-muted text-muted-foreground"
           : "border border-dashed border-border-strong text-muted-foreground",

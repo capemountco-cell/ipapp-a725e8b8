@@ -48,10 +48,20 @@ function MetricCard({
         // 8px lower than their neighbours and the headline numbers did not line
         // up across the row. Flex column anchors content to the top in both the
         // button and div cases.
-        "print-keep spring-snappy group flex flex-col rounded-lg border border-border bg-card p-3 text-left shadow-panel transition-[border-color,background-color,transform]",
-        clickable && "hover:border-primary/40 hover:bg-accent/40 active:scale-[0.985]",
-        metric.notChecked && "border-dashed bg-surface/60",
-        size === "lead" && "sm:p-4",
+        /*
+          THE CARDS SHARE ONE GRID AND ONE HAIRLINE, RATHER THAN FLOATING.
+
+          Four rounded cards with a gap between them and a shadow under each
+          was four objects; the block is ONE object with four cells, which is
+          what the reference does and what the 2px radius is for. The dividing
+          hairline is the grid's own background showing through a 1px gap, so
+          no cell draws a border of its own and none of them can disagree
+          about which edges to carry.
+        */
+        "print-keep spring-snappy group flex flex-col bg-card p-4 text-left transition-[background-color,transform]",
+        clickable && "hover:bg-accent/40 active:scale-[0.99]",
+        metric.notChecked && "bg-surface/60",
+        size === "lead" && "sm:p-5",
       )}
     >
       {/*
@@ -155,7 +165,9 @@ export function MetricGrid({
       */}
       <div
         className={cn(
-          "grid gap-2 [&>*:last-child:nth-child(odd)]:col-span-2",
+          // `gap-px` over the grid's own background IS the hairline — see
+          // `MetricCard`. The border closes the outside of the block.
+          "grid gap-px border border-border bg-border [&>*:last-child:nth-child(odd)]:col-span-2",
           "sm:[&>*:last-child:nth-child(odd)]:col-span-1",
           primary.length > 4
             ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
@@ -170,7 +182,7 @@ export function MetricGrid({
       <div
         id="all-measures"
         className={cn(
-          "gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+          "gap-px border border-border bg-border grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
           showAll ? "grid" : "hidden print:grid",
         )}
       >
@@ -562,12 +574,25 @@ function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: Ip
       {items.map((d) => (
         <li key={d.id} className="rounded-md border border-border bg-surface/60 p-3">
           <div className="flex flex-wrap items-center gap-2">
+            {/*
+              A LABEL IN A FILLED LOZENGE OUTWEIGHED THE HEADING IT LABELS.
+
+              COVERAGE sat in a grey pill two sizes below the summary beside
+              it, so the quietest word on the note carried the most ink. Every
+              other eyebrow in the product is bare letterspaced caps; this one
+              was the exception for no reason.
+
+              The FILL survives on `warning` alone, and there it is doing a
+              different job: a note that affects the totals has to be findable
+              in a list of eight, and the register's own failure tone is what
+              says so. An info note has nothing to announce.
+            */}
             <span
               className={cn(
-                "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]",
+                "text-[10px] font-semibold uppercase tracking-[0.14em]",
                 d.severity === "warning"
-                  ? "bg-destructive/10 text-destructive"
-                  : "bg-secondary text-muted-foreground",
+                  ? "rounded-lg bg-destructive/10 px-1.5 py-0.5 text-destructive"
+                  : "text-muted-foreground",
               )}
             >
               {d.kind}
