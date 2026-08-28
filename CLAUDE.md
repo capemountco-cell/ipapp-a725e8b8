@@ -4115,21 +4115,40 @@ along the way; the artboard is the deliverable.
 
 ### One radius, one control height
 
-**THE RADIUS IS 2px, AND THAT SETTLES THREE SHAPES INTO ONE.** It was 12px,
+**THE RADIUS IS 4px, AND THAT SETTLES THREE SHAPES INTO ONE.** It was 12px,
 chosen when the ground was a bone page with rounded cards floating on it — and
 the app shipped pills at 999px, cards at 12px and fields at 6px, three shapes
 for one system. The reference sets almost everything on a near-square edge and
 lets SPACE separate, which is the same argument that took the cards, the
 shadows and most of the borders off a section; a 12px radius on a panel with no
-border left is a rounded rectangle of nothing.
+border left is a rounded rectangle of nothing. So it went to 2px.
+
+**AND 2px READ AS A CUT EDGE RATHER THAN A DRAWN ONE.** That is what a
+near-square corner costs on a ground this warm: the hairline is doing the
+separating and there is no shadow to soften anything, so a control's corner is
+a hard point at the exact size a thumb lands on. Measured against 4, 6 and 8 on
+the real field-and-submit pair, **4px is visibly a corner without becoming a
+shape anybody notices**; past 6 the panel starts floating again, which is the
+12px card this surface deliberately left behind. Doubling it changed the curve
+and nothing else.
 
 - **`rounded-full` IS RESERVED FOR CIRCLES.** An avatar, a status dot, a step
   pip, the rounded caps of a 2px progress rail. Never a lozenge: thirteen chips,
   badges, pills and buttons carried it as a SHAPE and now take the token.
 - **AND THE SCALE IS MULTIPLICATIVE, because subtraction goes negative at a
   small base.** `calc(2px - 3px)` is -1px; browsers clamp it to 0 and the value
-  silently stops meaning anything. `sm` is a true square edge, `lg` is the base,
-  `xl` and `2xl` are two and three times it.
+  silently stops meaning anything. `sm` is half the base, `md` and `lg` are the
+  base, `xl` and `2xl` are one and a half and two times it.
+- **`md` IS THE BASE RATHER THAN A STEP BELOW IT, WHICH IS WHAT FINALLY MADE
+  THIS SECTION TRUE.** `Button` was on `md` while `Input`, `SelectTrigger` and
+  `Panel` were on `lg`, so a submit and the field above it were a pixel apart
+  for no reason anybody could state — the three-shapes defect surviving inside
+  the token that names the fix. Seventy-one call sites spell it `md`; the
+  correction is the token, not the call sites.
+- **AND `sm` IS NO LONGER ZERO.** A true square edge was the one value in the
+  scale that read as CUT rather than drawn, and it was what a select row and a
+  small glyph target carried. Half the base, so the tiny interior things stay
+  quieter than the controls without going sharp.
 
 **AND A CONTROL IS 44px — WHICH THE BUTTON ALREADY OBEYED AND THE INPUT NEVER
 DID.** § What a screen says twice states the rule and fixed `Button`; `Input`
@@ -4499,7 +4518,7 @@ message — so its surface is Bird's paper, the bone. `INK.card` points at
 `--background` and `card.test.ts` pins it there. Following `--card` would turn
 the one branded artifact Bird sends into a white rectangle.
 
-Radius is 2px (`--radius: 0.125rem`) — see § One radius, one control height. Recurring patterns: a **segmented pill control** for
+Radius is 4px (`--radius: 0.25rem`) — see § One radius, one control height. Recurring patterns: a **segmented pill control** for
 switching between views of the same thing, **rounded status chips**, grouped
 cards under an eyebrow label, and a left sidebar for navigation on interior
 routes — the landing page deliberately has none.

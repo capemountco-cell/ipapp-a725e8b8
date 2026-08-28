@@ -1,0 +1,169 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --bg: #fcfbf9;
+    --band: #f5f2ec;
+    --card: #ffffff;
+    --ink: #212121;
+    --mut: #636262;
+    --dim: #a49c8b;
+    --line: #e4dfd4;
+    --line2: #cfc9bb;
+    --trim: #ab8c52;
+    --sans:
+      "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --serif: "Instrument Serif", ui-serif, Georgia, serif;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    color: #57534a;
+  }
+  a:hover {
+    color: #212121;
+  }
+  .b {
+    width: 460px;
+    min-height: 1000px;
+    background: var(--bg);
+    font-family: var(--sans);
+    color: var(--ink);
+  }
+  .in {
+    padding: 30px 26px 52px;
+  }
+  .hd {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--trim);
+  }
+  .hd b {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 24px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .step {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cap {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cap .n {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cap .v {
+    font-size: 11.5px;
+    color: var(--mut);
+  }
+  .fld {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    background: var(--card);
+    border: 1px solid var(--line2);
+    font-size: 15px;
+    color: var(--dim);
+  }
+  .btn {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    color: #fcfbf9;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .pick {
+    border-color: var(--trim);
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--trim);
+  }
+  .note {
+    margin-top: 34px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--mut);
+  }
+  .note em {
+    font-style: normal;
+    color: var(--ink);
+    font-weight: 500;
+  }
+</style>
+<div class="b">
+  <div class="in">
+    <div class="hd"><b>How much curve</b><span class="eyebrow">one radius</span></div>
+
+    <div class="step">
+      <div class="cap">
+        <span class="n">2px — today</span><span class="v">reads as a cut edge</span>
+      </div>
+      <div class="fld" style="border-radius: 2px">Enter a name</div>
+      <div class="btn" style="border-radius: 2px">Search 3 entries</div>
+    </div>
+
+    <div class="step">
+      <div class="cap"><span class="n">4px</span><span class="tag">chosen</span></div>
+      <div class="fld pick" style="border-radius: 4px">Enter a name</div>
+      <div class="btn" style="border-radius: 4px">Search 3 entries</div>
+    </div>
+
+    <div class="step">
+      <div class="cap"><span class="n">6px</span><span class="v">starts to read as soft</span></div>
+      <div class="fld" style="border-radius: 6px">Enter a name</div>
+      <div class="btn" style="border-radius: 6px">Search 3 entries</div>
+    </div>
+
+    <div class="step">
+      <div class="cap"><span class="n">8px</span><span class="v">the rounded card again</span></div>
+      <div class="fld" style="border-radius: 8px">Enter a name</div>
+      <div class="btn" style="border-radius: 8px">Search 3 entries</div>
+    </div>
+
+    <p class="note">
+      <em>4px is a corner you can see and not a shape you notice.</em> At 2px the edge reads as cut
+      rather than drawn — which is what a near-square edge costs on a ground this warm, where the
+      hairline is doing the separating and there is no shadow to soften anything.<br /><br />
+      Past 6px the panel starts to float again, which is the 12px card this surface deliberately
+      left behind. 4px doubles the curve and changes nothing else.
+    </p>
+  </div>
+</div>
