@@ -159,3 +159,55 @@ describe("a grid column", () => {
     }
   });
 });
+
+/*
+ * A REGISTER'S OWN WORDING IS LONGER THAN THE ROW IT SITS IN.
+ *
+ * The near-miss list printed `nativeStatus` verbatim on a `shrink-0` span —
+ * correct for a chip, wrong for a sentence. "New Application — Record
+ * initialized, not assigned to examiner" is 58 characters, so the row grew
+ * past the card and the wording was clipped by the panel's own edge. Measured
+ * on "Oasis fndr house llc", where three of the first six rows ran off the
+ * screen.
+ *
+ * It is § Design's min-width trap in its other form: a flex child that refuses
+ * to shrink widens everything around it, and no amount of truncation on the
+ * text helps while the box it is in cannot narrow.
+ */
+describe("a register status in a dense row", () => {
+  it("shrinks and wraps rather than widening the row", () => {
+    const source = read("src/components/prop/MarkLandscape.tsx");
+    const at = source.indexOf("landscape.nearMisses.map");
+    expect(at, "the near-miss list must exist").toBeGreaterThan(-1);
+
+    const row = source.slice(at, source.indexOf("</ul>", at));
+    const status = row.slice(
+      row.indexOf("mark.nativeStatus ??") - 220,
+      row.indexOf("mark.nativeStatus ??"),
+    );
+
+    expect(status, "the wording must be allowed to narrow").toContain("min-w-0");
+    expect(status, "and never pinned at its natural width").not.toContain("shrink-0");
+  });
+});
+
+/*
+ * A CANDIDATE CARD ALREADY PRINTS THE NAME, TWENTY PIXELS ABOVE THE CAPTION.
+ *
+ * Both match reasons opened by quoting `displayName`, which IS the card's
+ * heading — so a list of six candidates said six company names twice each
+ * within thirty pixels. § What a screen says twice, multiplied by the length
+ * of the list. What the sentence is for is the relationship to what was typed.
+ */
+describe("a candidate's match reason", () => {
+  it("never restates the name the card is titled with", () => {
+    const source = read("src/services/live/live-candidates.ts");
+    const at = source.indexOf("matchReason:");
+    const reason = source.slice(at, source.indexOf("kind:", at));
+
+    expect(reason, "the heading is not repeated in its own caption").not.toContain(
+      "${group.displayName}",
+    );
+    expect(reason, "what was typed is the fact worth stating").toContain("${query}");
+  });
+});

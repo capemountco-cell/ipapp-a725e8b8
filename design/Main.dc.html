@@ -1,139 +1,99 @@
 <script src="./support.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
- :root{
-  --bg:#fcfbf9;--band:#f5f2ec;--card:#ffffff;--ink:#212121;--mut:#636262;--dim:#a49c8b;
-  --link:#57534a;--line:#e4dfd4;--line2:#cfc9bb;--trim:#ab8c52;--pos:#068a44;
-  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
- *{box-sizing:border-box;margin:0;padding:0}
- a{color:var(--link)}a:hover{color:var(--ink)}
- .b{width:460px;min-height:1240px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
- .in{padding:30px 26px 52px}
- .hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
-     padding-bottom:14px;border-bottom:1px solid var(--trim)}
- .hd b{font-family:var(--serif);font-weight:400;font-size:24px}
- .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
- .state{margin-top:30px}
- .state > .lab{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;
-               text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+  :root {
+    --bg: #fcfbf9; --card: #fff; --ink: #212121; --muted: #636262;
+    --border: #e4dfd4; --trim: #ab8c52; --link: #57534a;
+    --positive: #068a44; --warning: #ffab00; --ring-warning: #c97900;
+    --dead: #212121; --undetermined: #8c8c87;
+    --r: 6px;
+  }
+  .bd { width: 390px; background: var(--bg); font: 400 14px/1.5 "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+        color: var(--ink); padding: 20px; box-sizing: border-box; }
+  .eyebrow { font: 600 11px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; }
+  h3 { font: 600 14px/1.3 inherit; margin: 0; }
+  .note { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 6px 0 0; }
+  .fix { display: flex; gap: 8px; align-items: baseline; margin: 0 0 14px; }
+  .fix b { font: 600 11px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--trim); }
+  .fix span { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
- /* the class chips already on the landscape — class stays here, not in Refine */
- .chips{display:flex;gap:8px;overflow:hidden}
- .chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;flex:none;
-       border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:13px}
- .chip.on{background:var(--band);border-color:var(--line2);font-weight:500}
- .chip i{font-style:normal;color:var(--mut);font-size:12px}
+  /* near-miss list */
+  ul.nm { list-style: none; margin: 12px 0 0; padding: 0; }
+  ul.nm li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; margin-bottom: 8px; }
+  .dot { width: 6px; height: 6px; border-radius: 999px; flex: 0 0 auto; margin-top: 6px; }
+  .mark { font-size: 13px; color: var(--ink); text-decoration: underline; text-decoration-color: #cfc9bd;
+          text-underline-offset: 3px; flex: 0 0 auto; }
+  .st { min-width: 0; text-align: right; font-size: 11px; line-height: 1.6; color: var(--muted); margin-left: auto; }
 
- /* the list header, and Refine sits in it */
- .lhd{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
- .lhd b{font-size:15px;font-weight:600}
- .lhd b span{color:var(--mut);font-weight:400}
- .refine{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;
-         border-radius:6px;font-size:12.5px;font-weight:500;color:var(--mut)}
- .refine.on{background:var(--band);color:var(--ink)}
+  /* candidate */
+  .cand { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-top: 10px; }
+  .cand .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .cand h4 { font: 600 15px/1.3 inherit; margin: 0; }
+  .chip { border: 1px solid var(--border); border-radius: var(--r); padding: 4px 9px; font-size: 11px;
+          color: var(--muted); white-space: nowrap; }
+  .meta { color: var(--muted); font-size: 12px; margin: 3px 0 0; }
+  .why { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.55; }
 
- .panel{margin-top:10px;padding:14px;background:var(--card);border:1px solid var(--line);
-        border-radius:6px}
- .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .f > label{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;
-            text-transform:uppercase;color:var(--ink);margin-bottom:6px}
- .sel{height:40px;display:flex;align-items:center;justify-content:space-between;
-      padding:0 10px 0 12px;background:var(--card);border:1px solid var(--line2);
-      border-radius:6px;font-size:14px}
- .years{display:flex;align-items:center;gap:8px}
- .yr{height:40px;flex:1;display:flex;align-items:center;padding:0 12px;background:var(--card);
-     border:1px solid var(--line2);border-radius:6px;font-size:14px;color:var(--dim)}
- .yr.has{color:var(--ink)}
- .clear{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
-        display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-        font-size:12px;color:var(--mut)}
- .clear a{text-decoration:underline;text-decoration-color:rgba(87,83,74,.32);
-          text-underline-offset:3px;font-weight:500}
+  /* chips strip */
+  .strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .strip::-webkit-scrollbar { display: none; }
+  .cchip { border: 1px solid var(--border); border-radius: var(--r); background: var(--card);
+           padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  .cchip i { font-style: normal; color: var(--muted); margin-left: 6px; }
 
- .rows{margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
- .row{padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
- .row:last-child{border-bottom:0}
- .row .t{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
- .row .m{font-size:16px}
- .row .s{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#046437;flex:none}
- .row .s i{width:7px;height:7px;border-radius:50%;background:var(--pos);
-           box-shadow:0 0 0 1px rgba(33,33,33,.28);font-style:normal}
- .row p{margin-top:3px;font-size:12.5px;color:var(--mut)}
-
- .note{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);
-       font-size:12.5px;line-height:1.8;color:var(--mut)}
- .note em{font-style:normal;color:var(--ink);font-weight:500}
- .note + .note{margin-top:16px;padding-top:0;border:0}
+  /* step */
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .pip { width: 14px; height: 14px; border-radius: 999px; border: 1.5px dashed #c9c3b6; flex: 0 0 auto; margin-top: 2px;
+         display: grid; place-items: center; }
+  .pip i { width: 5px; height: 5px; border-radius: 999px; background: var(--muted); display: block; }
 </style>
-<div class="b"><div class="in">
-  <div class="hd"><b>Refine, not re-search</b><span class="eyebrow">on the list</span></div>
 
-  <div class="state">
-    <span class="lab">Closed — the ordinary case</span>
-    <div class="chips">
-      <div class="chip on">All classes <i>120</i></div>
-      <div class="chip">009 <i>17</i></div>
-      <div class="chip">030 <i>10</i></div>
-      <div class="chip">042 <i>10</i></div>
+<div class="bd">
+  <p class="eyebrow" style="margin:0 0 4px">Corrected — from the screenshot review</p>
+  <h3 style="font-size:20px;margin-bottom:18px">Four defects, as built</h3>
+
+  <div class="fix"><b>1</b><span>The register's own wording is longer than the row. It sat on <code>shrink-0</code>, so the row grew past the card and the text was clipped by the panel edge. The mark keeps its width; the status takes what is left and wraps.</span></div>
+  <div class="panel">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+      <h3>Similar, not counted</h3><span style="font-size:12px;color:var(--muted)">25</span>
     </div>
-    <div class="lhd">
-      <b>Live <span>49</span></b>
-      <div class="refine">Refine
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-      </div>
-    </div>
-    <div class="rows">
-      <div class="row"><div class="t"><span class="m">SUNRISE</span><span class="s"><i></i>Registered</span></div>
-        <p>SIB Commercial LLC · class 025 · filed 2025</p></div>
-      <div class="row"><div class="t"><span class="m">SUNRISE</span><span class="s"><i></i>Registered</span></div>
-        <p>Mount Franklin Foods, LLC · class 030 · filed 2024</p></div>
-    </div>
+    <ul class="nm">
+      <li><span class="dot" style="background:var(--positive)"></span><span class="mark">OASIS</span><span class="st">Renewed Post Reg.</span></li>
+      <li><span class="dot" style="background:var(--warning);box-shadow:inset 0 0 0 1px var(--ring-warning)"></span><span class="mark">OASIS</span><span class="st">New Application — Record initialized, not assigned to examiner</span></li>
+      <li><span class="dot" style="background:var(--warning);box-shadow:inset 0 0 0 1px var(--ring-warning)"></span><span class="mark">OASIS</span><span class="st">Publication/Registration review complete</span></li>
+      <li><span class="dot" style="background:var(--dead)"></span><span class="mark">OASIS</span><span class="st">Abandoned — Failure to Respond</span></li>
+    </ul>
   </div>
 
-  <div class="state">
-    <span class="lab">Open — three controls, no submit</span>
-    <div class="lhd">
-      <b>Live <span>12 of 49</span></b>
-      <div class="refine on">Refine
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#212121" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="grid">
-        <div class="f"><label>Sort</label>
-          <div class="sel"><span>Exact match first</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
-        <div class="f"><label>Status</label>
-          <div class="sel"><span>Registered</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
-      </div>
-      <div class="f" style="margin-top:10px"><label>Filed between</label>
-        <div class="years"><div class="yr has">2015</div><span style="color:#636262">–</span><div class="yr">Any</div></div>
-      </div>
-      <div class="clear"><span>12 of 49 shown</span><a href="#">Clear</a></div>
-    </div>
-    <div class="rows">
-      <div class="row"><div class="t"><span class="m">SUNRISE</span><span class="s"><i></i>Registered</span></div>
-        <p>Sunrise SA · class 009, 010, 044 · filed 2023</p></div>
-    </div>
+  <div class="fix" style="margin-top:26px"><b>2</b><span>A candidate card already prints the name twenty pixels above its caption. Six candidates said six names twice each, within thirty pixels.</span></div>
+  <div class="cand">
+    <div class="top"><h4>Oasis Trading Co., Inc.</h4><span class="chip">Weak match</span></div>
+    <p class="meta">Trademark owner · 5 US trademark records</p>
+    <p class="why">Appears on US register records matching “Oasis fndr house llc”.</p>
+  </div>
+  <div class="cand">
+    <div class="top"><h4>Oasis Foods Company</h4><span class="chip">Weak match</span></div>
+    <p class="meta">Trademark owner · 4 US trademark records</p>
+    <p class="why">Appears on US register records matching “Oasis fndr house llc”. Also recorded as Oasis Foods Co.</p>
   </div>
 
-  <p class="note"><em>It refines the list on screen; it does not run a second search.</em>
-    The panel used to be its own search engine with its own results below it — so a
-    reader who wanted to narrow 120 marks got a second list of 120 instead, and the
-    rows in it opened a record page that cannot resolve.</p>
+  <div class="fix" style="margin-top:26px"><b>3</b><span>No scrollbar under the class chips. The chips clipping at the edge is what says the row continues, on every platform.</span></div>
+  <div class="strip">
+    <span class="cchip" style="background:#efece5">All classes <i>51</i></span>
+    <span class="cchip">036 <i>7</i></span><span class="cchip">043 <i>7</i></span>
+    <span class="cchip">025 <i>4</i></span><span class="cchip">021 <i>5</i></span>
+  </div>
 
-  <p class="note"><em>No submit, so there is nothing to be disabled.</em> Every control
-    applies as it changes, which is why the header can say <em>12 of 49</em> and mean it.
-    That removes the 52px button, its caption and the two lines about requests.</p>
-
-  <p class="note"><em>Three controls, not six.</em> Class already has the chips above,
-    with counts — repeating it here would be one fact twice. Owner country is gone: a
-    counted mark carries its text, owner, status, classes, filing year and serial, and
-    nothing about the owner&#39;s country, so the control could never have filtered.
-    Filing is by YEAR because that is what the record carries; a date picker would
-    promise a precision the data has not got.</p>
-</div></div>
+  <div class="fix" style="margin-top:26px"><b>4</b><span>The step named EUIPO among the registers Bird does not search. The EU adapter is built and on screen, so the sentence names only what genuinely went unsearched.</span></div>
+  <div class="panel">
+    <div class="step">
+      <span class="pip"><i></i></span>
+      <div style="min-width:0">
+        <div style="display:flex;gap:10px;align-items:baseline;justify-content:space-between">
+          <h3>Checking international records</h3><span class="chip">Not checked</span>
+        </div>
+        <p class="note">WIPO and UKIPO are not searched, so cross-border counterparts were not retrieved.</p>
+      </div>
+    </div>
+  </div>
+</div>

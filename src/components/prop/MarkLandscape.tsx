@@ -409,7 +409,15 @@ export function MarkLandscape({
         <>
           {/* ---------- class filter ---------- */}
           {landscape.classes.length > 1 ? (
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            /*
+              NO SCROLLBAR UNDER THE CHIPS. On a phone the bar is an overlay
+              and invisible at rest; on a desktop set to classic scrollbars it
+              is a grey rule sitting under one chip, which reads as a stray
+              underline on a row of controls rather than as a scroll
+              affordance. The chips clipping at the edge is what says the row
+              continues, and it says it on every platform.
+            */
+            <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
               <ClassChip
                 label="All classes"
                 count={total}
@@ -759,11 +767,28 @@ export function MarkLandscape({
 
               <ul className="mt-3 space-y-2">
                 {landscape.nearMisses.map((mark) => (
-                  <li key={mark.assetId} className="flex min-w-0 items-center gap-2.5">
+                  /*
+                    THE REGISTER'S WORDING IS LONGER THAN THE ROW, AND THE ROW
+                    LET IT OUT OF THE PANEL.
+
+                    The status sat on `shrink-0`, which is correct for a chip
+                    and wrong for a sentence: "New Application — Record
+                    initialized, not assigned to examiner" is 58 characters,
+                    so the row grew past the card and the wording was clipped
+                    by the panel's own edge on a phone. § Design names the
+                    min-width trap twice and this is it once more — a flex
+                    child that refuses to shrink widens everything above it.
+
+                    The MARK is the fact a reader is scanning for, so it keeps
+                    its width and the status takes what is left, wrapping to a
+                    second line rather than escaping. `items-start` so a
+                    wrapped status still aligns with the mark it belongs to.
+                  */
+                  <li key={mark.assetId} className="flex min-w-0 items-start gap-2.5">
                     <span
                       aria-hidden
                       className={cn(
-                        "swatch size-1.5 shrink-0 rounded-full",
+                        "swatch mt-1.5 size-1.5 shrink-0 rounded-full",
                         BUCKETS.find((b) => b.key === mark.status)?.dot,
                       )}
                     />
@@ -774,7 +799,7 @@ export function MarkLandscape({
                   register's own record always resolves.
                 */}
                     <NearMissLink mark={mark} onOpen={openRecord} />
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                    <span className="min-w-0 text-right text-[11px] leading-relaxed text-muted-foreground">
                       {mark.nativeStatus ?? BUCKETS.find((b) => b.key === mark.status)?.label}
                     </span>
                   </li>
