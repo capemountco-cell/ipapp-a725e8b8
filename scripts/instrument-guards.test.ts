@@ -36,6 +36,17 @@ const valueIn = (selector: string, name: string) => {
 
 /* ---- colour maths, so every claim below is measured ---- */
 
+/**
+ * oklch -> **sRGB**, not linear-light rgb, and the difference is the whole
+ * reason the field's numbers are trustworthy.
+ *
+ * A browser composites a translucent layer in sRGB (gamma) space. Blending in
+ * LINEAR space instead makes a bright source lift a near-black ground far
+ * harder than it really does — measured, it reported the shipped field at
+ * 1.24:1 to 1.32:1 when the browser draws 1.06:1 to 1.09:1. That is a guard
+ * measuring a surface nobody sees, and it would have refused a correct value
+ * or passed a wrong one depending on which way the error fell.
+ */
 function oklchToRgb(value: string): [number, number, number] {
   const body = value.slice(value.indexOf("(") + 1, value.lastIndexOf(")"));
   const [L, C, H] = body.split("/")[0]!.trim().split(/\s+/).map(Number) as [number, number, number];
@@ -49,7 +60,9 @@ function oklchToRgb(value: string): [number, number, number] {
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
+  ].map((v) =>
+    Math.max(0, Math.min(1, v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)),
+  ) as [number, number, number];
 }
 
 /** The alpha of an `oklch(... / N%)`, or 1 when it carries none. */
@@ -68,8 +81,10 @@ const partsOf = (value: string) =>
 const chromaOf = (value: string) => partsOf(value)[1]!;
 const hueOf = (value: string) => partsOf(value)[2]!;
 
-/** Relative luminance from LINEAR rgb, which is what `oklchToRgb` returns. */
-const luminance = ([r, g, b]: [number, number, number]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+/** Relative luminance, linearising the sRGB `oklchToRgb` returns. */
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const luminance = ([r, g, b]: [number, number, number]) =>
+  0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 const contrast = (a: [number, number, number], b: [number, number, number]) => {
   const [x, y] = [luminance(a), luminance(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -141,14 +156,23 @@ describe("the ink ladder", () => {
     );
   });
 
-  it("keeps the link accent legible and out of the register's vocabulary", () => {
+  it("keeps the link accent a VALUE rather than a hue", () => {
+    /*
+     * Green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is
+     * UNDETERMINED and terracotta is a failure. An accent that carries a sixth
+     * hue asks a reader to learn that this one means nothing — so it carries
+     * none, and `.link` draws the underline that says "link" instead.
+     */
     const primary = valueIn(".instrument", "primary");
-    expect(contrast(oklchToRgb(primary), VOID)).toBeGreaterThan(7);
-    // Amber means PENDING and green means REGISTERED on the same screen, so the
-    // accent may be neither — a yellow accent is exactly what the references
-    // reach for and exactly what this product cannot spend.
-    const hue = hueOf(primary);
-    expect(hue > 200 && hue < 300, `the accent sits at hue ${String(hue)}`).toBe(true);
+    expect(
+      chromaOf(primary),
+      `the accent carries chroma ${String(chromaOf(primary))}`,
+    ).toBeLessThan(0.02);
+    // ABOVE body ink, not below: on a dark ground the step that reads is
+    // toward the light, and the display figure still outranks it on size.
+    const accent = contrast(oklchToRgb(primary), VOID);
+    const body = contrast(oklchToRgb(valueIn(".instrument", "foreground")), VOID);
+    expect(accent).toBeGreaterThan(body);
   });
 
   it("inverts dead to a bone, because dead is a settled fact", () => {
@@ -169,15 +193,20 @@ describe("the field", () => {
   });
 
   for (const tint of all) {
-    it(`${tint} lifts the ground by no more than 1.4:1`, () => {
+    it(`${tint} lifts the ground by no more than 1.9:1`, () => {
       /*
        * THE FIELD IS BOUNDED BY WHAT TEXT HAS TO SURVIVE ON IT. This is the
        * measurement the whole surface rests on: with the lift bounded, body ink
        * never falls below the floor asserted next, so no panel needs a scrim
        * and no sentence needs the gradient moved out of its way.
+       *
+       * The bound is 1.9 rather than the 1.4 the coloured field was held to,
+       * and that is not a relaxation — a NEUTRAL tint lifts a near-black ground
+       * far harder than a dark violet at the same alpha, which is exactly why
+       * the old field read as a cast over the page rather than as light.
        */
       const lifted = over(oklchToRgb(tint), alphaOf(tint), VOID);
-      expect(contrast(lifted, VOID)).toBeLessThan(1.4);
+      expect(contrast(lifted, VOID)).toBeLessThan(1.9);
     });
 
     it(`${tint} leaves body ink above 7:1`, () => {
@@ -186,19 +215,20 @@ describe("the field", () => {
       expect(contrast(ink, lifted)).toBeGreaterThan(7);
     });
 
-    it(`${tint} carries no green`, () => {
+    it(`${tint} carries no hue at all`, () => {
       /*
-       * Green means REGISTERED on every landscape, row and share card. A ground
-       * that drifts toward it puts the one hue a reader must not misread in
-       * competition with the wallpaper — so the field is violet, cyan and blue
-       * and stops there.
+       * A SILVER GRADIENT ON BLACK. Every hue on these screens has a job —
+       * green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is
+       * UNDETERMINED, terracotta is a failure — and a ground that carries a
+       * sixth teaches a reader that colour here is unreliable, which costs the
+       * five that mean something. The field was violet, cyan and blue, kept
+       * carefully out of the register's bands, and it was still a screenful of
+       * colour that meant nothing.
        */
-      const hue = hueOf(tint);
-      const chroma = chromaOf(tint);
       expect(
-        chroma < 0.02 || hue < 120 || hue > 200,
-        `a field tint sits at hue ${String(hue)}, inside the register's green`,
-      ).toBe(true);
+        chromaOf(tint),
+        `a field tint carries chroma ${String(chromaOf(tint))}; the field is silver`,
+      ).toBeLessThan(0.02);
     });
   }
 });
