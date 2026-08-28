@@ -25,3 +25,13 @@ design/*.dc.html
 design/*.html
 /*.html
 !index.html
+
+# Captured responses. These are the LIVE WIRE FORMAT, byte for byte — the whole
+# reason § Test fixtures says to re-capture rather than hand-edit — and
+# reformatting one is a hand-edit whatever wrote it. A publisher's page is also
+# real tag soup: `article-patent-citation.html` carries an unbalanced `</a>`,
+# which Prettier cannot parse, so `bun run format` exited 2 on every run of the
+# check chain this file's own README prescribes. A step that is always red is a
+# step nobody reads.
+src/services/live/__fixtures__/
+src/services/__fixtures__/

@@ -88,6 +88,48 @@ describe("mark landscape record destinations", () => {
     }
   });
 
+  /*
+   * THE FILTER MAY NOT LIVE INSIDE A SECTION IT CAN EMPTY.
+   *
+   * It sat on the `Live` heading, which is the list heading only while the
+   * filter is off: set the status to Dead and the live section unmounts,
+   * taking the control with it. A reader who narrowed to dead marks was then
+   * looking at a list they could not widen, with nothing on screen admitting
+   * a filter was on at all. Measured on "Instacart" — 103 marks, status Dead,
+   * and the control was gone.
+   *
+   * The assertion is structural rather than a phrase: the control has to be
+   * ABOVE the live branch, so no future edit can tuck it back inside a
+   * section whose emptiness the control itself causes.
+   */
+  it("keeps the Filter control outside any section it can empty", () => {
+    const source = read("src/components/prop/MarkLandscape.tsx");
+    const control = source.indexOf("aria-controls={filterId}");
+    const liveBranch = source.indexOf("{live.length > 0 ? (");
+
+    expect(control, "the Filter control must exist").toBeGreaterThan(-1);
+    expect(liveBranch, "the live section must exist").toBeGreaterThan(-1);
+    expect(
+      control,
+      "the Filter must sit above the live section, or filtering to dead deletes it",
+    ).toBeLessThan(liveBranch);
+  });
+
+  /*
+   * AND A FILTER THAT REMOVES EVERYTHING HAS TO SAY SO. With both sections
+   * empty the list region rendered nothing under a control that had just been
+   * pressed, which reads as the page breaking rather than as the narrowing
+   * being too tight.
+   */
+  it("states it when the filter leaves nothing, and offers a way out", () => {
+    const source = read("src/components/prop/MarkLandscape.tsx");
+    const at = source.indexOf("{shown.length === 0 ? (");
+    expect(at, "an empty filtered list needs its own state").toBeGreaterThan(-1);
+
+    const empty = source.slice(at, source.indexOf(") : null}", at));
+    expect(empty, "and a control that widens it again").toContain("clearFilter");
+  });
+
   it("renders the same record components the record page does", () => {
     // One copy. Two would drift, which this codebase has paid for twice.
     const sheet = read("src/components/prop/RecordSheet.tsx");

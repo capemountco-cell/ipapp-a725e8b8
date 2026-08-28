@@ -116,3 +116,35 @@ describe("status colour", () => {
     expect(panel, "a fold may move an answer, never hide one").not.toContain("defaultOpen={false}");
   });
 });
+
+describe("a section that holds more than one bucket names them all", () => {
+  /*
+   * THE FOLD IS "NOT LIVE", AND IT WAS LABELLED "DEAD".
+   *
+   * The landscape splits its rows on `active || pending`, so `undetermined`
+   * lands in the folded section — and that section's header hard-coded the
+   * word `Dead` and the black `bg-dead` swatch. Measured on "Instacart": the
+   * legend read `Dead 0 · Undetermined 1` and the fold forty pixels below it
+   * read `Dead 1`, on the same screen, about the same mark.
+   *
+   * § Live sources rule 7 is that an unresolved status is `undetermined` and
+   * never `inactive` — the normalizer obeys it and the heading undid it — and
+   * § Quantification asks every count on a screen to reconcile with the rows
+   * behind it. A header that names one bucket for a section holding two does
+   * neither.
+   */
+  it("derives the folded section's labels and swatches from BUCKETS", () => {
+    const source = stripComments(
+      readFileSync(path.join(root, "src/components/prop/MarkLandscape.tsx"), "utf8"),
+    );
+
+    expect(source, "the section counts the buckets it actually holds").toContain("goneBuckets");
+    expect(source, "and takes each label from the module that owns them, not a literal").toContain(
+      "{bucket.label}",
+    );
+    expect(
+      source,
+      "a header may not hard-code the dead swatch for a section that can hold undetermined marks",
+    ).not.toMatch(/rounded-full bg-dead/);
+  });
+});

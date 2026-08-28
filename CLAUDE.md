@@ -643,6 +643,19 @@ bare words. Two rules came out of that:
   marks a reader has to weigh sat under thirty-six rows of "Cancelled —
   Section 8". The count stays on the header, so the section states its own
   denominator and nothing goes missing silently.
+- **THE FOLD IS "NOT LIVE", AND IT WAS LABELLED "DEAD".** The split is on
+  `active || pending`, so an `undetermined` mark lands in it — and the header
+  hard-coded the word `Dead` and the black `bg-dead` swatch beside it.
+  Measured on "Instacart": the legend read `Dead 0 · Undetermined 1` and the
+  fold forty pixels below it read `Dead 1`, on the same screen, about the same
+  mark. That is § Live sources rule 7 arriving in a heading — the rule the
+  normalizer obeys, undone by the thing that names its output — and a count
+  that does not reconcile with the legend above it, which § Quantification asks
+  of every number here. The header names the buckets it ACTUALLY holds, one
+  swatch and count each, both taken from `BUCKETS` so it cannot disagree with
+  the legend about what a bucket is called or what colour it is. Never a fifth
+  word covering both: "Dead or undetermined" is Bird summarising two different
+  facts into one, which is what the black dot was doing.
 - **AND IT WAS A FOURTH COPY OF A DISCLOSURE, WHICH IS WHY IT LOOKED BROKEN
   WHEN OPENED.** It was a bordered button with a SEPARATE `Panel` beneath it on
   `mt-2`, so opening pushed a detached card into the page rather than growing
@@ -710,6 +723,28 @@ is the thing under it.
   search box with a submit and results of their own, which is § The universal
   input's account above. On the heading they are beside the rows they move, so
   "12 of 49" can be stated and meant.
+- **AND THEY MAY NOT LIVE IN A SECTION THEY CAN EMPTY, WHICH IS HOW THIS
+  CONTROL DELETED ITSELF.** It sat on the `Live` heading — the list heading
+  only while the filter is off. Set the status to Dead and the live section
+  unmounts, taking the heading and the control with it, so a reader who
+  narrowed to dead marks was looking at a list they could no longer widen, with
+  nothing on screen admitting a filter was on at all. Measured on "Instacart":
+  103 marks, status Dead, and the control was gone. It is hoisted above BOTH
+  sections now, and `landscape-record-guards.test.ts` asserts it STRUCTURALLY —
+  the control's position in the file is before the live branch — so no later
+  edit can tuck it back inside a section whose emptiness it causes.
+- **AND THE NARROWING IS STATED WHERE IT CAN BE SEEN.** The foot of the panel
+  says what the controls did and the panel is closed most of the time, so a
+  filter that was ON and folded shut said nothing anywhere. "Showing 0 of 60"
+  rides on the control's own row, and only when there is something to report:
+  `justify-end` otherwise, because `justify-between` with one child pushes the
+  control to the left — the masthead's documented trap.
+- **AND A FILTER THAT REMOVES EVERYTHING SAYS SO.** With both sections empty
+  the list region rendered nothing at all under a control that had just been
+  pressed, which reads as the page breaking rather than as the narrowing being
+  too tight. The sentence is about the FILTER and never about the register —
+  the marks were counted, the verdict above still says how many — and it
+  carries the control that widens it again.
 - **NO SUBMIT, SO NOTHING CAN BE DISABLED.** Every control applies as it
   changes. The 52px button, its zero-state label and the two lines about
   requests all go with it — which is most of the height the panel used to cost.
