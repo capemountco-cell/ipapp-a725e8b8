@@ -4,17 +4,10 @@
       "file": "Main.dc.html",
       "x": 0,
       "y": 0,
-      "w": 460,
-      "h": 1240,
-      "title": "Refine — replaces the advanced panel"
-    },
-    {
-      "file": "Sheet.dc.html",
-      "x": 560,
-      "y": 0,
-      "w": 460,
-      "h": 1000,
-      "title": "A row opens a sheet"
+      "w": 390,
+      "h": 1180,
+      "title": "Four defects, as built",
+      "print": "flow"
     }
   ],
   "launch": { "view": "canvas" }

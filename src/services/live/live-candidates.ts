@@ -114,9 +114,18 @@ export function toLiveCandidates(groups: LiveOwnerGroup[], query: string): Candi
           : `Recorded on US ${group.patents && group.trademarks ? "patent and trademark" : group.patents ? "patent" : "trademark"} records.`,
       recordHint: recordHint(group),
       matchStrength: exact ? "high" : prefix ? "medium" : "low",
+      /*
+        A CANDIDATE CARD ALREADY PRINTS THE NAME, 20px ABOVE THIS LINE.
+
+        Both of these opened by quoting `displayName` — which is the card's own
+        heading — so a list of six candidates said six company names twice
+        each, within thirty pixels. § What a screen says twice, multiplied by
+        the length of the list. What the sentence is FOR is the relationship to
+        what was typed, and that is all it says now.
+      */
       matchReason: exact
-        ? `Exact match on owner name “${group.displayName}” in the US registers.`
-        : `“${group.displayName}” appears on US register records matching “${query}”.`,
+        ? `Exact match on the owner name in the US registers.`
+        : `Appears on US register records matching “${query}”.`,
       kind: "legal-entity",
     } satisfies Candidate;
   });

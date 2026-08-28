@@ -4583,6 +4583,42 @@ key list that reads correctly is not a row that renders correctly — moving a
 card means moving its def. `PRIMARY_KEYS` decides which cards lead; the defs
 decide the order they lead in.
 
+**A CANDIDATE CARD ALREADY PRINTS THE NAME, TWENTY PIXELS ABOVE ITS CAPTION.**
+Both `matchReason` strings opened by quoting `displayName` — which IS the
+card's heading — so a list of six candidates said six company names twice each
+within thirty pixels, and a "Big Mac" search stacked that defect down a whole
+screen. What the sentence is FOR is the relationship to what was typed:
+"Appears on US register records matching “Big Mac”." The `Also recorded as …`
+clause survives, because an alias is a fact the heading does not carry.
+
+**AND A REGISTER'S OWN WORDING IS LONGER THAN THE ROW IT SITS IN.** The
+near-miss list printed `nativeStatus` on a `shrink-0` span — right for a chip,
+wrong for a sentence. "New Application — Record initialized, not assigned to
+examiner" is 58 characters, so the row grew past the card and the wording was
+clipped by the panel's own edge; measured on "Oasis fndr house llc", three of
+the first six rows ran off the screen. § Design's min-width trap in its other
+form — a flex child that refuses to shrink widens everything around it, and
+truncation on the text cannot help while its box cannot narrow. The MARK keeps
+its width because that is what a reader scans for; the status takes what is
+left and wraps, and the dot moves to `mt-1.5` so it stays on the first line.
+
+**AND A CHIP STRIP DOES NOT DRAW ITS OWN SCROLLBAR.** `no-scrollbar` on the
+class row: on a phone the bar is an overlay nobody sees at rest, and on a
+desktop set to classic scrollbars it is a grey rule under one chip that reads
+as a stray underline on a row of controls. What says the row continues is the
+chips clipping at its edge, and that is true on every platform. Only for a
+strip whose overflow is visible from its own content — never on a region a
+reader has to be told is scrollable.
+
+**AND THE INTERNATIONAL STEP NAMED A REGISTER BIRD NOW READS.** It said "WIPO,
+EUIPO and UKIPO are not searched", which was true when written and stopped
+being true when § EUIPO, the EU register landed — so a reader was told Bird
+cannot see a register it reports beside the US one. The research JOB genuinely
+does not run it, which is exactly why the sentence must name what went
+unsearched rather than every register that is not USPTO. This line was
+corrected once already for describing the build; **a list of names goes stale
+the same way a setting does.**
+
 **A CHIP CARRIES THE NUMBER ITS OWN FILTER RETURNS.** `landscape.classes`
 counts a mark once per class it is filed in — the right denominator for "how
 crowded is this class" and the wrong one for a chip that narrows a list, which

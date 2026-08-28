@@ -39,7 +39,7 @@ const SPEC: StepSpec[] = [
   {
     id: "international",
     label: "Checking international records",
-    detail: "WIPO, EUIPO and UKIPO enrichment for cross-border counterparts",
+    detail: "WIPO and UKIPO enrichment for cross-border counterparts",
   },
   {
     id: "normalize",
@@ -128,13 +128,22 @@ export function createResearchJob(
 const UNAVAILABLE: Partial<Record<JobStepId, string>> = {
   /*
     NAMED AS A COVERAGE GAP, NOT AS A SETTING. This said "no live WIPO, EUIPO or
-    UKIPO adapter is configured", which describes prop's own build to somebody
+    UKIPO adapter is configured", which describes Bird's own build to somebody
     reading their research — § What a reader is never told. What survives is the
     half that is theirs: those registers were not searched, so an absence there
     is a gap rather than a finding.
+
+    AND EUIPO CAME OFF THE LIST, BECAUSE IT STOPPED BEING TRUE. The EU adapter
+    is implemented and on screen — § EUIPO, the EU register — so a reader was
+    being told Bird cannot see a register it reads and reports beside the US
+    one. This step is a research JOB, which does not run it, and that is
+    exactly why the sentence must name only what genuinely went unsearched
+    rather than every register that is not USPTO. The same line was corrected
+    once already for describing the build; a list of names goes stale the same
+    way a setting does.
   */
   international:
-    "WIPO, EUIPO and UKIPO are not searched, so cross-border counterparts were not retrieved.",
+    "WIPO and UKIPO are not searched, so cross-border counterparts were not retrieved.",
 };
 
 /** Real per-step results, read off the profile the job produced. */

@@ -716,6 +716,25 @@ input[type="date"]::-webkit-date-and-time-value {
  * `inset` so it never changes the swatch's box — a dot in a dense row is
  * positioned to the pixel, and an outset ring would move every one of them.
  */
+/*
+ * A SCROLLING STRIP THAT DOES NOT DRAW ITS OWN BAR.
+ *
+ * For a chip row the scrollbar is noise: on a phone it is an overlay nobody
+ * sees at rest, and on a desktop set to classic bars it is a grey rule under
+ * one chip that reads as a stray underline. What says the row continues is the
+ * chips clipping at its edge, which is true on every platform.
+ *
+ * Only for a strip whose overflow is visible from its own content. Never on a
+ * region a reader has to know is scrollable.
+ */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility swatch {
   box-shadow: inset 0 0 0 1px var(--swatch-ring);
 }
