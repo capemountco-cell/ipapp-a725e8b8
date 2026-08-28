@@ -1,80 +1,77 @@
 <script src="./support.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
- :root{
-  --ground:#12150f; --panel:#181c14; --raise:#1f241a;
-  --hair:rgba(220,223,209,.10); --hair2:rgba(220,223,209,.16);
-  --body:#dcdfd1; --mut:#9aa08d; --dim:#6f7566;
-  --pos:#4ec27d; --warn:#ffab00; --dead:#8d9382; --undet:#6f7566; --link:#8fc9f5;
+ :root{--sil:#e6e9ec;--card:#fff;--sunk:#dde1e6;--line:#d7dbe1;--line2:#c6ccd4;
+  --black:#0e1013;--onblack:#fff;--onblack2:#d8dce2;
+  --ink:#14161a;--mut:#6a707a;--dim:#949aa4;--brand:#1c3810;
+  --pos:#068a44;--posfg:#046437;--warn:#ffab00;--warnfg:#7a5200;--dead:#171613;--undet:#9a9a95;--link:#00579a;
+  --ring:rgba(20,22,26,.5);
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-  --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;}
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
  *{box-sizing:border-box;margin:0;padding:0}
- .b{width:390px;min-height:1420px;background:var(--ground);font-family:var(--sans);color:var(--body);
+ .b{width:390px;min-height:1420px;background:var(--sil);font-family:var(--sans);color:var(--ink);
     -webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
- .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;flex:none}
- .back{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+ /* ---- BLACK LIVES HERE AND NOWHERE ELSE ---- */
+ .top{background:var(--black);color:var(--onblack);padding:14px 16px 16px;flex:none}
+ .trow{display:flex;align-items:center;justify-content:space-between}
+ .back{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--onblack2)}
  .ics{display:flex;gap:2px}
  .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px}
- .hd{padding:2px 16px 16px;border-bottom:1px solid var(--hair)}
- .eyebrow{font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
- h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.02;margin-top:5px;color:#eef0e5}
- .meta{margin-top:13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+ .eyebrow{margin-top:12px;font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:#8b929c}
+ h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.02;margin-top:5px;color:var(--onblack)}
+ .meta{margin-top:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
  .pill{display:flex;align-items:center;gap:6px;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;
-       background:rgba(255,171,0,.12);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(255,171,0,.24)}
+       background:rgba(255,171,0,.15);color:#ffc043;box-shadow:inset 0 0 0 1px rgba(255,192,67,.3)}
  .dot{width:6px;height:6px;border-radius:50%;flex:none}
- .adds{font-size:12.5px;color:var(--mut)}
- .own{margin-top:9px;font-size:13px;color:var(--mut)}
- .own a{color:var(--link);text-decoration:none}
- .own a:hover{text-decoration:underline}
+ .adds{font-size:12.5px;color:var(--onblack2)}
+ .own{margin-top:9px;font-size:13px;color:var(--onblack2)}
+ .own a{color:#8fc9f5;text-decoration:none}
+ /* ---- the silver body, white documents ---- */
  .wrap{padding:14px;display:flex;flex-direction:column;gap:11px}
- .p{background:var(--panel);border:1px solid var(--hair);border-radius:13px;padding:15px}
+ .p{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px;
+    box-shadow:0 1px 2px rgba(20,22,26,.04)}
  .ph{display:flex;align-items:center;justify-content:space-between;gap:12px}
- .ph b{font-size:14px;font-weight:600;color:#eef0e5}
+ .ph b{font-size:14px;font-weight:600}
  .ph span{font-size:12px;color:var(--dim)}
- .hint{margin-top:3px;font-size:12px;line-height:1.5;color:var(--dim)}
-
- /* ---- THE READING SURFACE: measure, leading and weight are the craft ---- */
- .read{margin-top:12px;font-size:14.5px;line-height:1.72;font-weight:450;letter-spacing:.004em;
-       max-width:62ch;color:var(--body)}
- .read b{font-weight:600;color:#eef0e5}
+ .hint{margin-top:3px;font-size:12px;line-height:1.5;color:var(--mut)}
+ .read{margin-top:12px;font-size:14.5px;line-height:1.68;max-width:62ch}
+ .read b{font-weight:600}
  .more{margin-top:9px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--link)}
-
  ol{list-style:none;position:relative;padding-left:22px;margin-top:14px}
  li{position:relative;padding-bottom:16px}
  li:last-child{padding-bottom:0}
- li .rail{position:absolute;left:-16px;top:13px;bottom:-3px;width:1px;background:var(--hair2)}
+ li .rail{position:absolute;left:-16px;top:13px;bottom:-3px;width:1px;background:var(--line)}
  li:last-child .rail{display:none}
  li .pip{position:absolute;left:-22px;top:4px;width:9px;height:9px;border-radius:50%;
-         box-shadow:0 0 0 3px var(--panel)}
+         box-shadow:0 0 0 3px var(--card),inset 0 0 0 1px var(--ring)}
  .when{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.03em}
- .ev{margin-top:2px;font-size:13.5px;font-weight:600;color:#eef0e5}
- .sum{margin-top:3px;font-size:12.5px;line-height:1.62;color:var(--mut);max-width:56ch}
- .cite{color:var(--body);font-weight:500}
+ .ev{margin-top:2px;font-size:13.5px;font-weight:600}
+ .sum{margin-top:3px;font-size:12.5px;line-height:1.6;color:var(--mut);max-width:56ch}
+ .cite{color:var(--ink);font-weight:500}
  .opp{display:flex;align-items:flex-start;gap:11px}
- .opp b{display:block;font-size:14px;font-weight:600;color:#eef0e5}
+ .opp b{display:block;font-size:14px;font-weight:600}
  .opp p{margin-top:3px;font-size:12.5px;line-height:1.55;color:var(--mut)}
  .win{margin-top:8px;display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;
-      border:1px solid var(--hair2);border-radius:999px;padding:3px 9px;color:var(--mut)}
- .foot{margin-top:auto;border-top:1px solid var(--hair);height:56px;display:flex;align-items:center;
-       justify-content:center;font-size:15px;font-weight:600;color:var(--mut)}
+      border:1px solid var(--line2);border-radius:999px;padding:3px 9px;color:var(--mut)}
+ .foot{margin-top:auto;padding:12px 14px 20px}
+ .close{height:50px;border-radius:12px;background:var(--black);color:var(--onblack);
+        display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
 </style>
-
 <div class="b">
-  <div class="bar">
-    <span class="back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> SIG SAUER Inc.</span>
-    <span class="ics">
-      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
-      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
-    </span>
-  </div>
-
-  <div class="hd">
+  <div class="top">
+    <div class="trow">
+      <span class="back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d8dce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> SIG SAUER Inc.</span>
+      <span class="ics">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d8dce2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d8dce2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+      </span>
+    </div>
     <p class="eyebrow">Trademark record</p>
     <h1>TANGO</h1>
     <div class="meta">
-      <span class="pill"><span class="dot" style="background:var(--warn)"></span>Pending</span>
+      <span class="pill"><span class="dot" style="background:#ffab00"></span>Pending</span>
       <span class="adds">Published for Opposition</span>
     </div>
     <p class="own"><a href="#">Black Jet Innovations, Inc.</a> · serial 98873245</p>
@@ -83,12 +80,10 @@
   <div class="wrap">
     <div class="p">
       <div class="opp">
-        <span style="flex:none;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa08d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7Z"/><path d="M9 12h6"/></svg></span>
-        <div>
-          <b>No opposition filed</b>
+        <span style="flex:none;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6a707a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7Z"/><path d="M9 12h6"/></svg></span>
+        <div><b>No opposition filed</b>
           <p>The register records no notice of opposition and no extension of time against this serial.</p>
-          <span class="win">Window closes 3 Jul 2025</span>
-        </div>
+          <span class="win">Window closes 3 Jul 2025</span></div>
       </div>
     </div>
 
@@ -99,7 +94,7 @@
         stands, and mounts for hands-free use of handheld electronic devices, namely, smart phones,
         tablet computers, cameras, and portable sound and video players.</p>
       <div class="more">Show all 4,719 characters
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fc9f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00579a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
     </div>
 
     <div class="p">
@@ -109,7 +104,7 @@
         <li><span class="rail"></span><span class="pip" style="background:var(--dead)"></span>
           <p class="when">26 NOV 2024</p><p class="ev">Application filed</p>
           <p class="sum">The application entered the US register and joined the examination queue.</p></li>
-        <li><span class="rail"></span><span class="pip" style="background:var(--dead)"></span>
+        <li><span class="rail"></span><span class="pip" style="background:var(--undet)"></span>
           <p class="when">14 MAR 2025</p><p class="ev">Approved for publication</p>
           <p class="sum">The examining attorney raised no further refusal and sent the mark to be published.</p></li>
         <li><span class="pip" style="background:var(--warn)"></span>
@@ -122,10 +117,10 @@
     <div class="p">
       <div class="ph"><b>Why this status</b>
         <span style="display:flex;align-items:center;gap:6px">Show
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6f7566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#949aa4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
       <p class="hint">What the register's own rules say about a record in this state.</p>
     </div>
   </div>
 
-  <div class="foot">Close</div>
+  <div class="foot"><div class="close">Close</div></div>
 </div>
