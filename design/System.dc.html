@@ -4,20 +4,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
  :root{
-  --void:#0a0c0f;--panel:#12151b;--glass:rgba(255,255,255,.055);
+  --void:#0d0d0b;--panel:#151513;--glass:rgba(255,255,255,.055);
   --edge:rgba(255,255,255,.14);--edge2:rgba(255,255,255,.26);--edge3:rgba(255,255,255,.05);
-  --ink:#d0d5dd;--bright:#f2f4f7;--ink2:#98a1ae;--ink3:#727b88;
-  --link:#e5e8ec;--pos:#25b56b;--warn:#ffab00;--dead:#dfe3ea;--undet:#5c6470;
-  --sil:#e6e9ec;--card:#fff;--line:#d7dbe1;--line2:#c6ccd4;
-  --sink:#14161a;--smut:#6a707a;--sdim:#949aa4;--slink:#00579a;--spos:#046437;
+  --ink:#d6d5d1;--bright:#f4f3f1;--ink2:#a09f9a;--ink3:#7b7a76;
+  --link:#e8e8e5;--pos:#25b56b;--warn:#ffab00;--dead:#e4e3de;--undet:#5f5f5b;
+  --sil:#f2f2ea;--card:#fff;--line:#e2e2d6;--line2:#d3d3c8;
+  --sink:#2f2e29;--smut:#6a6965;--sdim:#9a9993;--slink:#4f4d48;--spos:#046437;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",ui-serif,Georgia,serif;}
  *{box-sizing:border-box;margin:0;padding:0}
  .mesh{position:absolute;inset:0;pointer-events:none;overflow:hidden}
  .mesh i{position:absolute;display:block;border-radius:50%;filter:blur(64px)}
- .m1{width:115%;height:62%;left:-32%;top:-14%;background:rgba(250,251,253,.16)}
- .m2{width:95%;height:52%;right:-34%;top:8%;background:rgba(250,251,253,.09)}
- .m3{width:120%;height:48%;left:-14%;top:44%;background:rgba(250,251,253,.07)}
+ .m1{width:115%;height:62%;left:-32%;top:-14%;background:rgba(246,245,242,.16)}
+ .m2{width:95%;height:52%;right:-34%;top:8%;background:rgba(246,245,242,.09)}
+ .m3{width:120%;height:48%;left:-14%;top:44%;background:rgba(246,245,242,.07)}
  .grain{position:absolute;inset:0;pointer-events:none;opacity:.28;
    background-image:radial-gradient(rgba(255,255,255,.5) .5px,transparent .5px);
    background-size:3px 3px;mix-blend-mode:overlay}
@@ -28,9 +28,9 @@
    box-shadow:0 16px 34px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
  .b{width:880px;min-height:2110px;background:var(--void);font-family:var(--sans);color:var(--ink);
     -webkit-font-smoothing:antialiased;position:relative;overflow:hidden}
- .m1{width:115%;height:62%;left:-32%;top:-14%;background:rgba(250,251,253,.16)}
- .m2{width:95%;height:52%;right:-34%;top:8%;background:rgba(250,251,253,.09)}
- .m3{width:120%;height:48%;left:-14%;top:44%;background:rgba(250,251,253,.07)}
+ .m1{width:115%;height:62%;left:-32%;top:-14%;background:rgba(246,245,242,.16)}
+ .m2{width:95%;height:52%;right:-34%;top:8%;background:rgba(246,245,242,.09)}
+ .m3{width:120%;height:48%;left:-14%;top:44%;background:rgba(246,245,242,.07)}
  .in{position:relative;padding:34px 36px 40px}
  .kick{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
  h1{margin-top:10px;font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.04;color:var(--bright);max-width:20ch}
@@ -63,7 +63,7 @@
  .ld .u{font-size:11px;color:var(--ink3);flex:none;width:200px}
  /* motion */
  .track{margin-top:10px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
- .track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,rgba(229,232,236,.4),#e5e8ec)}
+ .track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,rgba(229,232,236,.4),#e8e8e5)}
  .num{font-variant-numeric:tabular-nums}
  .yes{color:#66d79b;font-weight:600}
  .no{color:#e08f6d;font-weight:600}
@@ -90,35 +90,35 @@
 
     <h2>The ground and the ink</h2>
     <div class="sw">
-      <div class="s"><div class="chip" style="background:#0a0c0f"></div>
-        <div class="meta"><b>Void</b><code>#0a0c0f</code><em>the ground</em></div></div>
-      <div class="s"><div class="chip" style="background:linear-gradient(135deg,#393b3e,#131519)"></div>
-        <div class="meta"><b>Field</b><code>silver on black</code><em>lifts ≤1.8:1</em></div></div>
-      <div class="s"><div class="chip" style="background:#e6e9ec"></div>
-        <div class="meta"><b>Silver</b><code>#e6e9ec</code><em>the reading ground</em></div></div>
+      <div class="s"><div class="chip" style="background:#0d0d0b"></div>
+        <div class="meta"><b>Void</b><code>#0d0d0b</code><em>the ground</em></div></div>
+      <div class="s"><div class="chip" style="background:linear-gradient(135deg,#323230,#141412)"></div>
+        <div class="meta"><b>Field</b><code>neutral on black</code><em>lifts ≤1.8:1</em></div></div>
+      <div class="s"><div class="chip" style="background:#f2f2ea"></div>
+        <div class="meta"><b>Bone</b><code>#f2f2ea</code><em>the reading ground</em></div></div>
       <div class="s"><div class="chip" style="background:#fff"></div>
         <div class="meta"><b>Paper</b><code>#ffffff</code><em>documents only</em></div></div>
     </div>
 
     <div class="ladder chrome" style="border-radius:15px">
-      <div class="ld"><span class="t" style="color:#f2f4f7;font-size:26px;font-weight:200;letter-spacing:-.03em">Bright 132</span>
+      <div class="ld"><span class="t" style="color:#f4f3f1;font-size:26px;font-weight:200;letter-spacing:-.03em">Bright 132</span>
         <span class="u">Display figures only</span><span class="r">17.8:1</span></div>
-      <div class="ld"><span class="t" style="color:#d0d5dd;font-size:15px">Ink — body copy, row titles, answers</span>
+      <div class="ld"><span class="t" style="color:#d6d5d1;font-size:15px">Ink — body copy, row titles, answers</span>
         <span class="u">Deliberately not 17.8:1</span><span class="r">13.3:1</span></div>
-      <div class="ld"><span class="t" style="color:#98a1ae;font-size:14px">Ink 2 — supporting sentences</span>
+      <div class="ld"><span class="t" style="color:#a09f9a;font-size:14px">Ink 2 — supporting sentences</span>
         <span class="u">Secondary</span><span class="r">7.5:1</span></div>
-      <div class="ld"><span class="t" style="color:#727b88;font-size:12.5px">Ink 3 — eyebrows, coverage, timestamps</span>
+      <div class="ld"><span class="t" style="color:#7b7a76;font-size:12.5px">Ink 3 — eyebrows, coverage, timestamps</span>
         <span class="u">Tertiary</span><span class="r">4.6:1</span></div>
-      <div class="ld"><span class="t" style="color:#e5e8ec;font-size:14px;border-bottom:1px solid rgba(229,232,236,.32);display:inline-block">Link — underlined, because hue is spoken for</span>
+      <div class="ld"><span class="t" style="color:#e8e8e5;font-size:14px;border-bottom:1px solid rgba(229,232,236,.32);display:inline-block">Link — underlined, because hue is spoken for</span>
         <span class="u">No register meaning</span><span class="r">11.0:1</span></div>
     </div>
 
     <div class="cols">
       <div class="p chrome" style="border-radius:15px"><b>Body ink is 13.3:1, and that is a ceiling not a shortfall</b>
         <p>White-on-black blooms worst between 18:1 and 21:1, and worst of all in the low light
-          this screen is for. <em>#f2f4f7 measures 17.8:1 and is reserved for display figures</em>
+          this screen is for. <em>#f4f3f1 measures 17.8:1 and is reserved for display figures</em>
           — a 132px hairline numeral is mostly negative space and does not halate. Body copy takes
-          #d0d5dd.</p></div>
+          #d6d5d1.</p></div>
       <div class="p chrome" style="border-radius:15px"><b>The field is bounded by what text must survive on it</b>
         <p>Every mesh tint lifts the ground by at most <em>1.32:1</em>, so body ink measures no
           worse than <em>9.6:1</em> anywhere on the field. No scrim, no dimming layer behind a

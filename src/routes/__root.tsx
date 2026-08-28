@@ -202,8 +202,8 @@ function RootShell({ children }: { children: ReactNode }) {
           media-scoped tags into one and leaves light-mode browsers wearing the
           dark chrome colour.
         */}
-        <meta name="theme-color" content="#e6e9ec" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#f2f2ea" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#10100e" media="(prefers-color-scheme: dark)" />
         <HeadContent />
       </head>
       <body>

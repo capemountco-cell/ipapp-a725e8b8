@@ -4117,9 +4117,18 @@ implying a live government search ran when it did not.
 
 ## Design
 
-A premium research terminal simplified for a normal customer. Cool near-black
-ink on a silver ground, white paper for documents, a dark instrument field
-where the figures live, hairline borders, generous spacing, tabular numerals.
+A premium research terminal simplified for a normal customer. Warm near-black
+ink on a bone ground, white paper for documents, a black instrument field where
+the figures live, hairline borders, generous spacing, tabular numerals.
+
+**AND THE GROUND WENT TO SILVER AND BACK, WHICH IS WORTH KEEPING.** A cool
+silver gave a white card nearly twice the separation bone does — 1.22:1 against
+1.125:1 — and it was the wrong trade: the whole chrome had to go cool to buy
+it, and a beige page is what this product is actually for. A card is still
+separated by its own VALUE rather than by a heavy border, and 4.5 points of
+lightness is enough on a phone in daylight with the hairline doing the rest.
+Body ink stayed at 13.6:1 through both moves, so nothing about reading changed
+when the ground did.
 
 **AND THE REBRAND PUT THE BRAND IN THE INK SLOT, WHICH UNDID EXACTLY THAT
 RULE ONE LEVEL UP.** `--foreground` was the forest and `--primary` a moss, so
@@ -4147,7 +4156,7 @@ carry no register meaning, and each one still a sixth colour on a screen where
 green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is
 UNDETERMINED and terracotta is a failure. A reader does not learn that one
 colour means nothing; they learn that colour here is unreliable, which costs
-the five that do. `--primary` is `#494d54`: 8.5:1 on a card, 6.9:1 on the
+the five that do. `--primary` is `#4f4d48`: 8.5:1 on a card, 7.5:1 on the
 ground, white on it 8.5:1 so a filled control needs no separate treatment, and
 no hue at all. **The underline is the affordance** — `.link` draws it always,
 at 32% of the text colour, never on a hover a phone does not have.
@@ -4445,8 +4454,8 @@ hover detail materially help. Ranked breakdowns use compact CSS bars.
 
 ### The instrument surface
 
-**LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** The silver system
-put black in the header and silver everywhere else; this is that rule one level
+**LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** The bone system
+put black in the header and paper everywhere else; this is that rule one level
 deeper. A FIGURE — a landscape verdict, a profile metric — sits on a dark field
 and is the light source. A DOCUMENT — a recitation, a prosecution history, a
 status explanation — sits on white paper and is never lit. Nobody is asked to
@@ -4471,24 +4480,26 @@ it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
   `--highlight` missing on its first run.
 - **BODY INK IS 13.3:1, AND THAT IS A CEILING RATHER THAN A SHORTFALL.**
   White-on-black blooms worst between 18:1 and 21:1, and worst of all in the
-  low light this surface is for. `#f2f4f7` measures 17.8:1 and is reserved for
+  low light this surface is for. `#f4f3f1` measures 17.6:1 and is reserved for
   `figure-display` — a 128px hairline numeral is mostly negative space and does
-  not halate. Body copy takes `#d0d5dd`. The guard pins body ink between 12 and
+  not halate. Body copy takes `#d6d5d1`. The guard pins body ink between 12 and
   15 and the display figure above 15, so neither can drift into the other.
-- **THE FIELD IS A SILVER GRADIENT ON BLACK, AND THE HUE IS GONE.** It was
-  violet, cyan and blue — kept carefully out of the register's bands, and still
-  a screenful of colour that meant nothing. Every hue on these screens has a
-  job: green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is
-  UNDETERMINED, terracotta is a failure. A ground carrying a sixth asks a
+- **THE FIELD IS A WARM-NEUTRAL SHEEN ON BLACK, AND THE HUE IS GONE.** It was
+  violet, cyan and blue, then a cool silver — the first kept carefully out of
+  the register's bands and still a screenful of colour that meant nothing, the
+  second a cast that disagreed with a beige page. Every hue on these screens
+  has a job: green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey
+  is UNDETERMINED, terracotta is a failure. A ground carrying a sixth asks a
   reader to learn that this one means nothing, which is the argument that took
-  indigo out of the accent and forest out of the ink. The guard pins every
-  tint's chroma below 0.02.
+  indigo out of the accent and forest out of the ink. The field is the paper's
+  own colour lit across black, and the guard pins every tint's chroma below
+  0.02.
 - **AND A NEUTRAL TINT LIFTS FAR HARDER THAN A COLOURED ONE AT THE SAME
   ALPHA.** A dark violet at 13% is a 1.09:1 lift — nearly invisible, which is
   part of why the colour read as a cast over the page rather than as light.
-  Silver at 16% is 1.52:1: quieter in hue and more visible as a gradient. The
-  alphas are triple the violet's for that reason, and body ink still measures
-  8.7:1 at the brightest point.
+  A neutral at 16% is 1.52:1: quieter in hue and more visible as a gradient.
+  The alphas are triple the violet's for that reason, and body ink still
+  measures 8.7:1 at the brightest point.
 - **THE GUARD WAS COMPOSITING IN THE WRONG COLOUR SPACE, AND THAT IS WHY THESE
   NUMBERS MOVED.** A browser blends a translucent layer in sRGB; the guard
   blended in linear light, where a bright source lifts a near-black ground far
@@ -4507,7 +4518,7 @@ it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
 - **THE ACCENT IS A VALUE, NOT A HUE — IN BOTH THEMES.** It was indigo, then a
   graphite, then a moss, then a blue, and each was chosen to carry no register
   meaning while still putting a sixth colour on the screen. It is a graphite
-  again: `#494d54` on silver, sitting between muted text and body ink; on the
+  again: `#4f4d48` on bone, sitting between muted text and body ink; on the
   void it sits ABOVE body ink at 15.9:1 against 13.3:1, because on a dark
   ground the step that reads is toward the light. **What actually says "link"
   is the underline** — `.link` draws it always, never on a hover a phone does
@@ -4524,7 +4535,7 @@ it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
 - **THE MARK IS A VALUE MARK, SO IT HAS NO FIXED COLOUR.** It was indigo, then
   forest. It is neither: a TILE and a BIRD at the widest value separation a
   surface can hold — 19:1 either way — and which end is which follows the
-  ground. On silver the wordmark is the ink; on the void it is white. `--brand`
+  ground. On bone the wordmark is the ink; on the void it is white. `--brand`
   stays its own token because `:root` and `--foreground` agree by construction
   and must not be assumed to. `favicon.svg` is the DARK tile, because a tab, an
   app icon and a link preview all sit on a ground the file cannot see and
