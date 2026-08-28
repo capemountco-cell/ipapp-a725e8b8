@@ -20,17 +20,27 @@
  * strength under a multi-factor legal test, on evidence prop does not hold.
  * § Out of scope governs it and the note at the foot says so plainly.
  */
-import { useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { useId, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { statusAdds } from "@/services/display";
 import { BUCKETS, StatusBar } from "./StatusBar";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { CollapsiblePanel, Panel } from "./primitives";
 import { RecordSheet } from "./RecordSheet";
 import { ShareButton } from "./ShareButton";
 import {
   describeLandscape,
   US_REGISTER,
+  termMatchRank,
   verdictLines,
   type LandscapeResult,
   type LandscapeMark,
@@ -110,6 +120,43 @@ export function MarkLandscape({
     setSheetOpen(true);
   };
 
+  /*
+    REFINE NARROWS AND ORDERS THE LIST ON SCREEN. IT DOES NOT RUN A SEARCH.
+
+    This was a panel under the search box with its own filters, its own submit
+    and its own results — so a reader who wanted to narrow the 120 marks in
+    front of them got a SECOND list of 120 instead, and the rows in it opened a
+    record page that cannot resolve. The controls belong to the list they
+    control, and they belong beside it rather than a fold above it.
+
+    THREE CONTROLS, NOT SIX, AND EACH DROPPED ONE HAS A REASON.
+      - CLASS already has the chips above, with the count each filter returns.
+        Repeating it here is one fact twice.
+      - OWNER COUNTRY is gone because a counted mark carries its text, owner,
+        status, classes, filing year and serial — and nothing about where the
+        owner is. A control that cannot filter is worse than no control.
+      - FILING is by YEAR, because `filingYear` is what a mark carries. A date
+        picker would promise a precision the data has not got.
+
+    AND THERE IS NO SUBMIT, so there is nothing to be disabled. Every control
+    applies as it changes, which is what lets the heading say "12 of 49" and
+    mean it.
+  */
+  const refineId = useId();
+  const [refineOpen, setRefineOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | StatusBucket>("all");
+  const [sort, setSort] = useState<"relevance" | "exact" | "newest" | "oldest">("relevance");
+  const [fromYear, setFromYear] = useState("");
+  const [toYear, setToYear] = useState("");
+  const refined =
+    statusFilter !== "all" || sort !== "relevance" || fromYear !== "" || toYear !== "";
+  const clearRefine = () => {
+    setStatusFilter("all");
+    setSort("relevance");
+    setFromYear("");
+    setToYear("");
+  };
+
   const total = landscape.marks.length;
   const verdict = verdictLines(landscape, voice);
 
@@ -119,13 +166,54 @@ export function MarkLandscape({
    * one down, and answering the second in the headline would overstate how
    * clear the name is.
    */
-  const shown = useMemo(
-    () =>
-      classFilter
-        ? landscape.marks.filter((mark) => mark.niceClasses.includes(classFilter))
-        : landscape.marks,
-    [landscape.marks, classFilter],
-  );
+  const shown = useMemo(() => {
+    const from = /^\d{4}$/.test(fromYear) ? Number(fromYear) : undefined;
+    const to = /^\d{4}$/.test(toYear) ? Number(toYear) : undefined;
+    const kept = landscape.marks.filter((mark) => {
+      if (classFilter && !mark.niceClasses.includes(classFilter)) return false;
+      if (statusFilter !== "all" && mark.status !== statusFilter) return false;
+      /*
+        A MARK WITH NO FILING YEAR IS NOT EXCLUDED BY A YEAR BOUND IT CANNOT BE
+        COMPARED AGAINST. The register publishes some marks with no filing date
+        at all, and dropping those on a `from` bound would report them as
+        outside a range Bird never measured them against — a gap presented as a
+        finding, which is § Live sources rule 6 arriving in a filter.
+      */
+      if (mark.filingYear !== undefined) {
+        if (from !== undefined && mark.filingYear < from) return false;
+        if (to !== undefined && mark.filingYear > to) return false;
+      }
+      return true;
+    });
+    if (sort === "relevance") return kept;
+    /*
+      SORTED HERE, NOT AT THE INDEX. `termMatchRank` is the same grading the
+      count uses, so "exact" means on this list what it means in the verdict
+      above it. The retrieved order is kept inside each grade, so an ordering
+      reorders and changes nothing else.
+    */
+    return [...kept]
+      .map((mark, i) => ({ mark, i }))
+      .sort((a, b) => {
+        if (sort === "exact") {
+          const rank =
+            termMatchRank(a.mark.text, landscape.term) - termMatchRank(b.mark.text, landscape.term);
+          if (rank !== 0) return rank;
+        } else {
+          // A mark with no filing year sorts last either way: it is unplaced,
+          // not oldest and not newest.
+          const ay = a.mark.filingYear;
+          const by = b.mark.filingYear;
+          if (ay === undefined || by === undefined) {
+            if (ay !== by) return ay === undefined ? 1 : -1;
+          } else if (ay !== by) {
+            return sort === "newest" ? by - ay : ay - by;
+          }
+        }
+        return a.i - b.i;
+      })
+      .map((entry) => entry.mark);
+  }, [landscape.marks, landscape.term, classFilter, statusFilter, sort, fromYear, toYear]);
   /*
    * Live and dead are DIFFERENT QUESTIONS, so they are different sections.
    * "Which rights could bite me" is answered by eleven rows; "what has been
@@ -332,13 +420,140 @@ export function MarkLandscape({
                     is how many of THOSE are live, which is the heading's own
                     job. § What a screen says twice.
                   */}
-                  <h3 className="mb-2 text-sm font-semibold text-foreground">
-                    Live{" "}
-                    <span className="tabular-nums font-normal text-muted-foreground">
-                      {live.length}
-                      {classFilter ? ` of ${String(shown.length)} in class ${classFilter}` : ""}
-                    </span>
-                  </h3>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <h3 className="min-w-0 text-sm font-semibold text-foreground">
+                      Live{" "}
+                      <span className="tabular-nums font-normal text-muted-foreground">
+                        {live.length}
+                        {classFilter ? ` of ${String(shown.length)} in class ${classFilter}` : ""}
+                      </span>
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setRefineOpen((v) => !v)}
+                      aria-expanded={refineOpen}
+                      aria-controls={refineId}
+                      className={cn(
+                        "focus-ring spring-snappy flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
+                        refineOpen || refined
+                          ? "bg-secondary text-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      Refine
+                      <SlidersHorizontal aria-hidden className="size-3.5" />
+                    </button>
+                  </div>
+
+                  {/*
+                    THE SAME `0fr -> 1fr` FOLD THE DISCLOSURES USE, so it opens
+                    to its own height rather than a guessed one.
+                  */}
+                  <div
+                    id={refineId}
+                    {...(refineOpen ? {} : { inert: true })}
+                    className={cn(
+                      "spring grid transition-[grid-template-rows]",
+                      refineOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                    )}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <Panel className="mb-2 p-3.5">
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <label className="block min-w-0">
+                            <span className="label-eyebrow text-foreground">Sort</span>
+                            <Select
+                              value={sort}
+                              onValueChange={(v) => {
+                                setSort(v as typeof sort);
+                              }}
+                            >
+                              <SelectTrigger className="mt-1.5 h-10 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="relevance">Best match</SelectItem>
+                                <SelectItem value="exact">Exact match first</SelectItem>
+                                <SelectItem value="newest">Newest filing</SelectItem>
+                                <SelectItem value="oldest">Oldest filing</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </label>
+
+                          <label className="block min-w-0">
+                            <span className="label-eyebrow text-foreground">Status</span>
+                            <Select
+                              value={statusFilter}
+                              onValueChange={(v) => {
+                                setStatusFilter(v as typeof statusFilter);
+                              }}
+                            >
+                              <SelectTrigger className="mt-1.5 h-10 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="all">Any</SelectItem>
+                                {BUCKETS.map((bucket) => (
+                                  <SelectItem key={bucket.key} value={bucket.key}>
+                                    {bucket.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </label>
+                        </div>
+
+                        <div className="mt-2.5">
+                          <span className="label-eyebrow text-foreground">Filed between</span>
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <Input
+                              value={fromYear}
+                              onChange={(e) => {
+                                setFromYear(e.target.value.replace(/\D/g, "").slice(0, 4));
+                              }}
+                              inputMode="numeric"
+                              aria-label="Filed in or after"
+                              placeholder="Any"
+                              className="h-10 w-full min-w-0 flex-1"
+                            />
+                            <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
+                              –
+                            </span>
+                            <Input
+                              value={toYear}
+                              onChange={(e) => {
+                                setToYear(e.target.value.replace(/\D/g, "").slice(0, 4));
+                              }}
+                              inputMode="numeric"
+                              aria-label="Filed in or before"
+                              placeholder="Any"
+                              className="h-10 w-full min-w-0 flex-1"
+                            />
+                          </div>
+                        </div>
+
+                        {/*
+                          THE FOOT STATES WHAT THE CONTROLS DID, because an
+                          ordering that moves nothing and a filter that removes
+                          nothing look exactly like controls that did not run.
+                        */}
+                        <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
+                          <span className="tabular-nums">
+                            {shown.length} of {total} shown
+                          </span>
+                          {refined ? (
+                            <button
+                              type="button"
+                              onClick={clearRefine}
+                              className="focus-ring link rounded-sm font-medium"
+                            >
+                              Clear
+                            </button>
+                          ) : null}
+                        </div>
+                      </Panel>
+                    </div>
+                  </div>
                   <Panel className="p-0">
                     <ul className="divide-y divide-border">
                       {live.map((mark) => (

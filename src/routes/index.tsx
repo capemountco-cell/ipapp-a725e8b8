@@ -1169,8 +1169,16 @@ function Home() {
             advanced search answers "what does the register hold for these
             marks", and putting nine controls on a page whose point is one input
             would trade the second question for the first.
+
+            AND IT IS FOR COMPOSING A SEARCH, NOT FOR REFINING ONE. With a
+            landscape already on screen, opening this offered a SECOND search
+            with its own filters, its own submit and its own list of results —
+            so a reader who wanted to narrow the 120 marks in front of them got
+            another 120 instead. Narrowing belongs to the list: `MarkLandscape`
+            carries a `Refine` control on its own heading, which filters and
+            orders the marks already counted.
           */}
-          <AdvancedSearch initialQuery={submitted?.query ?? ""} />
+          {searching ? null : <AdvancedSearch />}
 
           {searching ? null : (
             <div className="flex flex-wrap items-center justify-center gap-2">

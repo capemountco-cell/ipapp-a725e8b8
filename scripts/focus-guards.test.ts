@@ -97,10 +97,16 @@ describe("focus guards", () => {
       taken away.
     */
     const advanced = read("src/components/prop/AdvancedSearch.tsx");
-    const toggle = advanced.slice(
-      advanced.indexOf("onClick={() => setOpen((v) => !v)}"),
-      advanced.indexOf("</button>"),
-    );
+    /*
+      SLICED FORWARD FROM THE TOGGLE, NOT TO THE FILE'S FIRST `</button>`.
+      A result row became a button when its rows stopped opening a record page
+      that cannot resolve — and that button sits EARLIER in the file, so the
+      old slice ran backwards and matched the empty string. A guard that reads
+      whichever element happens to come first is measuring position, not the
+      rule it defends.
+    */
+    const at = advanced.indexOf("onClick={() => setOpen((v) => !v)}");
+    const toggle = advanced.slice(at, advanced.indexOf("</button>", at));
     expect(toggle, "a focusable control needs padding to hold the ring off its glyphs").toMatch(
       /px-\d/,
     );
@@ -119,10 +125,16 @@ describe("focus guards", () => {
       without a hover. Remove the chevron and the underline has to come back.
     */
     const advanced = read("src/components/prop/AdvancedSearch.tsx");
-    const toggle = advanced.slice(
-      advanced.indexOf("onClick={() => setOpen((v) => !v)}"),
-      advanced.indexOf("</button>"),
-    );
+    /*
+      SLICED FORWARD FROM THE TOGGLE, NOT TO THE FILE'S FIRST `</button>`.
+      A result row became a button when its rows stopped opening a record page
+      that cannot resolve — and that button sits EARLIER in the file, so the
+      old slice ran backwards and matched the empty string. A guard that reads
+      whichever element happens to come first is measuring position, not the
+      rule it defends.
+    */
+    const at = advanced.indexOf("onClick={() => setOpen((v) => !v)}");
+    const toggle = advanced.slice(at, advanced.indexOf("</button>", at));
     expect(toggle, "a disclosure states its state to a screen reader").toContain("aria-expanded");
     expect(toggle, "and shows it to everybody else").toContain("ChevronDown");
     expect(toggle, "which is what earns dropping the link underline").toContain("rotate-180");
