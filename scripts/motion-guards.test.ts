@@ -91,9 +91,17 @@ describe("reduced motion", () => {
   ].map((match) => (match[1] ? `.${match[1]}` : (match[2] ?? "")).trim());
 
   it("finds the infinite animations to check", () => {
-    // A regex that silently matches nothing would make every assertion below
-    // vacuous, which is this codebase's oldest failure wearing a test's hat.
-    expect(infinite.length).toBeGreaterThanOrEqual(3);
+    /*
+      A regex that silently matches nothing would make every assertion below
+      vacuous, which is this codebase's oldest failure wearing a test's hat.
+
+      NON-EMPTY IS THE INVARIANT; THE COUNT IS NOT. This floor was 3, the
+      number that happened to exist when it was written — so removing the
+      instrument field's drift, a legitimate deletion, failed a guard about
+      reduced motion. A test may assert the fact it defends. It may not pin a
+      tally that any correct change moves.
+    */
+    expect(infinite.length).toBeGreaterThanOrEqual(1);
   });
 
   for (const selector of infinite) {

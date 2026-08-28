@@ -14,10 +14,12 @@
  * relationship carries most of the surface design: on a near-white ground a
  * white card is invisible and every panel has to be outlined to read at all.
  *
- * AND THERE IS A THIRD SURFACE NOW. `.instrument` is a dark FIELD that a
- * region opts into because it holds a FIGURE — a verdict, a count, a metric.
- * Light is where a number is; paper is where a sentence is. See THE INSTRUMENT
- * SURFACE at the foot of this file.
+ * AND THERE ARE TWO GROUNDS, NOT THREE. A dark FIELD a region could opt into
+ * lived here for a while, on the rule that light is where a number is and
+ * paper is where a sentence is. It is gone: on a warm near-white page a black
+ * rectangle reads as a different OBJECT rather than as emphasis, and what made
+ * a figure the light source was the TYPE — a hairline numeral at 128px — which
+ * works on paper and is what the share card always drew.
  *
  * THE ACCENT IS GREYSCALE. It was indigo, and the indigo was the loudest thing
  * on a screen whose whole job is to make register facts legible: a filled blue
@@ -238,7 +240,7 @@
    * That is why it stays its own token rather than collapsing into
    * `--foreground`: the two agree on the light theme by construction and must
    * not be assumed to, because a later ink change may not take the brand with
-   * it. `.dark` and `.instrument` both set it to white.
+   * it. `.dark` sets it to white.
    */
   --brand: oklch(0.2478 0 89.9); /* the ink on paper; white on the void */
   --surface: oklch(0.9618 0.0086 84.6); /* #f5f2ec — erewhon --COLOR-BG-ACCENT */
@@ -417,23 +419,20 @@
 
 .dark {
   /*
-   * DARK IS THE INSTRUMENT, AND THAT IS A CORRECTION.
+   * DARK IS A READER'S CHOICE, AND IT IS THE ONLY DARK LEFT.
    *
    * This used to be a forest so deep it read as ground — the right answer while
    * the brand was a green. The brand is a VALUE now, so a green dark theme
-   * would put a hue behind every screen with no fact behind it, and it would
-   * disagree with `.instrument` — the surface a figure actually sits on — which
-   * is a second copy of a palette, the defect `card.ts` already paid for.
+   * would put a hue behind every screen with no fact behind it.
    *
-   * So `.dark` and `.instrument` are one family: the same void, the same ink
-   * ladder, the same status tones. The difference is scope, not colour. `.dark`
-   * is the whole page when the reader asks for it; `.instrument` is a REGION
-   * that is dark because it holds a figure, whatever theme the page is in.
+   * It also used to have a sibling: a dark REGION a figure panel opted into,
+   * whatever theme the page was in. That is gone — see the head of this file —
+   * so `.dark` is the whole page when the reader asks for it and nothing else
+   * is ever dark.
    *
-   * BODY INK IS 13.3:1 AND NOT 17.8:1 — the same ceiling `.instrument`
-   * documents, for the same reason: white-on-black blooms worst between 18:1
-   * and 21:1, and worst of all in low light. The bright end is reserved for
-   * display figures, which are mostly negative space.
+   * BODY INK IS 13.3:1 AND NOT 17.8:1: white-on-black blooms worst between
+   * 18:1 and 21:1, and worst of all in low light. The bright end is reserved
+   * for display figures, which are mostly negative space.
    */
   --background: oklch(0.2478 0 89.9); /* #0e1013 — the void */
   --foreground: oklch(0.915 0.004 85); /* #d0d5dd — 13.3:1 on the ground */
@@ -607,13 +606,13 @@ input[type="date"]::-webkit-date-and-time-value {
  */
 /*
  * IT REFERENCES `--primary`, NOT `--color-primary`, AND THAT DISTINCTION WAS A
- * SILENT BUG FOR THE WHOLE LIFE OF THE INSTRUMENT SURFACE.
+ * SILENT BUG FOR MONTHS.
  *
  * `@theme` declares `--color-primary: var(--primary)` once, at `:root`. CSS
  * resolves a `var()` inside a custom property AT THE POINT OF DECLARATION, so
  * `--color-primary` is computed against ROOT's `--primary` and never moves
- * again. A subtree that rebinds `--primary` — `.instrument`, `.dark` — changes
- * nothing for anything reading the alias.
+ * again. A subtree that rebinds `--primary` — `.dark` — changes nothing for
+ * anything reading the alias.
  *
  * Tailwind's own utilities are unaffected: `@theme inline` makes `text-primary`
  * emit `var(--primary)` directly. It was only the hand-written rules in this
@@ -622,7 +621,7 @@ input[type="date"]::-webkit-date-and-time-value {
  * `--primary` resolved to `oklch(95.5% .003 85)` and the link rendered
  * `oklch(44.32% .0153 86.9)` — the light graphite, on the void.
  *
- * `instrument-guards.test.ts` refuses `var(--color-*)` in this file now.
+ * `theme-guards.test.ts` refuses `var(--color-*)` in this file now.
  */
 @utility link {
   color: var(--primary);
@@ -705,223 +704,6 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 /*
- * ---------------------------------------------------------------------------
- * THE INSTRUMENT SURFACE
- * ---------------------------------------------------------------------------
- *
- * LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.
- *
- * The silver system put black in the header and silver everywhere else. This
- * is the same rule one level deeper. A FIGURE — a verdict, a count, a metric —
- * sits on a dark field and is the light source. A DOCUMENT — a recitation, a
- * prosecution history, a status explanation — sits on white paper and is never
- * lit. Nobody is asked to read four thousand characters of goods and services
- * off a glowing surface.
- *
- * IT IS A TOKEN REBIND, NOT A SECOND COMPONENT SET. `.instrument` redefines
- * the semantic tokens for its own subtree, so `Panel`, `StatusPill`, `Button`
- * and every chip inside it are the SAME components rendering against a dark
- * ground. A parallel set of dark components is the defect this codebase has
- * paid for in two logo runners and two saved-record lists.
- *
- * BODY INK IS 13.3:1, AND THAT IS A CEILING RATHER THAN A SHORTFALL.
- * White-on-black blooms worst between 18:1 and 21:1, and worst of all in the
- * low light this surface is for. `#f2f4f7` measures 17.8:1 and is reserved for
- * `.figure-display` — a 128px hairline numeral is mostly negative space and
- * does not halate. Body copy takes `#d0d5dd`.
- *
- * A HAIRLINE IS STRUCTURAL HERE, NOT DECORATION. On the light theme a card is
- * separated by its own value; a glass panel stands off the void by 1.11:1,
- * which is no separation at all, so the border is what says "panel" and may
- * never be dropped to "clean it up".
- */
-.instrument {
-  --background: oklch(0.2478 0 89.9); /* #0a0c0f — the void */
-  --foreground: oklch(0.915 0.004 85); /* #d0d5dd — 13.3:1, deliberately not 17.8 */
-  --card: oklch(1 0 0 / 5%); /* glass: the hairline carries the edge */
-  --card-foreground: oklch(0.915 0.004 85);
-  --popover: oklch(0.285 0.002 85);
-  --popover-foreground: oklch(0.915 0.004 85);
-  --surface: oklch(1 0 0 / 4%);
-  --surface-foreground: oklch(0.915 0.004 85);
-  --secondary: oklch(1 0 0 / 7%);
-  --secondary-foreground: oklch(0.965 0.003 85);
-  --muted: oklch(1 0 0 / 6%);
-  --muted-foreground: oklch(0.68 0.005 85); /* #727b88 — 4.6:1 on the void */
-  --accent: oklch(1 0 0 / 9%);
-  --accent-foreground: oklch(0.965 0.003 85);
-  --border: oklch(1 0 0 / 14%);
-  --border-strong: oklch(1 0 0 / 26%);
-  --input: oklch(1 0 0 / 14%);
-  --brand: oklch(1 0 0);
-  /*
-   * THE ACCENT IS A VALUE, NOT A HUE — the palette's oldest rule, and the one
-   * a pale blue here had quietly stopped obeying. It sits ABOVE body ink
-   * (15.9:1 against 13.3:1) rather than below it, because on a dark ground the
-   * step that reads is toward the light. The underline is what actually says
-   * "link": `.link` draws it always, precisely so an affordance never depends
-   * on a hue or on a hover a phone does not have.
-   */
-  --primary: oklch(0.955 0.003 85); /* #e5e8ec — 15.9:1 on the void */
-  --primary-foreground: oklch(0.2478 0 89.9);
-  --ring: oklch(0.955 0.003 85);
-  /*
-   * The four status tones, lifted for a dark ground. `dead` inverts to a bone
-   * — the strongest swatch the surface has, at either end — exactly as the
-   * dark theme already does, because dead is a settled fact.
-   */
-  --positive: oklch(0.6831 0.1597 154.6); /* #25b56b — 7.4:1 */
-  --positive-foreground: oklch(0.7551 0.1584 156);
-  --warning: oklch(0.803 0.1704 73.8); /* #ffab00 — 10.3:1, unchanged */
-  --warning-foreground: oklch(0.8574 0.1416 79);
-  --dead: oklch(0.95 0.005 85); /* #dfe3ea — 15.2:1 */
-  --dead-foreground: oklch(0.95 0.005 85);
-  --undetermined: oklch(0.52 0.006 85);
-  --undetermined-foreground: oklch(0.72 0.005 85);
-  --swatch-ring: oklch(1 0 0 / 30%);
-  /*
-   * The terracotta and the pale tint both invert. A failure has to be
-   * unmistakable on the void, and the light theme's #8f4322 measures barely 3:1
-   * there — a refusal a reader cannot see is worse than no colour at all.
-   */
-  --destructive: oklch(0.7 0.13 44);
-  --destructive-foreground: oklch(0.2478 0 89.9);
-  --highlight: oklch(0.42 0.06 83);
-  --trim: oklch(0.656 0.085 82);
-  --trim-wash: oklch(0.656 0.085 82 / 8%);
-  --control: oklch(1 0 0 / 7%);
-  --control-edge: oklch(1 0 0 / 2%);
-  --control-shadow: inset 0 1px 0 oklch(1 0 0 / 6%), 0 16px 34px -24px oklch(0 0 0 / 90%);
-
-  position: relative;
-  isolation: isolate;
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
-/*
- * A SILVER GRADIENT ON BLACK, AND THE HUE IS GONE FOR THE REASON THE PALETTE
- * ALREADY GIVES.
- *
- * This was violet, cyan and blue — a field carefully kept out of the
- * register's green and amber, and still a screenful of colour that meant
- * nothing. Every hue on these screens has a job: green is REGISTERED, amber is
- * PENDING, bone is DEAD, hatched grey is UNDETERMINED, terracotta is a
- * failure. A ground that carries a sixth is asking a reader to learn that this
- * one means nothing, which is the argument that took indigo out of the accent
- * and forest out of the ink. The field is a warm-neutral sheen lit across
- * black — the paper's own colour, and no hue a reader could mistake for one.
- *
- * IT IS BOUNDED BY WHAT TEXT HAS TO SURVIVE ON IT. Measured over the void, in
- * sRGB, the brightest tint lifts the ground 1.52:1 and body ink stays at
- * 8.7:1 — so there is no scrim behind any panel and no sentence needs the
- * gradient moved out of its way.
- *
- * AND A NEUTRAL TINT LIFTS FAR HARDER THAN A COLOURED ONE AT THE SAME ALPHA,
- * which is why these alphas are triple the violet's. A dark violet at 13% was
- * a 1.09:1 lift — nearly invisible, which is part of why the colour read as a
- * cast over the page rather than as light. Silver at 20% is a sheen a reader
- * can actually see.
- *
- * AND IT IS A LIGHT SOURCE, NOT A WALLPAPER. The first alphas were measured on
- * a 390x1200 artboard and read as a violet PAGE on a real phone viewport: the
- * blobs are sized in pixels, so the taller the screen the more of it they own.
- * The blur is 64px, which is what turns three discs into one gradient with no
- * edge a reader can find.
- *
- * This is CSS rather than WebGL on purpose. A context, a shader and the
- * library that draws them buy nothing a 64px blur does not already do, and
- * they cost a GPU on every phone that opens the page.
- */
-.instrument-field {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.instrument-field > i {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  filter: blur(64px);
-  animation: instrument-drift 34s ease-in-out infinite alternate;
-}
-
-/*
- * SIZED IN PER CENT, NOT PIXELS, BECAUSE THE SAME FIELD LIGHTS A PAGE AND A
- * PANEL. At a fixed 460px a blob is a soft sweep across a phone and a flat
- * wash across a 320px verdict card — every part of the panel inside one blob,
- * so the gradient has no dark end to read against and the ground goes grey.
- * Per cent gives both surfaces the same COMPOSITION at their own scale.
- *
- * The alphas are what keep the ground BLACK. Three tints overlap, and they
- * compound: 20 / 13 / 10 per cent stacks to an effective 37 per cent where all
- * three meet, which is a mid grey rather than a lit black. At 16 / 9 / 7 the
- * worst overlap is 29 per cent and the darkest corner is still the void.
- */
-.instrument-field > i:nth-child(1) {
-  width: 115%;
-  height: 62%;
-  inset-inline-start: -32%;
-  inset-block-start: -14%;
-  background: oklch(0.99 0.002 85 / 16%);
-}
-
-.instrument-field > i:nth-child(2) {
-  width: 95%;
-  height: 52%;
-  inset-inline-end: -34%;
-  inset-block-start: 8%;
-  background: oklch(0.99 0.002 85 / 9%);
-  animation-delay: -11s;
-}
-
-.instrument-field > i:nth-child(3) {
-  width: 120%;
-  height: 48%;
-  inset-inline-start: -14%;
-  inset-block-start: 44%;
-  background: oklch(0.99 0.002 85 / 7%);
-  animation-delay: -22s;
-}
-
-@keyframes instrument-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, -2%, 0) scale(1.08);
-  }
-}
-
-/*
- * AN INFINITE ANIMATION NEEDS ITS OWN RESTING STATE. The global reduced-motion
- * rule collapses an animation to one 0.001ms pass, which parks it on the FINAL
- * frame — so the drift has to be given an explicit still position rather than
- * left to stop wherever the last keyframe put it.
- */
-@media (prefers-reduced-motion: reduce) {
-  .instrument-field > i {
-    animation: none;
-    transform: none;
-  }
-}
-
-/* A fine dot texture, over the field and under the content. */
-.instrument-grain {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: overlay;
-  background-image: radial-gradient(oklch(1 0 0 / 50%) 0.5px, transparent 0.5px);
-  background-size: 3px 3px;
-}
-
-/*
  * THE CHROME BEZEL. A glass panel is a fill too faint to see plus a hairline
  * that is lighter at the top than at the bottom — which is what reads as
  * machined rather than as an outlined box. Two background layers with
@@ -949,28 +731,23 @@ input[type="date"]::-webkit-date-and-time-value {
  * THE HAIRLINE FIGURE, AND ONLY WHAT IS TRUE OF IT ON ANY GROUND.
  *
  * It used to hard-code a near-white ink and a 70px white glow, because it was
- * written for the void — where a 128px hairline numeral is mostly negative
- * space and can take the bright end without halating, and where the glow is
- * what gives it presence. Both are wrong the moment the figure is on paper: a
+ * written for a dark ground — where a 128px hairline numeral is mostly
+ * negative space, can take the bright end without halating, and needs the glow
+ * for presence. Both were wrong the moment the figure was on paper: a
  * near-black numeral on a white card was being painted over a WHITE glow that
  * spilled past the cell's hairline onto its neighbour, which reads as a smudge
- * rather than as light. Measured on the profile's metric block after it moved
- * to paper — the caller sets `text-foreground` and wins the colour, so the
- * glow was the half that survived silently.
+ * rather than as light. The caller sets the colour and wins it, so the glow was
+ * the half that survived silently.
  *
- * So the utility keeps the SHAPE of the figure and the lit ground keeps the
- * light.
+ * There is no dark ground left in Bird, so what remains is the SHAPE of the
+ * figure — and that was always what made it the light source. It is the only
+ * thing at this weight and this size on the page.
  */
 @utility figure-display {
   font-weight: 200;
   letter-spacing: -0.045em;
   line-height: 0.86;
   font-variant-numeric: tabular-nums;
-}
-
-.instrument .figure-display {
-  color: oklch(0.985 0.002 85);
-  text-shadow: 0 0 70px oklch(0.97 0.002 85 / 26%);
 }
 
 @utility focus-ring {

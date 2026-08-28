@@ -4068,8 +4068,8 @@ withholds it and Bird reorders what the index returned.
 
 ### The alias that never followed the rebind
 
-**`.instrument` REBINDS THE TOKENS, AND EVERY HAND-WRITTEN RULE IN
-`styles.css` WAS READING A COPY FROZEN AT `:root`.**
+**A THEME REBINDS THE TOKENS, AND EVERY HAND-WRITTEN RULE IN `styles.css` WAS
+READING A COPY FROZEN AT `:root`.**
 
 `@theme` declares `--color-primary: var(--primary)` once, at `:root`. CSS
 resolves a `var()` inside a custom property AT THE POINT OF DECLARATION — so
@@ -4084,12 +4084,13 @@ this file, and every one was pinned to the light theme wherever it appeared.
 Measured on a profile's metric block: `--primary` resolved to
 `oklch(95.5% .003 85)` and `.link` rendered `oklch(44.32% .0153 86.9)` — the
 light graphite, on the void, at about 1.2:1. "View records" had been
-effectively invisible on every instrument region since the surface shipped.
+effectively invisible on every dark region since the surface shipped.
 
-The whole point of the instrument being a token REBIND is that everything
-inside it follows; a rule that reads the frozen alias opts out silently.
-`instrument-guards.test.ts` refuses `var(--color-*)` anywhere below the
-`@theme` block that declares them.
+The whole point of a theme being a token REBIND is that everything inside it
+follows; a rule that reads the frozen alias opts out silently. The dark REGION
+this was found on is gone, and `.dark` rebinds the same tokens the same way, so
+the rule outlived the surface: `theme-guards.test.ts` refuses `var(--color-*)`
+anywhere below the `@theme` block that declares them.
 
 **AND A TEST NAMED THE ALIAS, so fixing it broke the test.** `motion-guards`
 asserted the shimmer's reduced-motion rule `toContain("--color-muted-foreground")`.
@@ -4202,17 +4203,18 @@ them can disagree about which edges to carry — and `overflow-hidden` is what
 makes the block's corner belong to the BLOCK rather than to the four square
 cells inside it.
 
-**AND `figure-display` HARD-CODED A GROUND IT NO LONGER ALWAYS HAS.** It set a
-near-white ink and a 70px white glow, because it was written for the void —
-where a hairline numeral is mostly negative space, can take the bright end
-without halating, and needs the glow for presence. The caller sets
-`text-foreground` and wins the colour, so when the metric block moved to paper
-the GLOW was the half that survived silently: a white halo painted behind a
-near-black numeral, spilling past the cell's hairline onto its neighbour, which
-reads as a smudge rather than as light. The utility keeps the SHAPE of the
-figure — weight, tracking, leading, tabular figures — and `.instrument` keeps
-the light. Same shape as the `var(--color-*)` alias that never followed the
-rebind: a value correct on one ground, applied on both.
+**AND `figure-display` HARD-CODED A GROUND IT NO LONGER HAS.** It set a
+near-white ink and a 70px white glow, because it was written for a dark ground
+— where a hairline numeral is mostly negative space, can take the bright end
+without halating, and needs the glow for presence. The caller sets its own
+colour and wins, so when the metric block moved to paper the GLOW was the half
+that survived silently: a white halo painted behind a near-black numeral,
+spilling past the cell's hairline onto its neighbour, which reads as a smudge
+rather than as light. Same shape as the `var(--color-*)` alias that never
+followed the rebind: a value correct on one ground, applied on both. There is
+no dark ground left, so what remains is the SHAPE of the figure — weight,
+tracking, leading, tabular figures — and that was always what made it the light
+source: it is the only thing on the page set at this weight.
 
 **AND A `shrink-0` META STARVES THE TITLE IT SITS BESIDE.** `CollapsiblePanel`'s
 header is a flex row, and the meta refused to shrink — so at 430px "15 inactive
@@ -4393,8 +4395,8 @@ followed, arriving on the light one.
 **AND BODY INK IS 16.1:1, WHICH IS HIGHER THAN THIS FILE HAS EVER RUN.** The
 13.6 ceiling was measured against HALATION, which is a light-on-dark problem
 worst between 18:1 and 21:1; it does not govern ink on paper, where the
-reference sets `#212121` and reads perfectly. The dark surface keeps its own
-ceiling, and now gets it by construction — see § The instrument surface.
+reference sets `#212121` and reads perfectly. `.dark` keeps its own ceiling —
+see § One ground, and the dark that is gone.
 
 **ROOM IS SET IN FOUR PLACES, NOT FIFTY.** `AppShell`'s main padding, `Panel`'s
 padding, `SectionHeading`'s margin and `LongText`'s measure carry the whole
@@ -4737,137 +4739,53 @@ Two layout traps this codebase has already hit twice — see
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
 
-### The instrument surface
+### One ground, and the dark that is gone
 
-**LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** The bone system
-put black in the header and paper everywhere else; this is that rule one level
-deeper. A FIGURE — a landscape verdict — sits on a dark field and is the light
-source. A DOCUMENT — a recitation, a prosecution history, a status explanation
-— sits on white paper and is never lit. Nobody is asked to read four thousand
-characters of goods and services off a glowing surface, and the sci-fi is
-therefore not bought at the reading's expense.
+**LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** That rule held a
+third surface up for months — `.instrument`, a dark FIELD a region opted into
+because it held a figure — and it is gone. The rule survives; the ground did
+not.
 
-**AND THE TEST IS THE INK, NOT THE PRESENCE OF A NUMERAL — WHICH IS WHAT PUT
-THE PROFILE'S METRIC BLOCK ON THE WRONG SIDE OF IT.** That block read as
-figures because it has figures in it. Counted: four lead cards carry three
-numerals and about forty words — a caption each, three "View records" links,
-and one card, PATENTS, with no number on it at all, because § Live sources
-rule 6 gives an unchecked source a state rather than a count. A surface whose
-whole justification is that figures are the light source, carrying a card with
-no figure.
+**THE TEST IS THE INK, NOT THE PRESENCE OF A NUMERAL, AND THAT TOOK TWO
+PANELS TO LEARN.** The profile's METRIC BLOCK read as figures because it has
+figures in it: counted, four lead cards carry three numerals and about forty
+words, and one card — PATENTS — has no number on it at all, because § Live
+sources rule 6 gives an unchecked source a state rather than a count. Measured
+at 430px, the field's three tints are sized in PER CENT, so inside a block that
+small they cover all of it and no dark end survives: the panel flattened to a
+mid-grey, and `muted-foreground` — a value chosen against the VOID — was being
+read on a cell two lifts brighter than the ground its contrast was measured on.
+"No patent register was searched — this is not a count of zero", the sentence
+that exists to stop a hole reading as a zero, was the least legible thing on
+the page.
 
-What it cost was measured on a real profile at 430px, and it is the field
-failure this section already documents arriving on a smaller region: the three
-tints are sized in PER CENT, so inside a block this small they cover all of it
-and no dark end survives — the panel flattens to a mid-grey. `muted-foreground`
-is a value chosen against the VOID, so every caption was being read on a cell
-two lifts brighter than the ground its contrast was measured on. **"No patent
-register was searched — this is not a count of zero", the sentence that exists
-to stop a hole reading as a zero, was the least legible thing on the page.**
+**AND THE LANDSCAPE VERDICT WENT TOO, WHICH THE INK TEST DID NOT PREDICT.**
+That panel really is one numeral and two sentences with nothing to read past
+them — the case the rule was written for, and it read perfectly well. What was
+wrong is the thing a contrast measurement cannot see: **a black rectangle
+dropped into a warm near-white page is a different OBJECT, not an emphasis.**
+It read as a widget somebody embedded, and it had to null its own border
+(`border-transparent`) to stop looking like a card sitting on a card.
 
-So the metric block is on paper and the figure leads through TYPE — 44px at
-hairline weight, full ink on white, which is how the reference sets a figure.
-The lit surface keeps the case it was written for: a landscape verdict is one
-numeral and two sentences with nothing to read past them, and it is unchanged.
+**WHAT MADE THE FIGURE THE LIGHT SOURCE WAS NEVER THE GROUND.** It is the TYPE
+— a hairline numeral at 128px, the only thing on a Bird page set at that weight
+— which is exactly how `card.ts` has always drawn this same verdict on the same
+bone, and that card is the version of the panel people actually forward. The
+screen and the picture now agree, which is the second-copy defect the palette
+already paid for once, resolved in the other direction.
 
-`.instrument` in `styles.css`; `AppShell`'s `surface` prop puts a whole page on
-it; `MarkLandscape`'s verdict panel puts a region on it.
+So: `:root` is paper, `.dark` is a reader's choice, and nothing else is ever
+dark. `figure-display` keeps the SHAPE of a figure and names no ground;
+`theme-guards.test.ts` holds that rule and the `var(--color-*)` alias rule,
+which are the two that outlived the surface — deleting a live rule's only guard
+along with the surface it was discovered on is how a regression gets in quietly.
 
-- **IT IS A TOKEN REBIND, NOT A SECOND COMPONENT SET.** `.instrument`
-  redefines the semantic tokens for its own subtree, so the `Panel`, the
-  `StatusBar`, the `MetricCard` and every chip inside are the SAME components
-  resolving `--card` to glass and `--dead` to a bone. § One logo runner, not
-  two, applied before the second copy existed.
-- **AND A MISSING TOKEN IS SILENT, WHICH IS WHY THE GUARD DERIVES ITS LIST.**
-  A rebind that forgets `--dead` paints the biggest bucket of a landscape in
-  the light theme's near-black ON the void — invisible, with nothing in the
-  type system or a screenshot to say so. `instrument-guards.test.ts` takes the
-  token list from `.dark`, the proven-complete dark set, minus the sidebar and
-  chart tokens that name surfaces which never appear inside an instrument
-  region. It caught `--destructive`, `--destructive-foreground` and
-  `--highlight` missing on its first run.
-- **BODY INK IS 13.3:1, AND THAT IS A CEILING RATHER THAN A SHORTFALL.**
-  White-on-black blooms worst between 18:1 and 21:1, and worst of all in the
-  low light this surface is for — and on this ground it is unreachable, since
-  the ceiling is 16.1:1. The ladder inside it: muted 5.6:1, body 12.5:1, link
-  14.1:1, the display figure 15.4:1. The guard pins body ink between 12 and 15
-  and the display figure above 15, so neither can drift into the other.
-- **THE GROUND IS THE REFERENCE'S OWN DARK SCHEME — `#212121`, THE SAME VALUE
-  AS THE INK ON PAPER.** One near-black, used as a figure on white and as a
-  ground when a figure needs to be the light. It also puts a CEILING on the
-  whole ladder — white on `#212121` is 16.1:1 and nothing can exceed it — so
-  the halation discipline that used to be a rule somebody had to keep is now a
-  property of the surface.
-- **THE FIELD IS A WARM SHEEN, AND THE HUE IS GONE.** It was violet, cyan and
-  blue, then a cool silver — the first kept carefully out of the register's
-  bands and still a screenful of colour that meant nothing, the second a cast
-  that disagreed with a warm page. Every hue on these screens has a job: green
-  is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is UNDETERMINED,
-  terracotta is a failure. A ground carrying a sixth asks a reader to learn
-  that this one means nothing. The guard pins every tint's chroma below 0.02.
-- **AND THE LANDING PAGE IS NO LONGER THE INSTRUMENT.** The whole empty landing
-  sat on the void for a while, on the argument that it holds no register prose.
-  True, and the wrong conclusion: the rule is that the dark is where a NUMBER
-  is, and an empty search box is not a number. The dark now appears ONCE, under
-  the one figure that has nothing to read past it — the landscape verdict.
-- **AND A NEUTRAL TINT LIFTS FAR HARDER THAN A COLOURED ONE AT THE SAME
-  ALPHA.** A dark violet at 13% is a 1.09:1 lift — nearly invisible, which is
-  part of why the colour read as a cast over the page rather than as light.
-  A neutral at 16% is 1.52:1: quieter in hue and more visible as a gradient.
-  The alphas are triple the violet's for that reason, and body ink still
-  measures 8.7:1 at the brightest point.
-- **THE GUARD WAS COMPOSITING IN THE WRONG COLOUR SPACE, AND THAT IS WHY THESE
-  NUMBERS MOVED.** A browser blends a translucent layer in sRGB; the guard
-  blended in linear light, where a bright source lifts a near-black ground far
-  harder than it really does. It reported the shipped field at 1.24:1 to
-  1.32:1 where the browser drew 1.06:1 to 1.09:1 — a guard measuring a surface
-  nobody sees, which would have refused a correct value or passed a wrong one
-  depending which way the error fell.
-- **AND IT IS A LIGHT SOURCE, NOT A WALLPAPER.** The first alphas were measured
-  on a 390x1200 artboard and read as a violet PAGE on a real phone viewport:
-  the blobs were sized in PIXELS, so the taller the screen the more of it they
-  owned — and inside a 320px verdict panel a 460px blob is a flat wash with no
-  dark end to read against, so the ground went grey. They are sized in PER CENT
-  now, which gives a page and a panel the same composition at their own scale.
-  The three tints also COMPOUND where they overlap: 20 / 13 / 10 per cent
-  stacks to an effective 37, a mid grey rather than a lit black.
-- **THE ACCENT IS A VALUE, NOT A HUE — IN BOTH THEMES.** It was indigo, then a
-  graphite, then a moss, then a blue, and each was chosen to carry no register
-  meaning while still putting a sixth colour on the screen. It is a graphite
-  again: `#57534a` on paper, sitting between muted text and body ink; on the
-  void it sits ABOVE body ink at 14.1:1 against 12.5:1, because on a dark
-  ground the step that reads is toward the light. **What actually says "link"
-  is the underline** — `.link` draws it always, never on a hover a phone does
-  not have — which is the rule this palette wrote the last time the accent was
-  greyscale and never stopped being true.
-- **AND THE VERDICT FIGURE REFUSES THE ZERO CASE.** `verdictFigure` returns
-  `undefined` when no mark reads the term, because "No US mark has this name"
-  set as a 128px numeral is a giant nought — a measurement of nothing rather
-  than the answer — and the screen falls back to the two-sentence treatment
-  `verdictLines` was always for. It is DERIVED from `verdictLines` rather than
-  composed beside it, so a panel cannot print a figure its own sentence
-  contradicts; `mark-landscape.test.ts` asserts the two agree across every
-  count.
-- **THE MARK IS A VALUE MARK, SO IT HAS NO FIXED COLOUR.** It was indigo, then
-  forest. It is neither: a TILE and a BIRD at the widest value separation a
-  surface can hold — 19:1 either way — and which end is which follows the
-  ground. On paper the wordmark is the ink; on the void it is white. `--brand`
-  stays its own token because `:root` and `--foreground` agree by construction
-  and must not be assumed to. `favicon.svg` is the DARK tile, because a tab, an
-  app icon and a link preview all sit on a ground the file cannot see and
-  near-black reads on anything.
-- **`.dark` AND `.instrument` ARE ONE FAMILY.** The system dark theme was a
-  forest so deep it read as ground — right while the brand was a green, and a
-  second copy of a palette the moment it stopped being one. Same void, same ink
-  ladder, same status tones; the difference is SCOPE, not colour. `.dark` is
-  the whole page when a reader asks for it, `.instrument` is a region that is
-  dark because it holds a figure.
-
-**WHERE THREE.JS EARNS ITS PLACE, AND WHERE IT IS REFUSED.** The field is CSS —
-three blurred radials and a slow transform. A WebGL context, a shader and the
-library that draws them buy nothing a 64px blur does not already do, and they
-cost a GPU on every phone that opens the home screen. The filing-activity wave
-is SVG: four offset strokes of one path, a real series Bird already computes,
+**WHERE THREE.JS EARNS ITS PLACE, AND WHERE IT IS REFUSED.** The drifting field
+that lit the dark surface was CSS — three blurred radials and a slow transform
+— and a WebGL context, a shader and the library that draws them would have
+bought nothing a 64px blur did not already do, at the cost of a GPU on every
+phone that opened the page. That surface is gone and the argument is not: this
+is the bar anything of the kind has to clear. The filing-activity wave is SVG: four offset strokes of one path, a real series Bird already computes,
 which a canvas would make harder to label and impossible to select. Panels,
 chips and the sheet keep `--ease-spring` and `--ease-spring-snappy`, already
 sampled from a damped-harmonic solution. The ONE surface where the third

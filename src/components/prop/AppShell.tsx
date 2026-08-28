@@ -208,7 +208,6 @@ export function AppShell({
   children,
   chrome = "full",
   home = "link",
-  surface = "page",
 }: {
   children: ReactNode;
   /**
@@ -236,22 +235,6 @@ export function AppShell({
    *   away, which is the moment a way home starts being worth having.
    */
   home?: (() => void) | "link" | "none";
-  /**
-   * WHICH GROUND THIS PAGE IS ON, AND THE RULE IS ONE LINE: light is where a
-   * NUMBER is, paper is where a SENTENCE is.
-   *
-   * `"page"` is silver with white panels — every screen a reader reads on.
-   * `"instrument"` is the void with a drifting field behind it, for a screen
-   * whose subject is a FIGURE rather than a document. The landing page is the
-   * one whole page that qualifies: it holds no register prose at all, only the
-   * input and what has been searched.
-   *
-   * It is a TOKEN REBIND rather than a second component set — see THE
-   * INSTRUMENT SURFACE in `styles.css`. Every panel, chip and control inside is
-   * the same component rendering against a dark ground, which is what keeps
-   * this from becoming two of everything.
-   */
-  surface?: "page" | "instrument";
 }) {
   // Patents need a key; trademarks do not. The footer states which of the two
   // is actually running rather than claiming coverage the app may not have.
@@ -259,33 +242,16 @@ export function AppShell({
   const patentsLive = status?.usptoPatents ?? false;
   const settings = useSiteSettings();
   const minimal = chrome === "minimal";
-  const instrument = surface === "instrument";
 
+  /*
+    THERE IS ONE GROUND. This shell took a `surface` prop that put a whole page
+    on the void with a drifting field behind it, and `AppShell` was the last
+    thing holding that surface up after the profile's metrics and the landscape
+    verdict both moved to paper. A prop with no callers is a second design
+    system waiting for somebody to reach for it.
+  */
   return (
-    <div
-      className={cn(
-        "flex min-h-screen flex-col bg-background",
-        instrument && "instrument overflow-hidden",
-      )}
-    >
-      {/*
-        THE FIELD IS THREE BLURRED RADIALS AND NOTHING ELSE, and that is a
-        decision rather than a shortcut: a WebGL context, a shader and the
-        library that draws them buy nothing a 46px blur does not already do,
-        and they cost a GPU on every phone that opens the page. `aria-hidden`
-        because it is a ground, and it sits on a negative z-index so nothing
-        inside has to be lifted above it.
-      */}
-      {instrument ? (
-        <>
-          <div className="instrument-field" aria-hidden>
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="instrument-grain" aria-hidden />
-        </>
-      ) : null}
+    <div className="flex min-h-screen flex-col bg-background">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"

@@ -149,23 +149,25 @@ export function MarkLandscape({
     <div className="space-y-4">
       {/* ---------- the answer ---------- */}
       {/*
-        THE ANSWER IS THE ONE PANEL ON A DARK GROUND, and that is the rule
-        rather than a flourish: light is where a NUMBER is, paper is where a
-        SENTENCE is. Everything below this panel — the rows, the record sheet,
-        the recitation behind it — is read, so it stays on paper. This panel is
-        counted, so it is the light source.
+        THE ANSWER IS ON PAPER, LIKE EVERY OTHER PANEL, and the dark ground it
+        used to have is gone from the product entirely.
 
-        It is a TOKEN REBIND (`styles.css` § THE INSTRUMENT SURFACE), so the
-        `Panel`, the `StatusBar` and the `ShareButton` inside it are the same
-        components rendering against a dark ground rather than dark copies of
-        themselves.
+        It was the last region on `.instrument`, kept on the argument that
+        light is where a NUMBER is: this panel is counted and everything below
+        it is read. That survived the profile's metric block moving to paper —
+        this really is one numeral and two sentences — and it did not survive
+        the screen. A black rectangle dropped into a warm near-white page is a
+        different OBJECT, not an emphasis: it reads as a widget somebody
+        embedded rather than as this product's own answer, and it took the
+        panel's own border with it (`border-transparent`) to stop looking like
+        a card.
+
+        What made the figure the light source was never the ground. It is the
+        TYPE — 128px at hairline weight, which is how the share card has always
+        drawn this same verdict on the same bone, and that card is the version
+        of this panel people actually forward.
       */}
-      <Panel className="instrument overflow-hidden border-transparent bg-background">
-        <div className="instrument-field" aria-hidden>
-          <i />
-          <i />
-          <i />
-        </div>
+      <Panel className="overflow-hidden">
         {/*
           THE SHARE CONTROL SITS ON THE ANSWER, not in a menu. This panel IS
           the result somebody wants to send — "here is what the register says
