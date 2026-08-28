@@ -72,7 +72,7 @@ function MetricCard({
         than sentence case at one colour, because letterspacing thins the mark
         a glyph makes. So IDENTIFIABLE ASSETS sat BELOW "Canonical rights
         after…" in the ladder — the label of the card losing to its own
-        caption. On the dark instrument ground it was worst.
+        caption. It was worst on the dark ground this block used to sit on.
 
         The step is taken here rather than in `label-eyebrow`, and that is the
         distinction: a STANDALONE eyebrow has nothing to lose to and should
@@ -143,22 +143,33 @@ export function MetricGrid({
 
   return (
     /*
-      THE METRICS ARE FIGURES, SO THEY ARE ON THE LIGHT. Light is where a
-      NUMBER is; paper is where a SENTENCE is — the coverage notes, the
-      discrepancies and the record rows below this block are all read, so they
-      stay on paper, and this block is counted, so it is the light source.
+      THE METRIC BLOCK IS ON PAPER, AND COUNTING THE INK IS WHAT SETTLED IT.
 
-      It is a TOKEN REBIND (`styles.css` § THE INSTRUMENT SURFACE): every
-      `MetricCard` inside is the same component with the same `bg-card` and
-      `border-border`, resolving to glass and a light hairline instead of white
-      and a grey one. No dark copy of anything.
+      This was on `.instrument`, on the rule that light is where a NUMBER is
+      and paper is where a SENTENCE is. The rule is right and this block was
+      the wrong side of it: four lead cards carry three numerals and about
+      forty words — a caption each, three "View records" links, and one card,
+      PATENTS, with no number on it at all, because an unchecked source has no
+      count. A surface whose whole justification is that figures are the light
+      source, carrying a card with no figure.
+
+      What it cost was measured on a real profile at 430px. The blurred field
+      is sized in per cent, so inside a region this small it covers all of it
+      and there is no dark end left — the panel flattened to a mid-grey, and
+      `muted-foreground` is a value chosen against the VOID, so every caption
+      was being read on a cell two lifts brighter than the ground its contrast
+      was measured on. "No patent register was searched" — the sentence that
+      exists to stop a hole reading as a zero — was the least legible thing on
+      the page.
+
+      The figure still leads. It leads through TYPE, which is how the reference
+      sets a figure and how the rest of this product already reads: 44px at
+      hairline weight, full ink on white.
+
+      The lit surface keeps the case it was written for — the landscape verdict
+      is one numeral and two sentences, with nothing to read past them.
     */
-    <div className="instrument relative space-y-2 overflow-hidden rounded-xl p-3 sm:p-4">
-      <div className="instrument-field" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </div>
+    <div className="space-y-3">
       {/*
         The last-child rule is the fix for the orphan: at two columns an odd
         card count leaves a half-width box beside a hole, which reads as a
@@ -169,8 +180,11 @@ export function MetricGrid({
       <div
         className={cn(
           // `gap-px` over the grid's own background IS the hairline — see
-          // `MetricCard`. The border closes the outside of the block.
-          "grid gap-px border border-border bg-border [&>*:last-child:nth-child(odd)]:col-span-2",
+          // `MetricCard`. The border closes the outside of the block, and
+          // `overflow-hidden` is what makes the corner belong to the block
+          // rather than to the four square cells inside it.
+          "grid gap-px overflow-hidden rounded-lg border border-border bg-border",
+          "[&>*:last-child:nth-child(odd)]:col-span-2",
           "sm:[&>*:last-child:nth-child(odd)]:col-span-1",
           primary.length > 4
             ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
@@ -185,7 +199,8 @@ export function MetricGrid({
       <div
         id="all-measures"
         className={cn(
-          "gap-px border border-border bg-border grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+          "gap-px overflow-hidden rounded-lg border border-border bg-border",
+          "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
           showAll ? "grid" : "hidden print:grid",
         )}
       >

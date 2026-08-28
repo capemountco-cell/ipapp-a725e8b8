@@ -4180,7 +4180,31 @@ one.
 **A METRIC BLOCK IS ONE OBJECT WITH FOUR CELLS.** Four rounded cards with a gap
 and a shadow each were four objects. The dividing hairline is the grid's own
 background showing through a 1px gap, so no cell draws a border and none of
-them can disagree about which edges to carry.
+them can disagree about which edges to carry — and `overflow-hidden` is what
+makes the block's corner belong to the BLOCK rather than to the four square
+cells inside it.
+
+**AND `figure-display` HARD-CODED A GROUND IT NO LONGER ALWAYS HAS.** It set a
+near-white ink and a 70px white glow, because it was written for the void —
+where a hairline numeral is mostly negative space, can take the bright end
+without halating, and needs the glow for presence. The caller sets
+`text-foreground` and wins the colour, so when the metric block moved to paper
+the GLOW was the half that survived silently: a white halo painted behind a
+near-black numeral, spilling past the cell's hairline onto its neighbour, which
+reads as a smudge rather than as light. The utility keeps the SHAPE of the
+figure — weight, tracking, leading, tabular figures — and `.instrument` keeps
+the light. Same shape as the `var(--color-*)` alias that never followed the
+rebind: a value correct on one ground, applied on both.
+
+**AND A `shrink-0` META STARVES THE TITLE IT SITS BESIDE.** `CollapsiblePanel`'s
+header is a flex row, and the meta refused to shrink — so at 430px "15 inactive
+· 7 pending · 1 status undetermined" left the title block about 90px and its
+hint set ONE WORD PER LINE: "Normalized / register / status / across / every /
+canonical / asset." That is § Design's min-width trap from the other side, and
+a column of single words reads as a rendering fault on the panel whose heading
+is the thing somebody is scanning for. The title takes the room first and keeps
+half of it; the meta shrinks and wraps, right-aligned. Only the chevron is
+immovable — squeezing a glyph is what makes a disclosure stop looking like one.
 
 **AND A LABEL IN A FILLED LOZENGE OUTWEIGHED THE HEADING IT LABELLED.**
 COVERAGE sat in a grey pill two sizes below the summary beside it, so the
@@ -4699,14 +4723,37 @@ hover detail materially help. Ranked breakdowns use compact CSS bars.
 
 **LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** The bone system
 put black in the header and paper everywhere else; this is that rule one level
-deeper. A FIGURE — a landscape verdict, a profile metric — sits on a dark field
-and is the light source. A DOCUMENT — a recitation, a prosecution history, a
-status explanation — sits on white paper and is never lit. Nobody is asked to
-read four thousand characters of goods and services off a glowing surface, and
-the sci-fi is therefore not bought at the reading's expense.
+deeper. A FIGURE — a landscape verdict — sits on a dark field and is the light
+source. A DOCUMENT — a recitation, a prosecution history, a status explanation
+— sits on white paper and is never lit. Nobody is asked to read four thousand
+characters of goods and services off a glowing surface, and the sci-fi is
+therefore not bought at the reading's expense.
+
+**AND THE TEST IS THE INK, NOT THE PRESENCE OF A NUMERAL — WHICH IS WHAT PUT
+THE PROFILE'S METRIC BLOCK ON THE WRONG SIDE OF IT.** That block read as
+figures because it has figures in it. Counted: four lead cards carry three
+numerals and about forty words — a caption each, three "View records" links,
+and one card, PATENTS, with no number on it at all, because § Live sources
+rule 6 gives an unchecked source a state rather than a count. A surface whose
+whole justification is that figures are the light source, carrying a card with
+no figure.
+
+What it cost was measured on a real profile at 430px, and it is the field
+failure this section already documents arriving on a smaller region: the three
+tints are sized in PER CENT, so inside a block this small they cover all of it
+and no dark end survives — the panel flattens to a mid-grey. `muted-foreground`
+is a value chosen against the VOID, so every caption was being read on a cell
+two lifts brighter than the ground its contrast was measured on. **"No patent
+register was searched — this is not a count of zero", the sentence that exists
+to stop a hole reading as a zero, was the least legible thing on the page.**
+
+So the metric block is on paper and the figure leads through TYPE — 44px at
+hairline weight, full ink on white, which is how the reference sets a figure.
+The lit surface keeps the case it was written for: a landscape verdict is one
+numeral and two sentences with nothing to read past them, and it is unchanged.
 
 `.instrument` in `styles.css`; `AppShell`'s `surface` prop puts a whole page on
-it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
+it; `MarkLandscape`'s verdict panel puts a region on it.
 
 - **IT IS A TOKEN REBIND, NOT A SECOND COMPONENT SET.** `.instrument`
   redefines the semantic tokens for its own subtree, so the `Panel`, the
@@ -4743,9 +4790,8 @@ it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
 - **AND THE LANDING PAGE IS NO LONGER THE INSTRUMENT.** The whole empty landing
   sat on the void for a while, on the argument that it holds no register prose.
   True, and the wrong conclusion: the rule is that the dark is where a NUMBER
-  is, and an empty search box is not a number. The dark now appears exactly
-  twice, both times under a figure — the landscape verdict and the profile
-  metrics.
+  is, and an empty search box is not a number. The dark now appears ONCE, under
+  the one figure that has nothing to read past it — the landscape verdict.
 - **AND A NEUTRAL TINT LIFTS FAR HARDER THAN A COLOURED ONE AT THE SAME
   ALPHA.** A dark violet at 13% is a 1.09:1 lift — nearly invisible, which is
   part of why the colour read as a cast over the page rather than as light.

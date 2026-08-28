@@ -171,9 +171,26 @@ describe("the ink ladder", () => {
   });
 
   it("gives the display figure the bright end body copy may not have", () => {
-    const figure = /@utility figure-display \{[^}]*color:\s*(oklch\([^)]*\))/.exec(styles);
-    expect(figure, "figure-display names no colour").not.toBeNull();
+    const figure = /\.instrument \.figure-display \{[^}]*color:\s*(oklch\([^)]*\))/.exec(styles);
+    expect(figure, ".instrument .figure-display names no colour").not.toBeNull();
     expect(contrast(oklchToRgb(figure![1]!), VOID)).toBeGreaterThan(15);
+  });
+
+  /*
+    THE FIGURE'S LIGHT BELONGS TO THE GROUND, NOT TO THE SHAPE.
+
+    `figure-display` used to carry the near-white ink AND a 70px white glow in
+    the utility itself. A caller on paper sets `text-foreground` and wins the
+    colour — so the glow was the half that survived silently, a white halo
+    behind a near-black numeral, spilling past its cell's hairline onto the
+    next one. The utility may describe the SHAPE of the figure and nothing
+    about the ground it is on.
+  */
+  it("keeps the ground out of the figure utility", () => {
+    const utility = /@utility figure-display \{([^}]*)\}/.exec(styles);
+    expect(utility, "figure-display is declared").not.toBeNull();
+    expect(utility![1]).not.toMatch(/\bcolor:/);
+    expect(utility![1]).not.toMatch(/text-shadow:/);
   });
 
   it("keeps muted text above the 4.5:1 floor", () => {

@@ -5,16 +5,16 @@
       "x": 0,
       "y": 0,
       "w": 460,
-      "h": 1180,
-      "title": "Softer corners — the whole set"
+      "h": 1080,
+      "title": "On paper — recommended"
     },
     {
-      "file": "Steps.dc.html",
+      "file": "Lit.dc.html",
       "x": 560,
       "y": 0,
       "w": 460,
-      "h": 1000,
-      "title": "How much curve — 2 / 4 / 6 / 8"
+      "h": 1080,
+      "title": "Keep the dark, fixed — alternate"
     }
   ],
   "launch": { "view": "canvas" }
