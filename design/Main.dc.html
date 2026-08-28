@@ -5,83 +5,135 @@
 <style>
  :root{
   --bg:#fcfbf9;--band:#f5f2ec;--card:#ffffff;--ink:#212121;--mut:#636262;--dim:#a49c8b;
-  --link:#57534a;--line:#e4dfd4;--line2:#cfc9bb;--trim:#ab8c52;
+  --link:#57534a;--line:#e4dfd4;--line2:#cfc9bb;--trim:#ab8c52;--pos:#068a44;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",ui-serif,Georgia,serif;}
  *{box-sizing:border-box;margin:0;padding:0}
  a{color:var(--link)}a:hover{color:var(--ink)}
- .b{width:460px;min-height:1080px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+ .b{width:460px;min-height:1240px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
  .in{padding:30px 26px 52px}
  .hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
      padding-bottom:14px;border-bottom:1px solid var(--trim)}
  .hd b{font-family:var(--serif);font-weight:400;font-size:24px}
  .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .state{margin-top:30px}
+ .state > .lab{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;
+               text-transform:uppercase;color:var(--dim);margin-bottom:12px}
 
- /* ONE OBJECT, FOUR CELLS. The dividing hairline is the grid's own background
-    showing through a 1px gap, so no cell draws a border of its own. */
- .grid{margin-top:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;
-       background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
- .cell{display:flex;flex-direction:column;background:var(--card);padding:20px 18px 18px}
- .cell.gap{background:#faf8f4}
- .lab{font-size:10.5px;font-weight:600;line-height:16px;letter-spacing:.14em;
-      text-transform:uppercase;color:var(--ink)}
- .fig{margin-top:14px;font-size:44px;font-weight:300;line-height:.9;
-      font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
- .state{margin-top:6px;font-size:16px;font-weight:600;line-height:36px;color:var(--mut)}
- .hint{margin-top:12px;font-size:12px;line-height:1.6;color:var(--mut)}
- .more{margin-top:12px;width:fit-content;font-size:12.5px;color:var(--link);
-       text-decoration:underline;text-decoration-color:rgba(87,83,74,.32);
-       text-underline-offset:3px}
- .all{display:inline-block;margin-top:14px;font-size:12px;font-weight:500;color:var(--link);
-      text-decoration:underline;text-decoration-color:rgba(87,83,74,.32);text-underline-offset:3px}
+ /* the class chips already on the landscape — class stays here, not in Refine */
+ .chips{display:flex;gap:8px;overflow:hidden}
+ .chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;flex:none;
+       border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:13px}
+ .chip.on{background:var(--band);border-color:var(--line2);font-weight:500}
+ .chip i{font-style:normal;color:var(--mut);font-size:12px}
 
- .note{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);
+ /* the list header, and Refine sits in it */
+ .lhd{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .lhd b{font-size:15px;font-weight:600}
+ .lhd b span{color:var(--mut);font-weight:400}
+ .refine{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;
+         border-radius:6px;font-size:12.5px;font-weight:500;color:var(--mut)}
+ .refine.on{background:var(--band);color:var(--ink)}
+
+ .panel{margin-top:10px;padding:14px;background:var(--card);border:1px solid var(--line);
+        border-radius:6px}
+ .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .f > label{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;
+            text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+ .sel{height:40px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 10px 0 12px;background:var(--card);border:1px solid var(--line2);
+      border-radius:6px;font-size:14px}
+ .years{display:flex;align-items:center;gap:8px}
+ .yr{height:40px;flex:1;display:flex;align-items:center;padding:0 12px;background:var(--card);
+     border:1px solid var(--line2);border-radius:6px;font-size:14px;color:var(--dim)}
+ .yr.has{color:var(--ink)}
+ .clear{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
+        display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+        font-size:12px;color:var(--mut)}
+ .clear a{text-decoration:underline;text-decoration-color:rgba(87,83,74,.32);
+          text-underline-offset:3px;font-weight:500}
+
+ .rows{margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+ .row{padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+ .row:last-child{border-bottom:0}
+ .row .t{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+ .row .m{font-size:16px}
+ .row .s{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#046437;flex:none}
+ .row .s i{width:7px;height:7px;border-radius:50%;background:var(--pos);
+           box-shadow:0 0 0 1px rgba(33,33,33,.28);font-style:normal}
+ .row p{margin-top:3px;font-size:12.5px;color:var(--mut)}
+
+ .note{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);
        font-size:12.5px;line-height:1.8;color:var(--mut)}
  .note em{font-style:normal;color:var(--ink);font-weight:500}
  .note + .note{margin-top:16px;padding-top:0;border:0}
 </style>
 <div class="b"><div class="in">
-  <div class="hd"><b>Headline measures</b><span class="eyebrow">on paper</span></div>
+  <div class="hd"><b>Refine, not re-search</b><span class="eyebrow">on the list</span></div>
 
-  <div class="grid">
-    <div class="cell">
-      <p class="lab">Identifiable assets</p>
-      <p class="fig">60</p>
-      <p class="hint">Canonical rights · all trademarks</p>
-      <p class="more">View records →</p>
+  <div class="state">
+    <span class="lab">Closed — the ordinary case</span>
+    <div class="chips">
+      <div class="chip on">All classes <i>120</i></div>
+      <div class="chip">009 <i>17</i></div>
+      <div class="chip">030 <i>10</i></div>
+      <div class="chip">042 <i>10</i></div>
     </div>
-    <div class="cell gap">
-      <p class="lab">Patents</p>
-      <p class="state">Not checked</p>
-      <p class="hint">No patent register was searched — this is not a count of zero</p>
+    <div class="lhd">
+      <b>Live <span>49</span></b>
+      <div class="refine">Refine
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </div>
     </div>
-    <div class="cell">
-      <p class="lab">Active</p>
-      <p class="fig">37</p>
-      <p class="hint">Normalized status registered or granted</p>
-      <p class="more">View records →</p>
-    </div>
-    <div class="cell">
-      <p class="lab">Status undetermined</p>
-      <p class="fig">1</p>
-      <p class="hint">Register status could not be resolved — not counted as inactive</p>
-      <p class="more">View records →</p>
+    <div class="rows">
+      <div class="row"><div class="t"><span class="m">SUNRISE</span><span class="s"><i></i>Registered</span></div>
+        <p>SIB Commercial LLC · class 025 · filed 2025</p></div>
+      <div class="row"><div class="t"><span class="m">SUNRISE</span><span class="s"><i></i>Registered</span></div>
+        <p>Mount Franklin Foods, LLC · class 030 · filed 2024</p></div>
     </div>
   </div>
 
-  <a class="all" href="#">All 11 measures →</a>
+  <div class="state">
+    <span class="lab">Open — three controls, no submit</span>
+    <div class="lhd">
+      <b>Live <span>12 of 49</span></b>
+      <div class="refine on">Refine
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#212121" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="grid">
+        <div class="f"><label>Sort</label>
+          <div class="sel"><span>Exact match first</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+        <div class="f"><label>Status</label>
+          <div class="sel"><span>Registered</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+      </div>
+      <div class="f" style="margin-top:10px"><label>Filed between</label>
+        <div class="years"><div class="yr has">2015</div><span style="color:#636262">–</span><div class="yr">Any</div></div>
+      </div>
+      <div class="clear"><span>12 of 49 shown</span><a href="#">Clear</a></div>
+    </div>
+    <div class="rows">
+      <div class="row"><div class="t"><span class="m">SUNRISE</span><span class="s"><i></i>Registered</span></div>
+        <p>Sunrise SA · class 009, 010, 044 · filed 2023</p></div>
+    </div>
+  </div>
 
-  <p class="note"><em>Count the ink before calling something a figure.</em> Four cards
-    carry three numerals and about forty words — two captions each, three links, and
-    one card, <em>Patents</em>, with no number on it at all. That is a reading surface
-    wearing a figure surface&#39;s clothes, and the dark ground was costing every word
-    of it.</p>
+  <p class="note"><em>It refines the list on screen; it does not run a second search.</em>
+    The panel used to be its own search engine with its own results below it — so a
+    reader who wanted to narrow 120 marks got a second list of 120 instead, and the
+    rows in it opened a record page that cannot resolve.</p>
 
-  <p class="note"><em>The figure still leads; type carries it rather than a black
-    rectangle.</em> 44px at hairline weight, full ink on paper — which is how the
-    reference sets a figure and how the rest of this product already reads.</p>
+  <p class="note"><em>No submit, so there is nothing to be disabled.</em> Every control
+    applies as it changes, which is why the header can say <em>12 of 49</em> and mean it.
+    That removes the 52px button, its caption and the two lines about requests.</p>
 
-  <p class="note"><em>The lit surface keeps the case it was written for.</em> A
-    landscape verdict is one numeral and two sentences with nothing to read past
-    them. That panel is unchanged.</p>
+  <p class="note"><em>Three controls, not six.</em> Class already has the chips above,
+    with counts — repeating it here would be one fact twice. Owner country is gone: a
+    counted mark carries its text, owner, status, classes, filing year and serial, and
+    nothing about the owner&#39;s country, so the control could never have filtered.
+    Filing is by YEAR because that is what the record carries; a date picker would
+    promise a precision the data has not got.</p>
 </div></div>

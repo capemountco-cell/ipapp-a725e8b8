@@ -317,18 +317,18 @@ the first and left behind by every fix the first one got.
   re-runnable from its history row; a card for every search anybody ever ran is
   the column of yellow the job list was already redesigned to avoid.
 
-**AND THE ADVANCED PANEL MOUNTS BEFORE THE SEARCH IT BELONGS TO.** Its `MARKS`
-field is `useState(initialQuery)`, and the panel is on the landing page from
-the first render — so at mount the term is always the empty string and the
-initialiser never runs again. Opening "Advanced search" after searching ORACLE
-therefore showed an empty field and a submit reading "Add a name to search": a
-panel offering to narrow a search it had not been told about, permanently
-disabled. The same trap `?q=` sprang twice below, in a third place.
+**THE ADVANCED PANEL COMPOSES A SEARCH; IT NEVER REFINES ONE.** It took the
+term on screen, seeded its `MARKS` field from it and offered to narrow that
+search — and it could not: pressing submit ran a SECOND search with its own
+filters and its own list of results, so a reader who wanted to narrow the 120
+marks in front of them got another 120 underneath. Worse, the rows in that
+second list opened `/asset/{id}`, which cannot resolve a searched mark, so the
+whole panel's one destination was "Record not found".
 
-**IT SEEDS, AND IT NEVER CLOBBERS.** A reader may have typed their own list in
-there and then run a different search in the box above; overwriting that would
-throw away work they can see on screen. The panel remembers what it last put in
-the field and replaces only that — anything typed since is theirs and survives.
+**NARROWING BELONGS TO THE LIST — see § Refine, below.** The panel is rendered
+only when there is no search on screen at all, which is why it no longer takes
+a term: there is never one to take. The seeding that fixed the empty field was
+a correct fix to the wrong shape, and it went with it.
 
 **A `?q=` ARRIVAL SKIPS `start()`, AND THAT HAS NOW COST THE SAME BUG TWICE.**
 The initial state sets `submitted` straight from `?q=`, so a search that arrives
@@ -675,6 +675,15 @@ bare words. Two rules came out of that:
   taken" is a question about the whole register; "how crowded is my class" is
   the next one down, and answering the second in the headline would overstate
   how clear the name is.
+- **AND THE SEARCH-OUTCOME ROWS WERE THE ONE ROUTE LEFT INTO THAT DEAD END.**
+  The landscape's rows were corrected to open the sheet; `SearchOutcome`'s were
+  not, so every row of an advanced or serial search still opened
+  `/asset/{id}` — "Record not found. Open it from a profile so Bird knows which
+  portfolio it belongs to", on a record the screen had just listed. They open
+  the same sheet now, keyed on the same serial, with one sheet per outcome
+  rather than one per row. A row with no serial opens nothing. The page stays,
+  because a link can still land on it; what changed is that nothing inside Bird
+  sends anybody there.
 - **A row has TWO destinations, and neither is `/asset/{id}`.** That page
   resolves a record out of its owner's PROFILE — no register offers "fetch one
   record by Bird's canonical id" — and a landscape's marks are canonicalized
@@ -687,6 +696,37 @@ bare words. Two rules came out of that:
   `::after` covers the card, so the accessibility tree still sees one per row,
   and the owner sits on `z-10` because nesting a control in an anchor is
   invalid.
+
+### Refine
+
+`MarkLandscape` carries it on its own list heading. It narrows and orders the
+marks ALREADY COUNTED — it runs no request, and there is nothing to submit.
+
+- **THE CONTROLS BELONG TO THE LIST THEY CONTROL.** They were a fold under the
+  search box with a submit and results of their own, which is § The universal
+  input's account above. On the heading they are beside the rows they move, so
+  "12 of 49" can be stated and meant.
+- **NO SUBMIT, SO NOTHING CAN BE DISABLED.** Every control applies as it
+  changes. The 52px button, its zero-state label and the two lines about
+  requests all go with it — which is most of the height the panel used to cost.
+- **THREE CONTROLS, NOT SIX, AND EACH DROPPED ONE HAS A REASON.** CLASS already
+  has the chips above it, carrying the count each filter returns, so repeating
+  it is one fact twice. OWNER COUNTRY is gone because a `LandscapeMark` carries
+  its text, owner, status, classes, filing year and serial and nothing about
+  where the owner is — a control that cannot filter is worse than none. FILING
+  is by YEAR because `filingYear` is what the mark carries; a date picker would
+  promise a precision the data has not got.
+- **A MARK WITH NO FILING YEAR IS NOT EXCLUDED BY A YEAR BOUND.** The register
+  publishes marks with no filing date, and dropping those on a `from` bound
+  reports them as outside a range Bird never measured them against — § Live
+  sources rule 6 arriving in a filter. They sort last for the same reason:
+  unplaced, not oldest and not newest.
+- **THE SORT IS `termMatchRank`'s**, the same grading the count uses, so
+  "exact" means on this list what it means in the verdict above it. The
+  retrieved order is kept inside each grade, so an ordering reorders and
+  changes nothing else.
+- **THE FOOT STATES WHAT THE CONTROLS DID.** An ordering that moves nothing and
+  a filter that removes nothing look exactly like controls that did not run.
 
 ### The record sheet
 

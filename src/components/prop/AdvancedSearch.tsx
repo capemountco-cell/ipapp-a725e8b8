@@ -16,7 +16,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,8 +31,11 @@ import { cn } from "@/lib/utils";
 import type { AdvancedFilters } from "@/services/live/markbase";
 import { MAX_MARKS_PER_SEARCH, parseMarkList, parseSerialList } from "@/services/live/markbase";
 import { termMatchRank } from "@/services/mark-landscape";
+import type { IpAsset } from "@/domain/types";
+import type { LandscapeMark } from "@/services/mark-landscape";
 import type { AdvancedSearchOutcome, AdvancedSearchRow } from "@/services/live/source-status";
 import { assetSubtitle } from "./asset-view";
+import { RecordSheet } from "./RecordSheet";
 import { Panel, SectionHeading, StatusPill } from "./primitives";
 
 /**
@@ -90,13 +93,36 @@ const real = (value: string): string | undefined =>
 const toIndexDate = (value: string): string | undefined =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.replace(/-/g, "") : undefined;
 
+/**
+ * The serial a record sheet is keyed on, or nothing.
+ *
+ * A US trademark's application number IS its serial — the handle the index
+ * resolves by. A record without one cannot be re-fetched, so its row opens
+ * nothing rather than an identifier Bird invented.
+ */
+const serialOf = (asset: IpAsset): string | undefined =>
+  asset.applicationNumber?.replace(/\D/g, "") || undefined;
+
+/** An `IpAsset` as the sheet's own shape. The sheet reads the row for its
+ *  header and the register for its panels, so this is what it needs in hand. */
+const sheetMark = (asset: IpAsset): LandscapeMark => ({
+  assetId: asset.id,
+  text: asset.title,
+  owner: asset.recordedOwnerId,
+  status: asset.statusBucket,
+  nativeStatus: asset.nativeStatuses[0]?.value,
+  niceClasses: asset.niceClasses ?? [],
+  filingYear: asset.filingYear,
+  serialNumber: serialOf(asset),
+});
+
 function ResultRow({
   row,
-  from,
+  onOpen,
   exactFirst,
 }: {
   row: AdvancedSearchRow;
-  from: string;
+  onOpen: (mark: LandscapeMark) => void;
   exactFirst: boolean;
 }) {
   /*
@@ -166,11 +192,29 @@ function ResultRow({
         <ul className="mt-2 space-y-2">
           {assets.map((asset) => (
             <li key={asset.id} className="min-w-0">
-              <Link
-                to="/asset/$assetId"
-                params={{ assetId: asset.id }}
-                search={{ from }}
-                className="spring-snappy block rounded-md border border-border bg-surface/60 p-2.5 transition-[border-color,transform] hover:border-border-strong active:scale-[0.99]"
+              {/*
+                A ROW OPENS THE SHEET, AND IT USED TO OPEN A PAGE THAT CANNOT
+                RESOLVE.
+
+                `/asset/{id}` resolves a record out of its owner's PROFILE, and
+                a searched mark has none — it is canonicalized under a synthetic
+                entity, so every row here landed on "Record not found. Open it
+                from a profile so Bird knows which portfolio it belongs to."
+                The landscape's own rows were corrected for exactly this once;
+                these were the one route left into the dead end.
+
+                The sheet is keyed on the SERIAL, which is the handle the index
+                is keyed on — no owner, no portfolio, no canonical id — which is
+                precisely why it works where the page cannot. A record with no
+                serial opens nothing rather than an invented identifier.
+              */}
+              <button
+                type="button"
+                disabled={!serialOf(asset)}
+                onClick={() => {
+                  onOpen(sheetMark(asset));
+                }}
+                className="spring-snappy block w-full rounded-md border border-border bg-surface/60 p-2.5 text-left transition-[border-color,transform] enabled:hover:border-border-strong enabled:active:scale-[0.99] disabled:cursor-default"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="min-w-0 flex-1 basis-40 truncate text-sm font-medium text-foreground">
@@ -181,7 +225,7 @@ function ResultRow({
                 <p className="num mt-0.5 truncate text-[11px] text-muted-foreground">
                   {assetSubtitle(asset)}
                 </p>
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
@@ -218,6 +262,13 @@ export function SearchOutcome({
    */
   exactFirst?: boolean;
 }) {
+  const [openMark, setOpenMark] = useState<LandscapeMark | undefined>(undefined);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const openRecord = (mark: LandscapeMark) => {
+    setOpenMark(mark);
+    setSheetOpen(true);
+  };
+
   const searched = outcome.rows.length;
   if (
     searched === 0 &&
@@ -277,41 +328,41 @@ export function SearchOutcome({
       <Panel>
         <ul>
           {outcome.rows.map((row) => (
-            <ResultRow key={row.query} row={row} from="tm-search" exactFirst={exactFirst} />
+            <ResultRow key={row.query} row={row} onOpen={openRecord} exactFirst={exactFirst} />
           ))}
         </ul>
       </Panel>
+
+      {/*
+        ONE SHEET FOR THE WHOLE OUTCOME, not one per row — a result set is
+        dozens of records, and a `<Drawer>` each would mount a portal, an
+        overlay and a focus trap for every one of them to have at most one
+        open. `openMark` is kept while `open` goes false so the panel is not
+        emptied mid-slide. The landscape does exactly this; this is the same
+        rule, not a second copy of the reasoning.
+      */}
+      <RecordSheet mark={openMark} open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   );
 }
 
-export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string }) {
+/**
+ * COMPOSING A SEARCH, NEVER REFINING ONE.
+ *
+ * This panel took an `initialQuery` and seeded its MARKS field from the search
+ * on screen, so that opening it after a search offered to narrow that search.
+ * It could not: pressing submit ran a SECOND search with its own filters and
+ * its own list of results, so a reader who wanted to narrow the 120 marks in
+ * front of them got another 120 underneath.
+ *
+ * Narrowing belongs to the list. `MarkLandscape` carries a `Refine` control on
+ * its own heading, which filters and orders the marks already counted — and
+ * this panel is rendered only when there is no search on screen at all, which
+ * is why it no longer takes a term: there is never one to take.
+ */
+export function AdvancedSearch() {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState(initialQuery);
-  /*
-    THE PANEL MOUNTS BEFORE THE SEARCH IT BELONGS TO, AND `useState` RUNS ONCE.
-
-    `initialQuery` is the term the reader actually searched, and this panel is
-    on the landing page from the first render — so at mount it is always the
-    empty string, and the initialiser never runs again. Opening "Advanced
-    search" after searching ORACLE therefore showed an empty MARKS field and a
-    submit reading "Add a name to search": a panel offering to narrow a search
-    it had not been told about, permanently disabled. Exactly the trap `?q=`
-    has already sprung twice on this route — `submitted` set in an initialiser
-    that runs one time.
-
-    IT SEEDS, AND IT NEVER CLOBBERS. The reader may have typed their own list
-    in here and then run a different search in the box above; overwriting that
-    would throw away work they can see on screen. So the panel remembers what
-    it last put in the field and replaces only that — anything typed since is
-    theirs and survives.
-  */
-  const seeded = useRef(initialQuery);
-  useEffect(() => {
-    if (seeded.current === initialQuery) return;
-    setQuery((current) => (current === seeded.current ? initialQuery : current));
-    seeded.current = initialQuery;
-  }, [initialQuery]);
+  const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"marks" | "serials">("marks");
   const [status, setStatus] = useState("all");
   const [niceClass, setNiceClass] = useState("");
