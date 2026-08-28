@@ -366,7 +366,21 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "items-center gap-1 rounded-lg bg-secondary",
+        /*
+          A SEGMENTED CONTROL IS A PILL, AND THAT IS NOT THE LOZENGE § One
+          radius FORBIDS.
+
+          The radius sweep took `rounded-full` off thirteen chips, badges and
+          buttons that were wearing it as a SHAPE, and took it off this too —
+          which was one too far. A track holding a selection that MOVES along
+          it is the one control whose outline is doing a job: the ends say the
+          row is a closed set, and the moving tile reads as sliding within it
+          rather than as three buttons that happen to touch. It is also the
+          only shape the landing search bar's own pill sits happily above.
+
+          The carve-out is the TRACK and its tile, never a chip or a badge.
+        */
+        "items-center gap-1 rounded-full bg-secondary",
         /*
           A FILLED CONTROL MATCHES THE SEARCH BAR IT SITS UNDER, AND THE HEIGHT
           IS SET BY THE TRACK RATHER THAN THE BUTTON. 44px buttons inside 8px
@@ -393,7 +407,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "spring-snappy rounded-lg transition-[color,background-color,box-shadow,transform] active:scale-[0.97]",
+              "spring-snappy rounded-full transition-[color,background-color,box-shadow,transform] active:scale-[0.97]",
               fill ? "h-11 flex-1 text-[15px]" : "px-3.5 py-1.5 text-sm",
               selected
                 ? "bg-card font-medium text-foreground shadow-panel"
