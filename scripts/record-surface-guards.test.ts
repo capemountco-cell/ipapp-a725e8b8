@@ -61,6 +61,27 @@ describe("every record surface", () => {
   });
 
   /*
+   * AND IT SAYS WHETHER THE MARK HAS BEEN CONTESTED.
+   *
+   * A record surface said what the register RECORDS and nothing about what was
+   * fought over, so a reader could look at INSTACART, see "Registered", and
+   * never learn that Instagram LLC filed to oppose it in 2015 or that its
+   * owner has since pleaded it against nine other marks. It goes on this list
+   * for the reason the bell and the explanation did: a panel added to some of
+   * the surfaces is a panel the reader does not meet on whichever one they
+   * opened.
+   *
+   * The two PATENT surfaces carry the identical call, and that is deliberate.
+   * The Board is USPTO's trademark tribunal, so the panel decides for itself
+   * that it does not apply and renders nothing — which keeps one call shape on
+   * five surfaces rather than putting an opinion about which registers hold
+   * proceedings into each of them.
+   */
+  it.each(RECORD_SURFACES)("%s says whether the mark has been contested", (relative) => {
+    expect(source(relative)).toContain("BoardProceedingsPanel");
+  });
+
+  /*
    * AND THE BASELINE IS TAKEN FROM THE RECORD ON SCREEN. A watch created with
    * no fingerprint is one whose first sweep has nothing to compare against, so
    * the change that happened while nobody was watching is silently swallowed

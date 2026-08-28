@@ -38,7 +38,12 @@ import { Link } from "@tanstack/react-router";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { statusAdds } from "@/services/display";
-import { RecordedDetail, StatusExplanationPanel, StatusHistory } from "./RecordDetail";
+import {
+  BoardProceedingsPanel,
+  RecordedDetail,
+  StatusExplanationPanel,
+  StatusHistory,
+} from "./RecordDetail";
 import { ShareButton } from "./ShareButton";
 import { WatchButton } from "./WatchButton";
 import { useMarkRecord } from "@/hooks/use-ip-data";
@@ -229,6 +234,7 @@ export function RecordSheet({
                     state means from here.
                   */}
                   <StatusExplanationPanel asset={asset} />
+                  <BoardProceedingsPanel asset={asset} />
                 </>
               ) : (
                 <p className="text-pretty text-sm leading-relaxed text-muted-foreground">

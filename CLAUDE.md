@@ -3919,6 +3919,99 @@ above its own arithmetic. It is on `record-surface-guards.test.ts` because an
 order corrected on one surface is an order still wrong on the other four —
 measured against the code before the fix, it fails on all five.
 
+#### Who fought over it
+
+`ttab.ts` is pure — the query, the parse, the vocabulary and the sentences;
+`ttab.server.ts` makes the requests; `BoardProceedingsPanel` in
+`RecordDetail.tsx` puts it on all five record surfaces.
+
+**A RECORD SAID WHAT THE REGISTER RECORDS AND NOTHING ABOUT WHAT WAS
+CONTESTED.** Serial 86323403 is Maplebear's INSTACART registration. It reads
+"Registered", and the Trademark Trial and Appeal Board holds **ten**
+proceedings touching it: Instagram LLC and INSTAMART IP LLC took an extension
+of time to oppose it in 2015, and Maplebear has since pleaded it as the ground
+for eight oppositions and a cancellation against INSTAMART, DISTACART,
+INSTASHIP, INSTADELIVERY and others. Every one is a public record with a
+number, a date and named parties, and Bird showed none of it.
+
+It is the most decision-relevant thing the register holds about a name after
+the status itself. "This mark is registered" and "this mark is registered and
+its owner has attacked nine neighbours with it" are different answers to "is
+this name safe to use".
+
+- **WHICH SIDE THE MARK IS ON IS THE WHOLE FACT, AND THE TWO ARE OPPOSITES.**
+  `propno` matches a serial as a property of EITHER party, so one query returns
+  "this mark was attacked" and "this mark was the weapon" in one list. Reported
+  as one number that reads "INSTACART has ten oppositions" — a mark in trouble,
+  when nine of the ten are its owner on the attack. Two groups, never one list,
+  and the split is decided on the SERIAL rather than on the owner's name:
+  TTABVUE prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" in the
+  same result set for the same company, so comparing owner strings would put
+  one company on both sides of its own proceeding. A serial on neither list is
+  `unclear` rather than assigned.
+- **AN EXTENSION OF TIME TO OPPOSE IS NOT AN OPPOSITION.** It is somebody
+  reserving the right to file one, and most are never followed by a complaint —
+  so `contested` counts oppositions and cancellations apart from extensions.
+  Folding them together reports a threat that was never made, which is exactly
+  what INSTACART's own record would have said.
+- **THE TYPE COMES OFF THE BOARD'S OWN LINK, AND RECONSTRUCTION WOULD HAVE BEEN
+  WRONG.** `pty=OPP` / `CAN` / `EXT` is on every row. The alternative was the
+  proceeding NUMBER, whose two-digit prefix carries the kind — and TSDR's own
+  prosecution table prints that number TRUNCATED TO ITS LAST SIX DIGITS,
+  `304933` for `91304933`, so the prefix is precisely the part it drops. The
+  row's wording is worse than useless: measured on serial 97870704, USPTO
+  writes the event as `OPPOSITION INSTITUTED NO. 999999` — a placeholder —
+  beside the real number in the next column.
+- **A SIDE IS A LIST OF PARTIES, NOT A PARTY, AND THE FIRST VERSION INVENTED A
+  COMPANY.** Slicing the cell's text at the first `Mark:` produced the single
+  string "Instagram LLC INSTAMART IP LLC" — printed on a record page and handed
+  to entity resolution as a search for a company that does not exist. TTABVUE
+  wraps each party in its own anchor with the name in `pnam=`, so the split
+  needs no heuristic. Each party links to `/?q=` separately: deciding which
+  company a string means was never possible from the string.
+- **AN EMPTY RESULT IS TTABVUE'S SEARCH FORM, WHICH IS THE TRAP ON THIS
+  SOURCE.** A serial with no proceedings answers `200` carrying the search page
+  again, with no table and no wording admitting it searched — so absence of a
+  results table cannot mean "none" on its own, because a redirect or a
+  maintenance page looks identical. The page is FINGERPRINTED first; only a
+  page recognisably TTABVUE's may be read as an answer. Telling somebody their
+  mark has never been challenged because a request went astray is § Live
+  sources rule 6 broken where it does the most damage.
+- **WHETHER A PROCEEDING IS STILL OPEN COSTS THE SECOND REQUEST, AND ONLY A
+  CONTESTED RECORD PAYS IT.** `procstatus=Pending` returns the subset the Board
+  still has open, so the set difference gives every row its status exactly. A
+  failure there loses the STATUS and never the proceedings: `pending` stays
+  `undefined` on every row and the caveat says the question was not checked,
+  rather than every proceeding silently reading as closed.
+- **FETCHED ON THE TAP, NEVER ON THE ROW** — `ProsecutionSection`'s bound, and
+  it buys more here because a contested record costs two requests.
+- **NOTHING HERE SAYS WHO WON, OR WHO SHOULD HAVE.** Whether a mark was
+  confusingly similar is a multi-factor legal test on evidence Bird does not
+  hold. The caveat is never empty and leads with the one that matters: these
+  are FILINGS, not outcomes — which is what keeps "opposed" from reading as
+  "beaten". `ttab.test.ts` scans every reachable sentence for the vocabulary of
+  advice, prediction and verdict.
+- **NO CREDENTIAL, which is the only reason this channel exists.** Probed live,
+  TTABVUE is server-rendered and public — the same keyless surface a mark's
+  drawing and its status view come from. Nothing reads prose: it takes a
+  number, a type code, a date and party names out of a three-column table, the
+  same bargain § What the file says was asked strikes against the same
+  authority. The page is fetched, parsed and dropped.
+- **`statedTotal` IS A TRUE DENOMINATOR**, which Bird has on almost no source —
+  Markbase saturates at exactly 1000. TTABVUE states how many it returned, so a
+  parse returning a different number of rows is a parse that lost some, and the
+  test reconciles against the register's own figure rather than a number
+  written into it.
+- **THE TITLE IS A CATEGORY, NOT A COUNT**, which is what separates it from the
+  landscape fold corrected for naming one bucket over two. That header asserted
+  `Dead {n}` about rows that were not all dead. This one asserts nothing until
+  it is opened — the content costs a round trip — and every row then names its
+  own exact kind.
+- **IT IS ON THE SURFACE GUARD.** The two PATENT surfaces carry the identical
+  call and the panel decides for itself that it does not apply — the Board is
+  USPTO's trademark tribunal — so five surfaces keep one call shape rather than
+  each holding an opinion about which registers have dockets.
+
 #### What the file says was asked
 
 `tsdr-prosecution.ts` is pure — the parse, the event vocabulary, the reply

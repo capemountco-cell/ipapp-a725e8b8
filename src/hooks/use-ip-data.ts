@@ -25,11 +25,13 @@ import type {
   SourceStatus,
 } from "@/services/live/source-status";
 import type { ProsecutionResult } from "@/services/live/tsdr-prosecution";
+import type { TtabResult } from "@/services/live/ttab";
 import {
   UNCONFIGURED_STATUS,
   findDesignMatches,
   getLiveProfile,
   getMarkRecord,
+  getProceedings,
   getProsecution,
   getPatentDrawing,
   readArticleIdentifiers,
@@ -387,6 +389,27 @@ export function useProsecution(serial: string | undefined, enabled: boolean) {
   return useQuery<ProsecutionResult>({
     queryKey: ["prosecution", serial ?? ""],
     queryFn: () => getProsecution({ data: serial ?? "" }),
+    enabled: enabled && !!serial?.trim(),
+    staleTime: Infinity,
+    retry: 1,
+  });
+}
+
+/**
+ * What the Trademark Trial and Appeal Board was asked about this mark.
+ *
+ * `enabled` is the panel being OPEN, exactly as the prosecution history is —
+ * this one costs up to two round trips, so a landscape of thirty rows would
+ * spend sixty requests on a question nobody asked.
+ *
+ * `staleTime: Infinity` because a proceeding list is a docket's past. A new
+ * filing is what changes it, which is what the watch bell on the same screen
+ * is for.
+ */
+export function useProceedings(serial: string | undefined, enabled: boolean) {
+  return useQuery<TtabResult>({
+    queryKey: ["ttab", serial ?? ""],
+    queryFn: () => getProceedings({ data: serial ?? "" }),
     enabled: enabled && !!serial?.trim(),
     staleTime: Infinity,
     retry: 1,

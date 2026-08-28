@@ -20,6 +20,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/prop/AppShell";
 import {
   RecordedDetail,
+  BoardProceedingsPanel,
   StatusExplanationPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
@@ -242,6 +243,7 @@ function MarkPage() {
                 state means from here.
               */}
               <StatusExplanationPanel asset={asset} />
+              <BoardProceedingsPanel asset={asset} />
 
               {/*
                 THE ONE THING A RECIPIENT CAN DO NEXT. They arrived at a single

@@ -26,6 +26,7 @@ import { PatentDrawingPanel } from "@/components/prop/PatentDrawing";
 import { printNumber } from "@/services/live/patent-drawing";
 import {
   RecordedDetail,
+  BoardProceedingsPanel,
   StatusExplanationPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
@@ -260,6 +261,7 @@ function PatentPage() {
                 state means from here.
               */}
               <StatusExplanationPanel asset={asset} />
+              <BoardProceedingsPanel asset={asset} />
 
               {/*
                 THE ONE THING A RECIPIENT CAN DO NEXT, and for a patent it is the
