@@ -4,28 +4,18 @@
       "file": "Main.dc.html",
       "x": 0,
       "y": 0,
-      "w": 960,
-      "h": 3730,
-      "title": "The review \u2014 ten findings, ranked by what they cost a reader"
+      "w": 460,
+      "h": 1180,
+      "title": "Softer corners — the whole set"
     },
     {
-      "file": "Copy.dc.html",
-      "x": 1060,
+      "file": "Steps.dc.html",
+      "x": 560,
       "y": 0,
-      "w": 420,
-      "h": 1310,
-      "title": "Copy \u2014 the sentence that was false, and two that repeated themselves"
-    },
-    {
-      "file": "Controls.dc.html",
-      "x": 1580,
-      "y": 0,
-      "w": 420,
-      "h": 1040,
-      "title": "Controls \u2014 empty means empty"
+      "w": 460,
+      "h": 1000,
+      "title": "How much curve — 2 / 4 / 6 / 8"
     }
   ],
-  "launch": {
-    "view": "canvas"
-  }
+  "launch": { "view": "canvas" }
 }

@@ -66,12 +66,23 @@
    * SMALL BASE. `calc(2px - 3px)` is -1px: browsers clamp it to 0 and the
    * value silently stops meaning anything, which is a scale that only worked
    * while the base was large.
+   *
+   * AND `md` IS THE BASE RATHER THAN A STEP BELOW IT, WHICH FINALLY MAKES THE
+   * SECTION BELOW TRUE. `--radius` says there is ONE radius and calls three
+   * shapes for one system a defect — and `Button` was on `md` while `Input`,
+   * `Select` and `Panel` were on `lg`, so a submit and the field above it were
+   * a pixel apart for no reason anybody could state. Seventy-one call sites
+   * spell it `md`; the fix is the token, not the call sites.
+   *
+   * `sm` is half the base, not zero. A TRUE SQUARE EDGE was the one value in
+   * the scale that read as CUT rather than drawn, and it is what a select row
+   * and a small glyph target were carrying.
    */
-  --radius-sm: 0px;
-  --radius-md: 1px;
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 2);
-  --radius-2xl: calc(var(--radius) * 3);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -143,21 +154,30 @@
 
 :root {
   /*
-   * 2px, AND THAT IS THE EREWHON DIRECTION RATHER THAN A TASTE.
+   * 4px, AND THE TRIP FROM 12 TO 2 TO HERE IS THE WHOLE ARGUMENT.
    *
    * It was 12px, chosen when the ground was a bone page with rounded cards
    * floating on it. The reference sets almost everything on a near-square
    * edge and lets SPACE do the separating — which is the same argument that
    * took the cards, the shadows and most of the borders off a section. A 12px
    * radius on a panel that no longer has a border is a rounded rectangle of
-   * nothing.
+   * nothing. So it went to 2px.
    *
-   * It also settles the three-radii problem: pills at 999px, cards at 12px and
-   * fields at 6px were three shapes for one system. There is one now, and
+   * AND 2px READS AS A CUT EDGE RATHER THAN A DRAWN ONE. That is what a
+   * near-square corner costs on a ground this warm: the hairline is doing the
+   * separating and there is no shadow to soften anything, so a control's
+   * corner is a hard point at the exact size a thumb lands on. Measured
+   * against 4, 6 and 8 on the real field-and-submit pair, 4px is the one that
+   * is visibly a corner without becoming a shape anybody notices; past 6 the
+   * panel starts floating again, which is the 12px card this surface
+   * deliberately left behind.
+   *
+   * It still settles the three-radii problem: pills at 999px, cards at 12px
+   * and fields at 6px were three shapes for one system. There is one now, and
    * `rounded-full` is reserved for things that are actually CIRCLES — an
    * avatar, a status dot, a spinner — never for a lozenge.
    */
-  --radius: 0.125rem;
+  --radius: 0.25rem;
   /*
    * BIRD — A VALUE PALETTE, AND NOW IT IS NOT A GREEN AT ALL.
    *

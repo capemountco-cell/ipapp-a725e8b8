@@ -493,7 +493,7 @@ export function StatusExplanationPanel({
               return (
                 <li
                   key={route.title}
-                  className="flex flex-col gap-2 rounded-[0.625rem] border border-border px-3.5 py-3"
+                  className="flex flex-col gap-2 rounded-xl border border-border px-3.5 py-3"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <h3
