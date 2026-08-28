@@ -6,11 +6,20 @@
     dependency. It replaced a geometric lowercase "p" when the product was
     renamed.
 
-    THE MARK IS THE ONE PLACE A COLOUR IDENTIFIES RATHER THAN COMPETES, and
-    that argument survives the rename with its terms changed. The old mark kept
-    an indigo the interface had given up. This one takes the brand's own forest,
-    because the brand IS a colour now: #1c3810 on #f2f2ea, the resolved ink and
-    ground tokens from src/styles.css. Re-resolve them if those tokens move.
+    THE MARK IS A VALUE MARK, AND THAT IS THE THIRD ANSWER THIS FILE HAS HAD.
+    It kept an indigo the interface had given up; then it took the brand's own
+    forest, on the argument that the brand WAS a colour. It is neither now. The
+    mark is a tile and a bird at the widest value separation the surface can
+    hold — #ffffff on #0e1013, 19.05:1, the resolved brand and sidebar tokens
+    from src/styles.css. Re-resolve them if those tokens move.
+
+    WHICH END IS WHICH FOLLOWS THE SURFACE, AND ONLY THE APP CAN KNOW THAT. A
+    tab, an app icon and a link preview all sit on a ground this file cannot
+    see, so the FILE is the dark tile: near-black reads on anything. Inside the
+    app, a mark on the void inverts to a white tile with the bird cut out of
+    it, which is the same mark and the same 19:1 the other way up. That is
+    what a value mark means — there is no hue to keep consistent, only the
+    separation, and the separation survives both grounds.
 
     Geometry on a 64 unit grid, scaled from the 20 unit masthead glyph by 3.2
     and centred: stroke weight 4.8, round caps and joins, glyph bounding box
@@ -22,16 +31,16 @@
     (browsers refuse to render it) while still rasterising fine when inlined
     into HTML, which makes the breakage easy to miss.
   -->
-  <rect width="64" height="64" rx="13" fill="#1c3810" />
+  <rect width="64" height="64" rx="13" fill="#0e1013" />
   <g transform="translate(0.8 3.2) scale(3.2)">
     <path
       d="M3 12.5c0-3.6 2.6-6.5 6-6.5 1.6 0 2.7.5 3.7 1.4L17 4.6l-1 3.6c.6 1 .9 2.1.9 3.3 0 3.4-2.8 5.5-6 5.5H3.6c-.4 0-.6-.4-.4-.7L5 14"
       fill="none"
-      stroke="#f2f2ea"
+      stroke="#ffffff"
       stroke-width="1.5"
       stroke-linecap="round"
       stroke-linejoin="round"
     />
-    <circle cx="12.4" cy="9.1" r="0.95" fill="#f2f2ea" />
+    <circle cx="12.4" cy="9.1" r="0.95" fill="#ffffff" />
   </g>
 </svg>

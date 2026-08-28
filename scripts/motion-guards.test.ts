@@ -76,11 +76,32 @@ describe("reduced motion", () => {
     expect(reduced).toMatch(/transition-duration:\s*0\.001ms\s*!important/);
   });
 
-  for (const utility of ["indeterminate-band", "shimmer-text"]) {
-    it(`gives .${utility} a resting state instead of its last frame`, () => {
+  /*
+   * THE LIST IS DERIVED, NOT HELD — and that is a correction. It used to be
+   * two names written here by hand, so the drifting instrument field became a
+   * third infinite animation with nothing requiring it to rest anywhere. A
+   * lexicon always misses one; this reads every `animation:` shorthand that
+   * says `infinite` and demands each one name a selector inside the
+   * reduced-motion block.
+   */
+  const infinite = [
+    ...styles.matchAll(
+      /(?:@utility\s+([\w-]+)|([.#][\w-][^{;}]*))\s*\{[^}]*animation:[^;}]*\binfinite\b/g,
+    ),
+  ].map((match) => (match[1] ? `.${match[1]}` : (match[2] ?? "")).trim());
+
+  it("finds the infinite animations to check", () => {
+    // A regex that silently matches nothing would make every assertion below
+    // vacuous, which is this codebase's oldest failure wearing a test's hat.
+    expect(infinite.length).toBeGreaterThanOrEqual(3);
+  });
+
+  for (const selector of infinite) {
+    it(`gives ${selector} a resting state instead of its last frame`, () => {
       // The global rule alone leaves an infinite animation parked wherever its
-      // one 0.001ms pass ended, which for both of these is invisible.
-      expect(reduced, `.${utility} has no reduced-motion override`).toContain(`.${utility}`);
+      // one 0.001ms pass ended, which for all of these is invisible or wrong.
+      const base = selector.replace(/\s*>.*$/, "").split(/[\s,:]/)[0] ?? selector;
+      expect(reduced, `${selector} has no reduced-motion override`).toContain(base);
     });
   }
 

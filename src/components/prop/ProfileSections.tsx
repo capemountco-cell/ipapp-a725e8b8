@@ -66,10 +66,19 @@ function MetricCard({
           Not checked
         </p>
       ) : (
+        /*
+          A LEAD METRIC IS A DISPLAY FIGURE; A SECONDARY ONE IS A NUMBER.
+          `figure-display` is a hairline weight that takes the 17.8:1 bright
+          end body copy may not — at that size the glyph is mostly negative
+          space and does not halate. A compact card is 24px, where the same
+          weight would simply read as thin.
+        */
         <p
           className={cn(
-            "num mt-1.5 font-semibold text-foreground",
-            size === "lead" ? "text-3xl sm:text-4xl" : "text-2xl",
+            "num mt-1.5",
+            size === "lead"
+              ? "figure-display text-4xl sm:text-5xl"
+              : "text-2xl font-semibold text-foreground",
           )}
         >
           {metric.value}
@@ -105,7 +114,23 @@ export function MetricGrid({
   const { primary, secondary } = partitionMetrics(metricDefs(profile));
 
   return (
-    <div className="space-y-2">
+    /*
+      THE METRICS ARE FIGURES, SO THEY ARE ON THE LIGHT. Light is where a
+      NUMBER is; paper is where a SENTENCE is — the coverage notes, the
+      discrepancies and the record rows below this block are all read, so they
+      stay on paper, and this block is counted, so it is the light source.
+
+      It is a TOKEN REBIND (`styles.css` § THE INSTRUMENT SURFACE): every
+      `MetricCard` inside is the same component with the same `bg-card` and
+      `border-border`, resolving to glass and a light hairline instead of white
+      and a grey one. No dark copy of anything.
+    */
+    <div className="instrument relative space-y-2 overflow-hidden rounded-xl p-3 sm:p-4">
+      <div className="instrument-field" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </div>
       {/*
         The last-child rule is the fix for the orphan: at two columns an odd
         card count leaves a half-width box beside a hole, which reads as a
