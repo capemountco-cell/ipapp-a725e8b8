@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import {
   Bar,
@@ -169,7 +170,42 @@ export function MetricGrid({
       The lit surface keeps the case it was written for — the landscape verdict
       is one numeral and two sentences, with nothing to read past them.
     */
-    <div className="space-y-3">
+    <Panel className="print-keep overflow-hidden p-0">
+      {/*
+        THE HEADER IS `CollapsiblePanel`'s, DOWN TO THE PADDING.
+
+        Everything below this block on the overview — what is missing, status,
+        the breakdowns, ownership — is a panel with a titled header, a meta on
+        the right and a hairline under it. The measures were a bare grid, so
+        the one block a reader lands on first was the one that did not look
+        like the rest of the page.
+
+        It is NOT a `CollapsiblePanel`, and the difference is what folds. A
+        disclosure folds its whole body; these four are the answer somebody
+        opened the profile for, and a fold may move an answer, never hide one.
+        What the control reveals is the SEVEN MORE — so the header carries it,
+        in the place the panels beside it put their chevron, and the lead grid
+        never moves.
+      */}
+      <div className="flex items-start justify-between gap-3 p-4 sm:p-5">
+        <h2 className="min-w-0 flex-1 basis-1/2 text-sm font-semibold tracking-tight text-foreground">
+          Headline measures
+        </h2>
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          aria-controls="all-measures"
+          className="print-hidden focus-ring -my-1 flex shrink-0 items-center gap-1.5 rounded-sm py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {showAll ? "Fewer" : `All ${String(primary.length + secondary.length)}`}
+          <ChevronDown
+            aria-hidden
+            className={cn("spring-snappy size-4 transition-transform", showAll && "rotate-180")}
+          />
+        </button>
+      </div>
+
       {/*
         The last-child rule is the fix for the orphan: at two columns an odd
         card count leaves a half-width box beside a hole, which reads as a
@@ -179,11 +215,14 @@ export function MetricGrid({
       */}
       <div
         className={cn(
-          // `gap-px` over the grid's own background IS the hairline — see
-          // `MetricCard`. The border closes the outside of the block, and
-          // `overflow-hidden` is what makes the corner belong to the block
-          // rather than to the four square cells inside it.
-          "grid gap-px overflow-hidden rounded-lg border border-border bg-border",
+          /*
+            `gap-px` over the grid's own background IS the hairline — see
+            `MetricCard`. It draws its own OUTER edge only on the top, because
+            the panel now closes the other three: a border here would sit a
+            pixel inside the panel's and read as a double rule, which is the
+            same reason `flush` exists.
+          */
+          "grid gap-px border-t border-border bg-border",
           "[&>*:last-child:nth-child(odd)]:col-span-2",
           "sm:[&>*:last-child:nth-child(odd)]:col-span-1",
           primary.length > 4
@@ -199,7 +238,7 @@ export function MetricGrid({
       <div
         id="all-measures"
         className={cn(
-          "gap-px overflow-hidden rounded-lg border border-border bg-border",
+          "gap-px border-t border-border bg-border",
           "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
           showAll ? "grid" : "hidden print:grid",
         )}
@@ -208,17 +247,7 @@ export function MetricGrid({
           <MetricCard key={metric.key} metric={metric} onDrill={onDrill} size="compact" />
         ))}
       </div>
-
-      <button
-        type="button"
-        onClick={() => setShowAll((v) => !v)}
-        aria-expanded={showAll}
-        aria-controls="all-measures"
-        className="print-hidden rounded-sm text-xs font-medium link"
-      >
-        {showAll ? "Show fewer measures" : `All ${primary.length + secondary.length} measures →`}
-      </button>
-    </div>
+    </Panel>
   );
 }
 
