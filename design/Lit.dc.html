@@ -1,0 +1,93 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{
+  --bg:#fcfbf9;--card:#ffffff;--ink:#212121;--mut:#636262;--dim:#a49c8b;
+  --link:#57534a;--line:#e4dfd4;--trim:#ab8c52;
+  --void:#212121;--onvoid:#d0d5dd;--onvoid2:#9aa0a8;--onlink:#e5e8ec;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ a{color:var(--link)}a:hover{color:var(--ink)}
+ .b{width:460px;min-height:1080px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+ .in{padding:30px 26px 52px}
+ .hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+     padding-bottom:14px;border-bottom:1px solid var(--trim)}
+ .hd b{font-family:var(--serif);font-weight:400;font-size:24px}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+ /* FLAT VOID, NO FIELD. The three blurred tints are sized in per cent, so inside
+    a region this small they cover all of it and there is no dark end left to
+    read against — the panel goes mid-grey and every value below it collapses. */
+ .lit{margin-top:26px;background:var(--void);border-radius:6px;padding:14px}
+ .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;
+       background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.16);
+       border-radius:4px;overflow:hidden}
+ /* The cell fill goes 5% -> 11% so a cell reads as a cell rather than as the
+    ground with a hairline drawn on it. */
+ .cell{display:flex;flex-direction:column;background:rgba(255,255,255,.11);padding:20px 18px 18px}
+ .cell.gap{background:rgba(255,255,255,.05)}
+ .lab{font-size:10.5px;font-weight:600;line-height:16px;letter-spacing:.14em;
+      text-transform:uppercase;color:#eef1f5}
+ .fig{margin-top:14px;font-size:44px;font-weight:300;line-height:.9;
+      font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#f2f4f7}
+ .state{margin-top:6px;font-size:16px;font-weight:600;line-height:36px;color:#c3c8d0}
+ /* Raised from #727b88, which was measured against the VOID and is being read
+    on a cell two lifts brighter than that. */
+ .hint{margin-top:12px;font-size:12px;line-height:1.6;color:#c3c8d0}
+ .more{margin-top:12px;width:fit-content;font-size:12.5px;color:var(--onlink);
+       text-decoration:underline;text-decoration-color:rgba(229,232,236,.4);
+       text-underline-offset:3px}
+ .all{display:inline-block;margin-top:12px;font-size:12px;font-weight:500;color:var(--onlink);
+      text-decoration:underline;text-decoration-color:rgba(229,232,236,.4);text-underline-offset:3px}
+
+ .note{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);
+       font-size:12.5px;line-height:1.8;color:var(--mut)}
+ .note em{font-style:normal;color:var(--ink);font-weight:500}
+ .note + .note{margin-top:16px;padding-top:0;border:0}
+</style>
+<div class="b"><div class="in">
+  <div class="hd"><b>Keep the dark, fixed</b><span class="eyebrow">alternate</span></div>
+
+  <div class="lit">
+    <div class="grid">
+      <div class="cell">
+        <p class="lab">Identifiable assets</p>
+        <p class="fig">60</p>
+        <p class="hint">Canonical rights · all trademarks</p>
+        <p class="more">View records →</p>
+      </div>
+      <div class="cell gap">
+        <p class="lab">Patents</p>
+        <p class="state">Not checked</p>
+        <p class="hint">No patent register was searched — this is not a count of zero</p>
+      </div>
+      <div class="cell">
+        <p class="lab">Active</p>
+        <p class="fig">37</p>
+        <p class="hint">Normalized status registered or granted</p>
+        <p class="more">View records →</p>
+      </div>
+      <div class="cell">
+        <p class="lab">Status undetermined</p>
+        <p class="fig">1</p>
+        <p class="hint">Register status could not be resolved — not counted as inactive</p>
+        <p class="more">View records →</p>
+      </div>
+    </div>
+    <a class="all" href="#">All 11 measures →</a>
+  </div>
+
+  <p class="note"><em>What it fixes.</em> The blurred field comes off — sized in
+    per cent, it covers a region this small entirely, so the panel flattens to a
+    mid-grey with no dark end and every value on it collapses toward the ground.
+    The cell fill goes 5% to 11% so a cell reads as a cell. The caption ink comes
+    up: its old value was measured against the VOID and is being read on a cell two
+    lifts brighter than that.</p>
+
+  <p class="note"><em>What it cannot fix.</em> Three grounds stacked — cells on a
+    panel on a paper page — and forty words of caption still read off a lit surface.
+    That is the arrangement this product&#39;s own rule sends to paper.</p>
+</div></div>

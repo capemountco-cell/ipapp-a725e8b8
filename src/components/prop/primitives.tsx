@@ -607,17 +607,37 @@ export function CollapsiblePanel({
           flush && "p-4 sm:p-5",
         )}
       >
-        <div className="min-w-0">
+        {/*
+          A `shrink-0` META STARVES THE TITLE, WHICH IS THE MIN-WIDTH TRAP FROM
+          THE OTHER SIDE.
+
+          Measured at 430px on a profile: "15 inactive · 7 pending · 1 status
+          undetermined" refused to shrink, so the title block was left about
+          90px and its hint set ONE WORD PER LINE — "Normalized / register /
+          status / across / every / canonical / asset." A column of single
+          words reads as a rendering fault, on the panel whose heading is the
+          thing somebody is scanning for.
+
+          The title takes the room first and keeps half of it; the meta may
+          shrink and wrap, right-aligned, because a two-line summary beside a
+          heading is ordinary and a broken heading is not. Only the chevron is
+          immovable — it is a glyph, and squeezing it is what makes a
+          disclosure stop looking like one.
+        */}
+        <div className="min-w-0 flex-1 basis-1/2">
           <Heading className="text-sm font-semibold tracking-tight text-foreground">
             {title}
           </Heading>
           {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
         </div>
-        <span className="print-hidden flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+        <span className="print-hidden flex min-w-0 items-start gap-2 text-right text-xs text-muted-foreground">
           {typeof meta === "function" ? meta(open) : meta}
           <ChevronDown
             aria-hidden
-            className={cn("spring-snappy size-4 transition-transform", open && "rotate-180")}
+            className={cn(
+              "spring-snappy size-4 shrink-0 transition-transform",
+              open && "rotate-180",
+            )}
           />
         </span>
       </button>

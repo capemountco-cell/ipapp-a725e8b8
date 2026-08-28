@@ -945,11 +945,30 @@ input[type="date"]::-webkit-date-and-time-value {
  * negative space, which is why it may take the 17.8:1 that body copy may not —
  * and why the glow is a text-shadow rather than a filter: it costs no layer.
  */
+/*
+ * THE HAIRLINE FIGURE, AND ONLY WHAT IS TRUE OF IT ON ANY GROUND.
+ *
+ * It used to hard-code a near-white ink and a 70px white glow, because it was
+ * written for the void — where a 128px hairline numeral is mostly negative
+ * space and can take the bright end without halating, and where the glow is
+ * what gives it presence. Both are wrong the moment the figure is on paper: a
+ * near-black numeral on a white card was being painted over a WHITE glow that
+ * spilled past the cell's hairline onto its neighbour, which reads as a smudge
+ * rather than as light. Measured on the profile's metric block after it moved
+ * to paper — the caller sets `text-foreground` and wins the colour, so the
+ * glow was the half that survived silently.
+ *
+ * So the utility keeps the SHAPE of the figure and the lit ground keeps the
+ * light.
+ */
 @utility figure-display {
   font-weight: 200;
   letter-spacing: -0.045em;
   line-height: 0.86;
   font-variant-numeric: tabular-nums;
+}
+
+.instrument .figure-display {
   color: oklch(0.985 0.002 85);
   text-shadow: 0 0 70px oklch(0.97 0.002 85 / 26%);
 }
