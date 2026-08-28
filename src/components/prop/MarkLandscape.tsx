@@ -31,7 +31,6 @@ import { ShareButton } from "./ShareButton";
 import {
   describeLandscape,
   US_REGISTER,
-  verdictFigure,
   verdictLines,
   type LandscapeResult,
   type LandscapeMark,
@@ -113,7 +112,6 @@ export function MarkLandscape({
 
   const total = landscape.marks.length;
   const verdict = verdictLines(landscape, voice);
-  const figure = verdictFigure(landscape, voice);
 
   /*
    * The filter narrows the LIST, never the verdict. "Is this name taken" is a
@@ -239,52 +237,34 @@ export function MarkLandscape({
           keeps the longest verdict from clipping.
         */}
         {/*
-          THE FIGURE IS THE LIGHT SOURCE, AND IT REFUSES THE ZERO CASE.
+          THE VERDICT IS A SENTENCE, AND THE 128px NUMERAL IS GONE.
 
-          `verdictFigure` returns nothing when no mark reads the term, because
-          "No US mark has this name" set as a 128px numeral would be a giant
-          zero — a measurement of nothing rather than the answer. That case
-          falls back to the two-sentence treatment below, which is what it was
-          always for.
+          The count was pulled out of the sentence and set as a display figure,
+          on the argument that the answer is a NUMBER and should be the light
+          source for the panel around it. That argument belonged to the dark
+          ground: a hairline numeral is the light source when there is
+          something to light. On paper it is just very large — measured, the
+          figure alone was 128px on a 390px screen and pushed the bar, the
+          legend and the caveat most of a fold down, for an answer that reads
+          in full in one line at 17px.
 
-          The size is fluid for the same reason the sentence's is: what has to
-          fit is a 1-, 2-, 3- or 4-digit count, and a `clamp()` picks a size per
-          width where a breakpoint picks one per screen. It takes the 17.8:1
-          bright end that body copy may not, because at this weight the glyph
-          is mostly negative space and does not halate.
+          The share card is the check. It has always set this same verdict as
+          ONE SENTENCE at a size chosen to fit — and that card is the version
+          of this panel people forward, so a screen that shouts where the card
+          speaks is the second-copy defect arriving in the type rather than in
+          the palette.
         */}
-        {figure ? (
-          <div className="mt-3">
-            <span className="figure-display block text-[clamp(4.5rem,22vw,8rem)]">
-              {figure.figure}
-            </span>
-            <p className="mt-0.5 text-pretty text-[clamp(1rem,4.6vw,1.25rem)] leading-snug text-foreground">
-              {figure.unit}
-            </p>
-            <p
-              className={cn(
-                "mt-4 flex items-baseline gap-2.5 text-pretty",
-                landscape.live === 0 ? "text-muted-foreground" : "text-foreground",
-              )}
-            >
-              <span className="tabular-nums text-[clamp(1rem,4.6vw,1.25rem)] leading-snug">
-                {figure.live}
-              </span>
-            </p>
-          </div>
-        ) : (
-          <p className="mt-2.5 text-pretty text-[clamp(0.9375rem,4.3vw,1.5rem)] font-semibold leading-[1.25] tracking-tight text-foreground">
-            <span className="tabular-nums inline-block">{verdict.count}</span>{" "}
-            <span
-              className={cn(
-                "inline-block",
-                landscape.live === 0 ? "text-muted-foreground" : "text-foreground",
-              )}
-            >
-              <span className="tabular-nums">{verdict.live}</span>
-            </span>
-          </p>
-        )}
+        <p className="mt-2.5 text-pretty text-[clamp(0.9375rem,4.3vw,1.5rem)] font-semibold leading-[1.25] tracking-tight text-foreground">
+          <span className="tabular-nums inline-block">{verdict.count}</span>{" "}
+          <span
+            className={cn(
+              "inline-block",
+              landscape.live === 0 ? "text-muted-foreground" : "text-foreground",
+            )}
+          >
+            <span className="tabular-nums">{verdict.live}</span>
+          </span>
+        </p>
 
         {total > 0 ? (
           <>
