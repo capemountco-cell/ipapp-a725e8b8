@@ -464,10 +464,15 @@ export function SectionHeading({
   as?: "h2" | "h3";
 }) {
   return (
-    <div className="mb-3 flex items-end justify-between gap-3">
+    /*
+      A HEADING GETS A HAIRLINE OF THE TRIM AND REAL SPACE UNDER IT. The trim is
+      the reference's `--COLOR-ACCENT` doing the one job it does there: an edge,
+      never a fill. See `--trim` in `styles.css` for why it can be nothing else.
+    */
+    <div className="mb-5 flex items-end justify-between gap-3 border-b border-trim/45 pb-3">
       <div>
-        <Tag className="text-sm font-semibold tracking-tight text-foreground">{title}</Tag>
-        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+        <Tag className="text-[0.9375rem] font-semibold tracking-tight text-foreground">{title}</Tag>
+        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
       {action}
     </div>
@@ -485,7 +490,14 @@ export function Panel({ className, children }: { className?: string; children: R
   return (
     <section
       className={cn(
-        "min-w-0 rounded-lg border border-border bg-card p-4 shadow-panel sm:p-5",
+        /*
+          THE ROOM IS THE POINT, AND IT IS SET HERE ONCE. A panel is the unit
+          every screen is built out of, so its padding is the app's rhythm: 24px
+          on a phone and 28px above it, against the 16/20 it carried before.
+          Everything downstream — a record's sections, a landscape's rows, the
+          operator's figures — gets the same air without touching a file.
+        */
+        "min-w-0 rounded-lg border border-border bg-card p-6 shadow-panel sm:p-7",
         className,
       )}
     >

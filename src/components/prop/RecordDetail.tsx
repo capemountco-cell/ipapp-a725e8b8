@@ -285,7 +285,14 @@ function LongText({ text, label }: { text: string; label: string }) {
         <p
           ref={ref}
           className={cn(
-            "mt-1 text-sm leading-relaxed text-foreground",
+            /*
+              THE LONGEST THING ON ANY SCREEN HERE GETS THE MOST ROOM. A goods
+              and services recitation runs to four thousand characters; at
+              `text-sm leading-relaxed` it was a wall. 15px on a 1.8 line height
+              with a 58-character measure is the single change a reader working
+              through one actually feels.
+            */
+            "mt-2 max-w-[58ch] text-[0.9375rem] leading-[1.8] text-foreground",
             expanded ? undefined : "line-clamp-6",
           )}
         >
