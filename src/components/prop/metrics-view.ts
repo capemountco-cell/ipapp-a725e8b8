@@ -31,8 +31,21 @@ export interface MetricDef {
  * made none of them readable. These four answer the two questions a reader
  * actually opens a profile with — what does this entity hold, and how much of
  * it is live — and the rest expand.
+ *
+ * A TYPE IS A FACT; THE TOTAL IS ARITHMETIC. `assets` used to lead and it was
+ * the wrong card in the first slot: "Trademarks 2" says both how many rights
+ * there are and WHAT KIND, while "Identifiable assets 2" says only how many
+ * and is the sum of the two cards beside it. The derived number is the one
+ * that can wait, so the total now opens the expanded tier instead of the lead
+ * row — which is also what stops the redundancy rule below from having
+ * anything left to fix.
+ *
+ * ORDER HERE IS NOT WHAT THE SCREEN RENDERS. `partitionMetrics` filters
+ * `metricDefs` and a filter preserves the SOURCE order, so the run of cards a
+ * reader sees is `metricDefs`' own — which is why the defs are written in the
+ * order they are meant to appear, and why moving a card means moving its def.
  */
-export const PRIMARY_KEYS = ["assets", "trademarks", "patents", "active"] as const;
+export const PRIMARY_KEYS = ["trademarks", "patents", "active", "pending"] as const;
 
 /**
  * The single asset type that accounts for the whole portfolio, if there is one.
@@ -55,23 +68,6 @@ export function metricDefs(profile: IpProfile): MetricDef[] {
   const unchecked = new Set(profile.uncheckedAssetTypes ?? []);
   const sole = soleType(profile);
   return [
-    {
-      key: "assets",
-      label: "Identifiable assets",
-      value: m.identifiableAssets,
-      /*
-        THE CLAUSE APPEARS ONLY WHEN SOMETHING WAS COLLAPSED. At zero this read
-        "Canonical rights after collapsing 0 duplicate source records" — a
-        sentence reporting a non-event, on the ordinary case: most profiles
-        deduplicate nothing at all.
-      */
-      hint: `Canonical rights${
-        m.deduplicatedRecords > 0
-          ? ` after collapsing ${String(m.deduplicatedRecords)} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}`
-          : ""
-      }${sole ? ` · all ${sole}` : ""}`,
-      filter: {},
-    },
     {
       key: "trademarks",
       label: "Trademarks",
@@ -105,6 +101,23 @@ export function metricDefs(profile: IpProfile): MetricDef[] {
       value: m.pending,
       hint: "Under examination or allowed",
       filter: { status: "pending" },
+    },
+    {
+      key: "assets",
+      label: "Identifiable assets",
+      value: m.identifiableAssets,
+      /*
+        THE CLAUSE APPEARS ONLY WHEN SOMETHING WAS COLLAPSED. At zero this read
+        "Canonical rights after collapsing 0 duplicate source records" — a
+        sentence reporting a non-event, on the ordinary case: most profiles
+        deduplicate nothing at all.
+      */
+      hint: `Canonical rights${
+        m.deduplicatedRecords > 0
+          ? ` after collapsing ${String(m.deduplicatedRecords)} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}`
+          : ""
+      }${sole ? ` · all ${sole}` : ""}`,
+      filter: {},
     },
     {
       key: "inactive",
@@ -168,12 +181,11 @@ export function metricDefs(profile: IpProfile): MetricDef[] {
  *    undetermined 41" sits behind a click invites exactly the reading the
  *    status rules exist to prevent — that the other 41 are dead rights.
  *
- * 3. **A component equal to its own total is demoted.** "Identifiable assets
- *    53" beside "Trademarks 53" is one number drawn twice, and it cost a lead
- *    slot on the row a reader looks at first. The composition is not lost: the
- *    total's own hint says "all trademarks", and the card is still in the
- *    expanded tier. A card reading "Not checked" is never demoted this way —
- *    an unsearched source is the opposite of redundant.
+ * 3. **Nothing is demoted out of the lead any more.** A rule used to drop
+ *    `trademarks` or `patents` whenever one equalled `assets`, which was right
+ *    while the total led the row. It is gone with the total — see
+ *    `partitionMetrics`' own note for how it aged into the defect it was
+ *    written to prevent.
  */
 export function partitionMetrics(defs: MetricDef[]): {
   primary: MetricDef[];
@@ -182,36 +194,41 @@ export function partitionMetrics(defs: MetricDef[]): {
   const keys = new Set<string>(PRIMARY_KEYS);
   if (defs.some((d) => d.key === "undetermined")) keys.add("undetermined");
 
-  const total = defs.find((d) => d.key === "assets")?.value ?? 0;
   /*
-    Demoted ON PURPOSE, for saying the same number twice — so these are the one
-    thing the odd-set promotion below must never reach for. Pulling
-    "Trademarks 53" back up beside "Identifiable assets 53" to square a grid
-    would undo the demotion to fix a layout, which is the wrong way round.
-  */
-  const demoted = new Set<string>();
-  for (const key of ["trademarks", "patents"] as const) {
-    const def = defs.find((d) => d.key === key);
-    if (def && !def.notChecked && total > 0 && def.value === total) {
-      keys.delete(key);
-      demoted.add(key);
-    }
-  }
+    THE REDUNDANCY RULE IS GONE, BECAUSE THE CARD IT PROTECTED NO LONGER LEADS.
+    It demoted `trademarks` or `patents` whenever one of them equalled
+    `assets` — right while the total led the row, since "Identifiable assets
+    53" beside "Trademarks 53" is one number drawn twice.
 
+    It aged into the defect it was written to prevent. With the total moved to
+    the expanded tier, the rule was still firing on the COMPONENT: a portfolio
+    holding nothing but trademarks had its Trademarks card pulled out of the
+    lead, leaving three, and the odd-set promotion below filled the hole with
+    Pending — so the one card naming what the entity actually holds was the one
+    card missing, on the row a reader looks at first. Measured on a real
+    profile: 2 assets, 2 trademarks, and the lead read "Identifiable assets ·
+    Patents · Active · Pending".
+
+    Nothing replaces it pointing the other way. The total is already in the
+    expanded tier, and the composition still travels on its hint ("all
+    trademarks"), so the two never sit side by side to be read as one number
+    twice.
+  */
   let primary = defs.filter((d) => keys.has(d.key));
   let secondary = defs.filter((d) => !keys.has(d.key));
 
   /*
     AN ODD PRIMARY SET LEAVES A HOLE IN A TWO-COLUMN GRID, AND THE OLD FIX WAS
-    TO STRETCH THE ORPHAN. A profile whose records are all trademarks drops the
-    `trademarks` card above, which left three — so the third card ran the full
-    width and the row read as two sizes of metric rather than one set. The
-    stretch is a patch on the symptom; completing the SET is the fix, and the
-    promoted measure is a real one the reader would otherwise have to open
-    "All measures" to see.
+    TO STRETCH THE ORPHAN — the third card ran the full width and the row read
+    as two sizes of metric rather than one set. The stretch is a patch on the
+    symptom; completing the SET is the fix, and the promoted measure is a real
+    one the reader would otherwise have to open "All measures" to see.
+
+    The four lead keys are all unconditional, so this fires only when a
+    non-zero `undetermined` is promoted alongside them — and what it reaches
+    for is the first expanded measure, which is the total.
   */
-  const promoted =
-    primary.length % 2 === 1 ? secondary.find((d) => !demoted.has(d.key)) : undefined;
+  const promoted = primary.length % 2 === 1 ? secondary[0] : undefined;
   if (promoted) {
     primary = [...primary, promoted];
     secondary = secondary.filter((d) => d !== promoted);
