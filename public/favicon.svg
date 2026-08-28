@@ -10,7 +10,7 @@
     It kept an indigo the interface had given up; then it took the brand's own
     forest, on the argument that the brand WAS a colour. It is neither now. The
     mark is a tile and a bird at the widest value separation the surface can
-    hold — #ffffff on #0e1013, 19.05:1, the resolved brand and sidebar tokens
+    hold — #ffffff on #10100e, 19.0:1, the resolved brand and sidebar tokens
     from src/styles.css. Re-resolve them if those tokens move.
 
     WHICH END IS WHICH FOLLOWS THE SURFACE, AND ONLY THE APP CAN KNOW THAT. A
@@ -31,7 +31,7 @@
     (browsers refuse to render it) while still rasterising fine when inlined
     into HTML, which makes the breakage easy to miss.
   -->
-  <rect width="64" height="64" rx="13" fill="#0e1013" />
+  <rect width="64" height="64" rx="13" fill="#10100e" />
   <g transform="translate(0.8 3.2) scale(3.2)">
     <path
       d="M3 12.5c0-3.6 2.6-6.5 6-6.5 1.6 0 2.7.5 3.7 1.4L17 4.6l-1 3.6c.6 1 .9 2.1.9 3.3 0 3.4-2.8 5.5-6 5.5H3.6c-.4 0-.6-.4-.4-.7L5 14"

@@ -141,7 +141,7 @@ describe("favicon.svg", () => {
    * either fails loudly instead of quietly leaving the tab icon behind.
    */
   it("keeps the resolved ink and ground tokens", () => {
-    expect(svg).toContain("#0e1013"); // sidebar oklch(0.1722 0.007 258.4)
+    expect(svg).toContain("#10100e"); // sidebar oklch(0.172 0.003 95)
     expect(svg).toContain("#ffffff"); // brand oklch(1 0 0)
   });
 
@@ -289,8 +289,8 @@ describe("site.webmanifest", () => {
       background_color: string;
       theme_color: string;
     };
-    expect(raw.background_color).toBe("#e6e9ec");
-    expect(raw.theme_color).toBe("#e6e9ec");
+    expect(raw.background_color).toBe("#f2f2ea");
+    expect(raw.theme_color).toBe("#f2f2ea");
   });
 
   it("references only files that exist", () => {
