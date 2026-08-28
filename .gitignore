@@ -44,5 +44,13 @@ dist-ssr
 # editor inline — 2.3 MB per canvas — and is regenerated from the artboards on
 # every change, so committing it would bloat the repo with a build artifact that
 # also goes stale the moment anyone edits the design in the browser.
+# AND THE RULE WAS SCOPED TO `design/`, SO TWO OF THEM LANDED AT THE ROOT.
+# `bird-colour-and-clarity.html` and `register-toggle.html` were seeded beside
+# `package.json` in an earlier session and tracked: 8.2 MB of minified,
+# single-line build artifact in a repo whose next-largest file is 340 KB. The
+# ignore has to match the ARTIFACT wherever it is written, not the folder it is
+# supposed to be written to.
 design/*.html
 !design/*.dc.html
+/*.html
+!index.html

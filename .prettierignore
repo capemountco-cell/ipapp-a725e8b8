@@ -19,3 +19,9 @@ AGENTS.md
 # them. Same reason AGENTS.md is here: formatting breaks a contract this repo
 # does not own.
 design/*.dc.html
+
+# A seeded canvas page — a multi-megabyte build artifact, wherever it is
+# written. Prettier reformatting one is minutes of work on a file nothing reads.
+design/*.html
+/*.html
+!index.html
