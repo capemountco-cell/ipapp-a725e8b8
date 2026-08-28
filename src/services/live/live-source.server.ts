@@ -154,9 +154,24 @@ function coverageNotes(input: {
       id: "live-coverage-trademark-source",
       kind: "coverage",
       severity: "info",
-      summary: "Trademarks found through a third-party index",
+      /*
+        TWO SENTENCES CAME OUT OF THIS NOTE AND BOTH HAD TO.
+
+        It said "Each mark links to TSDR, where it can be verified by serial
+        number" — which pointed a reader off Bird (§ Where a reader is never
+        sent) AND had been FALSE since the record sheet shipped: a mark opens
+        `/mark/{serial}` here. A sentence that advertises leaving is bad; one
+        that advertises leaving for somewhere the product no longer goes is a
+        claim a reader can catch Bird out on.
+
+        It also opened by explaining which API USPTO does and does not publish,
+        which is § What a reader is never told — they cannot act on any of it.
+
+        What survives is the only part they CAN act on: the count is a floor.
+      */
+      summary: "This trademark count is a floor",
       detail:
-        "USPTO publishes no API that lists a company's marks from an owner name, so trademark discovery runs against a third-party index of the USPTO register rather than the register's own search. Each mark links to TSDR, where it can be verified by serial number. Completeness depends on that index, so the trademark count is a floor rather than a guaranteed total.",
+        "It is what this search returned, not everything the register holds. Every mark here opens its own record, with the serial USPTO filed it under.",
       assetIds: [],
     });
 

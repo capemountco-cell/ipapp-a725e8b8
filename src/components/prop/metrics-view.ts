@@ -59,7 +59,17 @@ export function metricDefs(profile: IpProfile): MetricDef[] {
       key: "assets",
       label: "Identifiable assets",
       value: m.identifiableAssets,
-      hint: `Canonical rights after collapsing ${m.deduplicatedRecords} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}${sole ? ` · all ${sole}` : ""}`,
+      /*
+        THE CLAUSE APPEARS ONLY WHEN SOMETHING WAS COLLAPSED. At zero this read
+        "Canonical rights after collapsing 0 duplicate source records" — a
+        sentence reporting a non-event, on the ordinary case: most profiles
+        deduplicate nothing at all.
+      */
+      hint: `Canonical rights${
+        m.deduplicatedRecords > 0
+          ? ` after collapsing ${String(m.deduplicatedRecords)} duplicate source record${m.deduplicatedRecords === 1 ? "" : "s"}`
+          : ""
+      }${sole ? ` · all ${sole}` : ""}`,
       filter: {},
     },
     {

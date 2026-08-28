@@ -54,7 +54,22 @@ function MetricCard({
         size === "lead" && "sm:p-4",
       )}
     >
-      <p className="label-eyebrow leading-4">{metric.label}</p>
+      {/*
+        A CARD'S OWN NAME MUST NOT BE FAINTER THAN ITS FOOTNOTE.
+
+        The eyebrow and the hint below took the SAME token, and the card still
+        read wrong: 11px uppercase at 0.08em tracking is perceptibly lighter
+        than sentence case at one colour, because letterspacing thins the mark
+        a glyph makes. So IDENTIFIABLE ASSETS sat BELOW "Canonical rights
+        after…" in the ladder — the label of the card losing to its own
+        caption. On the dark instrument ground it was worst.
+
+        The step is taken here rather than in `label-eyebrow`, and that is the
+        distinction: a STANDALONE eyebrow has nothing to lose to and should
+        stay quiet; one competing with a caption on the same card needs the
+        ink.
+      */}
+      <p className="label-eyebrow leading-4 text-foreground">{metric.label}</p>
       {metric.notChecked ? (
         // Never "0". A source that was not searched has no count.
         <p
@@ -602,8 +617,11 @@ export function CoverageLimitsPanel({ profile }: { profile: IpProfile }) {
 
   return (
     <CollapsiblePanel
-      title="What these counts do not include"
-      hint="Limits of the retrieval itself. A gap here is missing coverage, not a finding about the entity."
+      /* The old title was long enough to wrap into its own meta, and the hint
+         then said it again. The title carries the subject; the hint keeps only
+         the sentence a reader could not infer from it. */
+      title="What is missing"
+      hint="A gap here is coverage Bird did not reach — not a finding about the entity."
       meta={
         warnings > 0
           ? `${warnings} affecting totals`
@@ -676,7 +694,8 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
   return (
     <CollapsiblePanel
       title="Sources"
-      hint="Registers these records were retrieved from."
+      /* "Registers these records were retrieved from" is what the word Sources
+         already says, and the meta on the right already counts them. */
       meta={`${profile.registers.length} registers`}
       defaultOpen={false}
     >

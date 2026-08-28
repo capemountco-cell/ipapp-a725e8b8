@@ -3935,6 +3935,26 @@ words were wrong: "the register" is USPTO's and "instead" means elsewhere, so
 the one control on a dead-end screen read as advice to go and use a different
 product. It says "Start a new search".
 
+**AND THE GUARD WAS LOOKING AT THE WRONG FILES, WHICH IS HOW TWO SHIPPED
+SENTENCES SURVIVED IT FOR MONTHS.** Two coverage notes read "Each mark links to
+TSDR, where it can be verified by serial number" — an advertisement to leave,
+and FALSE since the record sheet landed, because a mark opens `/mark/{serial}`
+here. `offsite-guards.test.ts` walked `.tsx` under the components and the
+routes, and the copy a reader actually meets is not all written there:
+`SOURCE_NOTES` and every coverage note's `detail` are composed in
+`src/services` and rendered verbatim. A check that cannot see the thing it is
+checking passes for the same reason an unsearched register returns nothing — it
+never ran. It walks the services now, and the prose rule matches the SHAPE of
+the claim (a register named as the DESTINATION of a link) rather than three
+spellings of it.
+
+**AND A TEST WAS HOLDING THE SENTENCE IN PLACE.** `source-status.test.ts` was
+called "says trademarks are live and where to verify them" and asserted
+`/TSDR/`, so the copy this rule forbids was REQUIRED by a test — the trap
+§ What a reader is never told already records for `research.test.ts` and the
+phrase "adapter is configured". A test may assert the fact a note has to carry.
+It may not assert the words, or it becomes the reason the words cannot change.
+
 **WHAT SURVIVES IS THE CITATION.** The register is still NAMED everywhere,
 because Bird's whole promise is that a number traces back to a record and naming
 the source is how a citation works. Naming it is not offering to take somebody
@@ -4009,6 +4029,38 @@ configured` did not match "…key IS configured", because the negation sat
   case-sensitive: an environment variable is shouted and a Postgres table is not,
   which is the whole difference between `PROP_SUPABASE_URL` and
   `prop_saved_profiles`.
+
+### What a control says about itself
+
+**A PLACEHOLDER THAT LOOKS LIKE AN ANSWER IS WORSE THAN AN EMPTY FIELD.** The
+advanced search's class and country filters read `025` and `US` — examples,
+greyed, sitting in the slot where a value goes. At 11px on a warm ground a
+placeholder and an entry are indistinguishable, so the panel looked filtered by
+class and country while the search ran unfiltered: the reader got the whole
+register back believing they had narrowed it. **The file already knew the
+trap** — the terms field twenty lines up carries a comment saying a greyed-out
+placeholder looks exactly like the parser failing — and then repeated it twice.
+A placeholder says what the field DOES while empty (`Any class`); the example
+moves to a hint UNDER the field, where nothing can mistake it for an entry.
+
+**AND A DISABLED CONTROL NAMES WHAT IS MISSING.** The submit was
+`Search ${count} entries`, so at zero the template collapsed to "Search
+entries" — two words that read as a field label rather than an action, on a
+button disabled at exactly that moment and silent about why. It says "Add a
+name to search" while empty and counts only once there is something to count.
+
+**AND A CARD'S OWN NAME MAY NOT BE FAINTER THAN ITS FOOTNOTE.** A metric card's
+eyebrow and its hint took the same token and the card still read wrong: 11px
+uppercase at 0.08em tracking is perceptibly lighter than sentence case at one
+colour, because letterspacing thins the mark a glyph makes. So IDENTIFIABLE
+ASSETS sat BELOW "Canonical rights after…" in the ladder. The step is taken on
+the metric label rather than in `label-eyebrow`, and that is the distinction: a
+STANDALONE eyebrow has nothing to lose to and stays quiet; one competing with a
+caption on the same card takes the ink.
+
+**AND A CLAUSE APPEARS ONLY WHEN IT HAS SOMETHING TO REPORT.** "Canonical
+rights after collapsing **0** duplicate source records" stated a non-event on
+the ordinary case — most profiles deduplicate nothing.
 
 ### What a screen says twice
 

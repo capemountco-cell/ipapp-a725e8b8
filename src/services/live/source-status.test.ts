@@ -34,12 +34,23 @@ describe("source disclosure", () => {
     }
   });
 
-  it("says trademarks are live and where to verify them", () => {
-    {
-      const text = all(caps());
-      expect(text).toMatch(/trademarks are searched/i);
-      expect(text).toMatch(/TSDR/);
-    }
+  /*
+   * THIS TEST USED TO REQUIRE THE DEFECT. It was called "says trademarks are
+   * live and where to verify them" and asserted `/TSDR/` — so the sentence
+   * § Where a reader is never sent forbids was being HELD IN PLACE by a test,
+   * and the sentence was false besides: a mark opens `/mark/{serial}` here, and
+   * has since the record sheet shipped.
+   *
+   * `research.test.ts` made the same mistake once, pinning the phrase "adapter
+   * is configured". A test may assert the FACT a note has to carry. It may not
+   * assert the words, or it becomes the reason the words cannot be fixed.
+   */
+  it("says the trademark count is a floor, and sends nobody elsewhere", () => {
+    const text = all(caps());
+    // The fact: this is what the search returned, not what the register holds.
+    expect(text).toMatch(/floor/i);
+    // And the reader is not pointed off Bird to check it.
+    expect(text).not.toMatch(/links? to (tsdr|uspto)/i);
   });
 
   it("describes patents by whether they were actually reached", () => {
