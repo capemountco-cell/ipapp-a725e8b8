@@ -135,4 +135,31 @@ describe("every record surface", () => {
       "the register's wording is printed through `statusAdds` or not at all",
     ).toContain("statusAdds");
   });
+
+  /*
+   * AND THE SHARED BODY DOES NOT SAY IT A THIRD TIME.
+   *
+   * `RecordedDetail` printed a "Source-native status" block unconditionally,
+   * so the ordinary record — one register, wording that normalizes to the same
+   * word — carried "USPTO Trademark Register: Registered / Normalized to
+   * registered" under a pill reading Registered. The header already ran that
+   * wording through `statusAdds`, which is the rule that decides how much of
+   * it is worth printing, so this was the same fact a third time plus a
+   * sentence true of every record Bird has ever shown.
+   *
+   * The block is what invariant 6 wants when TWO registers contribute
+   * different wordings to one canonical asset — `nativeStatuses` carries one
+   * entry per source record — so it is gated on there being more than one
+   * rather than deleted.
+   */
+  it("prints the per-register wording only when more than one register spoke", () => {
+    const body = readFileSync(path.join(root, "src/components/prop/RecordDetail.tsx"), "utf8");
+    const at = body.indexOf("What each register called it");
+
+    expect(at, "the two-register disclosure must still exist").toBeGreaterThan(-1);
+    expect(
+      body.slice(Math.max(0, at - 400), at),
+      "and must be gated on there being more than one",
+    ).toContain("asset.nativeStatuses.length > 1");
+  });
 });

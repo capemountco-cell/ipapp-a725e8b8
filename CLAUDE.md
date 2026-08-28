@@ -3723,6 +3723,29 @@ scores, and only because their calculation is stated on screen.
   "Normalized status: pending" repeated the chip — three of the first four rows.
   Same rule as the profile header: a line earns its place by saying something
   the reader has not just read.
+- **AND "SOURCE-NATIVE STATUS" SAID IT A THIRD TIME, ON EVERY RECORD.** The
+  block rendered unconditionally, so the ordinary record — one register, and
+  wording that normalizes to the same word — carried "USPTO Trademark Register:
+  Registered" and "Normalized to registered" directly under a pill reading
+  **Registered**. The header had already run that wording through `statusAdds`,
+  which is the rule that decides how much of it is worth printing, so this was
+  one fact stated three times — plus a sentence ("a terminal status reported by
+  any register is never presented as active") that is true of every record Bird
+  has ever shown and therefore says nothing about the one in front of you.
+- **WHAT IT IS ACTUALLY FOR IS TWO REGISTERS DISAGREEING**, so it is GATED
+  rather than deleted. `nativeStatuses` carries one entry per contributing
+  source record — invariant 6 — so an asset deduplicated across two registers
+  has two wordings and `resolveStatus` picks one. That is worth a block: the
+  pill can only show the resolved answer, and which register said what is the
+  evidence behind it. Nothing produces that shape today and it renders nothing
+  until something does, which is the enforcement point `isDemo` already is.
+  `record-surface-guards.test.ts` pins the gate, so it cannot come back
+  unconditional.
+- **AND THE QUALIFIER IS NOT LOST ON THE ORDINARY RECORD.** All five surfaces
+  print the register's own wording through `statusAdds` on their HEADER —
+  "Registered · Renewed Post Reg.", "Abandoned · Failure to Respond" — and
+  nothing when it adds nothing. The normalization RULE lives in § Why this
+  status, keyed on this record's own code rather than stated as a constant.
 - **A GOODS AND SERVICES RECITATION IS THE LONGEST THING ANY REGISTER
   PUBLISHES, and it was rendered whole.** STAY TOONED's runs to 4,719
   characters — every class of clothing, every kind of broadcast — so the record

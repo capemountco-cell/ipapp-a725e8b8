@@ -136,24 +136,54 @@ export function RecordedDetail({
         </details>
       ) : null}
 
-      <div className="mt-3 border-t border-border pt-3">
-        <p className="label-eyebrow">Source-native status</p>
-        <ul className="mt-1.5 space-y-1">
-          {asset.nativeStatuses.map((native, index) => (
-            <li key={`${native.register}-${index}`} className="text-sm text-foreground">
-              <span className="text-muted-foreground">
-                {getRegister(native.register)?.label ?? native.register}:
-              </span>{" "}
-              {native.value}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-1.5 text-xs text-muted-foreground">
-          Normalized to{" "}
-          <span className="font-medium text-foreground">{statusLabel(asset.status)}</span>. A
-          terminal status reported by any register is never presented as active.
-        </p>
-      </div>
+      {/*
+        SOURCE-NATIVE STATUS IS A DISCLOSURE FOR TWO REGISTERS, AND IT WAS
+        PRINTED ON EVERY RECORD.
+
+        It rendered unconditionally, so the ordinary record — one register, and
+        wording that normalizes to the same word — carried a whole block saying
+        "USPTO Trademark Register: Registered / Normalized to registered"
+        directly under a pill reading Registered. Three statements of one fact,
+        and the third of them a constant: "a terminal status reported by any
+        register is never presented as active" is true of every record Bird has
+        ever shown, so it told a reader nothing about the one in front of them.
+        § What a screen says twice, with the methodology sentence on top.
+
+        WHAT IT IS ACTUALLY FOR IS TWO REGISTERS DISAGREEING. `nativeStatuses`
+        carries one entry per contributing source record — invariant 6 — so a
+        canonical asset deduplicated across two registers has two wordings, and
+        `resolveStatus` picks one. THAT is worth a block: the pill can only
+        show the resolved answer, and which register said what is the evidence
+        behind it. Nothing produces that shape today, and it renders nothing
+        until something does — the enforcement point `isDemo` already is.
+
+        The qualifier is not lost on the ordinary record. Every one of the five
+        surfaces runs the register's own wording through `statusAdds` on its
+        HEADER, which prints exactly the part that adds to the pill ("Renewed
+        Post Reg.", "Failure to Respond") and nothing when it adds nothing. The
+        normalization rule itself lives in "Why this status", one tap away,
+        keyed on this record's own code rather than stated as a constant.
+      */}
+      {asset.nativeStatuses.length > 1 ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">What each register called it</p>
+          <ul className="mt-1.5 space-y-1">
+            {asset.nativeStatuses.map((native, index) => (
+              <li key={`${native.register}-${index}`} className="text-sm text-foreground">
+                <span className="text-muted-foreground">
+                  {getRegister(native.register)?.label ?? native.register}:
+                </span>{" "}
+                {native.value}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Bird shows{" "}
+            <span className="font-medium text-foreground">{statusLabel(asset.status)}</span>. A
+            terminal status reported by any register is never presented as active.
+          </p>
+        </div>
+      ) : null}
 
       {asset.foreignPriority ? (
         <div className="mt-3 border-t border-border pt-3">
