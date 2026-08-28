@@ -213,24 +213,27 @@
    * is three values and cannot live in one token. See `--control`.
    */
   /*
-   * AND THE ACCENT IS NOT A GREEN, BECAUSE GREEN IS SPOKEN FOR.
+   * AND THE ACCENT IS A VALUE, NOT A HUE — WHICH IS WHERE THIS STARTED.
    *
-   * `--positive` means REGISTERED on every landscape, every row and every
-   * share card. An accent in the same hue family asks a reader to tell a LINK
-   * from a LIVE REGISTRATION by value alone — the moss and the registered
-   * green sat 1.85:1 apart, which is not a distinction anybody makes at a
-   * glance on a phone.
+   * It was indigo, then a greyscale graphite, then a moss, then a blue. Each
+   * hue was chosen to carry no register meaning, and each one still put a
+   * sixth colour on a screen where green is REGISTERED, amber is PENDING, bone
+   * is DEAD, hatched grey is UNDETERMINED and terracotta is a failure. A
+   * reader does not learn that one colour means nothing; they learn that
+   * colour is unreliable here, which costs the five that do mean something.
    *
-   * So the interactive accent takes a hue that carries no register meaning at
-   * all. 7.4:1 on a card and 6.6:1 on the ground, and white on it is 7.4:1, so
-   * a filled primary control needs no separate treatment. Green now means
-   * exactly one thing on the whole screen, which is the rule this palette has
-   * stated since it was written.
+   * So the accent is a graphite again, and the ladder is what makes it read: a
+   * step DARKER than `muted-foreground` (5.9:1) so a link outranks secondary
+   * text, and LIGHTER than `foreground` (13.6:1) so it does not dissolve into
+   * body copy. 8.5:1 on a card, 6.9:1 on the ground, and white on it is 8.5:1,
+   * so a filled primary control needs no separate treatment.
    *
-   * The BRAND is untouched: `--brand` above keeps the mark, the wordmark, the
-   * sidebar and the share card.
+   * WHAT ACTUALLY SAYS "LINK" IS THE UNDERLINE. `.link` draws it always, at
+   * 32% of the text colour — never on hover, because a hover does not exist on
+   * a phone and this product commits to one. That rule was written the last
+   * time the accent was greyscale and it never stopped being true.
    */
-  --primary: oklch(0.45 0.13 250); /* #00579a — 7.4:1 on card, and no register meaning */
+  --primary: oklch(0.42 0.012 258); /* #494d54 — 8.5:1 on card, and no hue at all */
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.9081 0.0081 253.9); /* #dde1e6 — panel */
   --secondary-foreground: oklch(0.3166 0.0115 264.4);
@@ -315,7 +318,7 @@
    * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
    * a primary action — and nothing else.
    */
-  --highlight: oklch(0.9 0.045 245); /* a pale blue tint, with `primary` on it */
+  --highlight: oklch(0.905 0.006 258); /* a pale neutral tint, with `primary` on it */
   --border: oklch(0.8901 0.0093 258.3); /* #d7dbe1 */
   --border-strong: oklch(0.8429 0.0129 255.5); /* #c6ccd4 */
   --input: oklch(0.87 0.01 257);
@@ -325,7 +328,7 @@
    * 1.2:1 on a white card — so the ring takes the accent's INK value, not its
    * surface. 7.1:1 against a button's own bottom edge, 9.2:1 against a card.
    */
-  --ring: oklch(0.45 0.13 250);
+  --ring: oklch(0.42 0.012 258);
   /*
    * The sidebar is dark in both themes. It is the one fixed edge of the app,
    * and holding it constant is what lets the content beside it stay pale
@@ -384,13 +387,13 @@
   --popover: oklch(0.2336 0.0131 258.4);
   --popover-foreground: oklch(0.8715 0.0123 259.8);
   /*
-   * The same three-step ladder inverted: accent ink LIGHTER than muted text
-   * and darker than body text, so a link still sits between them. And the same
-   * refusal as the light theme — it is a blue rather than a yellow, because
-   * amber already means PENDING and a hue here encodes a register fact or
-   * nothing.
+   * The same ladder inverted, and the same refusal: a hue here encodes a
+   * register fact or nothing, so the accent is a VALUE. It sits above body ink
+   * rather than below it, because on a dark ground the step that reads is
+   * toward the light, and `.link` draws the underline that carries the
+   * affordance.
    */
-  --primary: oklch(0.812 0.0865 241.8); /* #8fc9f5 — 11.0:1 on the ground */
+  --primary: oklch(0.93 0.006 258); /* #e5e8ec — 15.9:1 on the ground */
   --primary-foreground: oklch(0.1535 0.0072 258.4);
   --secondary: oklch(0.2705 0.0146 258.4);
   --secondary-foreground: oklch(0.9401 0.0067 259.8);
@@ -429,11 +432,11 @@
    * disappear into the ground, so the edge is drawn in the light.
    */
   --swatch-ring: oklch(1 0 0 / 30%);
-  --highlight: oklch(0.45 0.09 245); /* the pale tint inverts to a deep one */
+  --highlight: oklch(0.32 0.008 258); /* the pale tint inverts to a deep one */
   --border: oklch(1 0 0 / 14%);
   --border-strong: oklch(1 0 0 / 26%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.812 0.0865 241.8);
+  --ring: oklch(0.93 0.006 258);
   --sidebar: oklch(0.1535 0.0072 258.4);
   --sidebar-foreground: oklch(0.8715 0.0123 259.8);
   --sidebar-muted: oklch(0.706 0.0216 257.5);
@@ -668,14 +671,16 @@ input[type="date"]::-webkit-date-and-time-value {
   --input: oklch(1 0 0 / 14%);
   --brand: oklch(1 0 0);
   /*
-   * THE ACCENT IS A PALE BLUE AND CANNOT BE THE YELLOW THE REFERENCES CHOOSE.
-   * Amber already means PENDING on the same screen, so a yellow accent would
-   * put the register's own vocabulary in competition with a link. 11.0:1 on
-   * the void, and no register meaning of its own.
+   * THE ACCENT IS A VALUE, NOT A HUE — the palette's oldest rule, and the one
+   * a pale blue here had quietly stopped obeying. It sits ABOVE body ink
+   * (15.9:1 against 13.3:1) rather than below it, because on a dark ground the
+   * step that reads is toward the light. The underline is what actually says
+   * "link": `.link` draws it always, precisely so an affordance never depends
+   * on a hue or on a hover a phone does not have.
    */
-  --primary: oklch(0.812 0.0865 241.8); /* #8fc9f5 */
+  --primary: oklch(0.93 0.006 258); /* #e5e8ec — 15.9:1 on the void */
   --primary-foreground: oklch(0.1535 0.0072 258.4);
-  --ring: oklch(0.812 0.0865 241.8);
+  --ring: oklch(0.93 0.006 258);
   /*
    * The four status tones, lifted for a dark ground. `dead` inverts to a bone
    * — the strongest swatch the surface has, at either end — exactly as the
@@ -709,26 +714,37 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 /*
- * THE FIELD IS BOUNDED BY WHAT TEXT HAS TO SURVIVE ON IT.
+ * A SILVER GRADIENT ON BLACK, AND THE HUE IS GONE FOR THE REASON THE PALETTE
+ * ALREADY GIVES.
  *
- * Three blurred radials and nothing else — measured, every tint lifts the
- * ground by at most 1.32:1, so body ink is never worse than 9.6:1 anywhere on
- * the field. That is what buys a real light source with no scrim behind any
- * panel and no text needing the gradient moved out of its way.
+ * This was violet, cyan and blue — a field carefully kept out of the
+ * register's green and amber, and still a screenful of colour that meant
+ * nothing. Every hue on these screens has a job: green is REGISTERED, amber is
+ * PENDING, bone is DEAD, hatched grey is UNDETERMINED, terracotta is a
+ * failure. A ground that carries a sixth is asking a reader to learn that this
+ * one means nothing, which is the argument that took indigo out of the accent
+ * and forest out of the ink. The field is the product's own silver, lit across
+ * black, and it has no hue at all.
+ *
+ * IT IS BOUNDED BY WHAT TEXT HAS TO SURVIVE ON IT. Measured over the void, in
+ * sRGB, the brightest tint lifts the ground 1.52:1 and body ink stays at
+ * 8.7:1 — so there is no scrim behind any panel and no sentence needs the
+ * gradient moved out of its way.
+ *
+ * AND A NEUTRAL TINT LIFTS FAR HARDER THAN A COLOURED ONE AT THE SAME ALPHA,
+ * which is why these alphas are triple the violet's. A dark violet at 13% was
+ * a 1.09:1 lift — nearly invisible, which is part of why the colour read as a
+ * cast over the page rather than as light. Silver at 20% is a sheen a reader
+ * can actually see.
  *
  * AND IT IS A LIGHT SOURCE, NOT A WALLPAPER. The first alphas were measured on
  * a 390x1200 artboard and read as a violet PAGE on a real phone viewport: the
  * blobs are sized in pixels, so the taller the screen the more of it they own.
- * Halved, and the blur widened to 64px, which is what turns three discs into
- * one gradient with no edge a reader can find.
- *
- * AND THE FIELD CARRIES NO GREEN. Violet, cyan and blue, and it stops there:
- * green means REGISTERED on every landscape, row and share card, and a ground
- * drifting toward it puts the one hue a reader must not misread in
- * competition with the wallpaper.
+ * The blur is 64px, which is what turns three discs into one gradient with no
+ * edge a reader can find.
  *
  * This is CSS rather than WebGL on purpose. A context, a shader and the
- * library that draws them buy nothing a 46px blur does not already do, and
+ * library that draws them buy nothing a 64px blur does not already do, and
  * they cost a GPU on every phone that opens the page.
  */
 .instrument-field {
@@ -747,29 +763,41 @@ input[type="date"]::-webkit-date-and-time-value {
   animation: instrument-drift 34s ease-in-out infinite alternate;
 }
 
+/*
+ * SIZED IN PER CENT, NOT PIXELS, BECAUSE THE SAME FIELD LIGHTS A PAGE AND A
+ * PANEL. At a fixed 460px a blob is a soft sweep across a phone and a flat
+ * wash across a 320px verdict card — every part of the panel inside one blob,
+ * so the gradient has no dark end to read against and the ground goes grey.
+ * Per cent gives both surfaces the same COMPOSITION at their own scale.
+ *
+ * The alphas are what keep the ground BLACK. Three tints overlap, and they
+ * compound: 20 / 13 / 10 per cent stacks to an effective 37 per cent where all
+ * three meet, which is a mid grey rather than a lit black. At 16 / 9 / 7 the
+ * worst overlap is 29 per cent and the darkest corner is still the void.
+ */
 .instrument-field > i:nth-child(1) {
-  width: 460px;
-  height: 420px;
-  inset-inline-start: -130px;
-  inset-block-start: -90px;
-  background: oklch(0.55 0.24 285 / 13%);
+  width: 115%;
+  height: 62%;
+  inset-inline-start: -32%;
+  inset-block-start: -14%;
+  background: oklch(0.98 0.004 258 / 16%);
 }
 
 .instrument-field > i:nth-child(2) {
-  width: 400px;
-  height: 360px;
-  inset-inline-end: -140px;
-  inset-block-start: 80px;
-  background: oklch(0.68 0.13 236 / 6%);
+  width: 95%;
+  height: 52%;
+  inset-inline-end: -34%;
+  inset-block-start: 8%;
+  background: oklch(0.98 0.004 258 / 9%);
   animation-delay: -11s;
 }
 
 .instrument-field > i:nth-child(3) {
-  width: 520px;
-  height: 340px;
-  inset-inline-start: -60px;
-  inset-block-start: 330px;
-  background: oklch(0.55 0.19 262 / 8%);
+  width: 120%;
+  height: 48%;
+  inset-inline-start: -14%;
+  inset-block-start: 44%;
+  background: oklch(0.98 0.004 258 / 7%);
   animation-delay: -22s;
 }
 
@@ -837,7 +865,7 @@ input[type="date"]::-webkit-date-and-time-value {
   line-height: 0.86;
   font-variant-numeric: tabular-nums;
   color: oklch(0.9642 0.0043 264.5);
-  text-shadow: 0 0 70px oklch(0.86 0.05 250 / 28%);
+  text-shadow: 0 0 70px oklch(0.95 0.004 258 / 26%);
 }
 
 @utility focus-ring {

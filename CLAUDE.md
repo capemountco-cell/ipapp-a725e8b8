@@ -4141,14 +4141,16 @@ share card's wordmark — and nowhere a hue has to mean something. Naming it
 separately is what stops a later ink change quietly taking the brand with it,
 and `INK.brand` on the share card is the same rule in the second copy.
 
-**AND THE ACCENT IS NOT A GREEN, BECAUSE GREEN IS SPOKEN FOR.** `--positive`
-means REGISTERED on every landscape, every row and every share card, and the
-moss accent sat 1.85:1 from it — so a reader was being asked to tell a LINK
-from a LIVE REGISTRATION by value alone, which nobody does at a glance on a
-phone. `--primary` is `#00579a` now: 7.4:1 on a card, 6.6:1 on the ground,
-white on it 7.4:1 so a filled control needs no separate treatment, and no
-register meaning of its own. Green means exactly one thing on the whole
-screen, which is what this palette has said since it was written.
+**AND THE ACCENT IS A VALUE, WHICH IS WHERE THIS STARTED.** It was indigo,
+then a greyscale graphite, then a moss, then `#00579a` — each hue chosen to
+carry no register meaning, and each one still a sixth colour on a screen where
+green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is
+UNDETERMINED and terracotta is a failure. A reader does not learn that one
+colour means nothing; they learn that colour here is unreliable, which costs
+the five that do. `--primary` is `#494d54`: 8.5:1 on a card, 6.9:1 on the
+ground, white on it 8.5:1 so a filled control needs no separate treatment, and
+no hue at all. **The underline is the affordance** — `.link` draws it always,
+at 32% of the text colour, never on a hover a phone does not have.
 
 **THE ACCENT IS A VALUE, NOT A HUE, AND STATUS IS THE ONLY COLOUR LEFT.** It was
 indigo — a filled blue submit button, a blue focus ring, blue links, a blue
@@ -4473,24 +4475,44 @@ it; `MarkLandscape`'s verdict panel and `MetricsPanel` put a region on it.
   `figure-display` — a 128px hairline numeral is mostly negative space and does
   not halate. Body copy takes `#d0d5dd`. The guard pins body ink between 12 and
   15 and the display figure above 15, so neither can drift into the other.
-- **THE FIELD IS BOUNDED BY WHAT TEXT HAS TO SURVIVE ON IT.** Three blurred
-  radials, and every tint lifts the ground by at most 1.4:1 — measured in the
-  guard, over the void, at the alpha actually shipped — so body ink is never
-  worse than 7:1 anywhere on the field. That is what buys a real light source
-  with no scrim behind a panel and no sentence needing the gradient moved out
-  of its way.
+- **THE FIELD IS A SILVER GRADIENT ON BLACK, AND THE HUE IS GONE.** It was
+  violet, cyan and blue — kept carefully out of the register's bands, and still
+  a screenful of colour that meant nothing. Every hue on these screens has a
+  job: green is REGISTERED, amber is PENDING, bone is DEAD, hatched grey is
+  UNDETERMINED, terracotta is a failure. A ground carrying a sixth asks a
+  reader to learn that this one means nothing, which is the argument that took
+  indigo out of the accent and forest out of the ink. The guard pins every
+  tint's chroma below 0.02.
+- **AND A NEUTRAL TINT LIFTS FAR HARDER THAN A COLOURED ONE AT THE SAME
+  ALPHA.** A dark violet at 13% is a 1.09:1 lift — nearly invisible, which is
+  part of why the colour read as a cast over the page rather than as light.
+  Silver at 16% is 1.52:1: quieter in hue and more visible as a gradient. The
+  alphas are triple the violet's for that reason, and body ink still measures
+  8.7:1 at the brightest point.
+- **THE GUARD WAS COMPOSITING IN THE WRONG COLOUR SPACE, AND THAT IS WHY THESE
+  NUMBERS MOVED.** A browser blends a translucent layer in sRGB; the guard
+  blended in linear light, where a bright source lifts a near-black ground far
+  harder than it really does. It reported the shipped field at 1.24:1 to
+  1.32:1 where the browser drew 1.06:1 to 1.09:1 — a guard measuring a surface
+  nobody sees, which would have refused a correct value or passed a wrong one
+  depending which way the error fell.
 - **AND IT IS A LIGHT SOURCE, NOT A WALLPAPER.** The first alphas were measured
   on a 390x1200 artboard and read as a violet PAGE on a real phone viewport:
-  the blobs are sized in pixels, so the taller the screen the more of it they
-  own. Halved, with the blur widened to 64px, which is what turns three discs
-  into one gradient with no edge a reader can find.
-- **THE FIELD CARRIES NO GREEN, AND THE ACCENT IS NOT THE YELLOW EVERY
-  REFERENCE REACHES FOR.** Green means REGISTERED and amber means PENDING on
-  the same screen. A ground drifting toward green puts the one hue a reader
-  must not misread in competition with the wallpaper, and a yellow accent puts
-  a link in the register's own vocabulary. The field is violet, cyan and blue;
-  the accent is a pale blue at 11:1 with no register meaning. Both are pinned
-  by hue in the guard.
+  the blobs were sized in PIXELS, so the taller the screen the more of it they
+  owned — and inside a 320px verdict panel a 460px blob is a flat wash with no
+  dark end to read against, so the ground went grey. They are sized in PER CENT
+  now, which gives a page and a panel the same composition at their own scale.
+  The three tints also COMPOUND where they overlap: 20 / 13 / 10 per cent
+  stacks to an effective 37, a mid grey rather than a lit black.
+- **THE ACCENT IS A VALUE, NOT A HUE — IN BOTH THEMES.** It was indigo, then a
+  graphite, then a moss, then a blue, and each was chosen to carry no register
+  meaning while still putting a sixth colour on the screen. It is a graphite
+  again: `#494d54` on silver, sitting between muted text and body ink; on the
+  void it sits ABOVE body ink at 15.9:1 against 13.3:1, because on a dark
+  ground the step that reads is toward the light. **What actually says "link"
+  is the underline** — `.link` draws it always, never on a hover a phone does
+  not have — which is the rule this palette wrote the last time the accent was
+  greyscale and never stopped being true.
 - **AND THE VERDICT FIGURE REFUSES THE ZERO CASE.** `verdictFigure` returns
   `undefined` when no mark reads the term, because "No US mark has this name"
   set as a 128px numeral is a giant nought — a measurement of nothing rather
