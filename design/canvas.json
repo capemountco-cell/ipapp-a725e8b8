@@ -1,38 +1,31 @@
 {
   "artboards": [
-    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 390, "h": 1480, "title": "Home — room first" },
     {
-      "file": "Verdict.dc.html",
-      "x": 510,
-      "y": 0,
-      "w": 390,
-      "h": 1560,
-      "title": "Verdict — the answer keeps the dark"
-    },
-    {
-      "file": "Document.dc.html",
-      "x": 1020,
-      "y": 0,
-      "w": 390,
-      "h": 2070,
-      "title": "Record — where the whitespace earns its keep"
-    },
-    {
-      "file": "GoldInk.dc.html",
-      "x": 1530,
-      "y": 0,
-      "w": 390,
-      "h": 1720,
-      "title": "Alternate — gold carries the interface"
-    },
-    {
-      "file": "Palette.dc.html",
+      "file": "Main.dc.html",
       "x": 0,
-      "y": 2260,
-      "w": 900,
-      "h": 2470,
-      "title": "The palette, read from their own tokens"
+      "y": 0,
+      "w": 960,
+      "h": 3730,
+      "title": "The review \u2014 ten findings, ranked by what they cost a reader"
+    },
+    {
+      "file": "Copy.dc.html",
+      "x": 1060,
+      "y": 0,
+      "w": 420,
+      "h": 1310,
+      "title": "Copy \u2014 the sentence that was false, and two that repeated themselves"
+    },
+    {
+      "file": "Controls.dc.html",
+      "x": 1580,
+      "y": 0,
+      "w": 420,
+      "h": 1040,
+      "title": "Controls \u2014 empty means empty"
     }
   ],
-  "launch": { "view": "canvas" }
+  "launch": {
+    "view": "canvas"
+  }
 }
