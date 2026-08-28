@@ -4712,12 +4712,21 @@ the string `bg-primary`, so the guard strips comments before scanning — a guar
 that fails on clean source is one somebody switches off, which
 `operator-detail.test.ts` already documents one directory over.
 
-**THE BAR IS 28px, NOT 10px, AND IT LABELS ITSELF.** The old bar spent about 28
-square pixels of colour on each category — the whole finding of the panel,
-rendered too small to read a tone off, with a 6px legend dot beside it. At this
-height a segment can carry its own count, which is the one channel no colour
-vision and no greyscale takes away. `LABEL_MIN_PERCENT` is 12: a narrower
-segment stays silent, because a clipped figure reads as a different number.
+**THE BAR IS A PROPORTION AND THE LEGEND IS THE NUMBERS, AND IT WAS BOTH IN
+BOTH PLACES.** It went to 28px with each segment carrying its own count, on the
+argument that a labelled segment survives greyscale, colour blindness and a bad
+screen all at once. The argument is sound and the conclusion was wrong here,
+because the legend directly beneath already carries every count: measured on a
+real landscape, **48, 28 and 72 were each printed twice within 60px of each
+other** — § What a screen says twice, on the panel that states the finding.
+
+So the segment keeps the one thing only it can say — how much of the field this
+bucket is — and the legend keeps the numbers. Nothing is lost to greyscale: the
+counts are still text, still beside their own swatch, and the `aria-label`
+still reads the whole split. **It is also what the share card has always
+drawn** — a 22px rail on a 1200px card, about 2% of its width, no figure inside
+it — and a card disagreeing with the screen it came from about what a bar looks
+like is the second-copy defect this palette paid for once already.
 
 The ladder tracks CERTAINTY rather than importance: black is a settled fact,
 grey is a status Bird could not resolve. That WIDENS the gap the dashed
@@ -4772,6 +4781,17 @@ read on a cell two lifts brighter than the ground its contrast was measured on.
 "No patent register was searched — this is not a count of zero", the sentence
 that exists to stop a hole reading as a zero, was the least legible thing on
 the page.
+
+**AND THE 128px NUMERAL WENT WITH THE GROUND, ONE STEP LATER.** The count was
+pulled out of the verdict and set as a display figure, on the argument that the
+answer is a NUMBER and should be the light source for the panel around it. That
+belonged to the dark: a hairline numeral is a light source when there is
+something to light. On paper it is simply very large — measured, the figure
+alone was 128px on a 390px screen and pushed the bar, the legend and the caveat
+most of a fold down, for an answer that reads whole in one line at 17px. The
+share card is the check, and it has always set this verdict as ONE SENTENCE at
+a size chosen to fit; a screen that shouts where the card speaks is the
+second-copy defect arriving in the type rather than in the palette.
 
 **AND THE LANDSCAPE VERDICT WENT TOO, WHICH THE INK TEST DID NOT PREDICT.**
 That panel really is one numeral and two sentences with nothing to read past

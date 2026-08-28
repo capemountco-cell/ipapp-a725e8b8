@@ -460,39 +460,6 @@ export function verdictLines(
 }
 
 /**
- * THE ANSWER AS A FIGURE, WHEN THERE IS A FIGURE TO SHOW.
- *
- * `verdictLines` is two sentences that read as one, and that is the right
- * shape for prose. On the instrument surface the same answer is a NUMBER — the
- * biggest thing on the screen and the light source for the panel around it —
- * so this splits the count off from the words it sits in.
- *
- * IT IS DERIVED FROM `verdictLines`, NOT COMPOSED BESIDE IT. The figure is the
- * mark count and the tail is the rest of the same sentence, so a screen cannot
- * end up printing a figure the sentence disagrees with — the second-copy
- * defect this file has already paid for in the owner map and the share card.
- *
- * AND IT REFUSES THE ZERO CASE, WHICH IS THE WHOLE REASON IT RETURNS
- * `undefined`. "No US mark has this name" is a finding stated in words; set as
- * a 128px numeral it would be a giant "0", which reads as a measurement of
- * nothing rather than as the answer that no mark reads the term. A screen with
- * no figure falls back to the two-sentence treatment, which is what it was
- * always for.
- */
-export function verdictFigure(
-  landscape: MarkLandscape,
-  voice: RegisterVoice = US_REGISTER,
-): { figure: string; unit: string; live: string } | undefined {
-  if (landscape.marks.length === 0) return undefined;
-  const lines = verdictLines(landscape, voice);
-  const figure = String(landscape.marks.length);
-  const unit = lines.count.startsWith(`${figure} `)
-    ? lines.count.slice(figure.length + 1)
-    : lines.count;
-  return { figure, unit: unit.replace(/\.$/, ""), live: lines.live };
-}
-
-/**
  * HOW CLOSELY A MARK ANSWERS TO A TERM, AS A SORTABLE NUMBER.
  *
  * `matchTerm` already grades every match — `exact` when a run of words spells

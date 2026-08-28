@@ -44,33 +44,25 @@ export const BUCKETS: {
   label: string;
   bar: string;
   dot: string;
-  ink: string;
 }[] = [
   {
     key: "active",
     label: "Registered",
     bar: "bg-positive",
     dot: "bg-positive",
-    ink: "text-white",
   },
   {
     key: "pending",
     label: "Pending",
     bar: "bg-warning",
     dot: "bg-warning",
-    /*
-        The amber is bright enough that its own label has to be DARK — white on
-        #ffab00 is 1.9:1. Every other segment takes the light ink.
-      */
-    ink: "text-warning-foreground",
   },
-  { key: "inactive", label: "Dead", bar: "bg-dead", dot: "bg-dead", ink: "text-background" },
+  { key: "inactive", label: "Dead", bar: "bg-dead", dot: "bg-dead" },
   {
     key: "undetermined",
     label: "Undetermined",
     bar: "hatch-undetermined",
     dot: "hatch-undetermined",
-    ink: "text-dead",
   },
 ];
 
@@ -83,16 +75,27 @@ export const BUCKET_LABEL: Record<StatusBucket, string> = {
 };
 
 /**
- * A SEGMENT ONLY GETS TO SAY ITS COUNT IF THE COUNT FITS.
+ * THE BAR IS A PROPORTION AND THE LEGEND IS THE NUMBERS, AND IT USED TO BE
+ * BOTH IN BOTH PLACES.
  *
- * The bar is 28px, which is enough room for a figure — and a labelled segment
- * is the one thing that survives greyscale, colour blindness and a bad screen
- * all at once. But a 4%-wide sliver cannot hold "34" without clipping it, and
- * a clipped number is worse than none: it reads as a different number. Measured
- * at 320px, the narrowest viewport this product supports, a two-digit figure
- * needs about 11% of the width.
+ * It was 28px with each segment carrying its own count, on the argument that a
+ * labelled segment survives greyscale, colour blindness and a bad screen all at
+ * once. That argument is sound and the conclusion was wrong here, because the
+ * legend directly beneath already carries every count: measured on a real
+ * landscape, "48", "28" and "72" were each printed TWICE within 60px of each
+ * other — § What a screen says twice, on the panel that states the finding.
+ *
+ * So the segment keeps the one thing only it can say — how much of the field
+ * this bucket is — and the legend keeps the numbers. Nothing is lost to
+ * greyscale: the counts are still in text, still beside their own swatch, and
+ * the `aria-label` still reads the whole split.
+ *
+ * IT IS ALSO WHAT THE SHARE CARD HAS ALWAYS DRAWN. `card.ts` paints a 22px rail
+ * on a 1200px card — about 2% of its width — with no figure inside it and the
+ * counts in the legend below. A card and the screen it came from disagreeing
+ * about what a bar looks like is the second-copy defect this palette paid for
+ * once already.
  */
-export const LABEL_MIN_PERCENT = 12;
 
 export const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) * 100);
 
@@ -136,7 +139,7 @@ export function StatusBar({
           gap of ground between them is what makes a divided bar readable as
           divisions rather than as one block.
         */
-        className="flex h-7 w-full gap-0.5 overflow-hidden rounded-lg bg-muted"
+        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-lg bg-muted"
         role="img"
         aria-label={
           present.length > 0
@@ -157,17 +160,11 @@ export function StatusBar({
                   BOUNDARY rather than from a darker fill, and requiring the
                   fill to carry it is what made every tone an olive.
                 */
-                "swatch spring flex items-center justify-center transition-[width]",
+                "swatch spring transition-[width]",
                 bucket.bar,
               )}
               style={{ width: `${String(width)}%` }}
-            >
-              {width >= LABEL_MIN_PERCENT ? (
-                <span aria-hidden className={cn("num text-[11px] font-semibold", bucket.ink)}>
-                  {count}
-                </span>
-              ) : null}
-            </span>
+            />
           );
         })}
       </div>
