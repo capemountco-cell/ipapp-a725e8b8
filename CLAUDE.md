@@ -4501,14 +4501,34 @@ with you, the other puts them back. Both are outlines at the same footprint now,
 and "Export these 24" drops the format — the CSV is named by the file that
 arrives, and the count is the part somebody checks before pressing it.
 
-**AND AN ODD SET OF METRICS WAS SQUARED BY STRETCHING THE ORPHAN.** A profile
-whose records are all trademarks demotes the `trademarks` card, which left
-three — so the third ran the full width and the row read as two sizes of metric
-rather than one set. `partitionMetrics` completes the SET instead, promoting the
-first secondary measure. It may never reach for a card demoted ON PURPOSE for
-saying the same number twice: pulling "Trademarks 53" back up beside
-"Identifiable assets 53" to square a grid is undoing a fix to serve a layout,
-and `metrics-view.test.ts` caught exactly that on the first run.
+**AND AN ODD SET OF METRICS WAS SQUARED BY STRETCHING THE ORPHAN** — the third
+ran the full width and the row read as two sizes of metric rather than one set.
+`partitionMetrics` completes the SET instead, promoting the first secondary
+measure.
+
+**A TYPE IS A FACT; THE TOTAL IS ARITHMETIC.** `assets` led the row and it was
+the wrong card in the first slot: "Trademarks 2" says how many rights there are
+AND what kind, while "Identifiable assets 2" says only how many and is the sum
+of the two cards beside it. The lead is `trademarks · patents · active ·
+pending`, and the total opens the expanded tier.
+
+**AND A RULE AGED INTO THE DEFECT IT WAS WRITTEN TO PREVENT.** A component
+equal to its own total was demoted, which was right while the total led the row
+— "Identifiable assets 53" beside "Trademarks 53" is one number drawn twice.
+With the total moved down, the rule kept firing on the COMPONENT: a portfolio
+holding nothing but trademarks had its Trademarks card pulled out of the lead,
+leaving three, and the odd-set promotion filled the hole with Pending. So the
+one card naming what the entity actually holds was the one card missing, on the
+row a reader looks at first. Measured on a real profile — 2 assets, 2
+trademarks — the lead read "Identifiable assets · Patents · Active · Pending".
+Nothing replaces it pointing the other way: the total is already expanded, and
+the composition still travels on its own hint ("all trademarks").
+
+**AND THE ORDER ON SCREEN IS `metricDefs`' OWN, NOT `PRIMARY_KEYS`'.**
+`partitionMetrics` FILTERS the defs and a filter preserves source order, so a
+key list that reads correctly is not a row that renders correctly — moving a
+card means moving its def. `PRIMARY_KEYS` decides which cards lead; the defs
+decide the order they lead in.
 
 **A CHIP CARRIES THE NUMBER ITS OWN FILTER RETURNS.** `landscape.classes`
 counts a mark once per class it is filed in — the right denominator for "how

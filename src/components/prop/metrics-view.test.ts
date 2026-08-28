@@ -105,15 +105,35 @@ describe("partitionMetrics", () => {
     }
   });
 
-  it("demotes a component that equals its own total", () => {
-    // "Identifiable assets 53" beside "Trademarks 53" is one number drawn
-    // twice, and it cost a lead slot on the row a reader looks at first.
-    const defs = metricDefs(withMetrics({ identifiableAssets: 53, trademarks: 53, patents: 0 }));
-    const { primary, secondary } = partitionMetrics(defs);
+  it("LEADS WITH THE TYPE, NOT THE TOTAL", () => {
+    /*
+     * "Trademarks 2" says how many rights there are AND what kind; "Identifiable
+     * assets 2" says only how many and is the sum of the cards beside it. The
+     * derived number is the one that can wait.
+     */
+    const { primary, secondary } = partitionMetrics(
+      metricDefs(withMetrics({ identifiableAssets: 39, trademarks: 24, patents: 15 })),
+    );
+    expect(primary[0]?.key).toBe("trademarks");
+    expect(primary.map((d) => d.key)).not.toContain("assets");
+    expect(secondary[0]?.key).toBe("assets");
+  });
 
-    expect(primary.map((d) => d.key)).not.toContain("trademarks");
-    expect(secondary.map((d) => d.key)).toContain("trademarks");
-    expect(primary.map((d) => d.key)).toContain("assets");
+  it("keeps the type card in the lead when it accounts for the whole portfolio", () => {
+    /*
+     * THE DEFECT THIS REPLACED A RULE FOR. A rule demoted a component equal to
+     * its own total — correct while the total led the row, and wrong the moment
+     * it stopped. A trademark-only portfolio had its Trademarks card pulled out
+     * of the lead, leaving three, and the odd-set promotion filled the hole
+     * with Pending: the one card naming what the entity holds was the one card
+     * missing. Measured on a real profile — 2 assets, 2 trademarks — the lead
+     * read "Identifiable assets · Patents · Active · Pending".
+     */
+    const { primary } = partitionMetrics(
+      metricDefs(withMetrics({ identifiableAssets: 2, trademarks: 2, patents: 0 })),
+    );
+    expect(primary.map((d) => d.key)).toEqual([...PRIMARY_KEYS]);
+    expect(primary[0]?.key).toBe("trademarks");
   });
 
   it("keeps the composition on screen when it folds the card that carried it", () => {
