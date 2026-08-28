@@ -4066,6 +4066,53 @@ withholds it and Bird reorders what the index returned.
   on the spot, two inert — and the rows on screen would stop matching the search
   that produced them. `ranSort` is captured at submit.
 
+### The alias that never followed the rebind
+
+**`.instrument` REBINDS THE TOKENS, AND EVERY HAND-WRITTEN RULE IN
+`styles.css` WAS READING A COPY FROZEN AT `:root`.**
+
+`@theme` declares `--color-primary: var(--primary)` once, at `:root`. CSS
+resolves a `var()` inside a custom property AT THE POINT OF DECLARATION — so
+`--color-primary` is computed against ROOT's `--primary` and never moves again.
+A subtree that rebinds `--primary` changes nothing for anything reading the
+alias.
+
+Tailwind's own utilities are unaffected: `@theme inline` makes `text-primary`
+emit `var(--primary)` directly, which is why the surface LOOKED right — the
+panels, chips and fills all followed. It was only the rules written by hand in
+this file, and every one was pinned to the light theme wherever it appeared.
+Measured on a profile's metric block: `--primary` resolved to
+`oklch(95.5% .003 85)` and `.link` rendered `oklch(44.32% .0153 86.9)` — the
+light graphite, on the void, at about 1.2:1. "View records" had been
+effectively invisible on every instrument region since the surface shipped.
+
+The whole point of the instrument being a token REBIND is that everything
+inside it follows; a rule that reads the frozen alias opts out silently.
+`instrument-guards.test.ts` refuses `var(--color-*)` anywhere below the
+`@theme` block that declares them.
+
+**AND A TEST NAMED THE ALIAS, so fixing it broke the test.** `motion-guards`
+asserted the shimmer's reduced-motion rule `toContain("--color-muted-foreground")`.
+The rule it checks is real — gradient-clipped text must get a visible colour
+back — but naming the variable made the test something that had to be edited to
+permit a correction. It asserts that A colour returns, not which token spells
+it. Third instance of this trap in the file, after `research.test.ts` and
+`source-status.test.ts`.
+
+### The canvas is the spec, and I built the findings instead
+
+**A `/design` CANVAS IS BUILT AS DRAWN, NOT MINED FOR ITS BUG LIST.** The
+screenshot review shipped as ten corrected strings, colours and counts — every
+finding fixed, and none of the artboards' actual DESIGN: section headings stayed
+15px sans where the canvas set them in the display serif at 24px, coverage notes
+and disclosure rows kept the cards the canvas had removed, the metric figure
+kept a weight and size the canvas had specified differently, and the advanced
+search's submit stayed a chip in a wrapping row where the canvas drew a
+full-width 52px bar. The fixes were real and the design was not built.
+
+`/design` says the canvas IS the spec. Findings are what a review turns up
+along the way; the artboard is the deliverable.
+
 ### One radius, one control height
 
 **THE RADIUS IS 2px, AND THAT SETTLES THREE SHAPES INTO ONE.** It was 12px,
@@ -4090,6 +4137,12 @@ and `SelectTrigger` stayed at `h-9`, 36px, and the advanced search pinned that
 height again on four fields of its own. Every text field, select and date input
 is 44px now, and the landing search bar is 56px because it is the one field on
 that screen.
+
+**AND `ink` IS A VARIANT, BECAUSE IT WAS BEING HAND-ROLLED TWICE.** The landing
+search's submit and the advanced search's both needed the same four classes to
+escape the bezel, which is a missing variant rather than two special cases.
+`Button`'s `ink` is a solid block of the foreground; disabled it drops to the
+band with a hairline, so it still reads as a control rather than disappearing.
 
 **THE LANDING'S SUBMIT TAKES THE INK.** The default variant is the bezel — a
 top-lit gradient between `control` and `control-edge` — which reads as a raised

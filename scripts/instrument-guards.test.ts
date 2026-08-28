@@ -132,6 +132,32 @@ describe("the instrument rebinds every token it inherits", () => {
   }
 });
 
+describe("hand-written rules read the semantic token, not the theme alias", () => {
+  /*
+   * `@theme` declares `--color-primary: var(--primary)` once, at `:root`. CSS
+   * resolves a `var()` inside a custom property AT THE POINT OF DECLARATION, so
+   * `--color-primary` is computed against ROOT's `--primary` and never moves.
+   * A subtree that rebinds `--primary` — `.instrument`, `.dark` — changes
+   * nothing for anything reading the alias.
+   *
+   * Tailwind's own utilities are unaffected (`@theme inline` makes
+   * `text-primary` emit `var(--primary)` directly). It was only the rules
+   * hand-written in this file, and every one was pinned to the light theme
+   * wherever it appeared: measured on a profile's metric block, `--primary`
+   * resolved to `oklch(95.5% .003 85)` while `.link` rendered
+   * `oklch(44.32% .0153 86.9)` — the light graphite, on the void.
+   *
+   * The whole point of the instrument being a token REBIND is that everything
+   * inside it follows. A rule that reads the frozen alias opts out silently.
+   */
+  it("never reads a --color-* alias outside the @theme block that declares them", () => {
+    const themeEnd = styles.indexOf("\n}", styles.indexOf("@theme inline {"));
+    const afterTheme = styles.slice(themeEnd);
+    const offenders = [...afterTheme.matchAll(/var\(--color-[\w-]+\)/g)].map((m) => m[0]);
+    expect(offenders, offenders.join(", ")).toEqual([]);
+  });
+});
+
 describe("the ink ladder", () => {
   it("keeps body copy at 13:1, not the 18-to-21:1 that blooms", () => {
     /*

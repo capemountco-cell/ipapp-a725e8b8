@@ -587,7 +587,19 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
               </p>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+            {/*
+              THE SUBMIT IS A FULL-WIDTH BLOCK, WHICH IS WHAT THE CANVAS DRAWS.
+
+              It was a small inline button with the coverage sentence beside it
+              in a wrapping row — so on a phone the one action closing a panel
+              of six filters sat at whatever width its own label happened to
+              be, and the sentence explaining the cost wrapped around it. A
+              form this tall ends in a bar, not a chip.
+
+              The rule above it is the form's own foot: 36px of space, a
+              hairline, 22px back to the control.
+            */}
+            <div className="mt-9 border-t border-border pt-[22px]">
               {/*
                 AT ZERO THE TEMPLATE COLLAPSED TO "Search entries", which reads
                 as a field label rather than an action — on a control that is
@@ -598,14 +610,19 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                 The empty state now names what is missing; the count appears
                 only once there is something to count.
               */}
-              <Button onClick={submit} disabled={search.isPending || parsed.marks.length === 0}>
+              <Button
+                variant="ink"
+                onClick={submit}
+                disabled={search.isPending || parsed.marks.length === 0}
+                className="h-[52px] w-full text-[15px]"
+              >
                 {search.isPending
                   ? "Searching…"
                   : parsed.marks.length === 0
                     ? "Add a name to search"
                     : `Search ${String(parsed.marks.length)} ${parsed.marks.length === 1 ? "entry" : "entries"}`}
               </Button>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-3.5 text-xs leading-relaxed text-muted-foreground">
                 US trademark register only. One index request per entry.
               </p>
             </div>

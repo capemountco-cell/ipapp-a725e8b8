@@ -112,8 +112,16 @@ describe("reduced motion", () => {
   });
 
   it("restores a visible colour to text that was clipped to a gradient", () => {
+    /*
+     * ASSERTS THE FACT, NOT THE SPELLING. This named `--color-muted-foreground`
+     * and broke when every hand-written rule moved off the theme aliases —
+     * which was a correction, because an alias is frozen to `:root` and does
+     * not follow a token rebind. A test that names the variable is a test that
+     * has to be edited to allow a fix.
+     */
     const shimmer = reduced.slice(reduced.indexOf(".shimmer-text"));
     expect(shimmer).toMatch(/background-image:\s*none\s*!important/);
-    expect(shimmer).toContain("--color-muted-foreground");
+    // Some real colour comes back, whatever it is called.
+    expect(shimmer).toMatch(/color:\s*var\(--[\w-]+\)/);
   });
 });

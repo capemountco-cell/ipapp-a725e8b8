@@ -1042,23 +1042,13 @@ function Home() {
                 >
                   <ImageUp />
                 </Button>
-                {/*
-                  THE ONE ACTION ON THE PAGE TAKES THE INK.
-
-                  The default variant is the bezel — a top-lit gradient between
-                  `control` and `control-edge` — which reads as a raised control
-                  ON a surface. Inside a white search field it has nothing to
-                  rise off: the two values are a point apart and the button
-                  vanished into the input it sits in. This is the only thing to
-                  press on the landing page, so it is a solid block of the ink,
-                  which is what the reference does with its own primary and what
-                  the canvas draws.
-                */}
+                {/* The one action on the page — see the `ink` variant. */}
                 <Button
                   type="submit"
                   size="icon"
+                  variant="ink"
                   aria-label="Research"
-                  className="size-10 rounded-lg bg-foreground text-background shadow-none hover:bg-foreground/90 disabled:bg-muted disabled:text-muted-foreground"
+                  className="size-10 rounded-lg shadow-none"
                   disabled={!query.trim()}
                 >
                   <SearchIcon />

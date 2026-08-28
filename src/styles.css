@@ -510,7 +510,7 @@
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 
   html {
@@ -518,15 +518,15 @@
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04";
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: var(--color-accent);
+    background-color: var(--accent);
   }
 }
 
@@ -585,10 +585,29 @@ input[type="date"]::-webkit-date-and-time-value {
  * and the rule rather than conjuring one. The colour still separates a link
  * from body copy — it just no longer has to do it alone.
  */
+/*
+ * IT REFERENCES `--primary`, NOT `--color-primary`, AND THAT DISTINCTION WAS A
+ * SILENT BUG FOR THE WHOLE LIFE OF THE INSTRUMENT SURFACE.
+ *
+ * `@theme` declares `--color-primary: var(--primary)` once, at `:root`. CSS
+ * resolves a `var()` inside a custom property AT THE POINT OF DECLARATION, so
+ * `--color-primary` is computed against ROOT's `--primary` and never moves
+ * again. A subtree that rebinds `--primary` — `.instrument`, `.dark` — changes
+ * nothing for anything reading the alias.
+ *
+ * Tailwind's own utilities are unaffected: `@theme inline` makes `text-primary`
+ * emit `var(--primary)` directly. It was only the hand-written rules in this
+ * file that reached for the alias, and every one of them was pinned to the
+ * light theme wherever it appeared. Measured on a profile's metric block:
+ * `--primary` resolved to `oklch(95.5% .003 85)` and the link rendered
+ * `oklch(44.32% .0153 86.9)` — the light graphite, on the void.
+ *
+ * `instrument-guards.test.ts` refuses `var(--color-*)` in this file now.
+ */
 @utility link {
-  color: var(--color-primary);
+  color: var(--primary);
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in oklab, var(--color-primary) 32%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--primary) 32%, transparent);
   text-decoration-thickness: from-font;
   text-underline-offset: 3px;
   transition:
@@ -596,7 +615,7 @@ input[type="date"]::-webkit-date-and-time-value {
     text-decoration-color 300ms var(--ease-spring-snappy);
 
   &:hover {
-    color: var(--color-foreground);
+    color: var(--foreground);
     text-decoration-color: currentcolor;
   }
 }
@@ -924,7 +943,7 @@ input[type="date"]::-webkit-date-and-time-value {
   line-height: 1rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-muted-foreground);
+  color: var(--muted-foreground);
   font-weight: 500;
 }
 
@@ -1077,9 +1096,9 @@ input[type="date"]::-webkit-date-and-time-value {
 @utility shimmer-text {
   background-image: linear-gradient(
     100deg,
-    var(--color-muted-foreground) 20%,
-    var(--color-foreground) 42%,
-    var(--color-muted-foreground) 64%
+    var(--muted-foreground) 20%,
+    var(--foreground) 42%,
+    var(--muted-foreground) 64%
   );
   background-size: 220% 100%;
   background-clip: text;
@@ -1114,8 +1133,8 @@ input[type="date"]::-webkit-date-and-time-value {
 
   .shimmer-text {
     background-image: none !important;
-    color: var(--color-muted-foreground) !important;
-    -webkit-text-fill-color: var(--color-muted-foreground);
+    color: var(--muted-foreground) !important;
+    -webkit-text-fill-color: var(--muted-foreground);
   }
 }
 
