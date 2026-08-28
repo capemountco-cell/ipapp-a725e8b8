@@ -7,7 +7,6 @@ import { PortfolioReadingPanel } from "@/components/prop/PortfolioReading";
 import {
   ActivityPanel,
   ConflictsPanel,
-  CoverageLimitsPanel,
   CoveragePanel,
   DistributionPanel,
   MetricGrid,
@@ -403,7 +402,6 @@ function ProfilePage() {
         */
         <div className="mt-5 space-y-4">
           <MetricGrid profile={profile} onDrill={drill} />
-          <CoverageLimitsPanel profile={profile} />
           <DistributionPanel
             profile={profile}
             onPickType={(key) => drill({ type: key as AssetFilters["type"] })}

@@ -286,21 +286,6 @@ export function splitDiscrepancies(discrepancies: readonly Discrepancy[]): {
 }
 
 /**
- * Whether the coverage panel opens itself.
- *
- * A `warning` here means a register was not searched at all, or the retrieval
- * was truncated — the totals above it describe less than the portfolio and the
- * reader cannot know that from the numbers. An `info` note qualifies a count
- * without changing what it counts, so it can sit folded behind its own count.
- */
-export function coverageOpenByDefault(_coverage: readonly Discrepancy[]): boolean {
-  // Closed, like everything else. The header counts what is inside —
-  // "2 affecting totals" — so a reader still learns that the numbers above are
-  // qualified without the panel unfolding itself on arrival.
-  return false;
-}
-
-/**
  * Whether the ownership panel opens itself. It does not — see
  * `conflictsOpenByDefault` for why every panel now starts closed.
  */

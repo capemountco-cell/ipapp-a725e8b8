@@ -17,7 +17,6 @@ import { StatusBar, statusCountsOf } from "./StatusBar";
 import type { MetricDef } from "./metrics-view";
 import {
   conflictsOpenByDefault,
-  coverageOpenByDefault,
   isInformativeBreakdown,
   metricDefs,
   ownershipOpenByDefault,
@@ -616,6 +615,23 @@ export function ActivityPanel({ profile }: { profile: IpProfile }) {
 
 /** Coverage limits and source conflicts render identically; only the framing differs. */
 function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: IpProfile }) {
+  /*
+    A KIND LABEL ON EVERY ROW OF A ONE-KIND LIST SAYS NOTHING.
+
+    The eyebrow tells a coverage note from a conflict, which earns its place in
+    a mixed list. Under a heading that already says what the whole list is, it
+    is the same word repeated down the column — § What a screen says twice, and
+    it turned up the moment these notes moved under "What was not reached" and
+    every row read COVERAGE.
+
+    Derived rather than passed, so no caller can get it wrong: a list holding
+    one kind does not need to name it, and a mixed one always does. The
+    `warning` FILL is unaffected — that is severity rather than kind, and a
+    note affecting the totals still has to be findable in a list of eight.
+  */
+  const kinds = new Set(items.map((d) => d.kind));
+  const showKind = kinds.size > 1;
+
   return (
     /*
       A LIST OF NOTES IS ONE LIST, NOT A STACK OF CARDS.
@@ -643,16 +659,18 @@ function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: Ip
               in a list of eight, and the register's own failure tone is what
               says so. An info note has nothing to announce.
             */}
-            <span
-              className={cn(
-                "text-[10px] font-semibold uppercase tracking-[0.14em]",
-                d.severity === "warning"
-                  ? "rounded-lg bg-destructive/10 px-1.5 py-0.5 text-destructive"
-                  : "text-muted-foreground",
-              )}
-            >
-              {d.kind}
-            </span>
+            {showKind || d.severity === "warning" ? (
+              <span
+                className={cn(
+                  "text-[10px] font-semibold uppercase tracking-[0.14em]",
+                  d.severity === "warning"
+                    ? "rounded-lg bg-destructive/10 px-1.5 py-0.5 text-destructive"
+                    : "text-muted-foreground",
+                )}
+              >
+                {showKind ? d.kind : "affects totals"}
+              </span>
+            ) : null}
             <p className="text-[15px] font-medium leading-snug text-foreground">{d.summary}</p>
           </div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{d.detail}</p>
@@ -677,41 +695,6 @@ function DiscrepancyList({ items, profile }: { items: Discrepancy[]; profile: Ip
         </li>
       ))}
     </ul>
-  );
-}
-
-/**
- * What the counts above do not include.
- *
- * Promoted to sit directly under the headline numbers, because that is what it
- * qualifies. These notes are the reason a figure on this screen can be a floor
- * rather than a total — "the trademark count is a floor rather than a
- * guaranteed total", "totals describe the retrieved set only" — and they spent
- * this product's life so far ninth on the page under a heading that said
- * "conflicts", which is a different claim entirely.
- */
-export function CoverageLimitsPanel({ profile }: { profile: IpProfile }) {
-  const { coverage } = splitDiscrepancies(profile.discrepancies);
-  if (coverage.length === 0) return null;
-
-  const warnings = coverage.filter((d) => d.severity === "warning").length;
-
-  return (
-    <CollapsiblePanel
-      /* The old title was long enough to wrap into its own meta, and the hint
-         then said it again. The title carries the subject; the hint keeps only
-         the sentence a reader could not infer from it. */
-      title="What is missing"
-      hint="A gap here is coverage Bird did not reach — not a finding about the entity."
-      meta={
-        warnings > 0
-          ? `${warnings} affecting totals`
-          : `${coverage.length} limit${coverage.length === 1 ? "" : "s"}`
-      }
-      defaultOpen={coverageOpenByDefault(coverage)}
-    >
-      <DiscrepancyList items={coverage} profile={profile} />
-    </CollapsiblePanel>
   );
 }
 
@@ -766,17 +749,43 @@ export function ConflictsPanel({
 }
 
 /**
- * Where the records came from.
+ * Where the records came from, and what was not reached.
  *
  * Counts are derived per register from the records themselves, so a register
  * that contributed nothing shows nothing rather than a hardcoded label.
+ *
+ * THE COVERAGE NOTES MOVED IN HERE WHEN "WHAT IS MISSING" CAME OFF THE
+ * PROFILE. That was a whole card sitting under the headline numbers, and the
+ * facts it carried are not a card's worth of the reader's attention — but they
+ * could not simply go, because two of them are the only thing on the screen
+ * that says a headline number is a FLOOR. "The index reports 402 marks for
+ * this owner; the first 100 were retrieved" is what stops "Trademarks 100"
+ * being read as a total, which is what § Quantification asks of every figure
+ * here. The excluded-owner note is invariant 8's "and what was excluded is
+ * reported", which is a promise rather than a nicety.
+ *
+ * This panel is where they belong on the merits, not as a place to put them:
+ * its whole subject is what was retrieved and from where, it is folded by
+ * default, and its own footer already dates the retrieval. A gap is coverage
+ * Bird did not reach and never a finding about the entity — so it sits beside
+ * the registers rather than beside the counts.
  */
 export function SourcesPanel({ profile }: { profile: IpProfile }) {
+  const { coverage } = splitDiscrepancies(profile.discrepancies);
+
   return (
     <CollapsiblePanel
       title="Sources"
       /* "Registers these records were retrieved from" is what the word Sources
          already says, and the meta on the right already counts them. */
+      /*
+        THE META COUNTS THE REGISTERS AND NOT THE LIMITS. A gap is a fact about
+        what Bird reached, and putting "4 limits" on a shut header would put a
+        number about Bird's plumbing where every other panel's meta carries a
+        number about the entity — § What a reader is never told. The notes are
+        inside, under their own heading, where somebody opening "Sources" is
+        already asking what was retrieved.
+      */
       meta={`${profile.registers.length} registers`}
       defaultOpen={false}
     >
@@ -813,6 +822,18 @@ export function SourcesPanel({ profile }: { profile: IpProfile }) {
           );
         })}
       </ul>
+      {coverage.length > 0 ? (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="label-eyebrow">What was not reached</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            A gap here is coverage Bird did not reach — not a finding about the entity.
+          </p>
+          <div className="mt-2">
+            <DiscrepancyList items={coverage} profile={profile} />
+          </div>
+        </div>
+      ) : null}
+
       <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
         Each link opens the register this record was retrieved from, where it can be verified.{" "}
         Retrieved <span className="num">{new Date(profile.lastCheckedAt).toLocaleString()}</span>.
