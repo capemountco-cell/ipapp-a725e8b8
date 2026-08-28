@@ -1,0 +1,144 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{
+  /* Read from erewhon.com's own custom properties, not from memory. */
+  --bg:#fcfbf9;        /* --COLOR-BG */
+  --band:#f5f2ec;      /* --COLOR-BG-ACCENT */
+  --card:#ffffff;
+  --ink:#212121;       /* --COLOR-TEXT, 16.1:1 on paper */
+  --mut:#636262;       /* 6.1:1 on paper */
+  --dim:#a49c8b;       /* warm grey, labels only */
+  --link:#806430;      /* 7.7:1 — a warm graphite, see the palette board */
+  --line:#e4dfd4;--line2:#cfc9bb;
+  --trim:#ab8c52;      /* --COLOR-ACCENT. TRIM ONLY: hairline and wash. */
+  --wash:rgba(171,140,82,.05);  /* --COLOR-ACCENT-FADE, verbatim */
+  --sand:#e8d4ae;      /* --COLOR-ACCENT-LIGHT */
+  --void:#212121;      /* their dark scheme is the same ink */
+  --onvoid:#f3f1ed;--onvoid2:#b4afa4;--onvoid3:#8a857b;
+  --pos:#068a44;--posfg:#046437;--warn:#ffab00;--warnfg:#7a5200;
+  --dead:#212121;--undet:#9a9a95;
+  /* THE RHYTHM. This is the brief: room, not decoration. */
+  --gutter:26px;--section:60px;--pad:26px;--row:20px;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .b{width:390px;min-height:1560px;background:var(--bg);font-family:var(--sans);color:var(--ink);
+    -webkit-font-smoothing:antialiased}
+ .in{padding:20px var(--gutter) 64px}
+ .rail{display:flex;align-items:center;justify-content:space-between;height:40px}
+ .back{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+ .ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+ /* ---- THE ANSWER SITS ON THEIR DARK SCHEME, FULL BLEED, WITH ROOM ---- */
+ .ans{margin:36px calc(-1 * var(--gutter)) 0;padding:52px var(--gutter) 44px;
+      background:var(--void);color:var(--onvoid);border-top:1px solid var(--trim)}
+ .ans .eyebrow{color:var(--onvoid3)}
+ .term{margin-top:12px;font-family:var(--serif);font-size:30px;line-height:1;color:#fff}
+ .fig{display:block;margin-top:34px;font-size:128px;line-height:.84;font-weight:300;
+      letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+ .fl{margin-top:8px;font-size:20px;line-height:1.35;color:var(--onvoid)}
+ .liv{margin-top:30px;display:flex;align-items:baseline;gap:12px}
+ .liv b{font-size:52px;font-weight:300;letter-spacing:-.04em;line-height:.9;color:#fff;
+        font-variant-numeric:tabular-nums}
+ .liv span{font-size:20px;color:var(--onvoid)}
+ .src{margin-top:24px;font-size:11.5px;letter-spacing:.04em;color:var(--onvoid3)}
+ .bar{margin-top:16px;display:flex;gap:2px;height:30px}
+ .sg{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;
+     font-variant-numeric:tabular-nums}
+ .sg.a{background:#22a862;color:#052a15}.sg.p{background:#ffab00;color:#3a2400}
+ .sg.d{background:#e8e6e0;color:#212121}
+ .sg.u{background:repeating-linear-gradient(45deg,#6d6a64 0 4px,#565350 4px 8px)}
+ .leg{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 20px}
+ .lg{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--onvoid2)}
+ .sw{width:9px;height:9px;flex:none}
+ .lgn{color:#fff;font-variant-numeric:tabular-nums;font-weight:600}
+ .caveat{margin-top:26px;padding-top:20px;border-top:1px solid rgba(243,241,237,.14);
+         font-size:12.5px;line-height:1.8;color:var(--onvoid2)}
+ /* ---- the scan, on paper, with room ---- */
+ .sec{margin-top:var(--section)}
+ .sech{display:flex;align-items:baseline;justify-content:space-between}
+ .sech b{font-family:var(--serif);font-weight:400;font-size:26px}
+ .chips{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}
+ .ch{height:34px;padding:0 13px;display:flex;align-items:center;gap:7px;font-size:12.5px;
+     color:var(--mut);border:1px solid var(--line2);border-radius:2px;background:var(--card)}
+ .ch.on{background:var(--trim);color:#fff;border-color:var(--trim);font-weight:500}
+ .ch em{font-style:normal;font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+ .row{margin-top:var(--row);padding-bottom:var(--row);border-bottom:1px solid var(--line)}
+ .rt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+ .mkn{font-size:17px;font-weight:500;letter-spacing:.005em}
+ .rk{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.1em;flex:none}
+ .own{margin-top:8px;font-size:13px;line-height:1.5;color:var(--mut)}
+ .st{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+ .sd{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(33,33,33,.5)}
+ .sn{margin-left:auto;font-size:11.5px;color:var(--trim);font-variant-numeric:tabular-nums}
+ .fold{margin-top:22px;padding:20px 0;border-bottom:1px solid var(--line);
+       display:flex;align-items:center;justify-content:space-between}
+ .fold b{font-size:15px;font-weight:500}
+ .fold span{font-size:12.5px;color:var(--dim)}
+ .foot{margin-top:var(--section);font-size:11.5px;line-height:1.8;color:var(--dim);max-width:36ch}
+</style>
+<div class="b"><div class="in">
+  <div style="margin:0 -26px 4px;padding:14px 26px;background:#f5f2ec;border-bottom:1px solid #ab8c52">
+    <p style="font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#806430">Alternate · gold carries the interface</p>
+    <p style="margin-top:8px;font-size:12.5px;line-height:1.7;color:#636262;max-width:44ch">The same screen with Erewhon's accent on the links, the selected chip and the serials. It is the more faithful copy of their site — and it is the version where a gold chip sits 1.68:1 from the amber PENDING dot two lines below it.</p>
+  </div>
+  <div class="rail">
+    <span class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>Back</span>
+    <span style="display:flex">
+      <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+      <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m8 7 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+    </span>
+  </div>
+
+  <div class="ans">
+    <p class="eyebrow">US trademark register</p>
+    <p class="term">Instagram</p>
+    <span class="fig">54</span>
+    <p class="fl">US marks have this name</p>
+    <div class="liv"><b>18</b><span>are live</span></div>
+    <p class="src" style="color:#c9ab74">Read from 6 pages · 12 near-misses excluded</p>
+    <div class="bar">
+      <span class="sg a" style="flex:18">18</span><span class="sg p" style="flex:6"></span>
+      <span class="sg d" style="flex:27">27</span><span class="sg u" style="flex:3"></span>
+    </div>
+    <div class="leg">
+      <span class="lg"><i class="sw" style="background:#22a862"></i>Registered <b class="lgn">18</b></span>
+      <span class="lg"><i class="sw" style="background:#ffab00"></i>Pending <b class="lgn">6</b></span>
+      <span class="lg"><i class="sw" style="background:#e8e6e0"></i>Dead <b class="lgn">27</b></span>
+      <span class="lg"><i class="sw" style="background:repeating-linear-gradient(45deg,#6d6a64 0 3px,#565350 3px 6px)"></i>Undetermined <b class="lgn">3</b></span>
+    </div>
+    <p class="caveat">No live mark is not the same as a free name — unregistered and common-law
+      rights never appear in this index.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><b>Live marks</b><span class="eyebrow">18 of 54</span></div>
+    <div class="chips">
+      <span class="ch on">All classes</span><span class="ch">009 <em>11</em></span>
+      <span class="ch">042 <em>6</em></span><span class="ch">038 <em>4</em></span>
+    </div>
+    <div class="row">
+      <div class="rt"><span class="mkn">INSTAGRAM</span><span class="rk">CL 009 · 038 · 042</span></div>
+      <p class="own">Instagram, LLC</p>
+      <p class="st"><i class="sd" style="background:#068a44"></i>Registered<span class="sn">85 953 705</span></p>
+    </div>
+    <div class="row">
+      <div class="rt"><span class="mkn">INSTAGRAM DIRECT</span><span class="rk">CL 009 · 042</span></div>
+      <p class="own">Instagram, LLC</p>
+      <p class="st"><i class="sd" style="background:#068a44"></i>Registered<span class="sn">86 428 116</span></p>
+    </div>
+    <div class="row">
+      <div class="rt"><span class="mkn">INSTAGRAM SHOP</span><span class="rk">CL 035</span></div>
+      <p class="own">Instagram, LLC</p>
+      <p class="st"><i class="sd" style="background:#ffab00"></i>Pending — published for opposition<span class="sn">97 118 442</span></p>
+    </div>
+    <div class="fold"><b>Dead marks</b><span>27 · Show</span></div>
+    <div class="fold"><b>Near-misses the index returned</b><span>12 · uncounted</span></div>
+  </div>
+
+  <p class="foot">Bird counts what the register records. It does not say a name is available,
+    free, safe, clear or taken.</p>
+</div></div>

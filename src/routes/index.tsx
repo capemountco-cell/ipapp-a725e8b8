@@ -843,23 +843,18 @@ function Home() {
     // than lost — see the trailing note below, which keeps it on screen once
     // results push the hero copy away.
     /*
-      THE EMPTY LANDING IS THE INSTRUMENT, AND THE SEAM IS `searching`.
+      THE LANDING IS PAPER, AND THE DARK IS RESERVED FOR A FIGURE.
 
-      Light is where a NUMBER is; paper is where a SENTENCE is. This page holds
-      no register prose at all — a wordmark, an input, and a list of what has
-      been searched — so it is the one whole page that belongs on the void. The
-      moment a result arrives the page has records on it and returns to silver.
+      This page was the instrument for a while — the whole empty landing on the
+      void — on the argument that it holds no register prose. That was true and
+      it was the wrong conclusion: the rule is that the dark is where a NUMBER
+      is, and an empty search box is not a number. It is the first thing anybody
+      sees, it is mostly room, and room reads as room on paper.
 
-      One flag already decided two things here (the hero renders on
-      `searching ? null : …` and the masthead takes the inverse, so exactly one
-      wordmark is ever on screen); this is the third consequence of the same
-      flag rather than a fourth piece of state that could disagree with it.
+      So the dark now appears exactly twice, both times under a figure: the
+      landscape verdict and the profile metrics. Nothing else earns it.
     */
-    <AppShell
-      chrome="minimal"
-      home={searching ? goHome : "none"}
-      surface={searching ? "page" : "instrument"}
-    >
+    <AppShell chrome="minimal" home={searching ? goHome : "none"}>
       {/*
         The whole column is the drop target, not just a zone inside it. Someone
         dragging a logo onto a page whose only visible control is a text box
@@ -906,7 +901,7 @@ function Home() {
             "relative",
             searching
               ? "flex flex-col gap-4 border-b border-border pb-5"
-              : "flex min-h-[44vh] flex-col items-center justify-center gap-5 text-center sm:min-h-[56vh] sm:gap-6",
+              : "flex min-h-[46vh] flex-col items-center justify-center gap-8 pt-10 text-center sm:min-h-[58vh] sm:gap-10 sm:pt-16",
           )}
         >
           {/*
@@ -933,8 +928,8 @@ function Home() {
 
           {searching ? null : (
             <div>
-              <Wordmark className="text-5xl sm:text-6xl" />
-              <p className="mt-2 text-sm text-muted-foreground">
+              <Wordmark className="text-6xl sm:text-7xl" />
+              <p className="mt-5 text-[0.9375rem] text-muted-foreground">
                 Research and quantify intellectual property.
               </p>
             </div>

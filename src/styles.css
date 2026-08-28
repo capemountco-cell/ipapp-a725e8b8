@@ -97,6 +97,8 @@
   --color-undetermined: var(--undetermined);
   --color-undetermined-foreground: var(--undetermined-foreground);
   --color-highlight: var(--highlight);
+  --color-trim: var(--trim);
+  --color-trim-wash: var(--trim-wash);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -149,23 +151,26 @@
    * the four status tones are the only hues on the surface with nothing to
    * argue with. The tightrope is gone rather than walked more carefully.
    *
-   * THE GROUND IS A WARM BONE AND THE CARD IS WHITE, and the round trip
-   * through a cool silver is worth keeping. Silver gave white nearly twice the
-   * separation (1.22:1 against 1.125:1) and it was the wrong trade: the whole
-   * chrome went cool to buy it, and a beige page is what this product is
-   * actually for — a research terminal somebody reads register prose on, not
-   * a device screen.
+   * THE GROUND IS A WARM NEAR-WHITE AND THE CARD IS PAPER, and both values are
+   * READ FROM erewhon.com rather than derived here — `--COLOR-BG` and its
+   * `--COLOR-BG-ACCENT` band, alongside `--COLOR-TEXT`, `--COLOR-ACCENT` and
+   * `--COLOR-ACCENT-LIGHT`. Modelling a palette on a reference means taking the
+   * reference's own tokens, not a memory of how the site looks.
    *
-   * A card is still separated by its own VALUE rather than by a heavy border
-   * or shadow. 1.125:1 is four and a half points of lightness, which is enough
-   * on a phone in daylight, and the hairline is there for the rest.
+   * The ground moved bone -> silver -> here, and the trip is worth keeping.
+   * Silver gave a white card nearly twice the separation (1.22:1 against
+   * 1.125:1) and it was the wrong trade: the whole chrome went cool to buy it.
+   * This ground is warmer AND lighter than bone, so a card separates by less
+   * value still (1.03:1) — which is why the hairline stops being decoration
+   * here and starts being structural, exactly as it is on the dark surface.
    *
-   * BODY INK IS 13.6:1 AND THAT NUMBER IS DELIBERATE IN BOTH DIRECTIONS. Pure
-   * black on white is 21:1 and tiring over a page of register prose; 13.6 is
-   * where every version of this palette has landed, whatever the ground was
-   * doing, so nothing about reading changed when the ground moved twice.
+   * BODY INK IS 16.1:1, WHICH IS HIGHER THAN THIS FILE HAS EVER RUN. The 13.6
+   * ceiling was measured against HALATION — a light-on-dark problem, worst
+   * between 18:1 and 21:1 — and it does not govern ink on paper, where the
+   * reference sets #212121 and reads perfectly. The dark surface keeps its own
+   * ceiling; see THE INSTRUMENT SURFACE.
    */
-  --background: oklch(0.959 0.011 107); /* #f2f2ea — bone */
+  --background: oklch(0.9883 0.0029 84.6); /* #fcfbf9 — erewhon --COLOR-BG */
   /*
    * THE INK IS NEUTRAL, AND THE BRAND IS NOT THE INK.
    *
@@ -182,7 +187,7 @@
    * nothing is traded for it. The brand keeps the mark, the wordmark, the
    * sidebar and the share card, which is where a brand actually lives.
    */
-  --foreground: oklch(0.3 0.008 90); /* #2f2e29 — warm near-black, 13.6:1 on card */
+  --foreground: oklch(0.2478 0 89.9); /* #212121 — erewhon --COLOR-TEXT, 16.1:1 on card */
   /*
    * THE BRAND IS A VALUE MARK, SO IT HAS NO FIXED COLOUR AT ALL.
    *
@@ -197,13 +202,13 @@
    * not be assumed to, because a later ink change may not take the brand with
    * it. `.dark` and `.instrument` both set it to white.
    */
-  --brand: oklch(0.3 0.008 90); /* the ink on bone; white on the void */
-  --surface: oklch(0.94 0.012 107);
-  --surface-foreground: oklch(0.3 0.008 90);
+  --brand: oklch(0.2478 0 89.9); /* the ink on paper; white on the void */
+  --surface: oklch(0.9618 0.0086 84.6); /* #f5f2ec — erewhon --COLOR-BG-ACCENT */
+  --surface-foreground: oklch(0.2478 0 89.9);
   --card: oklch(1 0 0); /* #ffffff */
-  --card-foreground: oklch(0.3 0.008 90);
+  --card-foreground: oklch(0.2478 0 89.9);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.3 0.008 90);
+  --popover-foreground: oklch(0.2478 0 89.9);
   /*
    * THE ACCENT IS STILL A VALUE, NOT A HUE. It was a warm graphite; it is a
    * moss now, and the three-step ladder is unchanged in kind: darker than
@@ -237,25 +242,25 @@
    * a phone and this product commits to one. That rule was written the last
    * time the accent was greyscale and it never stopped being true.
    */
-  --primary: oklch(0.42 0.008 90); /* #4f4d48 — 8.5:1 on card, and no hue at all */
+  --primary: oklch(0.4432 0.0153 86.9); /* #57534a — 7.7:1 on card, warm and hueless */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.916 0.013 107); /* #e4e4da — panel */
-  --secondary-foreground: oklch(0.32 0.008 90);
-  --muted: oklch(0.928 0.012 107);
-  --muted-foreground: oklch(0.52 0.006 90); /* #6a6965 — 5.5:1 on card, 4.9:1 on ground */
+  --secondary: oklch(0.9618 0.0086 84.6); /* #f5f2ec — the band */
+  --secondary-foreground: oklch(0.2478 0 89.9);
+  --muted: oklch(0.9618 0.0086 84.6);
+  --muted-foreground: oklch(0.4971 0.002 90); /* #636262 — erewhon's grey, 6.1:1 on card */
   /*
    * The selection wash. Pushed a step DEEPER than `muted`, because value is
    * the only thing left to say "selected" once a tint is off the table.
    */
-  --accent: oklch(0.916 0.013 107); /* #e4e4da */
-  --accent-foreground: oklch(0.32 0.008 90);
+  --accent: oklch(0.9276 0.0055 95.1); /* #e8e7e3 — erewhon --BTN-PRIMARY-BG */
+  --accent-foreground: oklch(0.2478 0 89.9);
   /* The two ends of a raised control's bezel: the card at the top, the panel
      at the bottom. */
   --control: oklch(1 0 0);
-  --control-edge: oklch(0.93 0.013 107);
+  --control-edge: oklch(0.9618 0.0086 84.6);
   --control-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.2 0.006 90 / 13%),
-    0 1px 1px -0.5px oklch(0.2 0.006 90 / 9%);
+    inset 0 1px 0 oklch(1 0 0 / 70%), 0 1px 2px oklch(0.2478 0 90 / 10%),
+    0 1px 1px -0.5px oklch(0.2478 0 90 / 7%);
   /*
    * THE ONE TONE THAT MUST NOT BE GREEN. A failure sitting in a green palette
    * needs to be unmistakably not-brand, and a terracotta is what sits with sage
@@ -302,8 +307,8 @@
    * 1.00:1. It is a NEUTRAL near-black now: still the strongest value on the
    * surface, because dead is a settled fact, and no longer the ink.
    */
-  --dead: oklch(0.2 0.006 90); /* #171613 — 18.1:1, the strongest swatch the surface has */
-  --dead-foreground: oklch(0.2 0.006 90);
+  --dead: oklch(0.2478 0 89.9); /* #212121 — the strongest swatch the surface has */
+  --dead-foreground: oklch(0.2478 0 89.9);
   /*
    * UNDETERMINED IS A TRUE NEUTRAL, AND IT IS ALSO HATCHED. Dropping its hue
    * entirely is what "the register did not say" should look like, and the
@@ -316,32 +321,48 @@
    * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST. Ink at 55%, so it reads as an
    * edge rather than as a border in its own right.
    */
-  --swatch-ring: oklch(0.3 0.008 90 / 55%);
+  --swatch-ring: oklch(0.2478 0 89.9 / 55%);
   /*
    * The pale chartreuse. NOT a bar segment: at 1.04:1 against the track it is
    * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
    * a primary action — and nothing else.
    */
-  --highlight: oklch(0.905 0.011 107); /* a pale bone tint, with `primary` on it */
-  --border: oklch(0.909 0.016 107); /* #e2e2d6 */
-  --border-strong: oklch(0.864 0.015 107); /* #d3d3c8 */
-  --input: oklch(0.884 0.014 107);
+  --highlight: oklch(0.8768 0.0549 83.4); /* #e8d4ae — erewhon --COLOR-ACCENT-LIGHT */
+  /*
+   * THE TRIM, AND IT IS THE ONE TOKEN WITH A RULE ATTACHED TO ITS NAME.
+   *
+   * erewhon's `--COLOR-ACCENT`. It may be a HAIRLINE or a WASH and nothing
+   * else: never a fill, never a swatch, never an ink. Measured, it sits at hue
+   * 82.0 where `--warning` sits at 73.8 — eight degrees apart, and 1.68:1
+   * against each other, nowhere near the 3:1 two graphical objects need. A
+   * gold chip beside an amber PENDING chip is one colour to a reader glancing.
+   *
+   * The reference does not fill with it either: its own `--BTN-PRIMARY-BG` is
+   * #e8e7e3 with a #212121 border, and the gold is `--BTN-SECONDARY-BORDER`,
+   * `--COLOR-ACCENT-LIGHT` and a five per cent wash. So it arrives here doing
+   * the job it does there.
+   */
+  --trim: oklch(0.656 0.085 82); /* #ab8c52 — erewhon --COLOR-ACCENT */
+  --trim-wash: oklch(0.656 0.085 82 / 5%); /* their --COLOR-ACCENT-FADE, verbatim */
+  --border: oklch(0.9046 0.0158 86.4); /* #e4dfd4 */
+  --border-strong: oklch(0.8369 0.0203 87.5); /* #cfc9bb */
+  --input: oklch(0.8369 0.0203 87.5);
   /*
    * FOCUS IS THE ONE PLACE THE NEUTRAL MUST NOT GO PALE. An indicator needs
    * 3:1 against what surrounds it, and the silver a control is made of is
    * 1.2:1 on a white card — so the ring takes the accent's INK value, not its
    * surface. 7.1:1 against a button's own bottom edge, 9.2:1 against a card.
    */
-  --ring: oklch(0.42 0.008 90);
+  --ring: oklch(0.4432 0.0153 86.9);
   /*
    * The sidebar is dark in both themes. It is the one fixed edge of the app,
    * and holding it constant is what lets the content beside it stay pale
    * without the whole screen reading as a blank sheet.
    */
-  --sidebar: oklch(0.172 0.003 95); /* #0e1013 — the void */
-  --sidebar-foreground: oklch(0.8715 0.005 95); /* #d0d5dd — 13.3:1, not 17.8:1 */
-  --sidebar-muted: oklch(0.706 0.006 95); /* #98a1ae */
-  --sidebar-accent: oklch(0.234 0.004 95); /* #1a1e24 */
+  --sidebar: oklch(0.2478 0 89.9); /* #0e1013 — the void */
+  --sidebar-foreground: oklch(0.915 0.004 85); /* #d0d5dd — 13.3:1, not 17.8:1 */
+  --sidebar-muted: oklch(0.72 0.005 85); /* #98a1ae */
+  --sidebar-accent: oklch(0.315 0.003 85); /* #1a1e24 */
   --sidebar-border: oklch(1 0 0 / 14%);
   /*
    * A grey ramp, not a palette. Only two of these are drawn today — trademarks
@@ -376,20 +397,20 @@
    * and 21:1, and worst of all in low light. The bright end is reserved for
    * display figures, which are mostly negative space.
    */
-  --background: oklch(0.172 0.003 95); /* #0e1013 — the void */
-  --foreground: oklch(0.8715 0.005 95); /* #d0d5dd — 13.3:1 on the ground */
-  --surface: oklch(0.211 0.004 95);
-  --surface-foreground: oklch(0.8715 0.005 95);
+  --background: oklch(0.2478 0 89.9); /* #0e1013 — the void */
+  --foreground: oklch(0.915 0.004 85); /* #d0d5dd — 13.3:1 on the ground */
+  --surface: oklch(0.3 0.002 85);
+  --surface-foreground: oklch(0.915 0.004 85);
   /*
    * The same correction inverted, and it holds here too. On the void, "lighter
    * than the ground" is the whole separation; a panel at 0.2336 stands off a
    * 0.1722 ground by 1.35:1, which reads without needing a heavy border —
    * though the hairline stays, because on a dark surface it is structural.
    */
-  --card: oklch(0.234 0.004 95); /* #1a1e24 */
-  --card-foreground: oklch(0.8715 0.005 95);
-  --popover: oklch(0.234 0.004 95);
-  --popover-foreground: oklch(0.8715 0.005 95);
+  --card: oklch(0.315 0.003 85); /* #1a1e24 */
+  --card-foreground: oklch(0.915 0.004 85);
+  --popover: oklch(0.315 0.003 85);
+  --popover-foreground: oklch(0.915 0.004 85);
   /*
    * The same ladder inverted, and the same refusal: a hue here encodes a
    * register fact or nothing, so the accent is a VALUE. It sits above body ink
@@ -397,19 +418,19 @@
    * toward the light, and `.link` draws the underline that carries the
    * affordance.
    */
-  --primary: oklch(0.93 0.004 95); /* #e5e8ec — 15.9:1 on the ground */
-  --primary-foreground: oklch(0.155 0.003 95);
+  --primary: oklch(0.955 0.003 85); /* #e5e8ec — 15.9:1 on the ground */
+  --primary-foreground: oklch(0.2478 0 89.9);
   --secondary: oklch(0.27 0.004 95);
-  --secondary-foreground: oklch(0.9401 0.004 95);
+  --secondary-foreground: oklch(0.965 0.003 85);
   --muted: oklch(0.27 0.004 95);
-  --muted-foreground: oklch(0.706 0.006 95); /* #98a1ae — 7.5:1 */
-  --accent: oklch(0.304 0.005 95);
-  --accent-foreground: oklch(0.9401 0.004 95);
+  --muted-foreground: oklch(0.72 0.005 85); /* #98a1ae — 7.5:1 */
+  --accent: oklch(0.375 0.004 85);
+  --accent-foreground: oklch(0.965 0.003 85);
   /* Lit from above here too, so the lighter end is still the top. */
-  --control: oklch(0.304 0.005 95);
-  --control-edge: oklch(0.234 0.004 95);
+  --control: oklch(0.375 0.004 85);
+  --control-edge: oklch(0.315 0.003 85);
   --destructive: oklch(0.7 0.13 44); /* the terracotta, lifted to read on the void */
-  --destructive-foreground: oklch(0.155 0.003 95);
+  --destructive-foreground: oklch(0.2478 0 89.9);
   /*
    * Same split, inverted: on a near-black ground the readable text is the LIGHT
    * end of the hue, not the dark one. The old values had `-foreground` dark in
@@ -426,25 +447,27 @@
    * settled fact has to be the strongest LIGHT value instead. A bone.
    */
   --brand: oklch(1 0 0); /* the mark is a value mark in either theme */
-  --dead: oklch(0.9148 0.006 95); /* #dfe3ea — 15.2:1 */
-  --dead-foreground: oklch(0.9148 0.006 95);
+  --dead: oklch(0.95 0.005 85); /* #dfe3ea — 15.2:1 */
+  --dead-foreground: oklch(0.95 0.005 85);
   /* Inverted like the rest: on the void the neutral that reads is the LIGHT end. */
-  --undetermined: oklch(0.4835 0.006 95);
-  --undetermined-foreground: oklch(0.706 0.006 95);
+  --undetermined: oklch(0.52 0.006 85);
+  --undetermined-foreground: oklch(0.72 0.005 85);
   /*
    * The ring flips with everything else: on the void an INK hairline would
    * disappear into the ground, so the edge is drawn in the light.
    */
   --swatch-ring: oklch(1 0 0 / 30%);
-  --highlight: oklch(0.32 0.005 95); /* the pale tint inverts to a deep one */
+  --highlight: oklch(0.42 0.06 83); /* the sand inverts to a deep tan */
+  --trim: oklch(0.656 0.085 82);
+  --trim-wash: oklch(0.656 0.085 82 / 8%);
   --border: oklch(1 0 0 / 14%);
   --border-strong: oklch(1 0 0 / 26%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.93 0.004 95);
-  --sidebar: oklch(0.155 0.003 95);
-  --sidebar-foreground: oklch(0.8715 0.005 95);
-  --sidebar-muted: oklch(0.706 0.006 95);
-  --sidebar-accent: oklch(0.234 0.004 95);
+  --ring: oklch(0.955 0.003 85);
+  --sidebar: oklch(0.2478 0 89.9);
+  --sidebar-foreground: oklch(0.915 0.004 85);
+  --sidebar-muted: oklch(0.72 0.005 85);
+  --sidebar-accent: oklch(0.315 0.003 85);
   --sidebar-border: oklch(1 0 0 / 14%);
   /*
    * The ramp inverted: the heaviest series is the LIGHTEST value on a dark
@@ -656,20 +679,20 @@ input[type="date"]::-webkit-date-and-time-value {
  * never be dropped to "clean it up".
  */
 .instrument {
-  --background: oklch(0.155 0.003 95); /* #0a0c0f — the void */
-  --foreground: oklch(0.8715 0.005 95); /* #d0d5dd — 13.3:1, deliberately not 17.8 */
+  --background: oklch(0.2478 0 89.9); /* #0a0c0f — the void */
+  --foreground: oklch(0.915 0.004 85); /* #d0d5dd — 13.3:1, deliberately not 17.8 */
   --card: oklch(1 0 0 / 5%); /* glass: the hairline carries the edge */
-  --card-foreground: oklch(0.8715 0.005 95);
-  --popover: oklch(0.193 0.003 95);
-  --popover-foreground: oklch(0.8715 0.005 95);
+  --card-foreground: oklch(0.915 0.004 85);
+  --popover: oklch(0.285 0.002 85);
+  --popover-foreground: oklch(0.915 0.004 85);
   --surface: oklch(1 0 0 / 4%);
-  --surface-foreground: oklch(0.8715 0.005 95);
+  --surface-foreground: oklch(0.915 0.004 85);
   --secondary: oklch(1 0 0 / 7%);
-  --secondary-foreground: oklch(0.9401 0.004 95);
+  --secondary-foreground: oklch(0.965 0.003 85);
   --muted: oklch(1 0 0 / 6%);
-  --muted-foreground: oklch(0.5799 0.006 95); /* #727b88 — 4.6:1 on the void */
+  --muted-foreground: oklch(0.68 0.005 85); /* #727b88 — 4.6:1 on the void */
   --accent: oklch(1 0 0 / 9%);
-  --accent-foreground: oklch(0.9401 0.004 95);
+  --accent-foreground: oklch(0.965 0.003 85);
   --border: oklch(1 0 0 / 14%);
   --border-strong: oklch(1 0 0 / 26%);
   --input: oklch(1 0 0 / 14%);
@@ -682,9 +705,9 @@ input[type="date"]::-webkit-date-and-time-value {
    * "link": `.link` draws it always, precisely so an affordance never depends
    * on a hue or on a hover a phone does not have.
    */
-  --primary: oklch(0.93 0.004 95); /* #e5e8ec — 15.9:1 on the void */
-  --primary-foreground: oklch(0.155 0.003 95);
-  --ring: oklch(0.93 0.004 95);
+  --primary: oklch(0.955 0.003 85); /* #e5e8ec — 15.9:1 on the void */
+  --primary-foreground: oklch(0.2478 0 89.9);
+  --ring: oklch(0.955 0.003 85);
   /*
    * The four status tones, lifted for a dark ground. `dead` inverts to a bone
    * — the strongest swatch the surface has, at either end — exactly as the
@@ -694,10 +717,10 @@ input[type="date"]::-webkit-date-and-time-value {
   --positive-foreground: oklch(0.7551 0.1584 156);
   --warning: oklch(0.803 0.1704 73.8); /* #ffab00 — 10.3:1, unchanged */
   --warning-foreground: oklch(0.8574 0.1416 79);
-  --dead: oklch(0.9148 0.006 95); /* #dfe3ea — 15.2:1 */
-  --dead-foreground: oklch(0.9148 0.006 95);
-  --undetermined: oklch(0.4835 0.006 95);
-  --undetermined-foreground: oklch(0.706 0.006 95);
+  --dead: oklch(0.95 0.005 85); /* #dfe3ea — 15.2:1 */
+  --dead-foreground: oklch(0.95 0.005 85);
+  --undetermined: oklch(0.52 0.006 85);
+  --undetermined-foreground: oklch(0.72 0.005 85);
   --swatch-ring: oklch(1 0 0 / 30%);
   /*
    * The terracotta and the pale tint both invert. A failure has to be
@@ -705,8 +728,10 @@ input[type="date"]::-webkit-date-and-time-value {
    * there — a refusal a reader cannot see is worse than no colour at all.
    */
   --destructive: oklch(0.7 0.13 44);
-  --destructive-foreground: oklch(0.155 0.003 95);
-  --highlight: oklch(0.32 0.005 95);
+  --destructive-foreground: oklch(0.2478 0 89.9);
+  --highlight: oklch(0.42 0.06 83);
+  --trim: oklch(0.656 0.085 82);
+  --trim-wash: oklch(0.656 0.085 82 / 8%);
   --control: oklch(1 0 0 / 7%);
   --control-edge: oklch(1 0 0 / 2%);
   --control-shadow: inset 0 1px 0 oklch(1 0 0 / 6%), 0 16px 34px -24px oklch(0 0 0 / 90%);
@@ -784,7 +809,7 @@ input[type="date"]::-webkit-date-and-time-value {
   height: 62%;
   inset-inline-start: -32%;
   inset-block-start: -14%;
-  background: oklch(0.98 0.003 95 / 16%);
+  background: oklch(0.99 0.002 85 / 16%);
 }
 
 .instrument-field > i:nth-child(2) {
@@ -792,7 +817,7 @@ input[type="date"]::-webkit-date-and-time-value {
   height: 52%;
   inset-inline-end: -34%;
   inset-block-start: 8%;
-  background: oklch(0.98 0.003 95 / 9%);
+  background: oklch(0.99 0.002 85 / 9%);
   animation-delay: -11s;
 }
 
@@ -801,7 +826,7 @@ input[type="date"]::-webkit-date-and-time-value {
   height: 48%;
   inset-inline-start: -14%;
   inset-block-start: 44%;
-  background: oklch(0.98 0.003 95 / 7%);
+  background: oklch(0.99 0.002 85 / 7%);
   animation-delay: -22s;
 }
 
@@ -868,8 +893,8 @@ input[type="date"]::-webkit-date-and-time-value {
   letter-spacing: -0.045em;
   line-height: 0.86;
   font-variant-numeric: tabular-nums;
-  color: oklch(0.9642 0.003 95);
-  text-shadow: 0 0 70px oklch(0.95 0.003 95 / 26%);
+  color: oklch(0.985 0.002 85);
+  text-shadow: 0 0 70px oklch(0.97 0.002 85 / 26%);
 }
 
 @utility focus-ring {

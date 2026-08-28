@@ -305,7 +305,7 @@ export function AppShell({
           one overlapping the other rather than as a masthead above a search
           box.
         */
-        <div className="print-hidden mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-5 pt-4 sm:px-6">
+        <div className="print-hidden mx-auto flex w-full max-w-6xl items-center justify-between px-6 pb-6 pt-5 sm:px-8">
           {/*
             THE WORDMARK WAS MISSING FROM THIS ROW ENTIRELY, and the row was
             `justify-end` to hide it. Every other screen carries one — the
@@ -342,7 +342,7 @@ export function AppShell({
       ) : null}
 
       {minimal ? (
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 sm:px-8">
           {children}
         </main>
       ) : (
@@ -434,7 +434,7 @@ export function AppShell({
           <div className="flex min-w-0 flex-1 flex-col">
             <main
               id="main"
-              className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8"
+              className="mx-auto w-full max-w-5xl flex-1 px-6 pb-24 pt-7 sm:px-8 sm:pt-10"
             >
               {children}
             </main>

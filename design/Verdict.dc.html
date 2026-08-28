@@ -1,165 +1,140 @@
 <script src="./support.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
  :root{
-  --void:#0d0d0b;--panel:#151513;--glass:rgba(255,255,255,.055);
-  --edge:rgba(255,255,255,.14);--edge2:rgba(255,255,255,.26);--edge3:rgba(255,255,255,.05);
-  --ink:#d6d5d1;--bright:#f4f3f1;--ink2:#a09f9a;--ink3:#7b7a76;
-  --link:#e8e8e5;--pos:#25b56b;--warn:#ffab00;--dead:#e4e3de;--undet:#5f5f5b;
-  --sil:#f2f2ea;--card:#fff;--line:#e2e2d6;--line2:#d3d3c8;
-  --sink:#2f2e29;--smut:#6a6965;--sdim:#9a9993;--slink:#4f4d48;--spos:#046437;
+  /* Read from erewhon.com's own custom properties, not from memory. */
+  --bg:#fcfbf9;        /* --COLOR-BG */
+  --band:#f5f2ec;      /* --COLOR-BG-ACCENT */
+  --card:#ffffff;
+  --ink:#212121;       /* --COLOR-TEXT, 16.1:1 on paper */
+  --mut:#636262;       /* 6.1:1 on paper */
+  --dim:#a49c8b;       /* warm grey, labels only */
+  --link:#57534a;      /* 7.7:1 — a warm graphite, see the palette board */
+  --line:#e4dfd4;--line2:#cfc9bb;
+  --trim:#ab8c52;      /* --COLOR-ACCENT. TRIM ONLY: hairline and wash. */
+  --wash:rgba(171,140,82,.05);  /* --COLOR-ACCENT-FADE, verbatim */
+  --sand:#e8d4ae;      /* --COLOR-ACCENT-LIGHT */
+  --void:#212121;      /* their dark scheme is the same ink */
+  --onvoid:#f3f1ed;--onvoid2:#b4afa4;--onvoid3:#8a857b;
+  --pos:#068a44;--posfg:#046437;--warn:#ffab00;--warnfg:#7a5200;
+  --dead:#212121;--undet:#9a9a95;
+  /* THE RHYTHM. This is the brief: room, not decoration. */
+  --gutter:26px;--section:60px;--pad:26px;--row:20px;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",ui-serif,Georgia,serif;}
  *{box-sizing:border-box;margin:0;padding:0}
- .mesh{position:absolute;inset:0;pointer-events:none;overflow:hidden}
- .mesh i{position:absolute;display:block;border-radius:50%;filter:blur(64px)}
- .m1{width:115%;height:62%;left:-32%;top:-14%;background:rgba(246,245,242,.16)}
- .m2{width:95%;height:52%;right:-34%;top:8%;background:rgba(246,245,242,.09)}
- .m3{width:120%;height:48%;left:-14%;top:44%;background:rgba(246,245,242,.07)}
- .grain{position:absolute;inset:0;pointer-events:none;opacity:.28;
-   background-image:radial-gradient(rgba(255,255,255,.5) .5px,transparent .5px);
-   background-size:3px 3px;mix-blend-mode:overlay}
- .chrome{border:1px solid transparent;border-radius:16px;
-   background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.014)),
-     linear-gradient(180deg,var(--edge2),var(--edge3));
-   background-origin:border-box;background-clip:padding-box,border-box;
-   box-shadow:0 16px 34px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
- .b{width:390px;min-height:1150px;background:var(--void);font-family:var(--sans);color:var(--ink);
-    -webkit-font-smoothing:antialiased;position:relative;overflow:hidden}
- .mesh i{filter:blur(64px)}
- .m1{width:115%;height:62%;left:-32%;top:-14%;background:rgba(246,245,242,.16)}
- .m2{width:95%;height:52%;right:-34%;top:8%;background:rgba(246,245,242,.09)}
- .m3{width:120%;height:48%;left:-14%;top:44%;background:rgba(246,245,242,.07)}
- .in{position:relative;padding:14px 18px 30px}
- .rail{display:flex;align-items:center;justify-content:space-between;height:36px}
- .back{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2)}
- .ics{display:flex;gap:2px}
- .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
- /* ---- the answer is the light source ---- */
- .ans{padding:34px 0 4px}
- .eyeb{font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
- .term{margin-top:6px;font-family:var(--serif);font-size:30px;line-height:1;color:var(--bright)}
- .figblock{margin-top:20px}
- .fig{display:block;font-size:128px;line-height:.86;font-weight:200;letter-spacing:-.05em;
-      color:var(--bright);font-variant-numeric:tabular-nums;text-shadow:0 0 70px rgba(242,244,247,.26)}
- .fl{margin-top:2px;font-size:19px;line-height:1.3;color:var(--ink)}
- .liv{margin-top:20px;display:flex;align-items:baseline;gap:11px}
- .liv b{font-size:52px;font-weight:200;letter-spacing:-.04em;color:var(--bright);
-        font-variant-numeric:tabular-nums;line-height:.9}
- .liv span{font-size:19px;color:var(--ink)}
- .src{margin-top:14px;font-size:12px;letter-spacing:.03em;color:var(--ink3)}
- .caveat{margin-top:9px;font-size:12.5px;line-height:1.6;color:var(--ink3);max-width:44ch}
- /* ---- the bar: separation, not four hues on one track ---- */
- .bar{margin-top:26px;display:flex;gap:2px;height:30px;border-radius:8px;overflow:hidden}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .b{width:390px;min-height:1560px;background:var(--bg);font-family:var(--sans);color:var(--ink);
+    -webkit-font-smoothing:antialiased}
+ .in{padding:20px var(--gutter) 64px}
+ .rail{display:flex;align-items:center;justify-content:space-between;height:40px}
+ .back{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+ .ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+ /* ---- THE ANSWER SITS ON THEIR DARK SCHEME, FULL BLEED, WITH ROOM ---- */
+ .ans{margin:36px calc(-1 * var(--gutter)) 0;padding:52px var(--gutter) 44px;
+      background:var(--void);color:var(--onvoid);border-top:1px solid var(--trim)}
+ .ans .eyebrow{color:var(--onvoid3)}
+ .term{margin-top:12px;font-family:var(--serif);font-size:30px;line-height:1;color:#fff}
+ .fig{display:block;margin-top:34px;font-size:128px;line-height:.84;font-weight:300;
+      letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+ .fl{margin-top:8px;font-size:20px;line-height:1.35;color:var(--onvoid)}
+ .liv{margin-top:30px;display:flex;align-items:baseline;gap:12px}
+ .liv b{font-size:52px;font-weight:300;letter-spacing:-.04em;line-height:.9;color:#fff;
+        font-variant-numeric:tabular-nums}
+ .liv span{font-size:20px;color:var(--onvoid)}
+ .src{margin-top:24px;font-size:11.5px;letter-spacing:.04em;color:var(--onvoid3)}
+ .bar{margin-top:16px;display:flex;gap:2px;height:30px}
  .sg{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;
      font-variant-numeric:tabular-nums}
- .sg.a{background:linear-gradient(180deg,#31c878,#1f9c5c);color:#04240f;box-shadow:0 0 22px -6px rgba(37,181,107,.7)}
- .sg.p{background:linear-gradient(180deg,#ffbb33,#e59700);color:#3a2400}
- .sg.d{background:linear-gradient(180deg,#f4f3f1,#c9ceD6);color:#0d0d0b}
- .sg.u{background:repeating-linear-gradient(45deg,#5f5f5b 0 4px,#4a4a46 4px 8px)}
- .leg{margin-top:11px;display:flex;flex-wrap:wrap;gap:8px 14px}
- .lg{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink3)}
- .sw{width:9px;height:9px;border-radius:3px;flex:none}
- .lgn{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
- /* ---- the scan: lines, not documents ---- */
- .sec{margin-top:32px}
+ .sg.a{background:#22a862;color:#052a15}.sg.p{background:#ffab00;color:#3a2400}
+ .sg.d{background:#e8e6e0;color:#212121}
+ .sg.u{background:repeating-linear-gradient(45deg,#6d6a64 0 4px,#565350 4px 8px)}
+ .leg{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 20px}
+ .lg{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--onvoid2)}
+ .sw{width:9px;height:9px;flex:none}
+ .lgn{color:#fff;font-variant-numeric:tabular-nums;font-weight:600}
+ .caveat{margin-top:26px;padding-top:20px;border-top:1px solid rgba(243,241,237,.14);
+         font-size:12.5px;line-height:1.8;color:var(--onvoid2)}
+ /* ---- the scan, on paper, with room ---- */
+ .sec{margin-top:var(--section)}
  .sech{display:flex;align-items:baseline;justify-content:space-between}
- .sech b{font-size:14.5px;font-weight:600;color:var(--bright)}
- .sech em{font-style:normal;font-size:12px;color:var(--ink3)}
- .chips{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap}
- .ch{height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:6px;
-     font-size:12px;color:var(--ink2);background:var(--glass);border:1px solid var(--edge)}
- .ch.on{background:linear-gradient(180deg,#fff,#dedcd6);color:var(--void);font-weight:600;border-color:transparent}
- .ch em{font-style:normal;opacity:.6;font-variant-numeric:tabular-nums}
- .row{margin-top:8px;border-radius:12px;padding:12px 14px}
- .rt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
- .mkn{font-size:15.5px;font-weight:600;color:var(--bright);letter-spacing:.01em}
- .rk{font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.06em}
- .own{margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--ink2)}
- .st{margin-top:7px;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink3)}
- .sd{width:7px;height:7px;border-radius:50%;flex:none}
- .sn{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;margin-left:auto}
- .fold{margin-top:10px;border-radius:12px;padding:13px 14px;display:flex;align-items:center;
-       justify-content:space-between;gap:10px}
- .fold b{font-size:13.5px;font-weight:600;color:var(--ink)}
- .fold span{font-size:12px;color:var(--ink3)}
- .foot{margin-top:26px;padding-top:15px;border-top:1px solid var(--edge);font-size:11.5px;
-       line-height:1.6;color:var(--ink3)}
+ .sech b{font-family:var(--serif);font-weight:400;font-size:26px}
+ .chips{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}
+ .ch{height:34px;padding:0 13px;display:flex;align-items:center;gap:7px;font-size:12.5px;
+     color:var(--mut);border:1px solid var(--line2);border-radius:2px;background:var(--card)}
+ .ch.on{background:var(--ink);color:#fcfbf9;border-color:var(--ink);font-weight:500}
+ .ch em{font-style:normal;font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+ .row{margin-top:var(--row);padding-bottom:var(--row);border-bottom:1px solid var(--line)}
+ .rt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+ .mkn{font-size:17px;font-weight:500;letter-spacing:.005em}
+ .rk{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.1em;flex:none}
+ .own{margin-top:8px;font-size:13px;line-height:1.5;color:var(--mut)}
+ .st{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+ .sd{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(33,33,33,.5)}
+ .sn{margin-left:auto;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+ .fold{margin-top:22px;padding:20px 0;border-bottom:1px solid var(--line);
+       display:flex;align-items:center;justify-content:space-between}
+ .fold b{font-size:15px;font-weight:500}
+ .fold span{font-size:12.5px;color:var(--dim)}
+ .foot{margin-top:var(--section);font-size:11.5px;line-height:1.8;color:var(--dim);max-width:36ch}
 </style>
-<div class="b">
-  <div class="mesh"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
-  <div class="grain"></div>
-  <div class="in">
-    <div class="rail">
-      <span class="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a09f9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>Back</span>
-      <span class="ics">
-        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a09f9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
-        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a09f9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m8 7 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
-      </span>
-    </div>
-
-    <div class="ans">
-      <p class="eyeb">US trademark register</p>
-      <p class="term">Instagram</p>
-      <div class="figblock">
-        <span class="fig">54</span>
-        <p class="fl">US marks have this name</p>
-      </div>
-      <div class="liv"><b>18</b><span>are live</span></div>
-      <p class="src">Read from 6 pages of the index · 12 near-misses excluded</p>
-      <p class="caveat">No live mark is not the same as a free name — unregistered and
-        common-law rights never appear in this index.</p>
-
-      <div class="bar">
-        <span class="sg a" style="flex:18">18</span>
-        <span class="sg p" style="flex:6"></span>
-        <span class="sg d" style="flex:27">27</span>
-        <span class="sg u" style="flex:3"></span>
-      </div>
-      <div class="leg">
-        <span class="lg"><i class="sw" style="background:#31c878"></i>Registered <b class="lgn">18</b></span>
-        <span class="lg"><i class="sw" style="background:#ffbb33"></i>Pending <b class="lgn">6</b></span>
-        <span class="lg"><i class="sw" style="background:#ebeae4"></i>Dead <b class="lgn">27</b></span>
-        <span class="lg"><i class="sw" style="background:repeating-linear-gradient(45deg,#5f5f5b 0 3px,#4a4a46 3px 6px)"></i>Undetermined <b class="lgn">3</b></span>
-      </div>
-    </div>
-
-    <div class="sec">
-      <div class="sech"><b>Live marks</b><em>18 of 54</em></div>
-      <div class="chips">
-        <span class="ch on">All classes</span>
-        <span class="ch">009 <em>11</em></span>
-        <span class="ch">042 <em>6</em></span>
-        <span class="ch">038 <em>4</em></span>
-      </div>
-
-      <div class="row chrome" style="border-radius:12px">
-        <div class="rt"><span class="mkn">INSTAGRAM</span><span class="rk">CL 009 · 038 · 042</span></div>
-        <p class="own">Instagram, LLC</p>
-        <p class="st"><i class="sd" style="background:#31c878"></i>Registered<span class="sn">85 953 705</span></p>
-      </div>
-      <div class="row chrome" style="border-radius:12px">
-        <div class="rt"><span class="mkn">INSTAGRAM DIRECT</span><span class="rk">CL 009 · 042</span></div>
-        <p class="own">Instagram, LLC</p>
-        <p class="st"><i class="sd" style="background:#31c878"></i>Registered<span class="sn">86 428 116</span></p>
-      </div>
-      <div class="row chrome" style="border-radius:12px">
-        <div class="rt"><span class="mkn">INSTAGRAM SHOP</span><span class="rk">CL 035</span></div>
-        <p class="own">Instagram, LLC</p>
-        <p class="st"><i class="sd" style="background:#ffbb33"></i>Pending — published for opposition<span class="sn">97 118 442</span></p>
-      </div>
-
-      <div class="fold chrome" style="border-radius:12px">
-        <b>Dead marks</b><span>27 · Show</span>
-      </div>
-      <div class="fold chrome" style="border-radius:12px">
-        <b>Near-misses the index returned</b><span>12 · uncounted</span>
-      </div>
-    </div>
-
-    <p class="foot">Bird counts what the register records. It does not say a name is available,
-      free, safe, clear or taken.</p>
+<div class="b"><div class="in">
+  <div class="rail">
+    <span class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>Back</span>
+    <span style="display:flex">
+      <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+      <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m8 7 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+    </span>
   </div>
-</div>
+
+  <div class="ans">
+    <p class="eyebrow">US trademark register</p>
+    <p class="term">Instagram</p>
+    <span class="fig">54</span>
+    <p class="fl">US marks have this name</p>
+    <div class="liv"><b>18</b><span>are live</span></div>
+    <p class="src">Read from 6 pages · 12 near-misses excluded</p>
+    <div class="bar">
+      <span class="sg a" style="flex:18">18</span><span class="sg p" style="flex:6"></span>
+      <span class="sg d" style="flex:27">27</span><span class="sg u" style="flex:3"></span>
+    </div>
+    <div class="leg">
+      <span class="lg"><i class="sw" style="background:#22a862"></i>Registered <b class="lgn">18</b></span>
+      <span class="lg"><i class="sw" style="background:#ffab00"></i>Pending <b class="lgn">6</b></span>
+      <span class="lg"><i class="sw" style="background:#e8e6e0"></i>Dead <b class="lgn">27</b></span>
+      <span class="lg"><i class="sw" style="background:repeating-linear-gradient(45deg,#6d6a64 0 3px,#565350 3px 6px)"></i>Undetermined <b class="lgn">3</b></span>
+    </div>
+    <p class="caveat">No live mark is not the same as a free name — unregistered and common-law
+      rights never appear in this index.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><b>Live marks</b><span class="eyebrow">18 of 54</span></div>
+    <div class="chips">
+      <span class="ch on">All classes</span><span class="ch">009 <em>11</em></span>
+      <span class="ch">042 <em>6</em></span><span class="ch">038 <em>4</em></span>
+    </div>
+    <div class="row">
+      <div class="rt"><span class="mkn">INSTAGRAM</span><span class="rk">CL 009 · 038 · 042</span></div>
+      <p class="own">Instagram, LLC</p>
+      <p class="st"><i class="sd" style="background:#068a44"></i>Registered<span class="sn">85 953 705</span></p>
+    </div>
+    <div class="row">
+      <div class="rt"><span class="mkn">INSTAGRAM DIRECT</span><span class="rk">CL 009 · 042</span></div>
+      <p class="own">Instagram, LLC</p>
+      <p class="st"><i class="sd" style="background:#068a44"></i>Registered<span class="sn">86 428 116</span></p>
+    </div>
+    <div class="row">
+      <div class="rt"><span class="mkn">INSTAGRAM SHOP</span><span class="rk">CL 035</span></div>
+      <p class="own">Instagram, LLC</p>
+      <p class="st"><i class="sd" style="background:#ffab00"></i>Pending — published for opposition<span class="sn">97 118 442</span></p>
+    </div>
+    <div class="fold"><b>Dead marks</b><span>27 · Show</span></div>
+    <div class="fold"><b>Near-misses the index returned</b><span>12 · uncounted</span></div>
+  </div>
+
+  <p class="foot">Bird counts what the register records. It does not say a name is available,
+    free, safe, clear or taken.</p>
+</div></div>

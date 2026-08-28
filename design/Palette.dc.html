@@ -1,0 +1,156 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{
+  /* Read from erewhon.com's own custom properties, not from memory. */
+  --bg:#fcfbf9;        /* --COLOR-BG */
+  --band:#f5f2ec;      /* --COLOR-BG-ACCENT */
+  --card:#ffffff;
+  --ink:#212121;       /* --COLOR-TEXT, 16.1:1 on paper */
+  --mut:#636262;       /* 6.1:1 on paper */
+  --dim:#a49c8b;       /* warm grey, labels only */
+  --link:#57534a;      /* 7.7:1 — a warm graphite, see the palette board */
+  --line:#e4dfd4;--line2:#cfc9bb;
+  --trim:#ab8c52;      /* --COLOR-ACCENT. TRIM ONLY: hairline and wash. */
+  --wash:rgba(171,140,82,.05);  /* --COLOR-ACCENT-FADE, verbatim */
+  --sand:#e8d4ae;      /* --COLOR-ACCENT-LIGHT */
+  --void:#212121;      /* their dark scheme is the same ink */
+  --onvoid:#f3f1ed;--onvoid2:#b4afa4;--onvoid3:#8a857b;
+  --pos:#068a44;--posfg:#046437;--warn:#ffab00;--warnfg:#7a5200;
+  --dead:#212121;--undet:#9a9a95;
+  /* THE RHYTHM. This is the brief: room, not decoration. */
+  --gutter:26px;--section:60px;--pad:26px;--row:20px;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .b{width:900px;min-height:2470px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+ .in{padding:56px 60px 72px}
+ h1{margin-top:14px;font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;
+    letter-spacing:-.02em;max-width:19ch}
+ .lede{margin-top:22px;font-size:16px;line-height:1.85;color:var(--mut);max-width:62ch}
+ .lede b{color:var(--ink);font-weight:600}
+ h2{margin-top:56px;padding-bottom:14px;border-bottom:1px solid var(--trim);
+    font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .sw{margin-top:26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+ .s .chip{height:88px;border:1px solid var(--line2)}
+ .s b{display:block;margin-top:12px;font-size:14px;font-weight:600}
+ .s code{display:block;margin-top:5px;font-size:11.5px;letter-spacing:.05em;color:var(--mut);
+   font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+ .s em{display:block;margin-top:8px;font-style:normal;font-size:11.5px;line-height:1.6;color:var(--dim)}
+ .lad{margin-top:26px}
+ .ld{display:flex;align-items:baseline;gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+ .ld:last-child{border-bottom:0}
+ .ld .t{flex:1;min-width:0}
+ .ld .u{width:230px;flex:none;font-size:12px;color:var(--dim)}
+ .ld .r{width:66px;flex:none;text-align:right;font-size:12px;color:var(--mut);
+   font-variant-numeric:tabular-nums;letter-spacing:.04em}
+ .cols{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+ .c3{margin-top:26px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px}
+ .p b{display:block;font-size:15px;font-weight:600;line-height:1.45}
+ .p p{margin-top:10px;font-size:13.5px;line-height:1.8;color:var(--mut)}
+ .p p em{font-style:normal;color:var(--ink);font-weight:500}
+ .rhythm{margin-top:26px;display:flex;align-items:flex-end;gap:14px}
+ .rb{flex:1;background:var(--band);border-top:1px solid var(--trim);
+     display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;
+     font-size:11px;letter-spacing:.1em;color:var(--mut);font-variant-numeric:tabular-nums}
+ .verdict{margin-top:26px;padding:26px;background:var(--band);border-left:2px solid var(--trim)}
+ .verdict b{font-size:15px}
+ .verdict p{margin-top:10px;font-size:13.5px;line-height:1.8;color:var(--mut);max-width:64ch}
+</style>
+<div class="b"><div class="in">
+  <p class="eyebrow">Bird · modelled on erewhon.com</p>
+  <h1>Room first, then the palette they actually ship.</h1>
+  <p class="lede">Every value below was read out of <b>erewhon.com's own custom properties</b>,
+    not from memory — <code>--COLOR-TEXT</code>, <code>--COLOR-BG</code>,
+    <code>--COLOR-BG-ACCENT</code>, <code>--COLOR-ACCENT</code>,
+    <code>--COLOR-ACCENT-LIGHT</code>, <code>--COLOR-ACCENT-FADE</code>. The rhythm is the
+    larger half of the change: gutters, section spacing and panel padding roughly double, and
+    sections separate by SPACE rather than by cards and rules.</p>
+
+  <h2>Their tokens, as shipped</h2>
+  <div class="sw">
+    <div class="s"><div class="chip" style="background:#fcfbf9"></div>
+      <b>Page</b><code>#fcfbf9</code><em>--COLOR-BG</em></div>
+    <div class="s"><div class="chip" style="background:#f5f2ec"></div>
+      <b>Band</b><code>#f5f2ec</code><em>--COLOR-BG-ACCENT</em></div>
+    <div class="s"><div class="chip" style="background:#ffffff"></div>
+      <b>Paper</b><code>#ffffff</code><em>where a document is read</em></div>
+    <div class="s"><div class="chip" style="background:#212121"></div>
+      <b>Ink</b><code>#212121</code><em>--COLOR-TEXT · 16.1:1 on paper</em></div>
+    <div class="s"><div class="chip" style="background:#ab8c52"></div>
+      <b>Gold</b><code>#ab8c52</code><em>--COLOR-ACCENT · trim only, see below</em></div>
+    <div class="s"><div class="chip" style="background:#e8d4ae"></div>
+      <b>Sand</b><code>#e8d4ae</code><em>--COLOR-ACCENT-LIGHT</em></div>
+    <div class="s"><div class="chip" style="background:#e4dfd4"></div>
+      <b>Hairline</b><code>#e4dfd4</code><em>the only rule on most screens</em></div>
+    <div class="s"><div class="chip" style="background:#57534a"></div>
+      <b>Link</b><code>#57534a</code><em>7.7:1 · a warm graphite, underlined</em></div>
+  </div>
+
+  <h2>The one thing that does not transfer</h2>
+  <div class="verdict">
+    <b>Gold cannot be a fill or a swatch here, and the measurement is why.</b>
+    <p>Erewhon's <code>--COLOR-ACCENT</code> sits at hue <em>82.0</em>; Bird's PENDING amber sits
+      at hue <em>73.8</em>. Eight degrees apart, and against each other they measure
+      <em>1.68:1</em> — nowhere near the 3:1 two graphical objects need. A gold chip beside an
+      amber status chip is, measurably, one colour.</p>
+    <p>Erewhon does not use it as a fill either: their own <code>--BTN-PRIMARY-BG</code> is
+      <em>#e8e7e3</em> with a <em>#212121</em> border, and the gold is
+      <code>--BTN-SECONDARY-BORDER</code>, <code>--COLOR-ACCENT-LIGHT</code> and a five per cent
+      wash. So it arrives here the way it leaves there — <em>trim</em>: the hairline over a
+      section heading, the rule above the band, the edge of a quotation. Never a status, never a
+      link, never a filled control.</p>
+  </div>
+
+  <h2>The ink ladder, measured on paper</h2>
+  <div class="lad">
+    <div class="ld"><span class="t" style="font-size:22px">Ink — headings, answers, row titles</span>
+      <span class="u">#212121, their own</span><span class="r">16.1:1</span></div>
+    <div class="ld"><span class="t" style="font-size:16px">Body — register prose, at 1.85 line height</span>
+      <span class="u">#212121 at reading size</span><span class="r">16.1:1</span></div>
+    <div class="ld"><span class="t" style="font-size:14px;color:#636262">Muted — supporting sentences, captions</span>
+      <span class="u">#636262, their own grey</span><span class="r">6.1:1</span></div>
+    <div class="ld"><span class="t" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a49c8b">Label — eyebrows, dates, counts</span>
+      <span class="u">#a49c8b · uppercase only</span><span class="r">2.7:1</span></div>
+    <div class="ld"><span class="t" style="font-size:14px;color:#57534a;border-bottom:1px solid rgba(87,83,74,.32);display:inline-block">Link — underlined, because hue is spoken for</span>
+      <span class="u">#57534a</span><span class="r">7.7:1</span></div>
+  </div>
+
+  <h2>The rhythm, which is the brief</h2>
+  <div class="rhythm">
+    <div class="rb" style="height:60px">GUTTER 26</div>
+    <div class="rb" style="height:100px">SECTION 60</div>
+    <div class="rb" style="height:78px">PANEL 26</div>
+    <div class="rb" style="height:52px">ROW 20</div>
+    <div class="rb" style="height:120px">HERO 96</div>
+  </div>
+  <div class="c3">
+    <div class="p"><b>Space separates, rules do not</b>
+      <p>A section is <em>60px</em> from the one above it and carries one hairline under its
+        heading. The card, the shadow and the border around every block are gone — on a page this
+        open they were doing a job the space already does.</p></div>
+    <div class="p"><b>Reading gets 1.85</b>
+      <p>Register prose is the longest thing on any screen here, and it is set at <em>16px</em>
+        on a <em>1.85</em> line height with a 56-character measure. That is the single change a
+        lawyer reading a recitation will feel.</p></div>
+    <div class="p"><b>The answer keeps the dark</b>
+      <p>Erewhon ships a dark scheme on the same ink, so the verdict panel stays full-bleed on
+        <em>#212121</em> — light where a number is, paper where a sentence is, unchanged.</p></div>
+  </div>
+
+  <h2>What is unchanged, and why</h2>
+  <div class="cols">
+    <div class="p"><b>The four status tones</b>
+      <p>Green is REGISTERED, amber is PENDING, ink is DEAD, hatched grey is UNDETERMINED. They
+        are register facts, not styling, and they survive a change of ground: on this page the
+        registered swatch measures <em>4.3:1</em>, still clear of the 3:1 a graphical object
+        needs.</p></div>
+    <div class="p"><b>Sharp Sans is theirs, not ours</b>
+      <p>Erewhon sets everything in Sharp Sans, a licensed face. Bird keeps Hanken Grotesk for
+        text and Instrument Serif for marks and titles — the same restraint, without shipping
+        somebody else's type.</p></div>
+  </div>
+</div></div>
