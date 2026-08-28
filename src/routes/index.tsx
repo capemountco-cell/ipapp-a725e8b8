@@ -1175,7 +1175,7 @@ function Home() {
             with its own filters, its own submit and its own list of results —
             so a reader who wanted to narrow the 120 marks in front of them got
             another 120 instead. Narrowing belongs to the list: `MarkLandscape`
-            carries a `Refine` control on its own heading, which filters and
+            carries a `Filter` control on its own heading, which filters and
             orders the marks already counted.
           */}
           {searching ? null : <AdvancedSearch />}

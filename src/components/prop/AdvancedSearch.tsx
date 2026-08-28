@@ -113,6 +113,7 @@ const sheetMark = (asset: IpAsset): LandscapeMark => ({
   nativeStatus: asset.nativeStatuses[0]?.value,
   niceClasses: asset.niceClasses ?? [],
   filingYear: asset.filingYear,
+  filingDate: asset.filingDate,
   serialNumber: serialOf(asset),
 });
 
@@ -355,7 +356,7 @@ export function SearchOutcome({
  * its own list of results, so a reader who wanted to narrow the 120 marks in
  * front of them got another 120 underneath.
  *
- * Narrowing belongs to the list. `MarkLandscape` carries a `Refine` control on
+ * Narrowing belongs to the list. `MarkLandscape` carries a `Filter` control on
  * its own heading, which filters and orders the marks already counted — and
  * this panel is rendered only when there is no search on screen at all, which
  * is why it no longer takes a term: there is never one to take.

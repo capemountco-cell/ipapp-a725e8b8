@@ -325,7 +325,7 @@ marks in front of them got another 120 underneath. Worse, the rows in that
 second list opened `/asset/{id}`, which cannot resolve a searched mark, so the
 whole panel's one destination was "Record not found".
 
-**NARROWING BELONGS TO THE LIST — see § Refine, below.** The panel is rendered
+**NARROWING BELONGS TO THE LIST — see § Filter, below.** The panel is rendered
 only when there is no search on screen at all, which is why it no longer takes
 a term: there is never one to take. The seeding that fixed the empty field was
 a correct fix to the wrong shape, and it went with it.
@@ -697,10 +697,14 @@ bare words. Two rules came out of that:
   and the owner sits on `z-10` because nesting a control in an anchor is
   invalid.
 
-### Refine
+### Filter
 
 `MarkLandscape` carries it on its own list heading. It narrows and orders the
 marks ALREADY COUNTED — it runs no request, and there is nothing to submit.
+
+**IT IS CALLED FILTER, AND IT WAS CALLED REFINE.** "Refine" describes what the
+control does to a search and "Filter" describes what it does to a LIST, which
+is the thing under it.
 
 - **THE CONTROLS BELONG TO THE LIST THEY CONTROL.** They were a fold under the
   search box with a submit and results of their own, which is § The universal
@@ -716,7 +720,17 @@ marks ALREADY COUNTED — it runs no request, and there is nothing to submit.
   where the owner is — a control that cannot filter is worse than none. FILING
   is by YEAR because `filingYear` is what the mark carries; a date picker would
   promise a precision the data has not got.
-- **A MARK WITH NO FILING YEAR IS NOT EXCLUDED BY A YEAR BOUND.** The register
+- **THE DATE BOUNDS ARE `type="date"`, AND THAT NEEDED A FIELD CARRYING BACK.**
+  They were YEAR inputs, because a `LandscapeMark` carried `filingYear` and
+  nothing more — so a date picker would have promised a precision the filter
+  did not have. On a phone that raised a NUMERIC KEYPAD where anybody expects
+  the platform's own picker. The precision was never missing from the register:
+  it was dropped in the mapper, so the mark carries `filingDate` now and the
+  control is a real date picker on iOS and on a desktop alike. Compared as
+  `YYYY-MM-DD` STRINGS — an ISO date sorts lexically exactly as it sorts
+  chronologically, so nothing is parsed and nothing can drift a day across a
+  timezone, which `new Date("2015-03-14")` genuinely can.
+- **A MARK WITH NO FILING DATE IS NOT EXCLUDED BY A BOUND.** The register
   publishes marks with no filing date, and dropping those on a `from` bound
   reports them as outside a range Bird never measured them against — § Live
   sources rule 6 arriving in a filter. They sort last for the same reason:
