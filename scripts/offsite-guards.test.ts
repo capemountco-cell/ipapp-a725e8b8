@@ -30,17 +30,31 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-function walk(dir: string): string[] {
+function walk(dir: string, match: RegExp): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const full = path.join(dir, entry);
-    if (statSync(full).isDirectory()) return walk(full);
-    return /\.tsx$/.test(entry) && !/\.test\.tsx$/.test(entry) ? [full] : [];
+    if (statSync(full).isDirectory()) return walk(full, match);
+    return match.test(entry) && !/\.test\.tsx?$/.test(entry) ? [full] : [];
   });
 }
 
+/*
+ * AND THE SERVICES ARE SCANNED TOO, WHICH IS HOW THIS GUARD MISSED TWO SHIPPED
+ * SENTENCES FOR MONTHS.
+ *
+ * It walked `.tsx` under the components and the routes — and the copy a reader
+ * actually meets is not all written there. `SOURCE_NOTES` and every coverage
+ * note's `detail` are composed in `src/services` and rendered verbatim, so two
+ * notes reading "Each mark links to TSDR, where it can be verified by serial
+ * number" sat in plain sight of a guard that never opened the file.
+ *
+ * A check that cannot see the thing it is checking passes for the same reason
+ * an unsearched register returns nothing: it never ran.
+ */
 const files = [
-  ...walk(path.join(root, "src/components/prop")),
-  ...walk(path.join(root, "src/routes")),
+  ...walk(path.join(root, "src/components/prop"), /\.tsx$/),
+  ...walk(path.join(root, "src/routes"), /\.tsx$/),
+  ...walk(path.join(root, "src/services"), /\.tsx?$/),
 ];
 
 /**
@@ -57,7 +71,10 @@ const FILING_HANDOFF = "https://www.uspto.gov/trademarks/apply";
 describe("a reader is never sent off to search", () => {
   it("finds the surfaces it is meant to be guarding", () => {
     // A vacuous pass would be worse than no test at all.
-    expect(files.length).toBeGreaterThan(20);
+    expect(files.length).toBeGreaterThan(60);
+    expect(files.map((f) => path.relative(root, f))).toContain(
+      "src/services/live/source-status.ts",
+    );
     expect(files.map((f) => path.relative(root, f))).toContain("src/routes/index.tsx");
   });
 
@@ -82,7 +99,25 @@ describe("a reader is never sent off to search", () => {
    * still an instruction to go and search somewhere else.
    */
   it("tells nobody in words to go and search elsewhere", () => {
-    const forbidden = [/open tsdr/i, /search .{0,24}\bthere\b/i, /search .{0,20}on (uspto|tsdr)/i];
+    /*
+     * AND A LEXICON ALWAYS MISSES ONE, WHICH THIS ONE PROVED. Two shipped
+     * coverage notes read "Each mark links to TSDR, where it can be verified by
+     * serial number" — an advertisement to leave that matched none of the three
+     * phrasings below, and that had been FALSE since the record sheet landed,
+     * because a mark opens `/mark/{serial}` here.
+     *
+     * So the rule is now about the SHAPE of the claim rather than three
+     * spellings of it: a register host may be NAMED — a citation is how a
+     * reader checks a row, and § Where a reader is never sent says naming is
+     * not offering — but it may never be given as the DESTINATION of a link.
+     */
+    const forbidden = [
+      /open tsdr/i,
+      /search .{0,24}\bthere\b/i,
+      /search .{0,20}on (uspto|tsdr)/i,
+      /links? (to|out to) (tsdr|uspto)/i,
+      /(tsdr|uspto)[^.]{0,30}\bfor verification\b/i,
+    ];
     const offenders: string[] = [];
 
     for (const file of files) {

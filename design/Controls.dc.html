@@ -1,0 +1,88 @@
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+ :root{
+  --bg:#fcfbf9;--band:#f5f2ec;--card:#ffffff;--ink:#212121;--mut:#636262;--dim:#a49c8b;
+  --link:#57534a;--line:#e4dfd4;--line2:#cfc9bb;--trim:#ab8c52;--sand:#e8d4ae;
+  --wash:rgba(171,140,82,.05);--void:#212121;--onvoid:#f3f1ed;--onvoid2:#b4afa4;--onvoid3:#8a857b;
+  --pos:#068a44;--warn:#ffab00;--bad:#8f4322;
+  --gutter:26px;--section:60px;
+  --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;}
+ *{box-sizing:border-box;margin:0;padding:0}
+ .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .b{width:420px;min-height:1040px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+ .in{padding:30px 26px 60px}
+ .hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+     padding-bottom:14px;border-bottom:1px solid var(--trim)}
+ .hd b{font-family:var(--serif);font-weight:400;font-size:24px}
+ .row{margin-top:26px}
+ .row > label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;
+              text-transform:uppercase;color:var(--ink)}
+ .fld{margin-top:10px;height:48px;display:flex;align-items:center;padding:0 15px;
+      background:var(--card);border:1px solid var(--line2);border-radius:2px;
+      font-size:15px;color:var(--dim)}
+ .fld.has{color:var(--ink)}
+ .ex{margin-top:8px;font-size:12px;color:var(--dim)}
+ .two{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+ .sel{margin-top:10px;height:48px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 13px 0 15px;background:var(--card);border:1px solid var(--line2);border-radius:2px;
+      font-size:15px}
+ .act{margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
+ .btn{height:52px;display:flex;align-items:center;justify-content:center;font-size:15px;
+      font-weight:500;letter-spacing:.02em}
+ .btn.off{background:var(--band);color:var(--dim);border:1px solid var(--line2)}
+ .btn.on{background:var(--ink);color:#fcfbf9}
+ .meta{margin-top:14px;font-size:12px;line-height:1.7;color:var(--dim)}
+ .cap{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);
+      font-size:12.5px;line-height:1.8;color:var(--mut)}
+ .cap em{font-style:normal;color:var(--ink);font-weight:500}
+ .state{margin-top:34px}
+ .state .eyebrow{display:block;margin-bottom:12px}
+</style>
+<div class="b"><div class="in">
+  <div class="hd"><b>Advanced search</b><span class="eyebrow">empty means empty</span></div>
+
+  <div class="row"><label>Nice class</label>
+    <div class="fld">Any class</div>
+    <p class="ex">One or more, e.g. 025, 035</p></div>
+
+  <div class="row"><label>Owner country</label>
+    <div class="fld">Any country</div>
+    <p class="ex">Two-letter code, e.g. US</p></div>
+
+  <div class="two">
+    <div><label style="display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)">Status</label>
+      <div class="sel"><span>Any</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+    <div><label style="display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)">Sort</label>
+      <div class="sel"><span>Best match</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+  </div>
+
+  <div class="state">
+    <span class="eyebrow">Nothing entered</span>
+    <div class="act" style="margin-top:0;padding-top:0;border:0">
+      <div class="btn off">Add a name to search</div>
+      <p class="meta">US trademark register only. One request per entry.</p>
+    </div>
+  </div>
+
+  <div class="state">
+    <span class="eyebrow">Three names entered</span>
+    <div class="act" style="margin-top:0;padding-top:0;border:0">
+      <div class="btn on">Search 3 entries</div>
+      <p class="meta">US trademark register only. One request per entry.</p>
+    </div>
+  </div>
+
+  <p class="cap"><em>“025” and “US” were placeholders, not values</em> — a field that reads as
+    answered when nothing has been entered, so the search runs unfiltered and looks filtered. The
+    example moves under the field where it cannot be mistaken for an entry, and the field itself
+    says what it does while empty.<br><br>
+    The submit said <em>“Search entries”</em> at zero — a template collapsing to two words that
+    read as a label, on a control disabled at that exact moment. It now says what is missing, and
+    counts only once there is something to count.</p>
+</div></div>

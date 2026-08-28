@@ -389,15 +389,39 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     </Select>
                   </label>
 
+                  {/*
+                    A PLACEHOLDER THAT LOOKS LIKE AN ANSWER IS WORSE THAN AN
+                    EMPTY FIELD, AND THESE TWO WERE EXACTLY THAT.
+
+                    They read `025` and `US` — an example, greyed, in the slot
+                    where a value goes. At 11px on a warm ground a placeholder
+                    and an entry are indistinguishable, so the panel looked
+                    filtered by class and country while the search ran
+                    unfiltered: the reader got the whole register back believing
+                    they had narrowed it.
+
+                    This file already knew the trap. Twenty lines up, the terms
+                    field carries a comment saying a greyed-out placeholder
+                    looks exactly like the parser failing — and then it was
+                    repeated here twice.
+
+                    So the placeholder now says what the field DOES while empty,
+                    which is what a placeholder is for, and the example moves to
+                    a hint UNDER the field where nothing can mistake it for an
+                    entry.
+                  */}
                   <label className="block min-w-0">
                     <span className="label-eyebrow">Nice class</span>
                     <Input
                       value={niceClass}
                       onChange={(e) => setNiceClass(e.target.value)}
-                      placeholder="025"
+                      placeholder="Any class"
                       inputMode="numeric"
                       className="mt-1 h-9 w-full min-w-0"
                     />
+                    <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                      One or more, e.g. 025, 035
+                    </span>
                   </label>
 
                   <label className="block min-w-0">
@@ -405,10 +429,13 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     <Input
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
-                      placeholder="US"
+                      placeholder="Any country"
                       maxLength={2}
                       className="mt-1 h-9 w-full min-w-0 uppercase"
                     />
+                    <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                      Two-letter code, e.g. US
+                    </span>
                   </label>
                 </div>
 
@@ -469,10 +496,22 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              {/*
+                AT ZERO THE TEMPLATE COLLAPSED TO "Search entries", which reads
+                as a field label rather than an action — on a control that is
+                DISABLED at exactly that moment and said nothing about why. A
+                disabled button whose label describes a category is a dead end
+                the reader has to guess their way out of.
+
+                The empty state now names what is missing; the count appears
+                only once there is something to count.
+              */}
               <Button onClick={submit} disabled={search.isPending || parsed.marks.length === 0}>
                 {search.isPending
                   ? "Searching…"
-                  : `Search ${parsed.marks.length || ""} ${parsed.marks.length === 1 ? "entry" : "entries"}`.trim()}
+                  : parsed.marks.length === 0
+                    ? "Add a name to search"
+                    : `Search ${String(parsed.marks.length)} ${parsed.marks.length === 1 ? "entry" : "entries"}`}
               </Button>
               <p className="text-xs text-muted-foreground">
                 US trademark register only. One index request per entry.

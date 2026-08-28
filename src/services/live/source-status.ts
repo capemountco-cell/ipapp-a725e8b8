@@ -29,8 +29,16 @@ export type { ArticleIdentifiers };
  * as a finding about the register.
  */
 export const SOURCE_NOTES = {
+  /*
+    THIS SAID "Each mark links to TSDR for verification", AND BOTH HALVES WERE
+    WRONG. It pointed a reader off Bird — § Where a reader is never sent — and
+    it had been false since the record sheet shipped, because a mark opens
+    `/mark/{serial}` here. It also opened by naming which search USPTO does not
+    publish, which is § What a reader is never told: a reader cannot act on it.
+    What is left is the one thing they can.
+  */
   trademarks:
-    "US trademarks are searched through a third-party index of the USPTO register, because USPTO publishes no owner-name trademark search of its own. Each mark links to TSDR for verification, and completeness depends on that index — the count is a floor, not a guaranteed total.",
+    "This trademark count is a floor — what the search returned, not everything the register holds. Every mark opens its own record, with the serial USPTO filed it under.",
   trademarkIndexOpenTier:
     "That index is running without a key, which caps a page at 10 records and the month at 1,000 requests. A large portfolio is therefore retrieved in part: what is shown is a sample of the owner's marks, not the portfolio.",
   international:

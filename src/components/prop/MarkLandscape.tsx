@@ -608,9 +608,10 @@ function NearMissLink({
  * which portfolio it belongs to." Making that target bigger would have made a
  * dead end easier to hit.
  *
- * So the card opens the REGISTER's own record on TSDR, which always resolves
- * and is the authoritative copy — the same place every source record already
- * links to for verification. And the OWNER gets its own link into prop's entity
+ * So the card opens the RECORD SHEET, which resolves from the serial alone and
+ * keeps the reader in the list they are comparing against. (It opened TSDR when
+ * this was written; that was corrected once the sheet existed, and this comment
+ * outlived the correction by months.) And the OWNER gets its own link into prop's entity
  * resolution (`/?q=`), which is the established answer to "which company is
  * this string": the logo funnel hands recorded owners over the same way, rather
  * than deciding from the name.

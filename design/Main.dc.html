@@ -4,129 +4,162 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;450;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
  :root{
-  /* Read from erewhon.com's own custom properties, not from memory. */
-  --bg:#fcfbf9;        /* --COLOR-BG */
-  --band:#f5f2ec;      /* --COLOR-BG-ACCENT */
-  --card:#ffffff;
-  --ink:#212121;       /* --COLOR-TEXT, 16.1:1 on paper */
-  --mut:#636262;       /* 6.1:1 on paper */
-  --dim:#a49c8b;       /* warm grey, labels only */
-  --link:#57534a;      /* 7.7:1 — a warm graphite, see the palette board */
-  --line:#e4dfd4;--line2:#cfc9bb;
-  --trim:#ab8c52;      /* --COLOR-ACCENT. TRIM ONLY: hairline and wash. */
-  --wash:rgba(171,140,82,.05);  /* --COLOR-ACCENT-FADE, verbatim */
-  --sand:#e8d4ae;      /* --COLOR-ACCENT-LIGHT */
-  --void:#212121;      /* their dark scheme is the same ink */
-  --onvoid:#f3f1ed;--onvoid2:#b4afa4;--onvoid3:#8a857b;
-  --pos:#068a44;--posfg:#046437;--warn:#ffab00;--warnfg:#7a5200;
-  --dead:#212121;--undet:#9a9a95;
-  /* THE RHYTHM. This is the brief: room, not decoration. */
-  --gutter:26px;--section:60px;--pad:26px;--row:20px;
+  --bg:#fcfbf9;--band:#f5f2ec;--card:#ffffff;--ink:#212121;--mut:#636262;--dim:#a49c8b;
+  --link:#57534a;--line:#e4dfd4;--line2:#cfc9bb;--trim:#ab8c52;--sand:#e8d4ae;
+  --wash:rgba(171,140,82,.05);--void:#212121;--onvoid:#f3f1ed;--onvoid2:#b4afa4;--onvoid3:#8a857b;
+  --pos:#068a44;--warn:#ffab00;--bad:#8f4322;
+  --gutter:26px;--section:60px;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",ui-serif,Georgia,serif;}
  *{box-sizing:border-box;margin:0;padding:0}
  .eyebrow{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
- .b{width:390px;min-height:1480px;background:var(--bg);font-family:var(--sans);color:var(--ink);
-    -webkit-font-smoothing:antialiased}
- .in{padding:20px var(--gutter) 64px}
- .rail{display:flex;align-items:center;justify-content:space-between;height:40px}
- .av{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);
-     display:flex;align-items:center;justify-content:center}
- /* ---- the hero. ROOM is the brief: 96px above the mark, 40px under the line ---- */
- .hero{padding:96px 0 0;text-align:center}
- .mk{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;
-     border-radius:14px;background:var(--ink)}
- h1{font-family:var(--serif);font-weight:400;font-size:60px;line-height:1;margin-top:26px;
-    letter-spacing:-.02em}
- .tag{margin:18px auto 0;font-size:15px;line-height:1.75;color:var(--mut);max-width:26ch}
- /* ---- the search. A hairline field, not a raised control ---- */
- .search{margin-top:44px;display:flex;align-items:center;gap:12px;height:60px;padding:0 8px 0 20px;
-         background:var(--card);border:1px solid var(--line2);border-radius:2px;
-         font-size:16px;color:var(--dim)}
- .go{width:44px;height:44px;border-radius:2px;background:var(--ink);flex:none;margin-left:auto;
-     display:flex;align-items:center;justify-content:center}
- .up{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:none;margin-left:auto}
- .seg{margin-top:14px;display:flex;border:1px solid var(--line);border-radius:2px;background:var(--card)}
- .s{flex:1;height:46px;display:flex;align-items:center;justify-content:center;gap:7px;
-    font-size:13.5px;color:var(--mut);letter-spacing:.01em}
- .s + .s{border-left:1px solid var(--line)}
- .s.on{background:var(--band);color:var(--ink);font-weight:600}
- .s em{font-style:normal;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
- .adv{margin-top:20px;text-align:center;font-size:13px;color:var(--mut);
-      display:flex;align-items:center;justify-content:center;gap:7px}
- /* ---- the band. Their --COLOR-BG-ACCENT, full bleed, with the trim hairline ---- */
- .band{margin:var(--section) calc(-1 * var(--gutter)) 0;padding:44px var(--gutter);
-       background:var(--band);border-top:1px solid var(--trim);border-bottom:1px solid var(--line2)}
- .band .fh{display:flex;align-items:baseline;justify-content:space-between}
- .band em{font-style:normal;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
- .wave{margin-top:22px;display:block}
- .fx{margin-top:12px;display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);
-     font-variant-numeric:tabular-nums;letter-spacing:.06em}
- /* ---- history. Separated by SPACE, not by rules ---- */
- .sec{margin-top:var(--section)}
- .sech{display:flex;align-items:baseline;justify-content:space-between}
- .sech b{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em}
- .day{margin:40px 0 0;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
- .card{margin-top:22px}
- .card{margin-top:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
- .ctop{display:flex;align-items:center;justify-content:space-between;gap:12px}
- .kind{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
- .when{font-size:11.5px;color:var(--dim)}
- .crow{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:10px}
- .q{font-size:17px;font-weight:500;letter-spacing:-.005em}
- .cta{font-size:12.5px;color:var(--link);border-bottom:1px solid rgba(87,83,74,.32);padding-bottom:1px}
- .foot{margin-top:var(--section);font-size:11.5px;line-height:1.8;color:var(--dim);max-width:34ch}
+ .b{width:960px;min-height:3730px;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+ .in{padding:56px 60px 72px}
+ h1{margin-top:14px;font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;
+    letter-spacing:-.02em;max-width:18ch}
+ .lede{margin-top:22px;font-size:16px;line-height:1.85;color:var(--mut);max-width:64ch}
+ .lede b{color:var(--ink);font-weight:600}
+ h2{margin-top:52px;padding-bottom:14px;border-bottom:1px solid var(--trim);
+    font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+ .f{margin-top:34px;display:grid;grid-template-columns:34px 1fr;gap:22px;align-items:start}
+ .n{font-family:var(--serif);font-size:30px;line-height:.9;color:var(--trim)}
+ .f h3{font-size:19px;font-weight:600;line-height:1.4;letter-spacing:-.005em}
+ .f .where{margin-top:8px;font-size:11.5px;letter-spacing:.04em;color:var(--dim);
+   font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+ .f p{margin-top:12px;font-size:14.5px;line-height:1.8;color:var(--mut);max-width:60ch}
+ .f p em{font-style:normal;color:var(--ink);font-weight:500}
+ .ba{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line)}
+ .ba > div{padding:16px 18px}
+ .ba .now{background:var(--band);border-right:1px solid var(--line)}
+ .ba .lab{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+ .ba .txt{margin-top:9px;font-size:13.5px;line-height:1.7}
+ .ba .now .txt{color:var(--bad)}
+ .tag{display:inline-block;margin-left:10px;font-size:10px;font-weight:600;letter-spacing:.12em;
+      text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;vertical-align:3px}
+ .rule{color:var(--bad)}.craft{color:var(--dim)}
+ .foot{margin-top:56px;padding-top:22px;border-top:1px solid var(--trim);
+       font-size:13.5px;line-height:1.8;color:var(--mut);max-width:62ch}
 </style>
 <div class="b"><div class="in">
-  <div class="rail">
-    <span class="eyebrow">US · EU registers</span>
-    <span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
-  </div>
+  <p class="eyebrow">Bird · review of ten screenshots</p>
+  <h1>Two of these are rules broken. Eight are craft.</h1>
+  <p class="lede">Every finding below was checked against the source, not read off the picture —
+    the file and line are named so each one can be argued with. They are ordered by what they
+    cost a reader: <b>a false sentence first</b>, then a control that lies about its own state,
+    then hierarchy, then shape.</p>
 
-  <div class="hero">
-    <span class="mk"><svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-      <path d="M9 21c0-5.5 3.6-9.5 9-9.5 2.2 0 3.6.6 4.6 1.5l1.9-1.7-.5 2.7c.6 1 .9 2.2.9 3.5 0 4.2-3.2 7-7.6 7H9z" fill="#fcfbf9"/>
-      <circle cx="18.6" cy="14.9" r="1.05" fill="#212121"/></svg></span>
-    <h1>Bird</h1>
-    <p class="tag">Search a name, and get back what the register actually records.</p>
-  </div>
+  <h2>What a reader is told</h2>
 
-  <div class="search">Search a name or link
-    <span class="up"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#a49c8b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="m8 14 3-3 3 3"/><path d="M11 11v6"/></svg></span>
-    <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fcfbf9" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-  </div>
-  <div class="seg"><span class="s">Patents</span><span class="s">All</span><span class="s on">Trademarks</span></div>
-  <p class="adv">Advanced search
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636262" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></p>
-
-  <div class="band">
-    <div class="fh"><span class="eyebrow">US trademark filings · 24 months</span><em>USPTO</em></div>
-    <svg class="wave" width="338" height="80" viewBox="0 0 338 80" fill="none">
-      <path d="M0 64C24 64 36 44 56 44s26 16 48 16 32-28 52-28 28 22 48 22 30-32 50-32 28 18 48 18 30-9 36-9" stroke="#212121" stroke-opacity=".85" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M0 69C24 69 36 51 56 51s26 15 48 15 32-26 52-26 28 22 48 22 30-29 50-29 28 17 48 17 30-8 36-8" stroke="#ab8c52" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M0 74C24 74 36 58 56 58s26 14 48 14 32-24 52-24 28 21 48 21 30-26 50-26 28 16 48 16 30-7 36-7" stroke="#a49c8b" stroke-opacity=".55" stroke-width="1" stroke-linecap="round"/>
-    </svg>
-    <div class="fx"><span>SEP 2024</span><span>AUG 2026</span></div>
-  </div>
-
-  <div class="sec">
-    <div class="sech"><b>Recent research</b><span class="eyebrow">5</span></div>
-    <p class="day">Today</p>
-    <div class="card">
-      <div class="ctop"><span class="kind">Marks + patents</span><span class="when">moments ago</span></div>
-      <div class="crow"><span class="q">Instagram</span><span class="cta">Search again</span></div>
+  <div class="f"><span class="n">1</span><div>
+    <h3>A shipped sentence sends readers off Bird — and it has been false since the record sheet landed<span class="tag rule">rule</span></h3>
+    <p class="where">live-source.server.ts:159 · source-status.ts:33</p>
+    <p>Marks have opened Bird's own record sheet and <em>/mark/{serial}</em> for months. This
+      sentence still says they leave, so it is <em>both</em> an invitation to go elsewhere and a
+      statement about the product that is not true.</p>
+    <div class="ba">
+      <div class="now"><p class="lab">Shipped</p><p class="txt">“Each mark links to TSDR, where it can be verified by serial number.”</p></div>
+      <div><p class="lab">Fix</p><p class="txt">Cut it. Every mark already opens its own record here, and the serial is printed on it.</p></div>
     </div>
-    <p class="day">Earlier</p>
-    <div class="card">
-      <div class="ctop"><span class="kind">Patent</span><span class="when">Aug 25</span></div>
-      <div class="crow"><span class="q">RE47,533</span><span class="cta">Open record</span></div>
-    </div>
-    <div class="card">
-      <div class="ctop"><span class="kind">Article</span><span class="when">Aug 25</span></div>
-      <div class="crow"><span class="q">news.bloomberglaw.com</span><span class="cta">Search again</span></div>
-    </div>
-  </div>
+    <p><em>And the guard could not have caught it.</em> <span class="where" style="display:inline">offsite-guards.test.ts</span>
+      checks <em>href</em> plus three phrasings — “open tsdr”, “search … there”, “search … on
+      uspto”. “links to TSDR” matches none of them. A lexicon always misses one: the guard
+      should refuse the register hosts as a DESTINATION in prose, not three spellings of it.</p>
+  </div></div>
 
-  <p class="foot">Every figure traces back to a register record. Bird does not score legal risk,
-    registrability or value.</p>
+  <div class="f"><span class="n">2</span><div>
+    <h3>The same two sentences explain Bird's plumbing to a customer<span class="tag rule">rule</span></h3>
+    <p class="where">live-source.server.ts:159 · source-status.ts:33</p>
+    <div class="ba">
+      <div class="now"><p class="lab">Shipped</p><p class="txt">“USPTO publishes no API that lists a company's marks from an owner name, so trademark discovery runs against a third-party index of the USPTO register rather than the register's own search.”</p></div>
+      <div><p class="lab">Fix</p><p class="txt">“This count is a floor. It is what the search returned, not everything the register holds.”</p></div>
+    </div>
+    <p>A reader cannot act on any of the first version. What they CAN act on is the last clause,
+      which survives intact — <em>the count is a floor rather than a guaranteed total</em> — and
+      that is the whole of what the note is for.</p>
+  </div></div>
+
+  <h2>Controls that misreport their own state</h2>
+
+  <div class="f"><span class="n">3</span><div>
+    <h3>Two filters look answered and are empty</h3>
+    <p class="where">AdvancedSearch.tsx:397, 408</p>
+    <p><em>“025” and “US” are placeholders, not values.</em> At this size and colour a placeholder
+      is indistinguishable from an entry somebody made, so the panel reads as pre-filled and the
+      search silently runs unfiltered. This file already warns about the trap in a comment on the
+      terms field — and then repeats it twice.</p>
+    <div class="ba">
+      <div class="now"><p class="lab">Shipped</p><p class="txt">NICE CLASS &nbsp;<span style="border:1px solid var(--line2);padding:6px 12px;color:var(--dim)">025</span></p></div>
+      <div><p class="lab">Fix</p><p class="txt">NICE CLASS &nbsp;<span style="border:1px solid var(--line2);padding:6px 12px;color:var(--dim)">Any class</span> &nbsp;<span style="font-size:12px;color:var(--dim)">— an example belongs under the field, not in it</span></p></div>
+    </div>
+  </div></div>
+
+  <div class="f"><span class="n">4</span><div>
+    <h3>A disabled button labelled “Search entries”</h3>
+    <p class="where">AdvancedSearch.tsx:474</p>
+    <p>The label is <em>Search {count} entries</em>, so at zero it collapses to two words that
+      read as a field label rather than an action — on a control that is disabled at exactly that
+      moment and says nothing about why.</p>
+    <div class="ba">
+      <div class="now"><p class="lab">Shipped</p><p class="txt">“Search entries” · disabled, unexplained</p></div>
+      <div><p class="lab">Fix</p><p class="txt">“Add a name to search” while empty; “Search 3 entries” once there are three.</p></div>
+    </div>
+  </div></div>
+
+  <h2>Hierarchy</h2>
+
+  <div class="f"><span class="n">5</span><div>
+    <h3>A metric card's own name is the faintest thing on it</h3>
+    <p class="where">ProfileSections.tsx:57 · styles.css @utility label-eyebrow</p>
+    <p>The eyebrow and the footnote take the <em>same token</em>. But the eyebrow is 11px
+      uppercase at 0.08em tracking, and letterspaced caps read markedly lighter than sentence
+      case at one colour — so IDENTIFIABLE ASSETS sits below “Canonical rights after…” in the
+      ladder. On the dark instrument ground it is worst. The label needs a step of its own.</p>
+  </div></div>
+
+  <div class="f"><span class="n">6</span><div>
+    <h3>“Canonical rights after collapsing 0 duplicate source records”</h3>
+    <p class="where">metrics-view.ts:62</p>
+    <p>At zero this reports a non-event, and zero is the ordinary case. The clause earns its place
+      only when something was actually collapsed.</p>
+  </div></div>
+
+  <div class="f"><span class="n">7</span><div>
+    <h3>Two disclosures restate their own titles</h3>
+    <p class="where">ProfileSections.tsx:606, 679</p>
+    <div class="ba">
+      <div class="now"><p class="lab">Shipped</p><p class="txt">Sources<br><span style="color:var(--bad)">“Registers these records were retrieved from.”</span></p></div>
+      <div><p class="lab">Fix</p><p class="txt">Sources<br><span style="color:var(--mut)">no second line — the count on the right already says 3 registers</span></p></div>
+    </div>
+    <p>“What these counts do not include” has the same shape: a title long enough to wrap into
+      its own meta, followed by a sentence that says it again. The title carries it — <em>What is
+      missing</em> — and the sentence keeps only the part a reader cannot infer.</p>
+  </div></div>
+
+  <h2>Shape</h2>
+
+  <div class="f"><span class="n">8</span><div>
+    <h3>Three radii for one system<span class="tag craft">craft</span></h3>
+    <p>The example chips, the advanced-search fields and the jurisdiction lozenge are all fully
+      rounded; the direction settled on a 2px edge. A pill is not wrong on its own — it is wrong
+      three shapes into one screen.</p>
+  </div></div>
+
+  <div class="f"><span class="n">9</span><div>
+    <h3>A header with four controls, above a comment that says three<span class="tag craft">craft</span></h3>
+    <p class="where">profile.$entityId.tsx:270</p>
+    <p>Save, Refresh, Share and an overflow menu. The comment reads “Three controls, not six” —
+      the fourth arrived later and the reasoning did not move with it. Either the menu folds into
+      the three, or the comment is wrong and should say why four.</p>
+  </div></div>
+
+  <div class="f"><span class="n">10</span><div>
+    <h3>The COVERAGE badge outweighs the heading it labels<span class="tag craft">craft</span></h3>
+    <p>A filled lozenge on a note whose heading is set two sizes larger and unfilled. Every other
+      eyebrow in the product is bare letterspaced caps; this one is the exception for no reason.</p>
+  </div></div>
+
+  <p class="foot">Findings 1 and 2 are the ones worth doing today: one is a sentence that is
+    false about Bird's own behaviour and points a customer at somebody else's website, and the
+    other is on the same two lines. 3 and 4 are next, because a control that misreports its state
+    costs a search. The rest are craft and can travel together.</p>
 </div></div>
