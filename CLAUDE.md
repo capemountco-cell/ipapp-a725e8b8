@@ -4196,12 +4196,26 @@ the difference read as an accident. Where SOME fields carry a hint, they ALL
 take the ink; the competing-caption rule is for a set where every member has
 one.
 
+**AND IT WEARS THE SAME PANEL AS EVERYTHING BELOW IT.** Every other block on
+the overview — what is missing, status, the breakdowns, ownership — is a panel
+with a titled header, a meta on the right and a hairline under it. The measures
+were a bare grid, so the one block a reader lands on first was the one that did
+not look like the rest of the page. It takes `CollapsiblePanel`'s header down
+to the padding.
+
+**It is NOT a `CollapsiblePanel`, and the difference is what folds.** A
+disclosure folds its whole body; these four cards are the answer somebody
+opened the profile for, and a fold may move an answer, never hide one. What the
+control reveals is the SEVEN MORE — so the header carries it, in the place the
+panels beside it put their chevron, and the lead grid never moves.
+
 **A METRIC BLOCK IS ONE OBJECT WITH FOUR CELLS.** Four rounded cards with a gap
 and a shadow each were four objects. The dividing hairline is the grid's own
 background showing through a 1px gap, so no cell draws a border and none of
-them can disagree about which edges to carry — and `overflow-hidden` is what
-makes the block's corner belong to the BLOCK rather than to the four square
-cells inside it.
+them can disagree about which edges to carry. Inside the panel the grid draws
+its own outer edge on the TOP only, because the panel closes the other three: a
+border there would sit a pixel inside the panel's own and read as a double
+rule, which is the same reason `flush` exists.
 
 **AND `figure-display` HARD-CODED A GROUND IT NO LONGER HAS.** It set a
 near-white ink and a 70px white glow, because it was written for a dark ground
