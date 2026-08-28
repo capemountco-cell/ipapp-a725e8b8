@@ -42,27 +42,46 @@ import { cn } from "@/lib/utils";
 export const BUCKETS: {
   key: StatusBucket;
   label: string;
+  /*
+    The fill AND the ring, because `swatch` reads `--swatch-ring` and each
+    bucket rebinds it to its own hue. One class carries both so a caller can
+    never paint a fill and forget the edge that makes it legible.
+  */
   bar: string;
   dot: string;
 }[] = [
   {
     key: "active",
     label: "Registered",
-    bar: "bg-positive",
-    dot: "bg-positive",
+    bar: "bg-positive [--swatch-ring:var(--ring-positive)]",
+    dot: "bg-positive [--swatch-ring:var(--ring-positive)]",
   },
   {
     key: "pending",
     label: "Pending",
-    bar: "bg-warning",
-    dot: "bg-warning",
+    bar: "bg-warning [--swatch-ring:var(--ring-warning)]",
+    dot: "bg-warning [--swatch-ring:var(--ring-warning)]",
   },
-  { key: "inactive", label: "Dead", bar: "bg-dead", dot: "bg-dead" },
   {
+    key: "inactive",
+    label: "Dead",
+    bar: "bg-dead [--swatch-ring:var(--ring-dead)]",
+    dot: "bg-dead [--swatch-ring:var(--ring-dead)]",
+  },
+  {
+    /*
+      SOLID GREY, WHERE IT WAS A 45° HATCH. The texture was a second channel
+      against a reader losing hue or value — a real argument, and it was
+      buying protection this bucket does not need: undetermined is 5.70:1
+      from `dead` and 2.53:1 from the track, so VALUE alone tells it apart
+      with the colour turned off. What the stripe cost was legibility at the
+      size it is actually drawn: a 10px bar segment and an 8px dot, where a
+      3px repeat reads as a rendering artefact rather than as a status.
+    */
     key: "undetermined",
     label: "Undetermined",
-    bar: "hatch-undetermined",
-    dot: "hatch-undetermined",
+    bar: "bg-undetermined [--swatch-ring:var(--ring-undetermined)]",
+    dot: "bg-undetermined [--swatch-ring:var(--ring-undetermined)]",
   },
 ];
 
@@ -155,10 +174,13 @@ export function StatusBar({
               key={bucket.key}
               className={cn(
                 /*
-                  `swatch` is the ink hairline. It is what lets the amber be a
-                  real amber: a bright fill takes its 3:1 from a contrasting
-                  BOUNDARY rather than from a darker fill, and requiring the
-                  fill to carry it is what made every tone an olive.
+                  `swatch` is the hairline, and each bucket rebinds it to its
+                  OWN HUE. It is what lets the amber be a real amber: a bright
+                  fill takes its 3:1 from a contrasting BOUNDARY rather than
+                  from a darker fill, and requiring the fill to carry it is
+                  what made every tone an olive. It was ink at 55%, which drew
+                  a black stroke round a green bar — a foreign object on a
+                  surface where a colour is supposed to mean a register fact.
                 */
                 "swatch spring transition-[width]",
                 bucket.bar,

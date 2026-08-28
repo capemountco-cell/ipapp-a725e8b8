@@ -80,7 +80,7 @@ describe("status colour", () => {
     const owner = sources.find(({ relative }) => relative === OWNER);
     expect(owner, `${OWNER} is the one definition and has to exist`).toBeDefined();
 
-    for (const bucket of ["bg-positive", "bg-warning", "bg-dead", "hatch-undetermined"]) {
+    for (const bucket of ["bg-positive", "bg-warning", "bg-dead", "bg-undetermined"]) {
       expect(owner?.text, `${bucket} is the swatch for one bucket`).toContain(bucket);
     }
     /*
@@ -89,6 +89,50 @@ describe("status colour", () => {
      * `bg-primary` is correct on every control in the product.
      */
     expect(owner?.text, "a bucket is never the accent").not.toMatch(/bg-primary/);
+  });
+
+  /*
+   * EVERY BUCKET CARRIES ITS OWN RING, AND THE RING IS WHAT MAKES THE FILL
+   * LEGAL.
+   *
+   * `--warning` is 1.70:1 against the track it sits in, below the 3:1 a
+   * graphical object needs, so the segment takes its contrast from the
+   * BOUNDARY — that is the whole reason the amber is allowed to be a real
+   * amber instead of an olive. A fill painted without one is a segment a
+   * reader cannot find the edge of, and it is one forgotten class away at
+   * every call site.
+   *
+   * The ring is per bucket rather than one ink because a black stroke round a
+   * green bar is a foreign object on a surface where a colour means a register
+   * fact. Each value is the lightest of its own hue still holding 3:1 against
+   * the track.
+   */
+  it("gives every bucket a ring in its own hue", () => {
+    const owner = sources.find(({ relative }) => relative === OWNER);
+    for (const hue of ["positive", "warning", "dead", "undetermined"]) {
+      expect(
+        owner?.text,
+        `${hue} must rebind --swatch-ring, or its fill has no legible edge`,
+      ).toContain(`[--swatch-ring:var(--ring-${hue})]`);
+    }
+  });
+
+  /*
+   * AND THE SHARE CARD AGREES, which is this palette's own documented defect.
+   * A card is drawn once, sent, and never seen beside the screen it came from,
+   * so the only reader who can notice a drift is a test.
+   */
+  it("paints the card's segment edges from the same four values", () => {
+    const card = readFileSync(path.join(root, "src/services/share/card.ts"), "utf8");
+    const css = readFileSync(path.join(root, "src/styles.css"), "utf8");
+
+    for (const hex of ["#00702c", "#c97900", "#8c8c8c", "#7f7f7a"]) {
+      expect(card, `${hex} is a segment edge on the card`).toContain(hex);
+      expect(css, `${hex} is documented beside its token`).toContain(hex);
+    }
+    expect(card, "the card no longer strokes every segment in one ink").not.toContain(
+      "rgba(33, 33, 33, 0.55)",
+    );
   });
 
   it("draws the profile's status split with the same bar the landscape uses", () => {

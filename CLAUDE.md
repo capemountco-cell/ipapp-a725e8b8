@@ -4886,6 +4886,25 @@ a hairline of `--swatch-ring`, and `#ffab00` goes from **1.8:1 unringed to
 it is how every chart library puts a yellow slice on a white page. **Any swatch
 that does not clear 3:1 on its own MUST carry it.**
 
+**AND THE RING IS THE BUCKET'S OWN HUE, WHERE IT WAS ONE INK AT 55%.** A black
+stroke round a green bar and an amber one is a foreign object on a surface
+whose whole rule is that a colour there means a register fact — and it drew
+that stroke round the near-black `dead` segment too, which is the widest one
+on most bars. `--ring-positive` / `--ring-warning` / `--ring-dead` /
+`--ring-undetermined` replace the single `--swatch-ring`, which each bucket
+class rebinds; `BUCKETS` carries the fill AND the ring in one string, so a
+caller cannot paint a fill and forget the edge that makes it legible.
+
+**EACH VALUE IS SOLVED, NOT CHOSEN**: the LIGHTEST value of its own hue still
+holding 3:1 against the track and 1.4:1 against its own fill. Measured against
+the ink ring it replaces every one is lighter, and `dead` goes from 0.015 to
+0.199 in luminance — the segment the complaint was actually about.
+**THE AMBER HAD NO ROOM, AND THAT IS WHY IT MOVES LEAST.** Its old ring already
+sat at 3.30:1 against the track, a third of a point above the floor, so
+`#c97900` at 3.02:1 is as light as an amber edge can be drawn on this ground. A
+LIGHTER amber was measured and is not available at any value: a tint of it
+reaches **1.24:1** against the track, which is no edge at all.
+
 **A THIN GRAPHIC TAKES THE TEXT WEIGHT, NOT THE SWATCH.** A 3px rail or a 6px
 progress pip has no room for a ring inside it, so the unfinished-research rail
 and its step pips take `-foreground` — which is also what they were drawn in
@@ -4948,15 +4967,23 @@ landscape (four marks, all dead) rendered a bar that was 100% full and looked
 EMPTY, on a panel whose entire finding is that those four marks exist. Grey said
 "nothing here" about the one bucket holding everything.
 
-**AND UNDETERMINED IS HATCHED, NOT MERELY GREY.** Every other bucket is told
-apart by hue and value and a reader can lose both — greyscale takes the hue,
-colour blindness takes part of it, a bad screen takes some of the value. A
-TEXTURE survives all three, which no pair of hues can promise. It is also the
-honest picture of the bucket: a status the register did not state should not
-look like a solid fact. `.hatch-undetermined` is the one definition, and the
-share card's painter draws the same 45° stripe rather than a flat fill — the
-card and the screen disagreeing about what a bucket looks like is the
-second-copy defect that palette already paid for once.
+**UNDETERMINED IS A SOLID GREY, AND IT WAS A 45° HATCH.** The argument for the
+texture was a SECOND CHANNEL: every other bucket is told apart by hue and
+value, a reader can lose both, and a texture survives greyscale, colour
+blindness and a bad screen alike where no pair of hues can promise it.
+
+That is true, and it was buying protection this particular bucket does not
+need. Measured: `undetermined` is **5.70:1 from `dead`** and 2.53:1 from the
+track, so it is told apart by VALUE alone with the colour turned off — which is
+exactly what greyscale is. What the stripe cost was legibility at the size it
+is actually drawn: a 10px bar segment and an 8px legend dot, where a 3px repeat
+reads as a rendering artefact rather than as a fourth status. A second channel
+is worth having where the first one is weak, and here it was not.
+
+The share card drops its hatch with it, for the reason it drew one in the first
+place — the card and the screen disagreeing about what a bucket looks like is
+the second-copy defect this palette already paid for once, and
+`status-colour-guards.test.ts` now pins the four edge values across both.
 
 **AND THE PROFILE DREW NONE OF THIS, ON THE ONE PANEL WHOSE WHOLE SUBJECT IS THE
 STATUS SPLIT.** Everything below was built on the mark landscape and never
