@@ -391,15 +391,34 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
               ))}
             </div>
 
-            <label className="mt-3 block">
+            {/*
+              AND THE FIELD ABOVE THE FILTERS HAD THE SAME DEFECT AS THE TWO
+              BELOW THEM, ON THE ONE FIELD NOTHING WORKS WITHOUT.
+
+              It read `nike, adidas, puma` — a specimen, greyed, sitting where a
+              value goes. The two filter fields underneath were corrected for
+              exactly this and this one was not, which is the shape this
+              codebase keeps paying for: a rule applied to the instances that
+              were being looked at and not to the one beside them.
+
+              So the placeholder states what to put in and the example moves to
+              the hint, where nothing can mistake it for an entry.
+
+              It is also the SAME HEIGHT as the fields beneath it now. At `h-10`
+              it was 40px against their 48, so the first and most important
+              control on the panel was the one that looked like a lesser one.
+            */}
+            <label className="mt-6 block">
               <span className="label-eyebrow text-foreground">
                 {mode === "serials" ? "Serial numbers" : "Marks"}
               </span>
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={mode === "serials" ? "90792662, 87512521" : "nike, adidas, puma"}
-                className="mt-1 h-10"
+                placeholder={
+                  mode === "serials" ? "Numbers, separated by commas" : "Names, separated by commas"
+                }
+                className="mt-2.5"
               />
             </label>
             {/*
@@ -409,8 +428,9 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
               see the example text sitting in the box. Nothing was wrong — but
               a line that reads as a bug is a bug.
             */}
-            <p className="mt-1 text-xs text-muted-foreground">
-              Separate with commas — up to {MAX_MARKS_PER_SEARCH}.
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              {mode === "serials" ? "e.g. 90792662, 87512521" : "e.g. nike, adidas, puma"} — up to{" "}
+              {MAX_MARKS_PER_SEARCH}.
               {query.trim() === "" ? null : (
                 <>
                   {" "}
@@ -454,7 +474,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                 § Design, hit by a control whose content width is set by the
                 platform rather than by anything in this file.
               */
-              <div className="mt-4 space-y-3">
+              <div className="mt-6 space-y-6">
                 {/*
                   THE TYPED FIELDS TAKE THE WIDTH; THE TWO CHOSEN ONES PAIR.
 
@@ -498,9 +518,9 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     onChange={(e) => setNiceClass(e.target.value)}
                     placeholder="Any class"
                     inputMode="numeric"
-                    className="mt-1 w-full min-w-0"
+                    className="mt-2.5 w-full min-w-0"
                   />
-                  <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                  <span className="mt-2 block text-xs leading-5 text-muted-foreground">
                     One or more, e.g. 025, 035
                   </span>
                 </label>
@@ -521,9 +541,9 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                         as an empty field. That is the same defect the "US"
                         placeholder had, in a new costume.
                       */
-                    className="mt-1 w-full min-w-0 uppercase placeholder:normal-case"
+                    className="mt-2.5 w-full min-w-0 uppercase placeholder:normal-case"
                   />
-                  <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                  <span className="mt-2 block text-xs leading-5 text-muted-foreground">
                     Two-letter code, e.g. US
                   </span>
                 </label>
@@ -538,7 +558,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                   */}
                   <div className="min-w-0">
                     <span className="label-eyebrow text-foreground">Filed between</span>
-                    <div className="mt-1 flex items-center gap-2">
+                    <div className="mt-2.5 flex items-center gap-2">
                       <Input
                         type="date"
                         aria-label="Filed on or after"
@@ -560,11 +580,11 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                   <label className="block min-w-0">
                     <span className="label-eyebrow text-foreground">Status</span>
                     <Select value={status} onValueChange={setStatus}>
-                      <SelectTrigger className="mt-1 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                      <SelectTrigger className="mt-2.5 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -580,7 +600,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                   <label className="block min-w-0">
                     <span className="label-eyebrow text-foreground">Sort</span>
                     <Select value={sort} onValueChange={setSort}>
-                      <SelectTrigger className="mt-1 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                      <SelectTrigger className="mt-2.5 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -638,7 +658,7 @@ export function AdvancedSearch({ initialQuery = "" }: { initialQuery?: string })
                     : `Search ${String(parsed.marks.length)} ${parsed.marks.length === 1 ? "entry" : "entries"}`}
               </Button>
               <p className="mt-3.5 text-xs leading-relaxed text-muted-foreground">
-                US trademark register only. One index request per entry.
+                US trademark register only. One request per entry.
               </p>
             </div>
 
