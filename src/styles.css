@@ -363,35 +363,34 @@
    * bar segment and an 8px legend dot, where a 3px stripe reads as a
    * rendering artefact rather than as a fourth status.
    */
-  --undetermined: oklch(0.685 0.007 106.6); /* #9a9a95 — ringed, never bare */
+  --undetermined: oklch(0.639 0.007 106.6); /* #8c8c87 — 3.02:1 on the track, so no ring */
   --undetermined-foreground: oklch(0.498 0.009 106.7); /* #63635d — 6.0:1 on card */
   /*
-   * THE HAIRLINE THAT LETS A BRIGHT FILL EXIST, AND IT IS NOW THE BUCKET'S OWN
-   * HUE RATHER THAN INK.
+   * A RING ONLY WHERE THE FILL CANNOT CARRY ITSELF, AND THAT IS ONE BUCKET.
    *
-   * It was ink at 55%, which is what put a black stroke round a green bar and
-   * an amber one — a foreign object on a status bar whose whole point is that
-   * a colour there means a register fact. The JOB does not change: `--warning`
-   * is 1.70:1 against the track on its own, below the 3:1 a graphical object
-   * needs, so the segment takes its contrast from the BOUNDARY and the fill
-   * gets to stay a real amber instead of an olive.
+   * Every swatch used to take an ink hairline at 55%, then one in its own hue.
+   * Both were the wrong question. The ring exists for a single reason — a
+   * graphical object needs 3:1 against its surroundings, and a fill too light
+   * to manage that takes it from its BOUNDARY instead — so the rule is simply
+   * whether the FILL already clears it.
    *
-   * Each ring is the LIGHTEST value of its own hue that still holds 3:1
-   * against the track and 1.4:1 against its own fill — solved rather than
-   * chosen, because "lighter" and "still visible" pull against each other and
-   * only one of them is negotiable. Measured against the ink ring it replaces,
-   * every one is lighter: dead goes 0.015 -> 0.199 in luminance, which is the
-   * segment the complaint was really about.
+   * Measured against the track: positive 3.98, dead 14.41, undetermined 3.02
+   * (once nudged, above), warning 1.70. Three of four carry themselves and
+   * needed no edge at all — and drawing one anyway is what put a grey frame
+   * round the near-black `dead` segment, whose ring measured 4.79:1 against
+   * its own fill, three and a half times louder than any other. That frame was
+   * the complaint, and the fix is not a lighter one; it is none.
    *
-   * THE AMBER HAD NO ROOM AND THAT IS WHY IT MOVES LEAST. Its old ring already
-   * sat at 3.30:1 against the track, a third of a point above the floor, so
-   * #c97900 at 3.02:1 is as light as an amber edge can be drawn on this ground.
+   * So the default is TRANSPARENT and the amber is the exception, because a
+   * real amber on a near-white ground is the one fill that cannot be seen by
+   * itself. Its edge is the lightest value of its own hue that still holds 3:1
+   * — solved, not chosen, and already at the floor: a lighter amber reaches
+   * 1.24:1 against the track, which is no edge at all. This is what keeps the
+   * fill a real amber rather than the olive that requiring the fill to carry
+   * its own contrast produces.
    */
-  --swatch-ring: oklch(0.2478 0 89.9 / 55%);
-  --ring-positive: oklch(0.47 0.146 151.5); /* #00702c — 5.59:1 on track */
+  --swatch-ring: transparent;
   --ring-warning: oklch(0.645 0.1704 73.8); /* #c97900 — 3.02:1, at the floor */
-  --ring-dead: oklch(0.64 0 89.9); /* #8c8c8c — 3.01:1, and no longer black */
-  --ring-undetermined: oklch(0.595 0.007 106.6); /* #7f7f7a — 3.60:1 */
   /*
    * The pale chartreuse. NOT a bar segment: at 1.04:1 against the track it is
    * invisible as a graphic. It is a FILL with forest on it (10.2:1) — a badge,
@@ -517,22 +516,21 @@
   --dead: oklch(0.95 0.005 85); /* #dfe3ea — 15.2:1 */
   --dead-foreground: oklch(0.95 0.005 85);
   /* Inverted like the rest: on the void the neutral that reads is the LIGHT end. */
-  --undetermined: oklch(0.52 0.006 85);
+  --undetermined: oklch(0.542 0.006 85); /* #716f6b — 3.00:1 on the dark track */
   --undetermined-foreground: oklch(0.72 0.005 85);
   /*
    * The ring flips with everything else: on the void an INK hairline would
    * disappear into the ground, so the edge is drawn in the light.
    */
-  --swatch-ring: oklch(1 0 0 / 30%);
   /*
-   * The same rule with the ground inverted: the ring moves AWAY from the
-   * track's lightness in whichever direction has room, so `dead` — already a
-   * near-white here — darkens where the others lighten.
+   * NOTHING NEEDS A RING HERE. On the dark track every fill clears 3:1 on its
+   * own — positive 5.67, warning 7.94, dead 13.02, undetermined 3.00 once
+   * lightened below — so the exception the light theme makes for the amber
+   * does not arise, and both tokens stay transparent rather than drawing an
+   * edge with no job.
    */
-  --ring-positive: oklch(0.773 0.1437 154.6);
-  --ring-warning: oklch(0.923 0.1534 73.8);
-  --ring-dead: oklch(0.85 0.0045 85);
-  --ring-undetermined: oklch(0.595 0.0054 85);
+  --swatch-ring: transparent;
+  --ring-warning: transparent;
   --highlight: oklch(0.42 0.06 83); /* the sand inverts to a deep tan */
   --trim: oklch(0.656 0.085 82);
   --trim-wash: oklch(0.656 0.085 82 / 8%);

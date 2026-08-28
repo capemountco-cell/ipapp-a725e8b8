@@ -288,7 +288,7 @@ export function BucketPill({
           bucket === "active" && "bg-positive",
           bucket === "pending" && "bg-warning",
           bucket === "inactive" && "bg-dead",
-          bucket === "undetermined" && "bg-undetermined [--swatch-ring:var(--ring-undetermined)]",
+          bucket === "undetermined" && "bg-undetermined",
         )}
       />
       {label}

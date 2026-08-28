@@ -126,9 +126,12 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
         protecting a bucket that is already 5.70:1 from `dead` on value alone,
         at the cost of legibility on a 22px rail.
       */
-      ctx.strokeStyle = SEGMENT_EDGE[segment.bucket];
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, RHYTHM.bar - 1);
+      const edge = SEGMENT_EDGE[segment.bucket];
+      if (edge) {
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, w - 1, RHYTHM.bar - 1);
+      }
       /*
         A HAIRLINE OF GROUND BETWEEN SEGMENTS, NOT A HAIR OF OVERLAP.
 
@@ -159,9 +162,12 @@ export function paintShareCard(canvas: HTMLCanvasElement, card: ShareCard): void
     ctx.fill();
     // The same edge the segments carry, for the same reason: a 14px amber dot
     // on a near-white card has no boundary of its own.
-    ctx.strokeStyle = SEGMENT_EDGE[segment.bucket];
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    const dotEdge = SEGMENT_EDGE[segment.bucket];
+    if (dotEdge) {
+      ctx.strokeStyle = dotEdge;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     lx += 26;
 
     ctx.font = `400 ${String(RHYTHM.legend)}px ${FONT}`;

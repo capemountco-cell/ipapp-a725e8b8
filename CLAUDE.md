@@ -4886,24 +4886,32 @@ a hairline of `--swatch-ring`, and `#ffab00` goes from **1.8:1 unringed to
 it is how every chart library puts a yellow slice on a white page. **Any swatch
 that does not clear 3:1 on its own MUST carry it.**
 
-**AND THE RING IS THE BUCKET'S OWN HUE, WHERE IT WAS ONE INK AT 55%.** A black
-stroke round a green bar and an amber one is a foreign object on a surface
-whose whole rule is that a colour there means a register fact — and it drew
-that stroke round the near-black `dead` segment too, which is the widest one
-on most bars. `--ring-positive` / `--ring-warning` / `--ring-dead` /
-`--ring-undetermined` replace the single `--swatch-ring`, which each bucket
-class rebinds; `BUCKETS` carries the fill AND the ring in one string, so a
-caller cannot paint a fill and forget the edge that makes it legible.
+**AND ONLY ONE BUCKET GETS A RING, WHICH TOOK TWO TRIES TO SEE.** The ring was
+one ink at 55%, then one in each bucket's own hue. Both answered the wrong
+question. It exists for a single reason — a fill too light to clear 3:1 takes
+that contrast from its BOUNDARY instead — so the test is simply whether the
+FILL already clears it.
 
-**EACH VALUE IS SOLVED, NOT CHOSEN**: the LIGHTEST value of its own hue still
-holding 3:1 against the track and 1.4:1 against its own fill. Measured against
-the ink ring it replaces every one is lighter, and `dead` goes from 0.015 to
-0.199 in luminance — the segment the complaint was actually about.
-**THE AMBER HAD NO ROOM, AND THAT IS WHY IT MOVES LEAST.** Its old ring already
-sat at 3.30:1 against the track, a third of a point above the floor, so
-`#c97900` at 3.02:1 is as light as an amber edge can be drawn on this ground. A
-LIGHTER amber was measured and is not available at any value: a tint of it
-reaches **1.24:1** against the track, which is no edge at all.
+Measured against the track: **positive 3.98, dead 14.41, undetermined 3.02,
+warning 1.70.** Three of four carry themselves, and drawing an edge on them
+anyway is what framed the near-black `dead` segment — the widest one on most
+bars — in a hairline measuring **4.79:1 against its own fill**, three and a
+half times louder than any other edge on the screen. That frame was the
+complaint, and the answer is not a lighter ring; it is none.
+
+So `--swatch-ring` defaults to TRANSPARENT and `--ring-warning` is the one
+rebind. **THE AMBER IS THE EXCEPTION BECAUSE A REAL AMBER ON A NEAR-WHITE
+GROUND IS THE ONE FILL THAT CANNOT BE SEEN BY ITSELF**, and its edge is already
+at the floor: `#c97900` is 3.02:1, and a LIGHTER amber reaches **1.24:1**
+against the track, which is no edge at all. Requiring the fill to carry its own
+contrast is what made every tone an olive, which is the trap this whole section
+exists to name.
+
+**AND `undetermined` WAS NUDGED RATHER THAN RINGED.** It sat at 2.53:1, failing
+by a fraction, so `#9a9a95` became `#8c8c87` — ΔL 0.046, still 4.77:1 from
+`dead` — and joined the three that need nothing. In DARK the same rule leaves
+no ring at all: every fill there clears on its own once `undetermined` is
+lightened to `#716f6b`.
 
 **A THIN GRAPHIC TAKES THE TEXT WEIGHT, NOT THE SWATCH.** A 3px rail or a 6px
 progress pip has no room for a ring inside it, so the unfinished-research rail
@@ -4983,7 +4991,8 @@ is worth having where the first one is weak, and here it was not.
 The share card drops its hatch with it, for the reason it drew one in the first
 place — the card and the screen disagreeing about what a bucket looks like is
 the second-copy defect this palette already paid for once, and
-`status-colour-guards.test.ts` now pins the four edge values across both.
+`status-colour-guards.test.ts` pins the amber edge across both, and that the
+other three carry none.
 
 **AND THE PROFILE DREW NONE OF THIS, ON THE ONE PANEL WHOSE WHOLE SUBJECT IS THE
 STATUS SPLIT.** Everything below was built on the mark landscape and never
