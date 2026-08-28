@@ -19,6 +19,7 @@ import {
 } from "@/components/prop/asset-view";
 import {
   RecordedDetail,
+  BoardProceedingsPanel,
   StatusExplanationPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
@@ -256,6 +257,7 @@ function AssetPage() {
             state means from here.
           */}
           <StatusExplanationPanel asset={asset} />
+          <BoardProceedingsPanel asset={asset} />
 
           {/*
             Trademarks only, and only where a serial number identifies the          {/*

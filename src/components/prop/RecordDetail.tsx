@@ -18,12 +18,20 @@
  * profile to look it up in.
  */
 import { FileText } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
 import { getRegister } from "@/domain/registers";
-import { useProsecution } from "@/hooks/use-ip-data";
+import { Link } from "@tanstack/react-router";
+import { useProceedings, useProsecution } from "@/hooks/use-ip-data";
+import {
+  TYPE_LABEL,
+  type TtabProceeding,
+  type TtabResult,
+  describeProceedings,
+  limitsOf,
+} from "@/services/live/ttab";
 import {
   type Milestone,
   type ProsecutionResult,
@@ -660,6 +668,265 @@ function WindowLine({ window: w }: { window: ResolvedWindow }) {
  *   mark was abandoned must never be shown "nothing was asked of you" because
  *   a request timed out.
  */
+/**
+ * WHAT THE BOARD WAS ASKED ABOUT THIS MARK.
+ *
+ * A record surface said what the register RECORDS and nothing about what was
+ * CONTESTED — so a reader could look at INSTACART, see "Registered", and never
+ * learn that Instagram LLC and INSTAMART IP LLC filed to oppose it in 2015 or
+ * that its owner has since pleaded it against nine other marks. Every one of
+ * those is a public record with a number, a date and two named parties.
+ * `ttab.ts` holds the reasoning; this puts it on screen.
+ *
+ * THE TITLE IS A CATEGORY, NOT A COUNT, which is what makes it different from
+ * the landscape fold that had to be corrected for naming one bucket over two.
+ * That header asserted `Dead {n}` about rows that were not all dead. This one
+ * asserts nothing until it is opened — the content costs a round trip — and
+ * every row then names its own exact kind, because an extension of time to
+ * oppose is not an opposition and must never be printed as one.
+ */
+export function BoardProceedingsPanel({ asset }: { asset: IpAsset }) {
+  /*
+    THE PANEL DECIDES FOR ITSELF WHETHER IT APPLIES, so all five record
+    surfaces carry the identical call and none of them needs an opinion about
+    which registers hold proceedings. The Board is USPTO's TRADEMARK tribunal —
+    a patent has no docket here — and a mark with no serial cannot be looked
+    up, which is the same constraint the watch bell and the share destination
+    already turn on.
+  */
+  const serial =
+    asset.type === "trademark" ? asset.applicationNumber?.replace(/\D/g, "") : undefined;
+
+  /*
+    FETCHED ON THE TAP, NEVER ON THE ROW — the bound `ProsecutionSection`
+    already documents, and it buys more here: a contested record costs TWO
+    requests, because the second reads which proceedings the Board still has
+    open.
+  */
+  const [opened, setOpened] = useState(false);
+  const query = useProceedings(serial, opened);
+
+  if (!serial) return null;
+
+  return (
+    <CollapsiblePanel
+      title="Oppositions"
+      hint="What the Trademark Trial and Appeal Board was asked about this mark."
+      defaultOpen={false}
+      onOpenChange={(open) => {
+        if (open) setOpened(true);
+      }}
+      meta={(open) => (
+        <span className="underline decoration-border underline-offset-4">
+          {open ? "Hide" : "Show"}
+        </span>
+      )}
+    >
+      <BoardProceedingsBody
+        serial={serial}
+        result={query.data}
+        pending={query.isPending || query.isFetching}
+      />
+    </CollapsiblePanel>
+  );
+}
+
+function BoardProceedingsBody({
+  serial,
+  result,
+  pending,
+}: {
+  serial: string;
+  result: TtabResult | undefined;
+  pending: boolean;
+}) {
+  if (pending && !result) {
+    return <PendingBar label="Reading the Board's docket for this mark…" />;
+  }
+
+  /*
+    `absent` IS THE BOARD ANSWERING; `unavailable` IS BIRD NOT REACHING IT.
+    § Live sources rule 6 at its most expensive on this panel — telling
+    somebody nobody has ever challenged their mark because a request timed out
+    is the most damaging sentence here. Neither names a credential: § What a
+    reader is never told.
+  */
+  if (!result || result.outcome !== "found") {
+    return (
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {result?.outcome === "absent"
+          ? "The Trademark Trial and Appeal Board records no proceeding touching this serial number. That is what its docket holds, not a gap in what Bird read."
+          : "The Board's docket could not be read just now. Trying again may work — and until it does, nothing here says whether this mark has been challenged."}
+      </p>
+    );
+  }
+
+  const against = result.proceedings.filter((p) => p.side !== "plaintiff");
+  const brought = result.proceedings.filter((p) => p.side === "plaintiff");
+
+  return (
+    <div className="space-y-3">
+      {/*
+        THE LEAD IS THE ANSWER, the rule `verdictLines` and
+        `StatusExplanation.lead` already follow: the finding at reading size,
+        the working underneath.
+      */}
+      <p className="text-sm leading-relaxed text-foreground">{describeProceedings(result)}</p>
+
+      {/*
+        TWO GROUPS, NEVER ONE LIST, because the two are OPPOSITE facts about
+        the same mark. One query returns both — TTABVUE matches a serial as a
+        property of either party — and merging them would report INSTACART as
+        having "ten oppositions", which reads as a mark in trouble when nine of
+        the ten are its owner on the attack.
+      */}
+      {against.length > 0 ? (
+        <ProceedingGroup
+          heading="Filed against this mark"
+          serial={serial}
+          proceedings={against}
+          other="plaintiff"
+        />
+      ) : null}
+      {brought.length > 0 ? (
+        <ProceedingGroup
+          heading="Brought using this mark"
+          serial={serial}
+          proceedings={brought}
+          other="defendant"
+        />
+      ) : null}
+
+      {/*
+        THE CAVEAT IS NEVER EMPTY — `PortfolioReading`'s rule. Every line above
+        is a FILING rather than an outcome, and saying so is what keeps
+        "opposed" from reading as "beaten".
+      */}
+      <ul className="border-t border-border pt-2.5 text-xs leading-relaxed text-muted-foreground">
+        {limitsOf(result).map((limit) => (
+          <li key={limit}>{limit}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ProceedingGroup({
+  heading,
+  serial,
+  proceedings,
+  other,
+}: {
+  heading: string;
+  serial: string;
+  proceedings: TtabProceeding[];
+  other: "plaintiff" | "defendant";
+}) {
+  return (
+    <div>
+      <p className="label-eyebrow">
+        {heading}{" "}
+        <span className="num font-normal text-muted-foreground">{proceedings.length}</span>
+      </p>
+      <ul className="mt-1.5 divide-y divide-border border-t border-border">
+        {proceedings.map((proceeding) => (
+          <ProceedingRow
+            key={proceeding.number}
+            serial={serial}
+            proceeding={proceeding}
+            other={other}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ProceedingRow({
+  serial,
+  proceeding,
+  other,
+}: {
+  serial: string;
+  proceeding: TtabProceeding;
+  other: "plaintiff" | "defendant";
+}) {
+  const party = other === "plaintiff" ? proceeding.plaintiff : proceeding.defendant;
+  /*
+    THE OTHER SIDE'S MARKS, MINUS THIS ONE. A plaintiff pleads a dozen
+    properties and this record is one of them; printing the whole list back
+    would bury the fact a reader came for under the mark they are already
+    looking at.
+  */
+  const theirSerials = (party?.serials ?? []).filter((s) => s !== serial).slice(0, 3);
+
+  return (
+    <li className="py-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <span className="text-sm font-medium text-foreground">{TYPE_LABEL[proceeding.type]}</span>
+        {/*
+          PENDING IS A WORD, NOT A HUE. Green, amber, black and grey already
+          mean registered, pending, dead and undetermined on this same screen,
+          and a fifth meaning would blunt four that carry register facts.
+          § Design's oldest rule.
+        */}
+        <span className="text-xs text-muted-foreground">
+          {proceeding.pending === true
+            ? "Open at the Board"
+            : proceeding.pending === false
+              ? "Closed"
+              : null}
+        </span>
+      </div>
+      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+        {party?.names.length ? (
+          <>
+            {/*
+              EACH PARTY IS ITS OWN LINK, because a side can hold more than
+              one company — the extension against INSTACART was brought by
+              Instagram LLC AND INSTAMART IP LLC — and one link over both would
+              search for a company that does not exist.
+
+              A PARTY IS OFFERED AS A SEARCH, NEVER RESOLVED. Deciding which
+              company a string means was never possible from the string;
+              handing it to Bird's own register-derived entity resolution is
+              what every other surface here already does.
+            */}
+            {party.names.map((name, i) => (
+              <Fragment key={name}>
+                {i > 0 ? " and " : null}
+                <Link to="/" search={{ q: name }} className="link">
+                  {name}
+                </Link>
+              </Fragment>
+            ))}
+            {theirSerials.length > 0 ? (
+              <>
+                {" · "}
+                <span className="num">
+                  {theirSerials.map((s) => `#${s}`).join(", ")}
+                  {(party.serials.length ?? 0) - 1 > theirSerials.length ? " …" : ""}
+                </span>
+              </>
+            ) : null}
+          </>
+        ) : (
+          "The Board publishes no party name for this side."
+        )}
+      </p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        <span className="num">{proceeding.number}</span>
+        {proceeding.filedOn ? (
+          <>
+            {" · filed "}
+            <span className="num">{longDate(proceeding.filedOn)}</span>
+          </>
+        ) : null}
+      </p>
+    </li>
+  );
+}
+
 function ProsecutionSection({
   result,
   pending,

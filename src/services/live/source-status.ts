@@ -11,6 +11,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import type { ProsecutionResult } from "./tsdr-prosecution";
+import type { TtabResult } from "./ttab";
 import { printNumber } from "./patent-drawing";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
@@ -658,6 +659,21 @@ export const getProsecution = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<ProsecutionResult> => {
     const { fetchProsecution } = await import("./tsdr-prosecution.server");
     return fetchProsecution(data);
+  });
+
+/**
+ * A mark's Board proceedings, on the tap that opens the panel.
+ *
+ * Same bound as `getProsecution` above and for the same reason — and here it
+ * buys more, because a contested record costs TWO requests (the second reads
+ * which proceedings the Board still has open). Thirty landscape rows would
+ * otherwise be sixty.
+ */
+export const getProceedings = createServerFn({ method: "GET" })
+  .inputValidator((serial: string) => serial)
+  .handler(async ({ data }): Promise<TtabResult> => {
+    const { fetchProceedings } = await import("./ttab.server");
+    return fetchProceedings(data);
   });
 
 export const getMarkRecord = createServerFn({ method: "GET" })
