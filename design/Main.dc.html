@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;450;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
  :root{--black:#0e1013;--lift:#16191e;--edge:rgba(255,255,255,.13);
-  --on:#fff;--on2:#d8dce2;--on3:#8b929c;--brand:#1c3810;
+  --on:#fff;--on2:#d8dce2;--on3:#8b929c;--brand:#ffffff;
   --pos:#25b56b;--warn:#ffab00;--link:#8fc9f5;
   --sans:"Hanken Grotesk",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",ui-serif,Georgia,serif;}
@@ -12,7 +12,7 @@
  .b{width:390px;min-height:1180px;background:var(--black);font-family:var(--sans);color:var(--on);
     -webkit-font-smoothing:antialiased;position:relative;overflow:hidden}
  .glow{position:absolute;left:50%;top:150px;width:520px;height:520px;transform:translateX(-50%);
-       background:radial-gradient(circle,rgba(90,150,110,.16) 0%,rgba(14,16,19,0) 68%);pointer-events:none}
+       background:radial-gradient(circle,rgba(255,255,255,.09) 0%,rgba(14,16,19,0) 66%);pointer-events:none}
  .in{position:relative;padding:14px 18px 30px}
  .rail{display:flex;align-items:center;justify-content:flex-end;gap:6px;height:36px}
  .av{width:32px;height:32px;border-radius:50%;background:var(--lift);border:1px solid var(--edge);
@@ -20,7 +20,7 @@
  /* ---- the hero: the wordmark IS the header here ---- */
  .hero{padding:74px 0 34px;text-align:center}
  .mk{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;
-     background:var(--brand);box-shadow:0 0 0 1px rgba(255,255,255,.09),0 14px 40px -14px rgba(37,181,107,.55)}
+     background:#fff;box-shadow:0 14px 44px -16px rgba(255,255,255,.42)}
  h1{font-family:var(--serif);font-weight:400;font-size:58px;line-height:1;margin-top:20px;letter-spacing:-.015em}
  .tag{margin:13px auto 0;font-size:14.5px;line-height:1.6;color:var(--on3);max-width:30ch}
  /* ---- search ---- */
@@ -62,8 +62,8 @@
     <div class="hero">
       <span class="mk">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <path d="M9 21c0-5.5 3.6-9.5 9-9.5 2.2 0 3.6.6 4.6 1.5l1.9-1.7-.5 2.7c.6 1 .9 2.2.9 3.5 0 4.2-3.2 7-7.6 7H9z" fill="#e6e9ec"/>
-          <circle cx="18.6" cy="14.9" r="1.05" fill="#1c3810"/></svg>
+          <path d="M9 21c0-5.5 3.6-9.5 9-9.5 2.2 0 3.6.6 4.6 1.5l1.9-1.7-.5 2.7c.6 1 .9 2.2.9 3.5 0 4.2-3.2 7-7.6 7H9z" fill="#0e1013"/>
+          <circle cx="18.6" cy="14.9" r="1.05" fill="#fff"/></svg>
       </span>
       <h1>Bird</h1>
       <p class="tag">Search a company, brand, product, trademark or patent — and get back what the register actually records.</p>
