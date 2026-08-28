@@ -1,53 +1,10 @@
 {
   "artboards": [
-    {
-      "file": "Main.dc.html",
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 1120,
-      "title": "Instrument — the home screen is the light source"
-    },
-    {
-      "file": "Verdict.dc.html",
-      "x": 510,
-      "y": 0,
-      "w": 390,
-      "h": 1150,
-      "title": "Verdict — the answer is the biggest thing on it"
-    },
-    {
-      "file": "Constellation.dc.html",
-      "x": 1020,
-      "y": 0,
-      "w": 390,
-      "h": 1090,
-      "title": "Constellation — the one screen three.js earns"
-    },
-    {
-      "file": "Portfolio.dc.html",
-      "x": 1530,
-      "y": 0,
-      "w": 390,
-      "h": 1075,
-      "title": "Portfolio — four figures, one light"
-    },
-    {
-      "file": "Document.dc.html",
-      "x": 2040,
-      "y": 0,
-      "w": 390,
-      "h": 1440,
-      "title": "Document — paper, because this is read and not scanned"
-    },
-    {
-      "file": "System.dc.html",
-      "x": 0,
-      "y": 1600,
-      "w": 880,
-      "h": 2110,
-      "title": "The system — measured, and where three.js is refused"
-    }
+    { "file": "Main.dc.html",     "x": 0,    "y": 0,    "w": 390, "h": 1480, "title": "Home — room first" },
+    { "file": "Verdict.dc.html",  "x": 510,  "y": 0,    "w": 390, "h": 1560, "title": "Verdict — the answer keeps the dark" },
+    { "file": "Document.dc.html", "x": 1020, "y": 0,    "w": 390, "h": 2070, "title": "Record — where the whitespace earns its keep" },
+    { "file": "GoldInk.dc.html",  "x": 1530, "y": 0,    "w": 390, "h": 1720, "title": "Alternate — gold carries the interface" },
+    { "file": "Palette.dc.html",  "x": 0,    "y": 2260, "w": 900, "h": 2470, "title": "The palette, read from their own tokens" }
   ],
   "launch": { "view": "canvas" }
 }
