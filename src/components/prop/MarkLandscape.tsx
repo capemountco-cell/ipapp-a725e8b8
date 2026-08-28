@@ -235,6 +235,35 @@ export function MarkLandscape({
     return [alive, gone] as const;
   }, [shown]);
 
+  /**
+   * The buckets the folded section actually holds, in bar order.
+   *
+   * THE FOLD IS "NOT LIVE", AND IT WAS LABELLED "DEAD". `undetermined` is not
+   * `active` or `pending`, so it lands here — and the header printed
+   * `Dead {gone.length}` with the black dead swatch beside it, which reported a
+   * status the register never stated as a settled one. Measured on
+   * "Instacart": the legend read `Dead 0 · Undetermined 1` and the fold forty
+   * pixels below it read `Dead 1`, on the same screen, about the same mark.
+   *
+   * That is § Live sources rule 7 arriving in a heading — the rule the
+   * normalizer obeys, undone by the thing that names its output — and it is
+   * also a count that does not reconcile with the legend above it, which
+   * § Quantification asks of every number here.
+   *
+   * So the header names what is in it. One bucket reads as it always did; two
+   * read as the legend does, because the legend is the component that already
+   * decides what a bucket is called and what colour it takes. Never a fifth
+   * word covering both: "Dead or undetermined" is Bird summarising two
+   * different facts into one, which is what the black dot was doing.
+   */
+  const goneBuckets = useMemo(
+    () =>
+      BUCKETS.filter((bucket) => bucket.key !== "active" && bucket.key !== "pending")
+        .map((bucket) => ({ ...bucket, count: dead.filter((m) => m.status === bucket.key).length }))
+        .filter((bucket) => bucket.count > 0),
+    [dead],
+  );
+
   if (total === 0 && landscape.excluded === 0) return null;
 
   const body = (
@@ -414,105 +443,121 @@ export function MarkLandscape({
           {/* ---------- live marks, then the dead ones folded away ---------- */}
           {total > 0 ? (
             <div className="space-y-3">
-              {live.length > 0 ? (
-                <div>
-                  {/*
-                    THE DENOMINATOR RIDES ON THE HEADING, NOT ON A SENTENCE
-                    ABOVE IT. A filtered landscape printed "Showing 18 of 54 in
-                    class 009." and then "Live 12" forty pixels below — two
-                    lines for one narrowing, and the first of them restating
-                    what the selected class chip already says. The chip carries
-                    the count its own filter returns, so what is left to state
-                    is how many of THOSE are live, which is the heading's own
-                    job. § What a screen says twice.
-                  */}
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <h3 className="min-w-0 text-sm font-semibold text-foreground">
-                      Live{" "}
-                      <span className="tabular-nums font-normal text-muted-foreground">
-                        {live.length}
-                        {classFilter ? ` of ${String(shown.length)} in class ${classFilter}` : ""}
-                      </span>
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setFilterOpen((v) => !v)}
-                      aria-expanded={filterOpen}
-                      aria-controls={filterId}
-                      className={cn(
-                        "focus-ring spring-snappy flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
-                        filterOpen || filtered
-                          ? "bg-secondary text-foreground"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      Filter
-                      <SlidersHorizontal aria-hidden className="size-3.5" />
-                    </button>
-                  </div>
+              {/*
+                THE FILTER BELONGS TO THE WHOLE LIST, AND SCOPING IT TO THE LIVE
+                SECTION MADE IT DELETE ITSELF. It sat on the `Live` heading, so
+                filtering the list to DEAD emptied that section, unmounted the
+                heading, and took the only control that could undo the filter
+                down with it — a reader who narrowed to dead marks was left
+                looking at a list they could no longer widen, with nothing on
+                screen admitting a filter was on. Measured on "Instacart": 103
+                marks, status set to Dead, and the control was gone.
 
-                  {/*
+                A control that can remove its own affordance is a trap whatever
+                it is filtering, so it is hoisted above BOTH sections. § Filter
+                already said the controls belong to the list they control; the
+                live heading was a narrower thing than the list.
+              */}
+              <div>
+                {/*
+                  AND THE NARROWING IS STATED WHERE IT CAN BE SEEN. The foot of
+                  the panel says what the controls did, and the panel is closed
+                  most of the time — so with a filter on and the fold shut,
+                  nothing said so. It appears only when there IS something to
+                  report: `justify-end` otherwise, because `justify-between`
+                  with one child would push the control to the left, which is
+                  the masthead's documented trap.
+                */}
+                <div
+                  className={cn(
+                    "mb-2 flex items-center gap-3",
+                    filtered ? "justify-between" : "justify-end",
+                  )}
+                >
+                  {filtered ? (
+                    <p className="min-w-0 text-xs tabular-nums text-muted-foreground">
+                      Showing {shown.length} of {total}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setFilterOpen((v) => !v)}
+                    aria-expanded={filterOpen}
+                    aria-controls={filterId}
+                    className={cn(
+                      "focus-ring spring-snappy flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
+                      filterOpen || filtered
+                        ? "bg-secondary text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    Filter
+                    <SlidersHorizontal aria-hidden className="size-3.5" />
+                  </button>
+                </div>
+
+                {/*
                     THE SAME `0fr -> 1fr` FOLD THE DISCLOSURES USE, so it opens
                     to its own height rather than a guessed one.
                   */}
-                  <div
-                    id={filterId}
-                    {...(filterOpen ? {} : { inert: true })}
-                    className={cn(
-                      "spring grid transition-[grid-template-rows]",
-                      filterOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                    )}
-                  >
-                    <div className="min-h-0 overflow-hidden">
-                      <Panel className="mb-2 p-3.5">
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <label className="block min-w-0">
-                            <span className="label-eyebrow text-foreground">Sort</span>
-                            <Select
-                              value={sort}
-                              onValueChange={(v) => {
-                                setSort(v as typeof sort);
-                              }}
-                            >
-                              <SelectTrigger className="mt-1.5 h-10 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="relevance">Best match</SelectItem>
-                                <SelectItem value="exact">Exact match first</SelectItem>
-                                <SelectItem value="newest">Newest filing</SelectItem>
-                                <SelectItem value="oldest">Oldest filing</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </label>
+                <div
+                  id={filterId}
+                  {...(filterOpen ? {} : { inert: true })}
+                  className={cn(
+                    "spring grid transition-[grid-template-rows]",
+                    filterOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <Panel className="p-3.5">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <label className="block min-w-0">
+                          <span className="label-eyebrow text-foreground">Sort</span>
+                          <Select
+                            value={sort}
+                            onValueChange={(v) => {
+                              setSort(v as typeof sort);
+                            }}
+                          >
+                            <SelectTrigger className="mt-1.5 h-10 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="relevance">Best match</SelectItem>
+                              <SelectItem value="exact">Exact match first</SelectItem>
+                              <SelectItem value="newest">Newest filing</SelectItem>
+                              <SelectItem value="oldest">Oldest filing</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </label>
 
-                          <label className="block min-w-0">
-                            <span className="label-eyebrow text-foreground">Status</span>
-                            <Select
-                              value={statusFilter}
-                              onValueChange={(v) => {
-                                setStatusFilter(v as typeof statusFilter);
-                              }}
-                            >
-                              <SelectTrigger className="mt-1.5 h-10 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="all">Any</SelectItem>
-                                {BUCKETS.map((bucket) => (
-                                  <SelectItem key={bucket.key} value={bucket.key}>
-                                    {bucket.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </label>
-                        </div>
+                        <label className="block min-w-0">
+                          <span className="label-eyebrow text-foreground">Status</span>
+                          <Select
+                            value={statusFilter}
+                            onValueChange={(v) => {
+                              setStatusFilter(v as typeof statusFilter);
+                            }}
+                          >
+                            <SelectTrigger className="mt-1.5 h-10 w-full min-w-0 text-sm [&>span]:min-w-0 [&>span]:truncate">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Any</SelectItem>
+                              {BUCKETS.map((bucket) => (
+                                <SelectItem key={bucket.key} value={bucket.key}>
+                                  {bucket.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </label>
+                      </div>
 
-                        <div className="mt-2.5">
-                          <span className="label-eyebrow text-foreground">Filed between</span>
-                          <div className="mt-1.5 flex items-center gap-2">
-                            {/*
+                      <div className="mt-2.5">
+                        <span className="label-eyebrow text-foreground">Filed between</span>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          {/*
                               `type="date"` IS THE WHOLE POINT: it is what
                               raises the platform's own date picker — the wheel
                               on iOS, the calendar on a desktop — where a text
@@ -528,52 +573,73 @@ export function MarkLandscape({
                               mapper, so the honest fix was to carry it rather
                               than to keep the control coarse.
                             */}
-                            <Input
-                              type="date"
-                              value={fromDate}
-                              onChange={(e) => {
-                                setFromDate(e.target.value);
-                              }}
-                              aria-label="Filed on or after"
-                              className="h-10 w-full min-w-0 flex-1"
-                            />
-                            <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
-                              –
-                            </span>
-                            <Input
-                              type="date"
-                              value={toDate}
-                              onChange={(e) => {
-                                setToDate(e.target.value);
-                              }}
-                              aria-label="Filed on or before"
-                              className="h-10 w-full min-w-0 flex-1"
-                            />
-                          </div>
+                          <Input
+                            type="date"
+                            value={fromDate}
+                            onChange={(e) => {
+                              setFromDate(e.target.value);
+                            }}
+                            aria-label="Filed on or after"
+                            className="h-10 w-full min-w-0 flex-1"
+                          />
+                          <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
+                            –
+                          </span>
+                          <Input
+                            type="date"
+                            value={toDate}
+                            onChange={(e) => {
+                              setToDate(e.target.value);
+                            }}
+                            aria-label="Filed on or before"
+                            className="h-10 w-full min-w-0 flex-1"
+                          />
                         </div>
+                      </div>
 
-                        {/*
+                      {/*
                           THE FOOT STATES WHAT THE CONTROLS DID, because an
                           ordering that moves nothing and a filter that removes
                           nothing look exactly like controls that did not run.
                         */}
-                        <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
-                          <span className="tabular-nums">
-                            {shown.length} of {total} shown
-                          </span>
-                          {filtered ? (
-                            <button
-                              type="button"
-                              onClick={clearFilter}
-                              className="focus-ring link rounded-sm font-medium"
-                            >
-                              Clear
-                            </button>
-                          ) : null}
-                        </div>
-                      </Panel>
-                    </div>
+                      <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
+                        <span className="tabular-nums">
+                          {shown.length} of {total} shown
+                        </span>
+                        {filtered ? (
+                          <button
+                            type="button"
+                            onClick={clearFilter}
+                            className="focus-ring link rounded-sm font-medium"
+                          >
+                            Clear
+                          </button>
+                        ) : null}
+                      </div>
+                    </Panel>
                   </div>
+                </div>
+              </div>
+
+              {live.length > 0 ? (
+                <div>
+                  {/*
+                    THE DENOMINATOR RIDES ON THE HEADING, NOT ON A SENTENCE
+                    ABOVE IT. A filtered landscape printed "Showing 18 of 54 in
+                    class 009." and then "Live 12" forty pixels below — two
+                    lines for one narrowing, and the first of them restating
+                    what the selected class chip already says. The chip carries
+                    the count its own filter returns, so what is left to state
+                    is how many of THOSE are live, which is the heading's own
+                    job. § What a screen says twice.
+                  */}
+                  <h3 className="mb-2 min-w-0 text-sm font-semibold text-foreground">
+                    Live{" "}
+                    <span className="tabular-nums font-normal text-muted-foreground">
+                      {live.length}
+                      {classFilter ? ` of ${String(shown.length)} in class ${classFilter}` : ""}
+                    </span>
+                  </h3>
                   <Panel className="p-0">
                     <ul className="divide-y divide-border">
                       {live.map((mark) => (
@@ -582,6 +648,30 @@ export function MarkLandscape({
                     </ul>
                   </Panel>
                 </div>
+              ) : null}
+
+              {/*
+                A FILTER THAT REMOVES EVERYTHING SAYS SO. With both sections
+                empty the list region rendered nothing at all under a control
+                that had just been pressed, which reads as the page breaking
+                rather than as the narrowing being too tight. It is a fact
+                about the FILTER and never about the register — the marks were
+                counted, and the verdict above still states how many.
+              */}
+              {shown.length === 0 ? (
+                <Panel>
+                  <p className="text-sm text-muted-foreground">
+                    No mark matches this filter. <span className="tabular-nums">{total}</span> were
+                    counted.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearFilter}
+                    className="focus-ring link mt-2 rounded-sm text-sm font-medium"
+                  >
+                    Clear the filter
+                  </button>
+                </Panel>
               ) : null}
 
               {/*
@@ -616,19 +706,29 @@ export function MarkLandscape({
                   defaultOpen={false}
                   meta={(open) => (open ? "Hide" : "Show")}
                   title={
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
                       {/*
-                        The dot is the STATUS, not an ornament: black is dead, the
-                        same swatch the bar and the legend use. It is the one
-                        piece of the old header worth keeping.
+                        A DOT IS A STATUS, NOT AN ORNAMENT, which is why there is
+                        one per bucket rather than one for the section. The
+                        swatch and the label both come from `BUCKETS`, so this
+                        header cannot disagree with the legend above it about
+                        what a bucket is called or what colour it is —
+                        § status-colour-guards, arriving in a disclosure title.
                       */}
-                      <span aria-hidden className="swatch size-1.5 shrink-0 rounded-full bg-dead" />
-                      <span className="font-medium">
-                        Dead{" "}
-                        <span className="tabular-nums font-normal text-muted-foreground">
-                          {dead.length}
+                      {goneBuckets.map((bucket) => (
+                        <span key={bucket.key} className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden
+                            className={cn("swatch size-1.5 shrink-0 rounded-full", bucket.dot)}
+                          />
+                          <span className="font-medium">
+                            {bucket.label}{" "}
+                            <span className="tabular-nums font-normal text-muted-foreground">
+                              {bucket.count}
+                            </span>
+                          </span>
                         </span>
-                      </span>
+                      ))}
                     </span>
                   }
                 >
