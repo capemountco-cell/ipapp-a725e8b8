@@ -5,10 +5,12 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1180,
-      "title": "Four defects, as built",
+      "h": 1160,
+      "title": "Two, as built",
       "print": "flow"
     }
   ],
-  "launch": { "view": "canvas" }
+  "launch": {
+    "view": "canvas"
+  }
 }

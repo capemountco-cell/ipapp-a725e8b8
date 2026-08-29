@@ -729,16 +729,25 @@ is the thing under it.
   unmounts, taking the heading and the control with it, so a reader who
   narrowed to dead marks was looking at a list they could no longer widen, with
   nothing on screen admitting a filter was on at all. Measured on "Instacart":
-  103 marks, status Dead, and the control was gone. It is hoisted above BOTH
-  sections now, and `landscape-record-guards.test.ts` asserts it STRUCTURALLY —
-  the control's position in the file is before the live branch — so no later
-  edit can tuck it back inside a section whose emptiness it causes.
-- **AND THE NARROWING IS STATED WHERE IT CAN BE SEEN.** The foot of the panel
-  says what the controls did and the panel is closed most of the time, so a
-  filter that was ON and folded shut said nothing anywhere. "Showing 0 of 60"
-  rides on the control's own row, and only when there is something to report:
-  `justify-end` otherwise, because `justify-between` with one child pushes the
-  control to the left — the masthead's documented trap.
+  103 marks, status Dead, and the control was gone.
+- **WHAT IS HOISTED IS THE ROW, NOT THE CONTROL — AND THE FIRST FIX MOVED THE
+  WRONG ONE.** Lifting the button onto a row of its own solved the unmounting
+  and cost the placement: a control on a line by itself, above a heading it
+  belongs to, reads as belonging to nothing. The HEADING ROW is what comes out
+  of the section — `Live 16` on the left, the control on the right, one line,
+  exactly where it was — and the live ROWS stay gated on there being any.
+  `landscape-record-guards.test.ts` asserts it STRUCTURALLY, the control's
+  position in the file before the live branch, so no later edit can tuck it
+  back inside a section whose emptiness it causes.
+- **THE HEADING RENDERS `Live 0`, AND THAT IS WHAT KEEPS THE ROW
+  UNCONDITIONAL.** It is a true statement about a list narrowed to dead marks,
+  it reconciles with the fold below it, and a heading that disappears is a
+  heading the control can disappear with.
+- **AND THE NARROWING RIDES ON THAT HEADING RATHER THAN A SENTENCE OF ITS
+  OWN.** A separate "Showing 0 of 60" line was one more row for one fact and
+  read as an extra line stranded above the list. `Live 0 of 40` says it in the
+  count that was already there — the rule the class filter has always followed
+  one clause over.
 - **AND A FILTER THAT REMOVES EVERYTHING SAYS SO.** With both sections empty
   the list region rendered nothing at all under a control that had just been
   pressed, which reads as the page breaking rather than as the narrowing being
@@ -3985,6 +3994,19 @@ this name safe to use".
   row's wording is worse than useless: measured on serial 97870704, USPTO
   writes the event as `OPPOSITION INSTITUTED NO. 999999` — a placeholder —
   beside the real number in the next column.
+- **EVERY ROW SAYS WHICH DIRECTION IT WENT, BECAUSE THE HEADING SCROLLS AWAY.**
+  The rows carried a bare party name, so "BobWeiss" and "Stupid Cancer, Inc."
+  rendered identically — and one of those came at INSTAGRAM while the other was
+  attacked BY it. The only thing separating them was the group heading, which
+  on a mark with 24 proceedings in one group and 1 in the other is off the
+  screen by the third row. `partyRole` puts the preposition on every row —
+  **Filed by** against **Filed against** — which is per-row information rather
+  than the heading repeated: the party changes each row and their ROLE is what
+  makes the name mean anything. It needs no table per type, because on the
+  defendant side the other party is whoever came at this mark and on the
+  plaintiff side it is whoever this mark was pointed at. The arrow beside it is
+  a SHAPE and carries no hue: green, amber, black and grey already mean
+  registered, pending, dead and undetermined on the same screen.
 - **A SIDE IS A LIST OF PARTIES, NOT A PARTY, AND THE FIRST VERSION INVENTED A
   COMPANY.** Slicing the cell's text at the first `Mark:` produced the single
   string "Instagram LLC INSTAMART IP LLC" — printed on a record page and handed
