@@ -38,12 +38,7 @@ import { Link } from "@tanstack/react-router";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { statusAdds } from "@/services/display";
-import {
-  BoardProceedingsPanel,
-  RecordedDetail,
-  StatusExplanationPanel,
-  StatusHistory,
-} from "./RecordDetail";
+import { BoardProceedingsPanel, RecordedDetail, StatusHistory } from "./RecordDetail";
 import { ShareButton } from "./ShareButton";
 import { WatchButton } from "./WatchButton";
 import { useMarkRecord } from "@/hooks/use-ip-data";
@@ -233,7 +228,6 @@ export function RecordSheet({
                     worth having: the timeline says what happened, and this says what the
                     state means from here.
                   */}
-                  <StatusExplanationPanel asset={asset} />
                   <BoardProceedingsPanel asset={asset} />
                 </>
               ) : (

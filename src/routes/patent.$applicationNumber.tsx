@@ -27,7 +27,6 @@ import { printNumber } from "@/services/live/patent-drawing";
 import {
   RecordedDetail,
   BoardProceedingsPanel,
-  StatusExplanationPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
 import { ShareButton } from "@/components/prop/ShareButton";
@@ -260,7 +259,6 @@ function PatentPage() {
                 worth having: the timeline says what happened, and this says what the
                 state means from here.
               */}
-              <StatusExplanationPanel asset={asset} />
               <BoardProceedingsPanel asset={asset} />
 
               {/*
