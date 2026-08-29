@@ -4039,14 +4039,28 @@ this name safe to use".
   DIRECTION from is the last place to use them. Every clause names its subject
   now: "**Nobody has challenged this mark. 1 other owner asked for extra time to
   object to it. This mark's owner used it to challenge 9 other marks.**"
-- **AND IT NAMES NO COMPANY, WHICH IS A REFUSAL RATHER THAN AN OMISSION.**
-  Deriving the holder from the rows was built and removed: TTABVUE prints
-  "Maplebear Inc." and "Maplebear, Inc. dba Instacart" for one company in a
-  single result set, so the two do not normalize together and any rule that
-  picks one is a heuristic. Naming the wrong company is a worse sentence than a
-  plain noun, and "other owner" against "this mark's owner" already makes the
-  two sides unmistakable. § Language: which company a string means was never
-  decidable from the string.
+- **AND IT NAMES BOTH COMPANIES, WHICH REVERSES A REFUSAL HELD HERE.** The lead
+  said "1 other owner asked for extra time to object to it. This mark's owner
+  used it to challenge 9 other marks" — every fact and no answer, because the
+  reader still had to open the rows to learn that the owner asking for time was
+  INSTAGRAM. The refusal was argued from TTABVUE printing "Maplebear Inc." and
+  "Maplebear, Inc. dba Instacart" for one company in a single result set, and
+  that confused two questions. **WHICH company is not in doubt on either side:**
+  every row on this mark's own side IS its owner by construction — they pleaded
+  this serial or they are defending it — and on a defendant-side row the other
+  party by construction is not. Only the SPELLING was ever a choice, and this
+  codebase settles a spelling the same way everywhere: `ownerName` takes the
+  commonest one on the mark's own side, keyed on `normalizeOwnerName`, ties to
+  the first recorded. § Language still holds — nothing here decides which
+  company a STRING means; the Board named the party on the row.
+- **THE INCOMING CLAUSES NAME PARTIES AND CARRY NO COUNT; THE OUTGOING ONE
+  COUNTS AND NAMES NOBODY.** A party and a row are different numbers: two
+  companies took ONE extension of time together against INSTACART, so any
+  figure printed beside their names disagrees with one of them, and the group
+  headings below carry the counts anyway. The other direction is the reverse —
+  twenty-four names would be noise where the figure is the fact. `listNames`
+  bounds a long list at two names and a count of the rest, so nothing is
+  dropped silently.
 - **AND THE PANEL CARRIES NO HINT.** "What the Trademark Trial and Appeal Board
   was asked about this mark" was the title restated in the Board's vocabulary,
   directly above a lead sentence that says the same thing in words anybody

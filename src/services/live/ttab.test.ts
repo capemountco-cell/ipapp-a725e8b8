@@ -17,6 +17,7 @@ import {
   answered,
   describeProceedings,
   limitsOf,
+  ownerName,
   parseProceedings,
   readProceedings,
   searchUrl,
@@ -222,19 +223,51 @@ describe("what the panel says", () => {
     // What came AT this mark, and a request for time is not a challenge.
     expect(line).toContain("Nobody has challenged this mark");
     expect(line).toContain("asked for extra time");
-    // What this mark was used to do, with the subject named.
-    expect(line).toContain("This mark's owner");
     expect(line).toContain("9 other marks");
     // The incoming clause is read first.
-    expect(line.indexOf("challenged this mark")).toBeLessThan(line.indexOf("This mark's owner"));
+    expect(line.indexOf("challenged this mark")).toBeLessThan(line.indexOf("used it to challenge"));
   });
 
-  it("does not name a company, because one company has two spellings here", () => {
-    // TTABVUE prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" in a
-    // single result set. Deriving a name across rows takes a heuristic, and
-    // naming the wrong company is a worse sentence than a plain noun.
+  it("NAMES BOTH SIDES, which is what a reader opened the panel to learn", () => {
+    /*
+     * "1 other owner asked for extra time to object to it. This mark's owner
+     * used it to challenge 9 other marks." was every fact and no answer: shown
+     * it, a reader still had to open the rows to find out that the owner
+     * asking for time was INSTAGRAM. Neither company was ever in doubt — a row
+     * on this mark's own side IS its owner, and on a defendant-side row the
+     * other party by construction is not.
+     */
     const line = describeProceedings(readingFor(ALL, INSTACART, PENDING));
-    expect(line).not.toMatch(/Maplebear/i);
+
+    expect(line).toContain("Instagram LLC");
+    expect(line).toContain("INSTAMART IP LLC");
+    expect(line).toContain("Maplebear Inc.");
+  });
+
+  it("prints one spelling of a company the Board spells two ways", () => {
+    // TTABVUE prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" in a
+    // single result set. Only the SPELLING was ever a choice, and it is settled
+    // the way invariant 5 settles every other one: the normalized key, with the
+    // commonest spelling kept.
+    const reading = readingFor(ALL, INSTACART, PENDING);
+
+    expect(ownerName(reading)).toBe("Maplebear Inc.");
+    expect(describeProceedings(reading)).not.toContain("dba Instacart");
+  });
+
+  it("falls back to the plain noun when the Board published no name", () => {
+    // § Live sources rule 6 in a sentence: an absent name is not a licence to
+    // invent one, and the clause still has to say which side it is about.
+    const rows = parseProceedings(ALL).map((row) => ({
+      ...row,
+      // The serials stay, so the SIDE is still decided; only the names go.
+      plaintiff: row.plaintiff ? { ...row.plaintiff, names: [] } : undefined,
+      defendant: row.defendant ? { ...row.defendant, names: [] } : undefined,
+    }));
+    const line = describeProceedings(readProceedings(rows, INSTACART, undefined));
+
+    expect(line).toContain("1 other owner asked for extra time");
+    expect(line).toContain("This mark's owner used it to challenge 9 other marks");
   });
 
   it("says plainly when nothing was filed against the mark", () => {
