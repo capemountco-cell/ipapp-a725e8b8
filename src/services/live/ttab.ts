@@ -40,6 +40,9 @@
  * This module is PURE — the query, the parse, the vocabulary and the sentences.
  * `ttab.server.ts` makes the requests.
  */
+
+import { normalizeOwnerName } from "../normalize";
+
 /**
  * The Board's own type codes, taken off its own links.
  *
@@ -365,12 +368,90 @@ export function readProceedings(
 const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
 
 /**
+ * De-duplicate party names on the normalized key, keeping the FIRST spelling.
+ *
+ * The rule `citedHolders`, `collapseRepeatedName` and the landscape's `owners`
+ * map all already follow, and for the reason this source makes unmissable:
+ * TTABVUE prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" for one
+ * company inside a single result set, so printing both would make one party
+ * look like two.
+ */
+const collapse = (names: string[]): string[] => {
+  const seen = new Map<string, string>();
+  for (const name of names) {
+    const key = normalizeOwnerName(name);
+    if (key && !seen.has(key)) seen.set(key, name);
+  }
+  return [...seen.values()];
+};
+
+/**
+ * WHO HOLDS THIS MARK, AND IT IS NOT AN INFERENCE.
+ *
+ * Every row on this mark's OWN side is this mark's owner by construction —
+ * they either pleaded this serial or are defending it — so WHICH company it is
+ * was never in question and only the SPELLING is. An earlier version required
+ * every row to agree and therefore named nobody at all, which was the wrong
+ * kind of caution: it returned nothing for Maplebear because one row of ten
+ * says "dba Instacart", and a reader was left with "this mark's owner" on a
+ * panel whose whole subject is who came at whom.
+ *
+ * The commonest spelling wins, ties to the first recorded — `visibleAliases`'
+ * rule and invariant 5's. Undefined only when the Board published no name on
+ * this mark's side at all, and the sentence then falls back to the plain noun.
+ */
+export function ownerName(reading: TtabReading): string | undefined {
+  const counts = new Map<string, { name: string; n: number }>();
+  for (const p of reading.proceedings) {
+    const mine =
+      p.side === "plaintiff" ? p.plaintiff : p.side === "defendant" ? p.defendant : undefined;
+    const name = mine?.names[0];
+    if (!name) continue;
+    const key = normalizeOwnerName(name);
+    if (!key) continue;
+    const at = counts.get(key);
+    if (at) at.n += 1;
+    else counts.set(key, { name, n: 1 });
+  }
+  let best: { name: string; n: number } | undefined;
+  for (const entry of counts.values()) if (!best || entry.n > best.n) best = entry;
+  return best?.name;
+}
+
+/**
+ * Who came AT this mark on the rows matching `want`, collapsed to one name a
+ * company. Only defendant-side rows have an attacker, which is what makes this
+ * safe: on those rows the OTHER side is by construction not this mark's owner.
+ */
+const otherNames = (reading: TtabReading, want: (p: TtabProceeding) => boolean): string[] =>
+  collapse(
+    reading.proceedings
+      .filter((p) => p.side === "defendant" && want(p))
+      .flatMap((p) => p.plaintiff?.names ?? []),
+  );
+
+const attacking = (p: TtabProceeding) => p.type === "opposition" || p.type === "cancellation";
+
+/**
+ * A readable list, because a sentence cannot hold twenty companies.
+ *
+ * Two names are printed in full; past that it names two and counts the rest,
+ * so nothing is silently dropped and the rows below still hold every one.
+ */
+const listNames = (names: string[], max = 2): string | undefined => {
+  if (names.length === 0) return undefined;
+  if (names.length === 1) return names[0];
+  if (names.length <= max)
+    return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]!}`;
+  return `${names.slice(0, max).join(", ")} and ${plural(names.length - max, "other", "others")}`;
+};
+
+/**
  * The lead sentence, and it is the answer somebody opened this panel for.
  *
  * TWO CLAUSES BECAUSE THERE ARE TWO FACTS, and they are stated in the order a
  * reader cares about: what happened TO this mark first, what its owner did with
- * it second. Every figure here is one the rows below reconcile with exactly,
- * which is what § Quantification asks of every number on a screen.
+ * it second.
  *
  * It describes and never advises. "This mark was opposed once" is a public
  * record; "you should expect to be opposed" is a prediction on evidence Bird
@@ -389,36 +470,49 @@ export function describeProceedings(reading: TtabReading): string {
     "proceedings" are all Board vocabulary, and the one sentence a reader takes
     the direction from is the last place to use it.
 
-    "Other owner" against "this mark's owner" is what makes the two sides
-    unmistakable without naming a company. Bird does not name one here: the
-    Board prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" for one
-    company in a single result set, so deriving a name across rows takes a
-    heuristic — and picking the wrong company is a worse sentence than a plain
-    noun. § Language: deciding which company a string means was never possible
-    from the string.
+    AND IT NAMES BOTH SIDES, WHICH REVERSES A REFUSAL HELD HERE. The clauses
+    said "other owner" and "this mark's owner", on the argument that TTABVUE
+    prints one company two ways in a single result set and picking a spelling
+    is a heuristic. That confused two questions. WHICH company is not in doubt
+    on either side — every row on this mark's own side is its owner by
+    construction, and on a defendant-side row the other party is by
+    construction not — so only the SPELLING was ever a choice, and this
+    codebase settles a spelling the same way everywhere: the normalized key,
+    first recorded wins. What the refusal actually cost was the answer: shown
+    "1 other owner asked for extra time to object to it", a reader still had to
+    open the rows to learn it was Instagram.
 
     A CHALLENGE AND A REQUEST FOR MORE TIME ARE NOT THE SAME EVENT, and this is
     where a reader takes that difference from too. An extension of time to
     oppose is somebody reserving the right to object, and most are never
-    followed by a complaint — INSTAGRAM's single defendant-side row is one, so
+    followed by a complaint — INSTACART's single defendant-side row is one, so
     counting it as an objection would report a challenge that was never made.
+
+    THE INCOMING CLAUSES NAME PARTIES AND CARRY NO COUNT, because a party and a
+    row count are different numbers: two companies took ONE extension together
+    against INSTACART, and any figure printed beside their names would disagree
+    with one of them. The group headings and the rows below carry the counts.
+    The outgoing clause is the other way round — twenty-four names would be
+    noise where the figure is the fact — so it counts and does not list.
   */
+  const challengers = listNames(otherNames(reading, attacking));
   parts.push(
-    reading.contested > 0
-      ? `${plural(reading.contested, "other owner", "other owners")} challenged this mark.`
-      : "Nobody has challenged this mark.",
+    reading.contested === 0
+      ? "Nobody has challenged this mark."
+      : `${challengers ?? plural(reading.contested, "other owner", "other owners")} challenged this mark.`,
   );
 
   const watching = reading.asDefendant - reading.contested;
   if (watching > 0) {
+    const waiting = listNames(otherNames(reading, (p) => !attacking(p)));
     parts.push(
-      `${plural(watching, "other owner", "other owners")} asked for extra time to object to it.`,
+      `${waiting ?? plural(watching, "other owner", "other owners")} asked for extra time to object to it.`,
     );
   }
 
   if (reading.asPlaintiff > 0) {
     parts.push(
-      `This mark's owner used it to challenge ${plural(reading.asPlaintiff, "other mark", "other marks")}.`,
+      `${ownerName(reading) ?? "This mark's owner"} used it to challenge ${plural(reading.asPlaintiff, "other mark", "other marks")}.`,
     );
   }
 
