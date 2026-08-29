@@ -741,8 +741,14 @@ export function BoardProceedingsPanel({ asset }: { asset: IpAsset }) {
 
   return (
     <CollapsiblePanel
+      /*
+        NO HINT. "What the Trademark Trial and Appeal Board was asked about this
+        mark" is the panel's own title restated in the Board's vocabulary, and
+        the lead sentence inside says the same thing in words anybody reads.
+        The Board is still NAMED — in the caveat and in the outcome copy — so a
+        reader who wants to check a row knows whose docket it came from.
+      */
       title="Oppositions"
-      hint="What the Trademark Trial and Appeal Board was asked about this mark."
       defaultOpen={false}
       onOpenChange={(open) => {
         if (open) setOpened(true);

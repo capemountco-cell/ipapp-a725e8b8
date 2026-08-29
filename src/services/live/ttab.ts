@@ -40,7 +40,6 @@
  * This module is PURE — the query, the parse, the vocabulary and the sentences.
  * `ttab.server.ts` makes the requests.
  */
-
 /**
  * The Board's own type codes, taken off its own links.
  *
@@ -380,24 +379,46 @@ const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1
 export function describeProceedings(reading: TtabReading): string {
   const parts: string[] = [];
 
-  if (reading.asDefendant > 0) {
-    const contested = reading.contested;
-    const watched = reading.asDefendant - contested;
-    const said: string[] = [];
-    if (contested > 0) said.push(`was contested ${plural(contested, "time", "times")}`);
-    if (watched > 0) {
-      said.push(
-        `drew ${plural(watched, "extension of time to oppose", "extensions of time to oppose")}`,
-      );
-    }
-    parts.push(`This mark ${said.join(" and ")} before the Board.`);
-  } else {
-    parts.push("The Board records nothing filed against this mark.");
+  /*
+    THE DIRECTION IS THE WHOLE FACT, SO EVERY CLAUSE NAMES ITS SUBJECT.
+
+    This read "This mark drew 1 extension of time to oppose before the Board.
+    Its owner pleaded it in 9 proceedings against other marks." — the
+    register's own phrasing, and shown it, a reader took it to mean the
+    OPPOSITE: that the mark had been opposed nine times. "Drew", "pleaded" and
+    "proceedings" are all Board vocabulary, and the one sentence a reader takes
+    the direction from is the last place to use it.
+
+    "Other owner" against "this mark's owner" is what makes the two sides
+    unmistakable without naming a company. Bird does not name one here: the
+    Board prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" for one
+    company in a single result set, so deriving a name across rows takes a
+    heuristic — and picking the wrong company is a worse sentence than a plain
+    noun. § Language: deciding which company a string means was never possible
+    from the string.
+
+    A CHALLENGE AND A REQUEST FOR MORE TIME ARE NOT THE SAME EVENT, and this is
+    where a reader takes that difference from too. An extension of time to
+    oppose is somebody reserving the right to object, and most are never
+    followed by a complaint — INSTAGRAM's single defendant-side row is one, so
+    counting it as an objection would report a challenge that was never made.
+  */
+  parts.push(
+    reading.contested > 0
+      ? `${plural(reading.contested, "other owner", "other owners")} challenged this mark.`
+      : "Nobody has challenged this mark.",
+  );
+
+  const watching = reading.asDefendant - reading.contested;
+  if (watching > 0) {
+    parts.push(
+      `${plural(watching, "other owner", "other owners")} asked for extra time to object to it.`,
+    );
   }
 
   if (reading.asPlaintiff > 0) {
     parts.push(
-      `Its owner pleaded it in ${plural(reading.asPlaintiff, "proceeding", "proceedings")} against other marks.`,
+      `This mark's owner used it to challenge ${plural(reading.asPlaintiff, "other mark", "other marks")}.`,
     );
   }
 
