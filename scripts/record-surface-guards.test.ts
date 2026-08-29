@@ -57,7 +57,14 @@ describe("every record surface", () => {
    * on whichever one they did not open.
    */
   it.each(RECORD_SURFACES)("%s explains the status it prints", (relative) => {
-    expect(source(relative)).toContain("StatusExplanationPanel");
+    const text = source(relative);
+    // It arrives WITH the timeline now — see the merge below — so the surface
+    // renders one component where it used to render two.
+    expect(text, "the surface renders a status history").toContain("<StatusHistory");
+    expect(
+      text,
+      "the explanation belongs to the latest milestone, not to a panel beside it",
+    ).not.toContain("StatusExplanationPanel");
   });
 
   /*
@@ -108,25 +115,34 @@ describe("every record surface", () => {
    * decides how much of it to print.
    */
   /*
-   * AND THE HISTORY COMES BEFORE THE EXPLANATION, ON ALL FIVE.
+   * AND THE EXPLANATION HANGS OFF THE LATEST MILESTONE, NOT A PANEL OF ITS OWN.
    *
-   * "Why this status" sat above the timeline, so a reader met an offer to
-   * explain a state before they had seen how the record reached it — and the
-   * panel is closed, so the first thing after the mark's own facts was a
-   * question with nothing behind it. The milestones are the evidence and the
-   * explanation is what the register's rules make of them; evidence then
-   * reading is the order `verdictLines` already follows above its arithmetic.
+   * It was a `CollapsiblePanel` directly beneath the timeline, closed — as it
+   * should be, since not every reader is asking it — and the whole of what a
+   * reader saw was its own title with a hint restating the title. A card whose
+   * visible content is "Why this status. What the register's own rules say
+   * about a record in this state." has spent 100px saying nothing, on a
+   * surface where every other block is a fact about somebody's mark.
    *
-   * On the LIST because an order corrected on one surface is an order still
-   * wrong on the other four — which is what this file exists for.
+   * The order it was corrected into is kept exactly: the milestones are the
+   * evidence and the explanation is what the register's rules make of them, so
+   * the control sits on the LAST event and the answer opens under it. This is
+   * structural rather than per-surface now — one component holds both — so the
+   * guard reads `RecordDetail` itself.
    */
-  it.each(RECORD_SURFACES)("%s shows the history before the explanation", (relative) => {
-    const text = source(relative);
-    const history = text.indexOf("<StatusHistory");
-    const why = text.indexOf("<StatusExplanationPanel");
-    expect(history, "the surface renders a status history").toBeGreaterThan(-1);
-    expect(why, "the surface renders the explanation").toBeGreaterThan(-1);
-    expect(history, "the milestones are the evidence the explanation reads").toBeLessThan(why);
+  it("attaches the explanation to the status history's latest event", () => {
+    const text = source("src/components/prop/RecordDetail.tsx");
+    const history = text.indexOf("export function StatusHistory");
+    const explanation = text.indexOf("function StatusExplanation({");
+    const rendered = text.indexOf("<StatusExplanation ");
+
+    expect(history, "the timeline is still here").toBeGreaterThan(-1);
+    expect(explanation, "the explanation is still here").toBeGreaterThan(-1);
+    expect(
+      rendered,
+      "and it is rendered from inside the history rather than beside it",
+    ).toBeGreaterThan(history);
+    expect(rendered).toBeLessThan(explanation);
   });
 
   it.each(RECORD_SURFACES)("%s states its status once", (relative) => {

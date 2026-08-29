@@ -3941,15 +3941,38 @@ told in the place a reader is looking hardest.
   of status on this date" — and names no register. A reader cannot act on which
   system answered.
 
-**AND THE HISTORY NOW COMES BEFORE THE EXPLANATION, ON ALL FIVE SURFACES.** "Why
-this status" sat above the timeline, so a reader met an offer to explain a state
-before they had seen how the record reached it — and the panel is closed, so the
-first thing after the mark's own facts was a question with nothing behind it.
-The milestones are the evidence and the explanation is what the register's rules
-make of them; evidence then reading is the order `verdictLines` already follows
-above its own arithmetic. It is on `record-surface-guards.test.ts` because an
-order corrected on one surface is an order still wrong on the other four —
-measured against the code before the fix, it fails on all five.
+**AND IT HANGS OFF THE LATEST MILESTONE, WHICH REPLACES A PANEL OF ITS OWN.** It
+was a `CollapsiblePanel` directly beneath the timeline, closed — as it should
+be, since not every reader is asking it — and the whole of what a reader saw was
+its own title with a hint restating the title. A card whose visible content is
+"Why this status. What the register's own rules say about a record in this
+state." has spent 100px saying nothing, on a surface where every other block is
+a fact about somebody's mark.
+
+**IT BELONGS TO THE LAST EVENT, BECAUSE THAT EVENT IS THE STATUS.** The question
+a reader has at "Abandoned — Failure to Respond" is why THAT line happened, so
+the control sits on that line, the answer opens under it, and the event's rail
+runs the height of the explanation to say whose it is. Detaching a note from
+what it explains is the defect `CollapsiblePanel` had to fix when a disclosure's
+body was a separate card beneath its header — and the reply block INSIDE this
+explanation already answers it with a stem and an indent.
+
+**THE ORDER IT WAS CORRECTED INTO IS KEPT EXACTLY.** "Why this status" once sat
+ABOVE the timeline, so a reader met an offer to explain a state before they had
+seen how the record reached it. The milestones are the evidence and the
+explanation is what the register's rules make of them; evidence then reading is
+the order `verdictLines` already follows above its own arithmetic — and an
+explanation attached to the END of the evidence is that order with nothing
+between them. The guard moved with it: it was five per-surface index
+comparisons and it is now one structural check that `StatusHistory` renders the
+explanation, because one component holding both is what makes the ordering
+unbreakable rather than merely tested.
+
+**AND THE LATEST EVENT SAYS SO.** Without the word, "Why this status" on the
+last row of an oldest-first list reads as a question about that row's own
+wording rather than about the state the record is in. A record with no dated
+events still has a status, so the control stands on its own there rather than
+disappearing with the timeline.
 
 #### Who fought over it
 
@@ -4028,8 +4051,31 @@ this name safe to use".
   failure there loses the STATUS and never the proceedings: `pending` stays
   `undefined` on every row and the caveat says the question was not checked,
   rather than every proceeding silently reading as closed.
-- **FETCHED ON THE TAP, NEVER ON THE ROW** — `ProsecutionSection`'s bound, and
-  it buys more here because a contested record costs two requests.
+- **READ ON ARRIVAL, AND THAT REVERSES A RULE HELD HERE.** It was fetched on the
+  TAP, on `ProsecutionSection`'s bound: a landscape of thirty marks must not
+  spend sixty requests on a question nobody asked. That argument is about a
+  LIST and was never true of this panel — it renders on a record SURFACE, of
+  which at most one is ever mounted, so it is ONE read for the record somebody
+  deliberately opened, against a public docket that costs no credential. And
+  the tap bought a disclosure that could not say anything: closed it read
+  "Oppositions · Show" whatever the Board held, and opened on the ordinary mark
+  it revealed one grey sentence saying there was nothing — a fold whose entire
+  content was the news that it had no content.
+- **SO THERE ARE THREE ANSWERS AND ONLY ONE OF THEM IS A DISCLOSURE.** Nothing
+  on the docket is a flat statement with no chevron; an unreached docket is the
+  same shape saying the opposite thing; proceedings get the fold. A chevron on
+  a one-sentence answer promises something behind it, and a control that opens
+  onto its own summary is this codebase's oldest failure wearing an affordance.
+  Neither statement names a credential — § What a reader is never told — and
+  `absent` is never printed as `unavailable`, which is § Live sources rule 6 at
+  its most expensive: telling somebody nobody has ever challenged their mark
+  because a request timed out.
+- **THE SPACE IS HELD WHILE THE DOCKET IS BEING READ.** This panel sits
+  mid-page, so a block arriving late moves the record's own facts under a
+  reader's thumb — and silence would let somebody scroll past the question
+  entirely. That is the opposite call to the patent thumbnails, and the
+  difference is the count: a hundred rows each reserving a slot is a screen of
+  white, one panel reserving one is a panel.
 - **THE LEAD IS PLAIN ENGLISH, AND THE BOARD'S OWN VOCABULARY MADE IT READ
   BACKWARDS.** It said "This mark drew 1 extension of time to oppose before the
   Board. Its owner pleaded it in 9 proceedings against other marks" — every
@@ -4083,11 +4129,24 @@ this name safe to use".
   parse returning a different number of rows is a parse that lost some, and the
   test reconciles against the register's own figure rather than a number
   written into it.
-- **THE TITLE IS A CATEGORY, NOT A COUNT**, which is what separates it from the
-  landscape fold corrected for naming one bucket over two. That header asserted
-  `Dead {n}` about rows that were not all dead. This one asserts nothing until
-  it is opened — the content costs a round trip — and every row then names its
-  own exact kind.
+- **THE HEADER STATES THE SPLIT, WHICH IT COULD NOT DO WHILE THE CONTENT COST A
+  TAP.** It deliberately asserted nothing until opened, because the landscape
+  fold had been corrected for naming one bucket over two — `Dead {n}` about
+  rows that were not all dead. With the docket already read the counts are
+  exact, they are the same two figures the group headings inside carry, and
+  they ARE the finding: "1 filed against · 9 brought using this mark" is a mark
+  on the attack, and "9 filed against" alone is a mark in trouble. A fold may
+  move an answer, never hide one. Every row still names its own exact kind,
+  because an extension of time to oppose is not an opposition.
+- **AND "THIS MARK" GOVERNS BOTH CLAUSES, SO IT IS SAID ONCE.** Spelled into
+  each — "1 filed against this mark · 9 brought using it" — the line ran to 45
+  characters and wrapped with "it" alone on the second line, which reads as a
+  layout fault on the header a reader is scanning. A side with nothing on it is
+  omitted rather than printed as a zero: "0 filed against this mark" is a
+  sentence about arithmetic where the other clause is one about the register.
+  It is the panel's HINT rather than its meta, because right-aligned in the
+  meta rail at 390px it wraps against the chevron — the min-width trap
+  `CollapsiblePanel` documents from the other side.
 - **IT IS ON THE SURFACE GUARD.** The two PATENT surfaces carry the identical
   call and the panel decides for itself that it does not apply — the Board is
   USPTO's trademark tribunal — so five surfaces keep one call shape rather than

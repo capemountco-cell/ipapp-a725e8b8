@@ -17,8 +17,15 @@
  * lets the sheet render a mark retrieved by serial alone, with no owning
  * profile to look it up in.
  */
-import { ArrowDownLeft, ArrowUpRight, FileText } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronDown,
+  CircleAlert,
+  CircleMinus,
+  FileText,
+} from "lucide-react";
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
@@ -221,7 +228,79 @@ export function RecordedDetail({
  * three panels about provenance — so the one line that says when the right
  * actually issued was the last thing on the page a reader reached.
  */
-export function StatusHistory({ asset }: { asset: IpAsset }) {
+/**
+ * THE TIMELINE, AND THE EXPLANATION HANGS OFF ITS LATEST EVENT.
+ *
+ * "Why this status" was a panel of its own directly beneath this one, and
+ * closed — which is how it should be, since not every reader is asking it —
+ * the whole of what it showed was its own title and a hint restating the
+ * title. A card whose visible content is the words "Why this status. What the
+ * register's own rules say about a record in this state." is a card that has
+ * spent 100px saying nothing, on the surface where every other block is a fact
+ * about somebody's mark.
+ *
+ * IT BELONGS TO THE LAST MILESTONE, because that milestone IS the status. The
+ * question a reader has at "Abandoned — Failure to Respond" is why THAT line
+ * happened, so the control sits on that line and the answer opens under it, on
+ * the event's own rail. Detaching a note from what it explains is the same
+ * defect `CollapsiblePanel` had to fix when a disclosure's body was a separate
+ * card beneath its header, and the reply block inside this very explanation
+ * already answers it with a stem and an indent.
+ *
+ * THE HISTORY STILL COMES FIRST, which was the rule that put these two panels
+ * in this order to begin with: the milestones are the evidence and the
+ * explanation is what the register's rules make of them. Merging keeps that
+ * exactly — the explanation is now attached to the END of the evidence rather
+ * than sitting under it in a container of its own.
+ */
+export function StatusHistory({ asset, now = new Date() }: { asset: IpAsset; now?: Date }) {
+  const [explain, setExplain] = useState(false);
+  const bodyId = useId();
+  const last = asset.statusEvents.length - 1;
+
+  const control = (
+    <button
+      type="button"
+      onClick={() => setExplain(!explain)}
+      aria-expanded={explain}
+      aria-controls={bodyId}
+      /*
+        A LINK, NOT A BEZEL. § Design reserves the raised control for the
+        action on a surface; this is a way into a footnote about one line of a
+        list. It carries the underline because it has to — the accent is a
+        VALUE rather than a hue, so without one it is a slightly darker
+        sentence, and the chevron alone is 14px of glyph at the end of a row.
+      */
+      className="print-hidden mt-2.5 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium leading-tight text-primary underline decoration-primary/30 underline-offset-[3px]"
+    >
+      Why this status
+      <ChevronDown
+        aria-hidden
+        className={cn("spring-snappy size-3.5 transition-transform", explain && "rotate-180")}
+      />
+    </button>
+  );
+
+  const body = (
+    <div
+      id={bodyId}
+      {...(explain ? {} : { inert: true })}
+      className={cn(
+        // The same `0fr -> 1fr` fold `CollapsiblePanel` uses, for the same
+        // reason: it animates to a height nothing measured, and print forces
+        // the row open so a report carries the explanation.
+        "spring grid transition-[grid-template-rows] print:grid-rows-[1fr]",
+        explain ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <div className="pt-3">
+          <StatusExplanation asset={asset} now={now} opened={explain} />
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <Panel>
       <SectionHeading
@@ -229,11 +308,22 @@ export function StatusHistory({ asset }: { asset: IpAsset }) {
         hint="Dated milestones as the registers recorded them, oldest first."
       />
       {asset.statusEvents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No dated events accompany this record.</p>
+        <>
+          <p className="text-sm text-muted-foreground">No dated events accompany this record.</p>
+          {/*
+            A RECORD WITH NO DATED EVENTS STILL HAS A STATUS, so the control
+            stands on its own rather than disappearing with the timeline. The
+            explanation is keyed on the register's status code, which is on the
+            record whether or not anything is dated.
+          */}
+          {control}
+          {body}
+        </>
       ) : (
         <ol className="relative space-y-4 pl-6">
-          {asset.statusEvents.map((event) => {
+          {asset.statusEvents.map((event, index) => {
             const tone = EVENT_TONE_STYLE[statusEventTone(event)];
+            const latest = index === last;
             return (
               <li key={event.id} className="relative">
                 {/*
@@ -242,10 +332,19 @@ export function StatusHistory({ asset }: { asset: IpAsset }) {
                   line leading into an abandonment is red. Drawn per item rather
                   than as one full-height rule so the history reads as a
                   sequence of transitions.
+
+                  THE LAST ONE DRAWS ONLY WHILE THE EXPLANATION IS OPEN, and
+                  then it runs the whole height of the item — which is what
+                  says the explanation belongs to this event rather than
+                  sitting after the list.
                 */}
                 <span
                   aria-hidden
-                  className={cn("absolute -left-6 top-3 h-full w-px", tone.rail, "last:hidden")}
+                  className={cn(
+                    "absolute -left-6 top-3 h-full w-px",
+                    tone.rail,
+                    latest && !explain && "hidden",
+                  )}
                 />
                 <span
                   aria-hidden
@@ -254,11 +353,26 @@ export function StatusHistory({ asset }: { asset: IpAsset }) {
                     tone.dot,
                   )}
                 />
-                <p className="num text-[11px] text-muted-foreground">{event.at}</p>
+                <p className="num text-[11px] text-muted-foreground">
+                  {event.at}
+                  {/*
+                    NAMING THE LATEST EVENT IS WHAT MAKES THE CONTROL BELOW IT
+                    UNAMBIGUOUS. Without it, "Why this status" on the last row
+                    of an oldest-first list reads as a question about that row's
+                    own wording rather than about the state the record is in.
+                  */}
+                  {latest ? <span className="ml-1.5">&middot; latest</span> : null}
+                </p>
                 <p className={cn("mt-0.5 text-sm font-medium", tone.label)}>{event.code}</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   {event.description}
                 </p>
+                {latest ? (
+                  <>
+                    {control}
+                    {body}
+                  </>
+                ) : null}
               </li>
             );
           })}
@@ -390,47 +504,28 @@ function LongText({ text, label }: { text: string; label: string }) {
  * four that carry register facts — so it is carried by WEIGHT, which is what
  * the research steps already do to say which one is live.
  */
-export function StatusExplanationPanel({
+function StatusExplanation({
   asset,
-  now = new Date(),
+  opened,
+  now,
 }: {
   asset: IpAsset;
-  now?: Date;
+  /**
+   * THE FILE IS RETRIEVED ON THE TAP, NOT ON THE ROW, which is why this is a
+   * prop rather than something read here. The body stays MOUNTED while folded
+   * so a printed report carries it, so mounting cannot be the trigger — and a
+   * landscape of thirty marks must not spend thirty requests on a question
+   * nobody asked.
+   */
+  opened: boolean;
+  now: Date;
 }) {
   const explanation = explainStatus(asset, now);
-
-  /*
-    THE FILE IS RETRIEVED ON THE TAP, NOT ON THE ROW. This is the one panel
-    whose content costs a round trip, and `onOpenChange` is what
-    `CollapsiblePanel` documents for exactly that — the body stays mounted
-    while closed, so mounting cannot be the trigger.
-  */
-  const [opened, setOpened] = useState(false);
   const serial = asset.type === "trademark" ? asset.applicationNumber : undefined;
   const prosecution = useProsecution(serial, opened);
 
   return (
-    <CollapsiblePanel
-      title="Why this status"
-      hint="What the register's own rules say about a record in this state."
-      defaultOpen={false}
-      onOpenChange={(open) => {
-        if (open) setOpened(true);
-      }}
-      meta={(open) => (
-        <>
-          {explanation.routes.length ? (
-            <span className="hidden sm:inline">
-              <span className="num">{explanation.routes.length}</span> route
-              {explanation.routes.length === 1 ? "" : "s"}
-            </span>
-          ) : null}
-          <span className="underline decoration-border underline-offset-4">
-            {open ? "Hide" : "Show"}
-          </span>
-        </>
-      )}
-    >
+    <>
       {/*
         THE REGISTER'S OWN WORDS ARE A QUOTATION, AND THEY WERE SET AS BODY
         TEXT. "Abandoned — Failure to Respond · USPTO status code 602" ran as
@@ -584,7 +679,7 @@ export function StatusExplanationPanel({
           ))}
         </ul>
       </div>
-    </CollapsiblePanel>
+    </>
   );
 }
 
@@ -729,78 +824,154 @@ export function BoardProceedingsPanel({ asset }: { asset: IpAsset }) {
     asset.type === "trademark" ? asset.applicationNumber?.replace(/\D/g, "") : undefined;
 
   /*
-    FETCHED ON THE TAP, NEVER ON THE ROW — the bound `ProsecutionSection`
-    already documents, and it buys more here: a contested record costs TWO
-    requests, because the second reads which proceedings the Board still has
-    open.
+    THE DOCKET IS READ ON ARRIVAL, AND THAT REVERSES A RULE HELD HERE.
+
+    It was fetched on the TAP, on the prosecution history's argument: a
+    landscape of thirty marks must not spend thirty requests answering a
+    question nobody asked. That argument is right about a LIST and was never
+    true of this panel — it renders on a record SURFACE, of which at most one
+    is ever on screen, so "thirty rows" is one request for the record somebody
+    deliberately opened, against a public docket that costs no credential.
+
+    And it bought a disclosure that could not say anything. Closed, the panel
+    read "Oppositions · Show" whatever the Board held; opened on the ordinary
+    mark it revealed one grey sentence saying there was nothing — a fold whose
+    entire content was the news that it had no content. Reading first is what
+    lets the three answers below look like three different things.
   */
-  const [opened, setOpened] = useState(false);
-  const query = useProceedings(serial, opened);
+  const query = useProceedings(serial, true);
+  const result = query.data;
 
   if (!serial) return null;
 
-  return (
-    <CollapsiblePanel
-      /*
-        NO HINT. "What the Trademark Trial and Appeal Board was asked about this
-        mark" is the panel's own title restated in the Board's vocabulary, and
-        the lead sentence inside says the same thing in words anybody reads.
-        The Board is still NAMED — in the caveat and in the outcome copy — so a
-        reader who wants to check a row knows whose docket it came from.
-      */
-      title="Oppositions"
-      defaultOpen={false}
-      onOpenChange={(open) => {
-        if (open) setOpened(true);
-      }}
-      meta={(open) => (
-        <span className="underline decoration-border underline-offset-4">
-          {open ? "Hide" : "Show"}
-        </span>
-      )}
-    >
-      <BoardProceedingsBody
-        serial={serial}
-        result={query.data}
-        pending={query.isPending || query.isFetching}
-      />
-    </CollapsiblePanel>
-  );
-}
-
-function BoardProceedingsBody({
-  serial,
-  result,
-  pending,
-}: {
-  serial: string;
-  result: TtabResult | undefined;
-  pending: boolean;
-}) {
-  if (pending && !result) {
-    return <PendingBar label="Reading the Board's docket for this mark…" />;
+  /*
+    NOTHING IS CLAIMED UNTIL THE DOCKET ANSWERS. The space is held rather than
+    left empty — this panel sits mid-page, so a block appearing late under a
+    reader's thumb moves the record's own facts, and silence would let somebody
+    scroll past the question entirely.
+  */
+  if (!result) {
+    return (
+      <BoardStatement>
+        <PendingBar label="Reading the Board's docket for this mark…" />
+      </BoardStatement>
+    );
   }
 
   /*
     `absent` IS THE BOARD ANSWERING; `unavailable` IS BIRD NOT REACHING IT.
-    § Live sources rule 6 at its most expensive on this panel — telling
-    somebody nobody has ever challenged their mark because a request timed out
-    is the most damaging sentence here. Neither names a credential: § What a
-    reader is never told.
+    § Live sources rule 6 at its most expensive — telling somebody nobody has
+    ever challenged their mark because a request timed out is the most damaging
+    sentence on this panel. Neither names a credential: § What a reader is
+    never told.
+
+    NEITHER IS A DISCLOSURE, WHICH IS THE HALF THAT WAS WRONG. A chevron on a
+    statement of one sentence promises something behind it, and both of these
+    are the whole answer. A control that opens onto its own summary is the
+    "request that never ran, presented as a finding" this codebase keeps
+    meeting, wearing an affordance.
   */
-  if (!result || result.outcome !== "found") {
+  if (result.outcome !== "found") {
+    const absent = result.outcome === "absent";
     return (
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        {result?.outcome === "absent"
-          ? "The Trademark Trial and Appeal Board records no proceeding touching this serial number. That is what its docket holds, not a gap in what Bird read."
-          : "The Board's docket could not be read just now. Trying again may work — and until it does, nothing here says whether this mark has been challenged."}
-      </p>
+      <BoardStatement>
+        <p className="flex items-start gap-2 text-sm font-medium leading-tight text-foreground">
+          {absent ? (
+            <CircleMinus aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          )}
+          <span>{absent ? "None on record." : "Not checked."}</span>
+        </p>
+        <p className="ml-6 mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          {absent
+            ? "The Trademark Trial and Appeal Board holds no proceeding touching this serial number."
+            : "The Board's docket could not be read just now. Trying again may work — until it does, nothing here says whether this mark has been challenged."}
+        </p>
+      </BoardStatement>
     );
   }
 
   const against = result.proceedings.filter((p) => p.side !== "plaintiff");
   const brought = result.proceedings.filter((p) => p.side === "plaintiff");
 
+  return (
+    <CollapsiblePanel
+      title="Oppositions"
+      /*
+        THE HEADER STATES THE SPLIT, WHICH IT COULD NOT DO WHILE THE CONTENT
+        COST A TAP. It said nothing until opened, deliberately — a header must
+        never assert `Dead {n}` over rows that are not all dead. With the
+        docket already read the counts are exact, they are the same two figures
+        the group headings inside carry, and they are the whole finding: "1
+        filed against · 9 brought using" is a mark on the attack, and "9 filed
+        against · 0" is a mark in trouble. A fold may move an answer, never
+        hide one.
+
+        It is the HINT rather than the meta: right-aligned in the meta rail at
+        390px this wraps to two lines against the chevron, which is the
+        min-width trap `CollapsiblePanel` documents from the other side.
+      */
+      hint={countLine(against.length, brought.length)}
+      defaultOpen={false}
+      meta={(open) => (
+        <span className="underline decoration-border underline-offset-4">
+          {open ? "Hide" : "Show"}
+        </span>
+      )}
+    >
+      <BoardProceedingsBody serial={serial} against={against} brought={brought} result={result} />
+    </CollapsiblePanel>
+  );
+}
+
+/**
+ * A count line that says which DIRECTION each figure went.
+ *
+ * "10 proceedings" is the number that reads as a mark in trouble when nine of
+ * the ten are its owner on the attack — the split `sideOf` exists for, arriving
+ * on a header. A side with nothing on it is omitted rather than printed as a
+ * zero, because "0 filed against this mark" is a sentence about arithmetic
+ * where the other clause is a sentence about the register.
+ */
+function countLine(against: number, brought: number): string {
+  const parts: string[] = [];
+  if (against > 0) parts.push(`${String(against)} filed against`);
+  if (brought > 0) parts.push(`${String(brought)} brought using`);
+  // "this mark" governs BOTH clauses, so it is said once at the end. Spelled
+  // into each — "1 filed against this mark · 9 brought using it" — it ran to
+  // 45 characters and wrapped with "it" alone on the second line, which reads
+  // as a layout fault on the header a reader is scanning.
+  return `${parts.join(" · ")} this mark`;
+}
+
+/**
+ * The panel a one-sentence answer sits in: an eyebrow and the sentence, with
+ * nothing to open. It keeps the region's own heading so the answer is findable
+ * by the word somebody is scanning for, and it is deliberately NOT a
+ * `CollapsiblePanel` — see the reasoning above.
+ */
+function BoardStatement({ children }: { children: ReactNode }) {
+  return (
+    <Panel className="p-5 sm:p-6">
+      <p className="label-eyebrow">Oppositions</p>
+      <div className="mt-1.5">{children}</div>
+    </Panel>
+  );
+}
+
+function BoardProceedingsBody({
+  serial,
+  against,
+  brought,
+  result,
+}: {
+  serial: string;
+  against: TtabProceeding[];
+  brought: TtabProceeding[];
+  /** Narrowed to `found` by the panel, which is what already split the sides. */
+  result: Extract<TtabResult, { outcome: "found" }>;
+}) {
   return (
     <div className="space-y-3">
       {/*

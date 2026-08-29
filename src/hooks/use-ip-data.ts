@@ -398,9 +398,14 @@ export function useProsecution(serial: string | undefined, enabled: boolean) {
 /**
  * What the Trademark Trial and Appeal Board was asked about this mark.
  *
- * `enabled` is the panel being OPEN, exactly as the prosecution history is —
- * this one costs up to two round trips, so a landscape of thirty rows would
- * spend sixty requests on a question nobody asked.
+ * `enabled` IS THE PANEL BEING ON SCREEN, which is not what it was. It was the
+ * panel being OPEN, on the prosecution history's argument that a landscape of
+ * thirty rows must not spend sixty requests on a question nobody asked. That
+ * argument is about a LIST and was never true here: this panel renders on a
+ * record SURFACE, of which at most one is ever mounted, so it is one read for
+ * the record somebody deliberately opened — against a public docket that costs
+ * no credential. Reading first is what lets the panel say "none on record"
+ * instead of offering to open onto that sentence.
  *
  * `staleTime: Infinity` because a proceeding list is a docket's past. A new
  * filing is what changes it, which is what the watch bell on the same screen
