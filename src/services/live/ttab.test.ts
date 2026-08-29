@@ -209,19 +209,37 @@ describe("an empty answer", () => {
 });
 
 describe("what the panel says", () => {
-  it("leads with what happened TO the mark, then what its owner did with it", () => {
+  it("NAMES THE SUBJECT OF EVERY CLAUSE, because the direction is the fact", () => {
+    /*
+     * This read "This mark drew 1 extension of time to oppose before the
+     * Board. Its owner pleaded it in 9 proceedings against other marks" —
+     * Board vocabulary throughout — and shown it, a reader took it to mean the
+     * OPPOSITE: that the mark had been opposed nine times. Asserted as facts
+     * rather than as phrases, because the copy has to be free to improve.
+     */
     const line = describeProceedings(readingFor(ALL, INSTACART, PENDING));
 
-    expect(line).toContain("extension of time to oppose");
-    expect(line).toContain("9 proceedings against other marks");
-    // The order is the point: the mark's own exposure before its owner's
-    // activity.
-    expect(line.indexOf("This mark")).toBeLessThan(line.indexOf("Its owner"));
+    // What came AT this mark, and a request for time is not a challenge.
+    expect(line).toContain("Nobody has challenged this mark");
+    expect(line).toContain("asked for extra time");
+    // What this mark was used to do, with the subject named.
+    expect(line).toContain("This mark's owner");
+    expect(line).toContain("9 other marks");
+    // The incoming clause is read first.
+    expect(line.indexOf("challenged this mark")).toBeLessThan(line.indexOf("This mark's owner"));
+  });
+
+  it("does not name a company, because one company has two spellings here", () => {
+    // TTABVUE prints "Maplebear Inc." and "Maplebear, Inc. dba Instacart" in a
+    // single result set. Deriving a name across rows takes a heuristic, and
+    // naming the wrong company is a worse sentence than a plain noun.
+    const line = describeProceedings(readingFor(ALL, INSTACART, PENDING));
+    expect(line).not.toMatch(/Maplebear/i);
   });
 
   it("says plainly when nothing was filed against the mark", () => {
     const reading = readProceedings(parseProceedings(ALL), "99999999", undefined);
-    expect(describeProceedings(reading)).toContain("nothing filed against this mark");
+    expect(describeProceedings(reading)).toBe("Nobody has challenged this mark.");
   });
 
   it("never advises, predicts or judges an outcome", () => {

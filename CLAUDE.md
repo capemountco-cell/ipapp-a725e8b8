@@ -4030,6 +4030,28 @@ this name safe to use".
   rather than every proceeding silently reading as closed.
 - **FETCHED ON THE TAP, NEVER ON THE ROW** — `ProsecutionSection`'s bound, and
   it buys more here because a contested record costs two requests.
+- **THE LEAD IS PLAIN ENGLISH, AND THE BOARD'S OWN VOCABULARY MADE IT READ
+  BACKWARDS.** It said "This mark drew 1 extension of time to oppose before the
+  Board. Its owner pleaded it in 9 proceedings against other marks" — every
+  word the register's, and shown that sentence a reader took it to mean the
+  OPPOSITE: that the mark had been opposed nine times. "Drew", "pleaded" and
+  "proceedings" are Board words, and the one sentence a reader takes the
+  DIRECTION from is the last place to use them. Every clause names its subject
+  now: "**Nobody has challenged this mark. 1 other owner asked for extra time to
+  object to it. This mark's owner used it to challenge 9 other marks.**"
+- **AND IT NAMES NO COMPANY, WHICH IS A REFUSAL RATHER THAN AN OMISSION.**
+  Deriving the holder from the rows was built and removed: TTABVUE prints
+  "Maplebear Inc." and "Maplebear, Inc. dba Instacart" for one company in a
+  single result set, so the two do not normalize together and any rule that
+  picks one is a heuristic. Naming the wrong company is a worse sentence than a
+  plain noun, and "other owner" against "this mark's owner" already makes the
+  two sides unmistakable. § Language: which company a string means was never
+  decidable from the string.
+- **AND THE PANEL CARRIES NO HINT.** "What the Trademark Trial and Appeal Board
+  was asked about this mark" was the title restated in the Board's vocabulary,
+  directly above a lead sentence that says the same thing in words anybody
+  reads. The Board is still NAMED, in the caveat and in the outcome copy, so a
+  reader who wants to check a row knows whose docket it came from.
 - **NOTHING HERE SAYS WHO WON, OR WHO SHOULD HAVE.** Whether a mark was
   confusingly similar is a multi-factor legal test on evidence Bird does not
   hold. The caveat is never empty and leads with the one that matters: these
