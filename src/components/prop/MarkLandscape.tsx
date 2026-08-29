@@ -468,25 +468,40 @@ export function MarkLandscape({
               */}
               <div>
                 {/*
-                  AND THE NARROWING IS STATED WHERE IT CAN BE SEEN. The foot of
-                  the panel says what the controls did, and the panel is closed
-                  most of the time — so with a filter on and the fold shut,
-                  nothing said so. It appears only when there IS something to
-                  report: `justify-end` otherwise, because `justify-between`
-                  with one child would push the control to the left, which is
-                  the masthead's documented trap.
+                  THE CONTROL SITS ON THE LIST HEADING, TO THE RIGHT OF IT.
+
+                  Hoisting it out of the live SECTION is what stopped it
+                  deleting itself; putting it on a row of its own was a step
+                  too far, and it read as a floating control belonging to
+                  nothing. The heading row is the answer: `Live 16` on the left
+                  and the control on the right, one line, exactly where it was
+                  — and the ROW is what is hoisted, so an empty live section
+                  can no longer take the control down with it.
+
+                  The heading renders whatever `live.length` is, `Live 0`
+                  included. That is a true statement about a list narrowed to
+                  dead marks, it reconciles with the fold below it, and it is
+                  what keeps this row from being conditional again.
                 */}
-                <div
-                  className={cn(
-                    "mb-2 flex items-center gap-3",
-                    filtered ? "justify-between" : "justify-end",
-                  )}
-                >
-                  {filtered ? (
-                    <p className="min-w-0 text-xs tabular-nums text-muted-foreground">
-                      Showing {shown.length} of {total}
-                    </p>
-                  ) : null}
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h3 className="min-w-0 text-sm font-semibold text-foreground">
+                    Live{" "}
+                    <span className="num font-normal text-muted-foreground">
+                      {live.length}
+                      {/*
+                        THE DENOMINATOR RIDES ON THE HEADING, NOT ON A SENTENCE
+                        ABOVE IT. A filtered landscape printed "Showing 18 of 54
+                        in class 009." and then "Live 12" forty pixels below —
+                        two lines for one narrowing, and the first restating
+                        what the selected chip already says.
+                      */}
+                      {classFilter
+                        ? ` of ${String(shown.length)} in class ${classFilter}`
+                        : filtered
+                          ? ` of ${String(total)}`
+                          : ""}
+                    </span>
+                  </h3>
                   <button
                     type="button"
                     onClick={() => setFilterOpen((v) => !v)}
@@ -630,32 +645,13 @@ export function MarkLandscape({
               </div>
 
               {live.length > 0 ? (
-                <div>
-                  {/*
-                    THE DENOMINATOR RIDES ON THE HEADING, NOT ON A SENTENCE
-                    ABOVE IT. A filtered landscape printed "Showing 18 of 54 in
-                    class 009." and then "Live 12" forty pixels below — two
-                    lines for one narrowing, and the first of them restating
-                    what the selected class chip already says. The chip carries
-                    the count its own filter returns, so what is left to state
-                    is how many of THOSE are live, which is the heading's own
-                    job. § What a screen says twice.
-                  */}
-                  <h3 className="mb-2 min-w-0 text-sm font-semibold text-foreground">
-                    Live{" "}
-                    <span className="tabular-nums font-normal text-muted-foreground">
-                      {live.length}
-                      {classFilter ? ` of ${String(shown.length)} in class ${classFilter}` : ""}
-                    </span>
-                  </h3>
-                  <Panel className="p-0">
-                    <ul className="divide-y divide-border">
-                      {live.map((mark) => (
-                        <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
-                      ))}
-                    </ul>
-                  </Panel>
-                </div>
+                <Panel className="p-0">
+                  <ul className="divide-y divide-border">
+                    {live.map((mark) => (
+                      <MarkRow key={mark.assetId} mark={mark} onOpen={openRecord} />
+                    ))}
+                  </ul>
+                </Panel>
               ) : null}
 
               {/*

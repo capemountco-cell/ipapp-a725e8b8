@@ -1,99 +1,89 @@
 <script src="./support.js"></script>
 <style>
-  :root {
-    --bg: #fcfbf9; --card: #fff; --ink: #212121; --muted: #636262;
-    --border: #e4dfd4; --trim: #ab8c52; --link: #57534a;
-    --positive: #068a44; --warning: #ffab00; --ring-warning: #c97900;
-    --dead: #212121; --undetermined: #8c8c87;
-    --r: 6px;
-  }
-  .bd { width: 390px; background: var(--bg); font: 400 14px/1.5 "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-        color: var(--ink); padding: 20px; box-sizing: border-box; }
-  .eyebrow { font: 600 11px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; }
-  h3 { font: 600 14px/1.3 inherit; margin: 0; }
-  .note { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 6px 0 0; }
-  .fix { display: flex; gap: 8px; align-items: baseline; margin: 0 0 14px; }
-  .fix b { font: 600 11px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--trim); }
-  .fix span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  :root { --bg:#fcfbf9; --card:#fff; --ink:#212121; --muted:#636262; --border:#e4dfd4;
+          --trim:#ab8c52; --positive:#068a44; --warning:#ffab00; --ring-warning:#c97900; --r:6px; }
+  .bd { width:390px; background:var(--bg); box-sizing:border-box; padding:20px;
+        font:400 14px/1.5 "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif; color:var(--ink); }
+  .eyebrow { font:600 11px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px; }
+  h3 { font:600 14px/1.3 inherit; margin:0; }
+  .fix { display:flex; gap:8px; align-items:baseline; margin:0 0 14px; }
+  .fix b { font:600 11px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color:var(--trim); }
+  .fix span { font-size:12px; color:var(--muted); line-height:1.5; }
 
-  /* near-miss list */
-  ul.nm { list-style: none; margin: 12px 0 0; padding: 0; }
-  ul.nm li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; margin-bottom: 8px; }
-  .dot { width: 6px; height: 6px; border-radius: 999px; flex: 0 0 auto; margin-top: 6px; }
-  .mark { font-size: 13px; color: var(--ink); text-decoration: underline; text-decoration-color: #cfc9bd;
-          text-underline-offset: 3px; flex: 0 0 auto; }
-  .st { min-width: 0; text-align: right; font-size: 11px; line-height: 1.6; color: var(--muted); margin-left: auto; }
+  .lead { font-size:14px; line-height:1.6; margin:0 0 14px; }
+  .grp { font:600 11px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+         margin:16px 0 0; padding-bottom:6px; border-bottom:1px solid var(--border); }
+  .row { padding:10px 0; border-bottom:1px solid var(--border); }
+  .row:last-child { border-bottom:0; }
+  .rt { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .rt b { font:500 14px/1.3 inherit; }
+  .rt span { font-size:12px; color:var(--muted); }
+  .who { display:flex; align-items:baseline; gap:6px; margin:2px 0 0; font-size:14px; color:var(--muted); }
+  .who .arw { flex:0 0 auto; font-size:12px; color:var(--muted); }
+  .who .role { font-weight:500; color:var(--ink); }
+  .who a { color:inherit; text-decoration:underline; text-decoration-color:#cfc9bd; text-underline-offset:3px; }
+  .num { font-size:12px; color:var(--muted); margin:2px 0 0; }
 
-  /* candidate */
-  .cand { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-top: 10px; }
-  .cand .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .cand h4 { font: 600 15px/1.3 inherit; margin: 0; }
-  .chip { border: 1px solid var(--border); border-radius: var(--r); padding: 4px 9px; font-size: 11px;
-          color: var(--muted); white-space: nowrap; }
-  .meta { color: var(--muted); font-size: 12px; margin: 3px 0 0; }
-  .why { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.55; }
-
-  /* chips strip */
-  .strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-  .strip::-webkit-scrollbar { display: none; }
-  .cchip { border: 1px solid var(--border); border-radius: var(--r); background: var(--card);
-           padding: 8px 12px; font-size: 13px; white-space: nowrap; }
-  .cchip i { font-style: normal; color: var(--muted); margin-left: 6px; }
-
-  /* step */
-  .step { display: flex; gap: 12px; align-items: flex-start; }
-  .pip { width: 14px; height: 14px; border-radius: 999px; border: 1.5px dashed #c9c3b6; flex: 0 0 auto; margin-top: 2px;
-         display: grid; place-items: center; }
-  .pip i { width: 5px; height: 5px; border-radius: 999px; background: var(--muted); display: block; }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px; }
+  .head h3 span { font-weight:400; color:var(--muted); }
+  .filt { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);
+          border-radius:var(--r); padding:6px 10px; }
+  .strip { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin-bottom:14px; }
+  .strip::-webkit-scrollbar { display:none; }
+  .cchip { border:1px solid var(--border); border-radius:var(--r); background:var(--card);
+           padding:8px 12px; font-size:13px; white-space:nowrap; }
+  .cchip i { font-style:normal; color:var(--muted); margin-left:6px; }
+  .mk { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:14px; }
+  .mk .t { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .mk b { font:600 15px/1.2 inherit; }
+  .mk .st { font-size:13px; color:var(--positive); display:flex; align-items:center; gap:6px; }
+  .mk .st i { width:7px; height:7px; border-radius:99px; background:var(--positive); display:block; }
 </style>
 
 <div class="bd">
-  <p class="eyebrow" style="margin:0 0 4px">Corrected — from the screenshot review</p>
-  <h3 style="font-size:20px;margin-bottom:18px">Four defects, as built</h3>
+  <p class="eyebrow" style="margin:0 0 4px">Corrected</p>
+  <h3 style="font-size:20px;margin-bottom:18px">Two, as built</h3>
 
-  <div class="fix"><b>1</b><span>The register's own wording is longer than the row. It sat on <code>shrink-0</code>, so the row grew past the card and the text was clipped by the panel edge. The mark keeps its width; the status takes what is left and wraps.</span></div>
+  <div class="fix"><b>1</b><span>Every proceeding row says which direction it went. The group heading scrolls away, and with 24 rows in one group a reader ten rows down had nothing left to tell offence from defence.</span></div>
   <div class="panel">
-    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
-      <h3>Similar, not counted</h3><span style="font-size:12px;color:var(--muted)">25</span>
+    <h3>Oppositions</h3>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0 12px">What the Trademark Trial and Appeal Board was asked about this mark.</p>
+    <p class="lead">This mark drew 1 extension of time to oppose before the Board. Its owner pleaded it in 9 proceedings against other marks.</p>
+
+    <p class="grp">Filed against this mark 1</p>
+    <div class="row">
+      <div class="rt"><b>Extension of time to oppose</b><span>Closed</span></div>
+      <p class="who"><span class="arw">↙</span><span><span class="role">Filed by</span> <a>Instagram LLC</a> and <a>INSTAMART IP LLC</a></span></p>
+      <p class="num">86323403 · filed 4 August 2015</p>
     </div>
-    <ul class="nm">
-      <li><span class="dot" style="background:var(--positive)"></span><span class="mark">OASIS</span><span class="st">Renewed Post Reg.</span></li>
-      <li><span class="dot" style="background:var(--warning);box-shadow:inset 0 0 0 1px var(--ring-warning)"></span><span class="mark">OASIS</span><span class="st">New Application — Record initialized, not assigned to examiner</span></li>
-      <li><span class="dot" style="background:var(--warning);box-shadow:inset 0 0 0 1px var(--ring-warning)"></span><span class="mark">OASIS</span><span class="st">Publication/Registration review complete</span></li>
-      <li><span class="dot" style="background:var(--dead)"></span><span class="mark">OASIS</span><span class="st">Abandoned — Failure to Respond</span></li>
-    </ul>
+
+    <p class="grp">Brought using this mark 9</p>
+    <div class="row">
+      <div class="rt"><b>Opposition</b><span>Closed</span></div>
+      <p class="who"><span class="arw">↗</span><span><span class="role">Filed against</span> <a>Insta Mart LLC</a> · #99048614</span></p>
+      <p class="num">91307915 · filed 5 June 2026</p>
+    </div>
+    <div class="row">
+      <div class="rt"><b>Opposition</b><span>Open at the Board</span></div>
+      <p class="who"><span class="arw">↗</span><span><span class="role">Filed against</span> <a>InQuest LLC</a> · #97870704</span></p>
+      <p class="num">91304933 · filed 4 February 2026</p>
+    </div>
   </div>
 
-  <div class="fix" style="margin-top:26px"><b>2</b><span>A candidate card already prints the name twenty pixels above its caption. Six candidates said six names twice each, within thirty pixels.</span></div>
-  <div class="cand">
-    <div class="top"><h4>Oasis Trading Co., Inc.</h4><span class="chip">Weak match</span></div>
-    <p class="meta">Trademark owner · 5 US trademark records</p>
-    <p class="why">Appears on US register records matching “Oasis fndr house llc”.</p>
-  </div>
-  <div class="cand">
-    <div class="top"><h4>Oasis Foods Company</h4><span class="chip">Weak match</span></div>
-    <p class="meta">Trademark owner · 4 US trademark records</p>
-    <p class="why">Appears on US register records matching “Oasis fndr house llc”. Also recorded as Oasis Foods Co.</p>
-  </div>
-
-  <div class="fix" style="margin-top:26px"><b>3</b><span>No scrollbar under the class chips. The chips clipping at the edge is what says the row continues, on every platform.</span></div>
+  <div class="fix" style="margin-top:26px"><b>2</b><span>Filter is back on the list heading, to the right — one line, where it was. The ROW is what is hoisted, so an empty live section can no longer take the control down with it.</span></div>
   <div class="strip">
-    <span class="cchip" style="background:#efece5">All classes <i>51</i></span>
-    <span class="cchip">036 <i>7</i></span><span class="cchip">043 <i>7</i></span>
-    <span class="cchip">025 <i>4</i></span><span class="cchip">021 <i>5</i></span>
+    <span class="cchip" style="background:#efece5">All classes <i>35</i></span>
+    <span class="cchip">041 <i>8</i></span><span class="cchip">025 <i>7</i></span>
+    <span class="cchip">042 <i>7</i></span><span class="cchip">009 <i>5</i></span>
   </div>
-
-  <div class="fix" style="margin-top:26px"><b>4</b><span>The step named EUIPO among the registers Bird does not search. The EU adapter is built and on screen, so the sentence names only what genuinely went unsearched.</span></div>
-  <div class="panel">
-    <div class="step">
-      <span class="pip"><i></i></span>
-      <div style="min-width:0">
-        <div style="display:flex;gap:10px;align-items:baseline;justify-content:space-between">
-          <h3>Checking international records</h3><span class="chip">Not checked</span>
-        </div>
-        <p class="note">WIPO and UKIPO are not searched, so cross-border counterparts were not retrieved.</p>
-      </div>
-    </div>
+  <div class="head">
+    <h3>Live <span>16</span></h3>
+    <span class="filt">Filter <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg></span>
   </div>
+  <div class="mk">
+    <div class="t"><b>INSTAGRAM</b><span class="st"><i></i>Registered</span></div>
+    <p style="font-size:13px;color:var(--muted);margin:4px 0 0">Instagram, LLC · class 035, 036 · filed 2018</p>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin:14px 0 0">Narrowed to dead marks the heading reads <b style="color:var(--ink);font-weight:500">Live 0 of 40</b> and the control is still there — which is what it could not do when it lived inside the section.</p>
 </div>

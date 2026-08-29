@@ -80,6 +80,25 @@ export const TYPE_LABEL: Record<ProceedingType, string> = {
 };
 
 /**
+ * WHAT THE OTHER PARTY DID, IN TWO WORDS, ON EVERY ROW.
+ *
+ * The rows carried a bare party name and nothing else, so "BobWeiss" and
+ * "Stupid Cancer, Inc." rendered identically — and one of those attacked
+ * INSTAGRAM while the other was attacked BY it. The only thing separating them
+ * was the group heading, which scrolls away: on a mark with 24 proceedings in
+ * one group and 1 in the other, a reader who has scrolled ten rows has no way
+ * left to tell offence from defence.
+ *
+ * The preposition IS the distinction, and it is per-row information rather
+ * than the heading repeated: the party changes every row, and their role is
+ * what makes the name mean anything. It holds for every type without a table —
+ * on the defendant side the other party is whoever came at this mark, and on
+ * the plaintiff side it is whoever this mark was pointed at.
+ */
+export const partyRole = (side: ProceedingSide): string =>
+  side === "defendant" ? "Filed by" : "Filed against";
+
+/**
  * Which side of the proceeding this mark is on.
  *
  * `defendant` is the mark under attack — it was opposed, or a cancellation was

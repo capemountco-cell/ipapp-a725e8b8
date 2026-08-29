@@ -17,7 +17,7 @@
  * lets the sheet render a mark retrieved by serial alone, with no owning
  * profile to look it up in.
  */
-import { FileText } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, FileText } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { IpAsset } from "@/domain/types";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ import { Link } from "@tanstack/react-router";
 import { useProceedings, useProsecution } from "@/hooks/use-ip-data";
 import {
   TYPE_LABEL,
+  partyRole,
   type TtabProceeding,
   type TtabResult,
   describeProceedings,
@@ -889,6 +890,9 @@ function ProceedingRow({
     looking at.
   */
   const theirSerials = (party?.serials ?? []).filter((s) => s !== serial).slice(0, 3);
+  /* Anything not on the plaintiff side came AT this mark — an `unclear` side is
+     grouped with the defendant rows, so it points the same way. */
+  const incoming = proceeding.side !== "plaintiff";
 
   return (
     <li className="py-2">
@@ -908,10 +912,29 @@ function ProceedingRow({
               : null}
         </span>
       </div>
-      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-        {party?.names.length ? (
-          <>
-            {/*
+      {/*
+        EVERY ROW SAYS WHICH DIRECTION IT WENT, because the group heading
+        scrolls away. A mark with 24 proceedings in one group and 1 in the
+        other gave a reader ten rows down no way at all to tell offence from
+        defence — "BobWeiss" and "Stupid Cancer, Inc." rendered identically,
+        and one of those attacked this mark while the other was attacked by it.
+
+        The arrow is a SHAPE and the preposition is the fact. Neither is a hue:
+        green, amber, black and grey already mean registered, pending, dead and
+        undetermined on this same screen, and a fifth meaning would blunt four
+        that carry register facts.
+      */}
+      <p className="mt-0.5 flex items-baseline gap-1.5 text-sm leading-relaxed text-muted-foreground">
+        {incoming ? (
+          <ArrowDownLeft aria-hidden className="size-3.5 shrink-0 translate-y-0.5" />
+        ) : (
+          <ArrowUpRight aria-hidden className="size-3.5 shrink-0 translate-y-0.5" />
+        )}
+        <span className="min-w-0">
+          <span className="font-medium text-foreground">{partyRole(proceeding.side)}</span>{" "}
+          {party?.names.length ? (
+            <>
+              {/*
               EACH PARTY IS ITS OWN LINK, because a side can hold more than
               one company — the extension against INSTACART was brought by
               Instagram LLC AND INSTAMART IP LLC — and one link over both would
@@ -922,27 +945,28 @@ function ProceedingRow({
               handing it to Bird's own register-derived entity resolution is
               what every other surface here already does.
             */}
-            {party.names.map((name, i) => (
-              <Fragment key={name}>
-                {i > 0 ? " and " : null}
-                <Link to="/" search={{ q: name }} className="link">
-                  {name}
-                </Link>
-              </Fragment>
-            ))}
-            {theirSerials.length > 0 ? (
-              <>
-                {" · "}
-                <span className="num">
-                  {theirSerials.map((s) => `#${s}`).join(", ")}
-                  {(party.serials.length ?? 0) - 1 > theirSerials.length ? " …" : ""}
-                </span>
-              </>
-            ) : null}
-          </>
-        ) : (
-          "The Board publishes no party name for this side."
-        )}
+              {party.names.map((name, i) => (
+                <Fragment key={name}>
+                  {i > 0 ? " and " : null}
+                  <Link to="/" search={{ q: name }} className="link">
+                    {name}
+                  </Link>
+                </Fragment>
+              ))}
+              {theirSerials.length > 0 ? (
+                <>
+                  {" · "}
+                  <span className="num">
+                    {theirSerials.map((s) => `#${s}`).join(", ")}
+                    {(party.serials.length ?? 0) - 1 > theirSerials.length ? " …" : ""}
+                  </span>
+                </>
+              ) : null}
+            </>
+          ) : (
+            "the Board publishes no party name for this side"
+          )}
+        </span>
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         <span className="num">{proceeding.number}</span>
