@@ -88,6 +88,20 @@ export interface MarkLandscape {
    * to weigh. prop still does not count them; it shows them and says why.
    */
   nearMisses: LandscapeMark[];
+  /**
+   * Marks that READ the term but are not exactly it, dropped by a narrowing.
+   *
+   * ABSENT ON AN ORDINARY LANDSCAPE, where every match is counted and there is
+   * nothing to report. `narrowToExact` sets it, and it sits OUTSIDE the count
+   * exactly as `excluded` does — `status` still sums to `marks.length` — so the
+   * reconciliation invariant is untouched and the sentence has the one figure
+   * it needs to explain the gap.
+   *
+   * It is a different fact from `excluded`, and merging them would be a lie in
+   * both directions: an excluded row does not read the term at all, and one
+   * counted here does.
+   */
+  wider?: number | undefined;
 }
 
 /**
@@ -375,6 +389,74 @@ export function buildLandscape(
 }
 
 /**
+ * The same landscape counting ONLY the marks that are exactly the term.
+ *
+ * A BULK CHECK ASKS A NARROWER QUESTION THAN A SINGLE SEARCH, and answering it
+ * with the wide count buries the answer. Measured on a real list: "Fark"
+ * returns 60 US marks reading the word — FARKLE, FARKO, FARK OFF — of which
+ * ONE is the name itself. Somebody who pasted seventeen brand names is asking
+ * "is this name taken", once per line, and 60 is the answer to a question they
+ * did not ask; on eight panels at once it is eight wrong headlines.
+ *
+ * IT IS A NARROWING, NOT A SECOND OPINION. `matchTerm` still decides what
+ * "exactly this name" means — the same grading the count already used, so
+ * INSTAGRAM is exact for "Instagram" and INSTAGRAM DIRECT is not, and BUC-EE'S
+ * is exact for `buc-ees.com` because both fold to `bucees`. Nothing here holds
+ * its own idea of a match; invariant 5, arriving at a filter.
+ *
+ * WHAT IT DROPS IS COUNTED AND SAID OUT LOUD. `wider` rides back on the
+ * landscape and both sentences name it, because "1 US mark is exactly this
+ * name" above a link reading "see all 60" is a contradiction on one screen —
+ * the gap between two figures is the thing this codebase keeps having to
+ * explain, and it explains it here rather than leaving a reader to find it.
+ *
+ * `excluded` and `nearMisses` are carried through UNCHANGED. They describe the
+ * index's own fuzzy tail, which the narrowing did not touch.
+ *
+ * GENERIC, so a `LandscapeResult` narrows to a `LandscapeResult`. `truncated`
+ * and `retrieved` are facts about the RETRIEVAL, and a narrowing downstream of
+ * it neither changes them nor may drop them — a panel that stopped saying
+ * where the walk stopped would be reporting a capped answer as a whole one.
+ */
+export function narrowToExact<T extends MarkLandscape>(landscape: T): T {
+  const marks = landscape.marks.filter((mark) => matchTerm(mark.text, landscape.term) === "exact");
+  const wider = landscape.marks.length - marks.length;
+  if (wider === 0) return landscape;
+
+  const status = { ...EMPTY_STATUS };
+  const classes = new Map<string, number>();
+  const owners = new Map<string, { name: string; marks: number }>();
+  const years = new Map<number, number>();
+
+  for (const mark of marks) {
+    status[mark.status] += 1;
+    if (mark.owner) {
+      // Keyed the way `buildLandscape` keys it, first spelling surviving.
+      const key = normalizeOwnerName(mark.owner) || mark.owner;
+      const seen = owners.get(key);
+      if (seen) seen.marks += 1;
+      else owners.set(key, { name: mark.owner, marks: 1 });
+    }
+    for (const code of mark.niceClasses) classes.set(code, (classes.get(code) ?? 0) + 1);
+    if (mark.filingYear !== undefined) {
+      years.set(mark.filingYear, (years.get(mark.filingYear) ?? 0) + 1);
+    }
+  }
+
+  return {
+    ...landscape,
+    marks,
+    status,
+    live: status.active + status.pending,
+    byMatch: { exact: marks.length, contains: 0, prefix: 0 },
+    classes: rank(classes).map(([code, count]) => ({ code, marks: count })),
+    owners: [...owners.values()].sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name)),
+    years: [...years].sort((a, b) => a[0] - b[0]).map(([year, count]) => ({ year, marks: count })),
+    wider,
+  };
+}
+
+/**
  * The two lines the screen leads with.
  *
  * Split from `describeLandscape` because the redesign makes them the headline
@@ -439,6 +521,14 @@ export function verdictLines(
   voice: RegisterVoice = US_REGISTER,
 ): { count: string; live: string } {
   const { marks, live } = landscape;
+  /*
+    A NARROWED LANDSCAPE SAYS "EXACTLY", BECAUSE IT MEANS SOMETHING NARROWER.
+    "60 US marks have this name" and "1 US mark is exactly this name" are
+    different claims about the same register, and a reader has to be able to
+    tell which one they are reading — most of all when the link underneath
+    offers to show all sixty.
+  */
+  const wider = landscape.wider ?? 0;
 
   /*
     "Nothing was found in the index" was the second line here, and a strict
@@ -447,6 +537,19 @@ export function verdictLines(
     listed further down the same screen. It now says what actually happened.
   */
   if (marks.length === 0) {
+    /*
+      AND A NARROWING IS NOT AN EMPTY REGISTER. With the wider matches dropped,
+      "the index returned near-misses, uncounted" would report the fuzzy tail
+      and stay silent about the marks that DO read the name — which is the more
+      decision-relevant of the two and the one the reader can see on the link
+      below.
+    */
+    if (wider > 0) {
+      return {
+        count: `No ${voice.short} mark is exactly this name.`,
+        live: `${String(wider)} read${wider === 1 ? "s" : ""} it inside a longer mark.`,
+      };
+    }
     return {
       count: `No ${voice.short} mark has this name.`,
       live:
@@ -456,7 +559,10 @@ export function verdictLines(
     };
   }
 
-  const plural = marks.length === 1 ? "mark has" : "marks have";
+  const plural =
+    wider > 0
+      ? `${marks.length === 1 ? "mark is" : "marks are"} exactly`
+      : `${marks.length === 1 ? "mark has" : "marks have"}`;
   return {
     count: `${String(marks.length)} ${voice.short} ${plural} this name.`,
     live:
@@ -507,6 +613,22 @@ export function describeLandscape(
   voice: RegisterVoice = US_REGISTER,
 ): string {
   const { marks, live, excluded, term } = landscape;
+  const wider = landscape.wider ?? 0;
+
+  /*
+    THE NARROWING IS NAMED BEFORE THE INDEX'S OWN TAIL IS. Both are reasons a
+    figure on this panel is smaller than one further down the page, and only
+    one of them is about marks that genuinely read the name — so that is the
+    clause a reader gets first, and the fuzzy tail follows it.
+  */
+  const narrowed =
+    wider > 0
+      ? ` Only marks that are exactly “${term}” are counted here; ${String(wider)} more read${wider === 1 ? "s" : ""} it inside a longer name.`
+      : "";
+
+  if (marks.length === 0 && wider > 0) {
+    return `No ${voice.short} mark reading exactly “${term}” was found.${narrowed} That is a search result, not a finding that the name is free: ${voice.caveat}.`;
+  }
 
   if (marks.length === 0) {
     /*
@@ -522,7 +644,7 @@ export function describeLandscape(
     return `No ${voice.short} mark reading “${term}” was found in ${voice.source}.${fuzzy} That is a search result, not a finding that the name is free: ${voice.caveat}.`;
   }
 
-  const counted = `${String(marks.length)} ${voice.short} mark${marks.length === 1 ? "" : "s"} reading “${term}”`;
+  const counted = `${String(marks.length)} ${voice.short} mark${marks.length === 1 ? "" : "s"} reading ${wider > 0 ? "exactly " : ""}“${term}”`;
   const liveText =
     live === 0
       ? "none of them live"
@@ -532,5 +654,5 @@ export function describeLandscape(
       ? ` ${voice.source[0]?.toUpperCase() ?? ""}${voice.source.slice(1)} also returned ${String(excluded)} mark${excluded === 1 ? "" : "s"} whose text does not contain “${term}” — ${voice.looseness} — and Bird does not count ${excluded === 1 ? "it" : "them"}.`
       : "";
 
-  return `${counted}, ${liveText}.${dropped}`;
+  return `${counted}, ${liveText}.${narrowed}${dropped}`;
 }

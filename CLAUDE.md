@@ -308,6 +308,38 @@ the first and left behind by every fix the first one got.
   link into its own full search. Running eight owner searches to answer a
   question nobody asked is what this branch was doing wrong; one tap is the
   hand-off.
+- **A BULK CHECK COUNTS ONLY EXACT MATCHES, WHICH IS THE QUESTION IT ASKED.**
+  Measured on a real list: "Fark" returns **60** US marks reading the word —
+  FARKLE, FARKO, FARK OFF — of which **4** are the name. Somebody who pasted
+  seventeen brand names is asking "is this one taken" once per line, and 60 is
+  the answer to a different question; stacked eight panels high it is eight
+  wrong headlines, on the one screen built for comparing verdicts. The single
+  term search is untouched — there the wide count IS the answer, and the rows,
+  the near-misses and the Filter are on screen to work it.
+- **`narrowToExact` IS A NARROWING, NOT A SECOND OPINION.** `matchTerm` still
+  decides what "exactly this name" means — the same grading the count already
+  used, so INSTAGRAM is exact for "Instagram", INSTAGRAM DIRECT is not, and
+  BUC-EE'S is exact for `buc-ees.com` because both fold to `bucees`. Invariant
+  5 arriving at a filter. It is PURE and it recomputes: status, live, classes,
+  owners and years are all rebuilt over the kept marks, so the bar still sums
+  to the count above it rather than being a filtered list under unfiltered
+  totals.
+- **AND WHAT IT DROPS RIDES BACK ON THE LANDSCAPE AND IS SAID OUT LOUD.**
+  `MarkLandscape.wider` is absent on an ordinary landscape and set by the
+  narrowing, outside the count exactly as `excluded` is — a different fact from
+  it, because an excluded row does not read the term at all and one dropped
+  here does. Every sentence names it: the verdict says "4 US marks are
+  **exactly** this name", the caveat says "56 more read it inside a longer
+  name", the eyebrow says `MARKS READING EXACTLY “FARK”`, and the link under
+  the panel keeps the WIDE count because that is what it opens. Without that
+  the card would print 4 above an offer to see all 60 and leave a reader to
+  find the gap — the silence this codebase keeps having to fix.
+- **AND AN EMPTY NARROWING IS NOT AN EMPTY REGISTER.** With every match a
+  longer mark, "No US mark has this name" is a wider claim than the register
+  supports, and the fuzzy-tail sentence would report the index's noise while
+  staying silent about the marks that genuinely read the name. It says "No US
+  mark is **exactly** this name. 2 read it inside a longer mark." — § Live
+  sources rule 6 in a sentence.
 - **The bulk view is COMPACT, and that is a measurement.** `MarkLandscape` takes
   a `compact` prop that renders the answer panel only — verdict, proportion,
   counts, caveat. Three full landscapes for those three names came to **7,600px**

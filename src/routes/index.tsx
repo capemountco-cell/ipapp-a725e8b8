@@ -53,6 +53,7 @@ import { DAY_BUCKET_LABEL, groupByDay, relativeTime, shortDate } from "@/service
 import { DROP_ACCEPT, readDroppedFiles, type FileIntent } from "@/services/file-intent";
 import { createResearchJob } from "@/services/research";
 import { readArticleUrl } from "@/services/article-intent";
+import { narrowToExact } from "@/services/mark-landscape";
 import {
   companyFromDomain,
   pathFrom,
@@ -1426,11 +1427,27 @@ function Home() {
           <section className="mt-8 space-y-6">
             <SectionHeading
               title={`${String(listTerms.length)} names checked against the register`}
-              hint="Each name keeps its own count. Bird never adds them together — a mark reading one of these names says nothing about the others."
+              hint="Exact matches only, and each name keeps its own count. Bird never adds them together — a mark reading one of these names says nothing about the others."
             />
             {listTerms.map((term, index) => {
               const result = listResults[index];
-              const found = result?.data ?? undefined;
+              const wide = result?.data ?? undefined;
+              /*
+                A BULK CHECK COUNTS ONLY THE EXACT MATCHES, and that is the
+                narrower question the input itself asked. Measured on a real
+                list: "Fark" returns 60 US marks reading the word — FARKLE,
+                FARKO, FARK OFF — of which one is the name. Somebody who pasted
+                seventeen brand names is asking "is this one taken", once per
+                line, and 60 is the answer to a different question; stacked
+                eight panels high it is eight wrong headlines.
+
+                Narrowed in the PURE module, not here: `narrowToExact` carries
+                the arithmetic and the sentences together, so the verdict, the
+                bar and the caveat cannot disagree about what was counted. The
+                single-term search is untouched — there the wide count IS the
+                answer, and the rows and the Filter are on screen to work it.
+              */
+              const found = wide ? narrowToExact(wide) : undefined;
               return (
                 <div key={term}>
                   {result?.isPending ? (
@@ -1474,8 +1491,15 @@ function Home() {
                     onClick={() => runSearch(term)}
                     className="link mt-2 rounded-sm text-xs font-medium"
                   >
-                    {found && found.marks.length > 0
-                      ? `See all ${String(found.marks.length)} marks reading “${term}”, and the companies behind them →`
+                    {/*
+                      THE LINK COUNTS THE WIDE LANDSCAPE, because that is what
+                      it opens. Printing the narrowed figure here would offer
+                      to "see all 1 mark" beside a panel that has just said one
+                      — a link to nothing — and lose the one number that tells
+                      a reader the wider answer is worth a tap.
+                    */}
+                    {wide && wide.marks.length > 0
+                      ? `See all ${String(wide.marks.length)} marks reading “${term}”, and the companies behind them →`
                       : `Search “${term}” on its own →`}
                   </button>
                 </div>
