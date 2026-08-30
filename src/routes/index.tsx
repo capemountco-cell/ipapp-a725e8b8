@@ -981,12 +981,61 @@ function Home() {
                   onKeyDown={(e) => {
                     if (e.key === "Escape") setSuggestOpen(false);
                   }}
-                  // Pasting a screenshot is the same request as dropping one.
                   onPaste={(e) => {
+                    // Pasting a screenshot is the same request as dropping one.
                     if (e.clipboardData.files.length > 0) {
                       e.preventDefault();
                       void acceptFiles(e.clipboardData.files);
+                      return;
                     }
+
+                    /*
+                      A LIST PASTED ONE NAME PER LINE, AND THE FIELD WAS ABOUT
+                      TO DESTROY IT.
+
+                      A single-line `<input>` replaces every newline with a
+                      SPACE — measured in Chromium against this field, where
+
+                        "Fark\nGeocities\n…\nAsk jeeves\nLive journal"
+
+                      arrived as "Fark Geocities … Ask jeeves  Live journal".
+                      That is not a formatting loss, it is the term boundaries
+                      going: flattened to spaces, `Ask jeeves` is the same shape
+                      as `Excite Delicious`, and nothing downstream — no rule
+                      and no model — can tell one name from two. The one place
+                      the boundaries still exist is HERE, in the clipboard's own
+                      text, before the browser sanitizes it.
+
+                      So the newlines become the separator `readIntent` already
+                      reads, and the reader SEES the comma list in the box: the
+                      reinterpretation is on screen before it runs and stays
+                      correctable after, which is the contract every other
+                      reading on this page honours. Nothing is re-spelled and
+                      nothing is re-capitalised — the terms are the lines,
+                      trimmed, in the order they were written.
+                    */
+                    const pasted = e.clipboardData.getData("text/plain");
+                    if (!/[\r\n]/.test(pasted)) return;
+
+                    const lines = pasted
+                      .split(/[\r\n]+/)
+                      .map((line) => line.trim())
+                      .filter(Boolean);
+                    if (lines.length < 2) return;
+
+                    /*
+                      Spliced at the SELECTION rather than replacing the box,
+                      because a paste is an insertion everywhere else and a
+                      control that behaves differently on one input is one
+                      somebody stops trusting. On the ordinary case — an empty
+                      field — the two are the same thing.
+                    */
+                    e.preventDefault();
+                    const field = e.currentTarget;
+                    const from = field.selectionStart ?? field.value.length;
+                    const to = field.selectionEnd ?? from;
+                    setQuery(field.value.slice(0, from) + lines.join(", ") + field.value.slice(to));
+                    setSuggestOpen(false);
                   }}
                   /*
                     TWO CLAUSES, NOT THREE, BECAUSE THE THIRD NEVER FIT. The

@@ -338,8 +338,26 @@ export function readAssetIntent(text: string): AssetIntentReading | undefined {
 
 export const MAX_LIST_TERMS = 8;
 
-/** Every comma except one sitting directly between two digits. */
-const LIST_SEPARATOR = /(?<!\d),|,(?!\d)/;
+/**
+ * What separates one term from the next: a LINE BREAK, or every comma except
+ * one sitting directly between two digits.
+ *
+ * A LINE BREAK IS THE ONE SEPARATOR NOBODY HAS TO BE TAUGHT. A list of names
+ * arrives from a spreadsheet column, a note or a chat message with one name per
+ * line, and it needs no rule about which commas count — a newline is never part
+ * of a company name, so unlike the comma it takes no exception at all.
+ *
+ * IT IS ALSO WHY THE PASTE IS INTERCEPTED. A single-line `<input>` replaces
+ * every newline with a SPACE before any handler downstream sees the value —
+ * measured in Chromium against the real field — so by the time this function
+ * runs, "Ask jeeves" and "Excite Delicious" are the same shape and nothing can
+ * tell them apart. The rule lives here because `?q=` can carry a line break
+ * too; the landing page keeps the boundaries alive long enough to reach it.
+ */
+const LIST_SEPARATOR = /[\r\n]+|(?<!\d),|,(?!\d)/;
+
+/** Whether the text carries anything `LIST_SEPARATOR` would split on. */
+const HAS_SEPARATOR = /[\r\n]|,/;
 
 /**
  * Whether a term NAMES AN ORGANISATION, by ending in a legal form.
@@ -545,8 +563,15 @@ export function readIntent(input: string): SearchIntent {
     numbers written `12345678,87654321` read as one term, because that is
     indistinguishable from a badly formatted number; written with the space
     anybody would actually type, they are two.
+
+    AND A LINE BREAK NEEDS NONE OF THAT ARITHMETIC. One name per line is how a
+    list arrives out of a spreadsheet, a note or a message, and no company name
+    contains a newline — so it separates unconditionally where the comma has to
+    earn it. What it protects is the multi-word name: `Ask jeeves` on its own
+    line is one term, where the same list flattened to spaces cannot be told
+    from `Excite Delicious`.
   */
-  if (text.includes(",")) {
+  if (HAS_SEPARATOR.test(text)) {
     const terms = rejoinLegalForms(
       text
         .split(LIST_SEPARATOR)
