@@ -16,6 +16,7 @@ import {
   buildLandscape,
   describeLandscape,
   matchTerm,
+  narrowToExact,
   termMatchRank,
   verdictLines,
 } from "./mark-landscape";
@@ -623,5 +624,107 @@ describe("a class count is the count its own filter returns", () => {
       const filtered = landscape.marks.filter((m) => m.niceClasses.includes(entry.code));
       expect(filtered.length, `class ${entry.code}`).toBe(entry.marks);
     }
+  });
+});
+
+describe("narrowing a landscape to exact matches", () => {
+  /*
+   * WHAT A BULK CHECK ASKS. Someone pasting seventeen brand names is asking
+   * "is this one taken" once per line, and the wide count answers a different
+   * question — measured on a real list, "Fark" returns sixty US marks reading
+   * the word, of which one is the name.
+   */
+  const wide = () =>
+    buildLandscape(
+      "Fark",
+      [
+        mark("FARK", { owner: "Fark Inc.", classes: ["042"], year: 2003 }),
+        mark("FARKLE", { owner: "Other LLC", status: "inactive", classes: ["041"], year: 2011 }),
+        mark("FARK OFF", { owner: "Other LLC", status: "inactive", year: 2014 }),
+        mark("FARKO", { owner: "Third Co", status: "pending", classes: ["009"] }),
+        mark("PIRATE", { owner: "Nobody" }),
+      ],
+      (a) => a.recordedOwnerId,
+    );
+
+  it("keeps only the marks that ARE the term", () => {
+    const landscape = narrowToExact(wide());
+    expect(landscape.marks.map((m) => m.text)).toEqual(["FARK"]);
+    expect(landscape.wider).toBe(3);
+  });
+
+  it("uses matchTerm's own grading, never a second opinion", () => {
+    // Invariant 5 at a filter: whatever `matchTerm` calls exact is what
+    // survives, so INSTAGRAM DIRECT falls out of "Instagram" here for exactly
+    // the reason it sorts second in `termMatchRank`.
+    const landscape = narrowToExact(
+      buildLandscape("Instagram", [mark("INSTAGRAM"), mark("INSTAGRAM DIRECT")]),
+    );
+    expect(landscape.marks.map((m) => m.text)).toEqual(["INSTAGRAM"]);
+    expect(matchTerm("INSTAGRAM DIRECT", "Instagram")).not.toBe("exact");
+  });
+
+  it("RECONCILES: the buckets still sum to the marks it kept", () => {
+    // § Quantification, and the whole reason the narrowing is not done on the
+    // screen: a filtered list beside unfiltered totals is two answers.
+    const landscape = narrowToExact(wide());
+    const { active, pending, inactive, undetermined } = landscape.status;
+    expect(active + pending + inactive + undetermined).toBe(landscape.marks.length);
+    expect(landscape.live).toBe(landscape.status.active + landscape.status.pending);
+  });
+
+  it("recomputes the classes, owners and years rather than carrying them over", () => {
+    const landscape = narrowToExact(wide());
+    expect(landscape.classes).toEqual([{ code: "042", marks: 1 }]);
+    expect(landscape.owners).toEqual([{ name: "Fark Inc.", marks: 1 }]);
+    expect(landscape.years).toEqual([{ year: 2003, marks: 1 }]);
+  });
+
+  it("carries the index's own fuzzy tail through untouched", () => {
+    // `excluded` and the narrowing are different facts: an excluded row does
+    // not read the term at all, and one dropped here does.
+    const before = wide();
+    const after = narrowToExact(before);
+    expect(after.excluded).toBe(before.excluded);
+    expect(after.excluded).toBe(1);
+    expect(after.nearMisses).toEqual(before.nearMisses);
+  });
+
+  it("is a no-op, and sets no `wider`, when every match was already exact", () => {
+    const landscape = narrowToExact(buildLandscape("Fark", [mark("FARK"), mark("fark")]));
+    expect(landscape.marks).toHaveLength(2);
+    expect(landscape.wider).toBeUndefined();
+  });
+
+  it("SAYS “exactly”, because it is a narrower claim than the wide count", () => {
+    const verdict = verdictLines(narrowToExact(wide()));
+    expect(verdict.count).toBe("1 US mark is exactly this name.");
+    expect(verdict.live).toBe("It is live.");
+  });
+
+  it("names what the narrowing dropped, so the panel and the link agree", () => {
+    /*
+     * "1 US mark is exactly this name" above a link offering to see all 4 is a
+     * contradiction on one screen unless the gap is explained. It is.
+     */
+    const line = describeLandscape(narrowToExact(wide()));
+    expect(line).toContain("exactly “Fark”");
+    expect(line).toContain("3 more read");
+  });
+
+  it("does not report an empty narrowing as an empty register", () => {
+    /*
+     * § Live sources rule 6 in a sentence. Every mark reads the name and none
+     * IS it — saying "no US mark has this name" would be a wider claim than
+     * the register supports, with the wider matches one tap below.
+     */
+    const landscape = narrowToExact(buildLandscape("Fark", [mark("FARKLE"), mark("FARKO")]));
+    expect(landscape.marks).toHaveLength(0);
+    expect(landscape.wider).toBe(2);
+
+    const verdict = verdictLines(landscape);
+    expect(verdict.count).toBe("No US mark is exactly this name.");
+    expect(verdict.live).toBe("2 read it inside a longer mark.");
+    expect(describeLandscape(landscape)).toContain("2 more read");
   });
 });

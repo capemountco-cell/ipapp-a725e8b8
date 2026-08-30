@@ -310,8 +310,18 @@ export function MarkLandscape({
           )}
         >
           {collapsed ? null : (
+            /*
+              AND IT SAYS “EXACTLY” WHEN THE COUNT UNDER IT DOES. A narrowed
+              panel read "MARKS READING “FARK”" above "4 US marks are exactly
+              this name" and below a link offering "see all 60 marks reading
+              “Fark”" — one phrase standing for two different figures on one
+              card, which is exactly the ambiguity the verdict was reworded to
+              remove. The label follows the arithmetic rather than keeping its
+              own idea of what was counted.
+            */
             <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-              {voice.short === "US" ? "Marks" : `${voice.short} marks`} reading “{landscape.term}”
+              {voice.short === "US" ? "Marks" : `${voice.short} marks`} reading{" "}
+              {landscape.wider ? "exactly " : ""}“{landscape.term}”
             </p>
           )}
           {/*
