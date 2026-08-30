@@ -238,6 +238,27 @@ What each kind does, and the rules behind the awkward ones:
   name remained". No second copy to drift — invariant 5 — and a term that is
   nothing BUT a legal form falls out for free, since `normalizeOwnerName("Inc.")`
   returns `inc` unchanged. That is the term the comma split was inventing.
+- **A LINE BREAK IS A SEPARATOR AND TAKES NO EXCEPTION AT ALL.** One name per
+  line is how a list actually arrives — out of a spreadsheet column, a note, a
+  message — and no company name contains a newline, so unlike the comma it
+  never has to earn it. **AND THE FIELD WAS DESTROYING THE EVIDENCE BEFORE
+  ANYTHING COULD READ IT.** A single-line `<input>` replaces every newline with
+  a SPACE; measured in Chromium against the real bar, seventeen names pasted one
+  per line arrived as `Fark Geocities … Ask jeeves  Live journal`. That is not a
+  formatting loss, it is the term boundaries going: flattened to spaces,
+  `Ask jeeves` is the same shape as `Excite Delicious`, and **nothing downstream
+  can tell one name from two** — not a rule, and not a model either, which is
+  the tempting fix here and the wrong one. A model handed that string would be
+  guessing at where the names end, and the guess drifts: asked to "keep the
+  original spelling" it still returns `Ask Jeeves` and `Live Journal`
+  title-cased, and on this product a name IS the search. The one place the
+  boundaries still exist is the clipboard's own text, so `onPaste` reads
+  `text/plain` before the browser sanitizes it and joins the lines with commas
+  — spliced at the SELECTION, because a paste is an insertion everywhere else.
+  The reader then SEES the comma list in the box, which is the same contract
+  every other reinterpretation here honours: shown before it runs, correctable
+  after. `LIST_SEPARATOR` holds the rule rather than the handler, because `?q=`
+  can carry a line break too.
 - **A COMMA BETWEEN DIGITS IS A THOUSANDS SEPARATOR, NOT A DELIMITER.**
   `LIST_SEPARATOR` is every comma except one sitting directly between two
   digits, because US patent numbers are written with one. `aim, icq` still

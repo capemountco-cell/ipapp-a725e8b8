@@ -101,6 +101,47 @@ describe("readIntent", () => {
     expect(intent.terms).toEqual(["Nike", "Adidas", "Puma"]);
   });
 
+  it("reads ONE NAME PER LINE as several searches", () => {
+    /*
+     * How a list actually arrives — out of a spreadsheet column, a note, a
+     * message. No company name contains a newline, so unlike the comma it
+     * separates unconditionally and takes no exception.
+     */
+    const intent = readIntent("Fark\nGeocities\nExcite\nAsk jeeves");
+    expect(intent.kind).toBe("list");
+    expect(intent.terms).toEqual(["Fark", "Geocities", "Excite", "Ask jeeves"]);
+  });
+
+  it("KEEPS A MULTI-WORD NAME WHOLE, which is what the line break is for", () => {
+    /*
+     * The failure this rule exists to prevent. A single-line `<input>` replaces
+     * every newline with a SPACE — measured in Chromium — and flattened to
+     * spaces "Ask jeeves" is the same shape as "Excite Delicious": nothing
+     * downstream, no rule and no model, can tell one name from two. The line
+     * break is the evidence, and it only exists before the field sanitizes it.
+     */
+    const terms = readIntent("Excite\nDelicious\nAsk jeeves\nLive journal").terms;
+    expect(terms).toEqual(["Excite", "Delicious", "Ask jeeves", "Live journal"]);
+  });
+
+  it("keeps the spelling and the order exactly as written", () => {
+    // Nothing here re-capitalises. A name IS the search on this product, so a
+    // tidied "Ask Jeeves" would be searching for a string nobody typed.
+    const intent = readIntent("ratemypic\nAsk jeeves\nLYCOS");
+    expect(intent.terms).toEqual(["ratemypic", "Ask jeeves", "LYCOS"]);
+  });
+
+  it("takes windows line endings and blank lines", () => {
+    const intent = readIntent("Fark\r\n\r\nGeocities\r\n");
+    expect(intent.terms).toEqual(["Fark", "Geocities"]);
+  });
+
+  it("does not treat a single wrapped line as a batch", () => {
+    // One name with a stray newline round it is one search, like a trailing
+    // comma is: the separator has to produce more than one real term.
+    expect(readIntent("\nHalcyon Tech\n").kind).toBe("entity");
+  });
+
   it("caps a long list and SAYS it capped", () => {
     /*
      * Each term is a full entity resolution against both registers. A list that
