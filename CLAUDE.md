@@ -276,7 +276,16 @@ What each kind does, and the rules behind the awkward ones:
   serial would silently return an UNRELATED mark, which is worse than an empty
   answer. The screen points at TSDR, which does take one.
 - **`list`** — one MARK LANDSCAPE per term, each keeping its own count, capped
-  at `MAX_LIST_TERMS` with the cap stated. Never merged: a mark reading one of
+  at `MAX_LIST_TERMS` with the cap stated. **THE CAP IS 25, RAISED FROM 8 ON A
+  MEASUREMENT.** Eight was set when a list meant something typed with commas; a
+  list PASTED one name per line is routinely longer, and the first real one was
+  seventeen — so the cap was cutting nine names off the ordinary case. All
+  seventeen run against the live index on the OPEN tier, the slow case at ten
+  rows a page, settled in **5.1 seconds with no term failing**, because the
+  walk stops on relevance and a short brand name resolves in a page or two. It
+  stays a cap because the pathological paste is real — two hundred spreadsheet
+  lines is one gesture, and the walk is up to `TRADEMARK_LIMITS.maxPages`
+  requests per term against a tier metered by the month. Never merged: a mark reading one of
   the names says nothing about the others. See § A list of names, below.
 - **`unsupported`** — Bird read it and will not search it, and says why. Its own
   kind rather than an empty `entity`, which is what it was first: collapsing "I

@@ -336,7 +336,30 @@ export function readAssetIntent(text: string): AssetIntentReading | undefined {
   return kind ? { term, asset, patentKind: kind as PatentKind } : { term, asset };
 }
 
-export const MAX_LIST_TERMS = 8;
+/**
+ * How many names one paste is allowed to check.
+ *
+ * RAISED FROM 8 ON A MEASUREMENT, NOT ON A PREFERENCE. Eight was set when a
+ * list meant something somebody typed with commas; a list PASTED one name per
+ * line is routinely longer, and the first real one was seventeen — so the cap
+ * was cutting nine names off the ordinary case and saying so, which is honest
+ * and still the wrong answer.
+ *
+ * WHAT IT COSTS WAS MEASURED RATHER THAN FEARED. All seventeen, run against
+ * the live index on the OPEN tier — the slow case, ten rows a page — settled
+ * in **5.1 seconds with no term failing**, because the landscape walk stops on
+ * relevance and a short brand name resolves in a page or two. The parallel
+ * burst that looked like the risk is not one at this size.
+ *
+ * AND IT IS STILL A CAP, because the pathological paste is real: two hundred
+ * lines out of a spreadsheet is one gesture, and the walk is up to
+ * `TRADEMARK_LIMITS.maxPages` requests PER TERM against an open tier metered
+ * by the month. Twenty-five clears any list a person actually assembles by
+ * hand and bounds the one they did not mean to send. The reading states the
+ * cap and the true total whenever it binds — a truncated batch that looks
+ * complete is the failure this whole module is arranged against.
+ */
+export const MAX_LIST_TERMS = 25;
 
 /**
  * What separates one term from the next: a LINE BREAK, or every comma except
