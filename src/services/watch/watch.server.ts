@@ -19,6 +19,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { supabasePublicConfig } from "../live/credentials.server";
 import { generateVapidKeys } from "./vapid";
+import { problemFor, type WatchOutcome, type WatchProblem } from "./outcome";
 
 function client() {
   const config = supabasePublicConfig();
@@ -33,12 +34,22 @@ function client() {
  * FIRST CLAIM WINS AND EVERY LATER CALLER GETS THE SAME PAIR, which is what
  * keeps existing subscriptions valid: a subscription is bound to the key it was
  * made with, so a second pair would silently orphan everybody already watching.
+ *
+ * IT USED TO IGNORE THE ERROR AND THAT IS WHAT HID THE OUTAGE. The first call's
+ * `error` was never read, so "nobody has claimed a key yet" and "there is no
+ * such function" were the same answer — and prop responded to the second by
+ * generating a P-256 keypair and making a SECOND call that could not work
+ * either, then returning nothing. Every deployment whose migration had rolled
+ * back therefore looked identical to one having a bad minute, on a screen that
+ * offered to try again. The read is checked now, and a store that is not there
+ * costs no keygen.
  */
 export async function applicationServerKey(
   origin?: string | undefined,
-): Promise<string | undefined> {
+): Promise<{ key: string } | { problem: WatchProblem }> {
   const supabase = client();
-  if (!supabase) return undefined;
+  // Nothing to ask. Not a bad minute, and not something a retry reaches.
+  if (!supabase) return { problem: "no-store" };
 
   try {
     // Asked for first, so the ordinary case costs one round trip and no key
@@ -48,7 +59,11 @@ export async function applicationServerKey(
       p_private: null,
       p_origin: origin ?? null,
     });
-    if (typeof existing.data === "string" && existing.data) return existing.data;
+    if (existing.error) {
+      console.error("push key read failed", existing.error);
+      return { problem: problemFor(existing.error) };
+    }
+    if (typeof existing.data === "string" && existing.data) return { key: existing.data };
 
     const keys = await generateVapidKeys();
     const claimed = await supabase.rpc("prop_push_claim_keys", {
@@ -56,10 +71,16 @@ export async function applicationServerKey(
       p_private: keys.privateJwk,
       p_origin: origin ?? null,
     });
-    return typeof claimed.data === "string" && claimed.data ? claimed.data : undefined;
+    if (claimed.error) {
+      console.error("push key claim failed", claimed.error);
+      return { problem: problemFor(claimed.error) };
+    }
+    return typeof claimed.data === "string" && claimed.data
+      ? { key: claimed.data }
+      : { problem: "unreachable" };
   } catch (error) {
     console.error("application server key failed", error);
-    return undefined;
+    return { problem: "unreachable" };
   }
 }
 
@@ -79,9 +100,9 @@ export async function addWatch(input: {
   number: string;
   label?: string | undefined;
   fingerprint?: string | undefined;
-}): Promise<boolean> {
+}): Promise<WatchOutcome> {
   const supabase = client();
-  if (!supabase) return false;
+  if (!supabase) return "no-store";
   try {
     const { data, error } = await supabase.rpc("prop_watch_add", {
       p_endpoint: input.endpoint,
@@ -90,10 +111,20 @@ export async function addWatch(input: {
       p_label: input.label ?? null,
       p_fingerprint: input.fingerprint ?? null,
     });
-    return !error && typeof data === "string";
+    if (error) {
+      console.error("watch add failed", error);
+      return problemFor(error);
+    }
+    /*
+      A NULL ROW IS THE FUNCTION REFUSING ITS ARGUMENTS, not a failed request.
+      `prop_watch_add` returns null for a number, kind or endpoint that does not
+      match its own shape, and that is prop handing the register something it
+      would not accept — a bug here rather than a gap out there.
+    */
+    return typeof data === "string" ? "ok" : "unreachable";
   } catch (error) {
     console.error("watch add failed", error);
-    return false;
+    return "unreachable";
   }
 }
 

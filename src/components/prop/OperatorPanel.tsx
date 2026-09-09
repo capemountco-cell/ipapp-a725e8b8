@@ -29,7 +29,13 @@ import {
   type EventPeriod,
   type OperatorEngagement,
 } from "@/services/admin/events";
-import { getEngagement, getSiteSettings, setSiteSetting } from "@/services/admin/admin";
+import {
+  getEngagement,
+  getSiteSettings,
+  getWatchStore,
+  setSiteSetting,
+} from "@/services/admin/admin";
+import { describeWatchStore, type WatchStoreOverview } from "@/services/admin/watch-store";
 import { SETTING_KEYS, SETTING_SPEC, type SettingKey } from "@/services/admin/settings";
 
 const BAR_HEIGHT = 56;
@@ -218,6 +224,88 @@ function Engagement({
   );
 }
 
+/**
+ * The watch store, which had no readout at all while the bell was refusing on
+ * every device.
+ *
+ * A FIGURE HERE IS A DASH UNLESS THE STORE ANSWERED, the rule every other
+ * figure on this panel follows — the counts are meaningless if the read failed,
+ * and printing them as zeros would say nobody is watching anything.
+ *
+ * `claimed` LEADS BECAUSE IT IS THE GATE. A browser subscribes with the
+ * application-server key, so until that row exists no bell on any device can
+ * work whatever the counts say.
+ */
+function WatchStore({ data }: { data: WatchStoreOverview | undefined }) {
+  const read = data?.reachable === true;
+  const figure = (value: number) => (read ? value : undefined);
+
+  return (
+    <>
+      <Eyebrow>Notifications</Eyebrow>
+
+      <Panel>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <p className="text-2xl font-semibold leading-none tracking-tight">
+            <Figure value={figure(data?.watches ?? 0)} />
+            <span className="ml-1.5 align-baseline text-xs font-normal text-muted-foreground">
+              watched
+            </span>
+          </p>
+          <p className="text-2xl font-semibold leading-none tracking-tight">
+            <Figure value={figure(data?.endpoints ?? 0)} />
+            <span className="ml-1.5 align-baseline text-xs font-normal text-muted-foreground">
+              browsers
+            </span>
+          </p>
+          <p className="text-2xl font-semibold leading-none tracking-tight">
+            <Figure value={figure(data?.unchecked ?? 0)} />
+            <span className="ml-1.5 align-baseline text-xs font-normal text-muted-foreground">
+              never re-read
+            </span>
+          </p>
+        </div>
+
+        <ul className="mt-3.5 space-y-1.5 text-xs text-muted-foreground">
+          <li>
+            Application-server keypair{" "}
+            <span className="font-medium text-foreground">
+              {read ? (data?.claimed ? "claimed" : "not claimed") : "—"}
+            </span>
+          </li>
+          <li>
+            {/*
+              THREE STATES, NEVER TWO. pg_cron may not be installed, in which
+              case prop cannot tell — and printing that as "not scheduled" is
+              the same substitution § Live sources rule 6 forbids everywhere
+              else, on the figure an operator would act on.
+            */}
+            Sweep{" "}
+            <span className="font-medium text-foreground">
+              {!read
+                ? "—"
+                : data?.scheduled === true
+                  ? "scheduled, every 15 minutes"
+                  : data?.scheduled === false
+                    ? "not scheduled"
+                    : "could not be read"}
+            </span>
+          </li>
+          {read && data?.origin ? (
+            <li>
+              Sweep posts to <span className="num text-foreground">{data.origin}</span>
+            </li>
+          ) : null}
+        </ul>
+
+        <p className="mt-3 border-t border-border pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
+          <SourceChip source="prop_watches" reachable={read} /> {describeWatchStore(data)}
+        </p>
+      </Panel>
+    </>
+  );
+}
+
 function Settings({ writable }: { writable: boolean }) {
   const queryClient = useQueryClient();
   const { data: settings } = useQuery({
@@ -291,6 +379,12 @@ export function OperatorPanel({
     staleTime: 30_000,
   });
 
+  const { data: watchStore } = useQuery<WatchStoreOverview>({
+    queryKey: ["operator-watch-store"],
+    queryFn: () => getWatchStore(),
+    staleTime: 30_000,
+  });
+
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="flex items-center justify-between gap-3">
@@ -335,6 +429,7 @@ export function OperatorPanel({
 
       <div className="mt-3.5 space-y-2.5">
         <Engagement data={engagement} period={period} />
+        <WatchStore data={watchStore} />
         <Settings writable={writable} />
       </div>
     </div>

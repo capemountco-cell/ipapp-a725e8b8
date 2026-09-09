@@ -2750,6 +2750,56 @@ normalizes exactly the fields that move, so it can tell.
   because Bird does not own the worker configuration on this deploy target; not
   a GitHub Action, because that needs a credential in GitHub. It no-ops entirely
   until somebody subscribes.
+- **AND THAT SCHEDULE TOOK THE WHOLE FEATURE DOWN WITH IT, BECAUSE A MIGRATION
+  IS ONE TRANSACTION.** `0016_prop_watches.sql` ended with a bare
+  `select cron.schedule(...)` and named `net.http_post` inside
+  `prop_sweep_tick`, and it created NEITHER extension — while
+  `0011_prop_marks.sql` five files over creates `pg_trgm` the moment it needs
+  it. Without pg_cron enabled, `cron.job` does not resolve, the statement
+  raises `3F000`, and the tables, the functions and the grants above it roll
+  back with it. Nothing is left behind and nothing says so. From a phone that
+  is the whole feature refusing: the browser asks for an application-server
+  key, `prop_push_claim_keys` does not exist, and the bell answers **"Could not
+  set that up just now — try again in a moment."** on every record, on every
+  device, for ever. **A sweep that cannot be scheduled is a feature that is
+  LATE; a store that was never created is a feature that is ABSENT**, and the
+  second was standing in for the first. The extensions are declared now and the
+  scheduling half runs inside a block that CATCHES, so the worst it can cost is
+  the half that needs the extension. `watch-migration-guards.test.ts` draws the
+  rule where it actually bites: a `do` block executes while the migration is
+  applying, so an unresolved schema inside one aborts the transaction, while a
+  plpgsql FUNCTION body is planned at its first CALL — which is why
+  `prop_sweep_tick` may name `net.http_post` on a project with no `net` schema
+  and still be created. Measured against the file as it shipped, it fails on
+  every count.
+- **AND THE ERROR WAS NEVER READ, WHICH IS WHY IT LOOKED LIKE A BAD MINUTE.**
+  `applicationServerKey` ignored the first RPC's `error`, so "nobody has claimed
+  a key yet" and "there is no such function" were one answer — and Bird replied
+  to the second by generating a P-256 keypair and making a SECOND call that
+  could not work either. § Live sources rule 6 is usually about a zero standing
+  in for an unchecked source; this is the same substitution one level down, with
+  a retry standing in for a repair. `outcome.ts` holds the vocabulary both
+  halves speak, because `watch.ts` is client-reachable and may not import a
+  `.server` file even for a type.
+- **SO THERE ARE FIVE REFUSALS, NOT FOUR.** `subscribe.ts` has always refused to
+  collapse the browser's four into one sentence, and the server's two were
+  collapsed the whole time. `no-store` says Bird cannot watch records here yet
+  and stops — it does not offer a retry that cannot help, and it names no table,
+  credential or setting, because § What a reader is never told does not relax
+  for a failure the reader cannot act on.
+- **AND THE OPERATOR PANEL COULD NOT SAY A WORD, WHICH IS THE OLDEST FAILURE IN
+  THIS FILE ARRIVING AT ITS NEWEST FEATURE.** A browser is told a watch did not
+  happen and deliberately not told why; `check-deployment.ts` may not ask,
+  because claiming the keypair is a WRITE and a diagnostic that changes what it
+  diagnoses is not one; and all three tables grant `anon` no select. So the one
+  surface exempt from § What a reader is never told was the only place this
+  could be answered, and it was not asking — a check that never ran.
+  `prop_watch_overview()` is service-role only, revoked from `anon` and
+  `authenticated` BY NAME per § What people did, and `/aaravos` leads on
+  `claimed`: a browser subscribes with the key out of `prop_push_keys`, so until
+  that row exists no bell on any device works whatever the counts say. Its
+  `scheduled` is THREE-STATE — pg_cron may not be installed, and printing that
+  as "not scheduled" would be rule 6 on the figure an operator would act on.
 - **EACH PASS IS BOUNDED**, because it runs in one request on a runtime with a
   CPU budget — the lesson § The credential is claimed already paid for. Whatever
   is not reached is reached next pass; the queue is ordered by who was checked
