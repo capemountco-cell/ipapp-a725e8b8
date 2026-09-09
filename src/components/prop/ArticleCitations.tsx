@@ -115,7 +115,7 @@ export function ArticleCitations({
           each one to the register. It did not read the story, and the sentence
           says so rather than letting a reader assume it did.
         */}
-        Register numbers found in the page and confirmed against the register. prop reads the page
+        Register numbers found in the page and confirmed against the register. Bird reads the page
         for identifiers only — never for parties, claims or conclusions.
       </p>
 

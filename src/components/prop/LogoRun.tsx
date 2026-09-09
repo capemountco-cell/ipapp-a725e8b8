@@ -143,8 +143,8 @@ export function LogoRun({ dropped }: { dropped: FileIntent }) {
         */}
         <p className="rounded-md bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
           {images.length === 1 ? "Your image is sent" : `All ${images.length} images are sent`}{" "}
-          outside prop, to a third-party service, to be described and compared.{" "}
-          {images.length === 1 ? "It is" : "They are"} not stored by prop. Registered drawings are
+          outside Bird, to a third-party service, to be described and compared.{" "}
+          {images.length === 1 ? "It is" : "They are"} not stored by Bird. Registered drawings are
           fetched from the USPTO register. Do not upload artwork you cannot share with a third
           party.
         </p>

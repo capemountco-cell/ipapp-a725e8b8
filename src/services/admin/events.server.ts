@@ -20,7 +20,13 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { supabasePublicConfig, supabaseServiceConfig } from "../live/credentials.server";
-import { NOT_RECORDED, isEventKind, type EventKind, type OperatorEngagement } from "./events";
+import {
+  NOT_RECORDED,
+  isEventKind,
+  type EventKind,
+  type LogoAllowanceHealth,
+  type OperatorEngagement,
+} from "./events";
 
 /**
  * Records one search. NEVER THROWS, and never makes anybody wait.
@@ -67,6 +73,34 @@ async function logoSearches(client: ServiceClient, hours: number): Promise<numbe
 }
 
 /**
+ * Whether a visitor can claim a logo search at all.
+ *
+ * READS THE CATALOGUE AND SPENDS NOTHING. The claim itself is a write, so a
+ * diagnostic may not make one — it would consume the allowance it is inspecting
+ * and record a search nobody ran. `prop_logo_allowance_health` answers from
+ * `to_regprocedure` and a privilege check instead.
+ *
+ * UNDEFINED IS "COULD NOT ASK", never "cannot claim": the function is itself
+ * one of the things a half-applied migration leaves out, so its absence must
+ * not read as a finding about the deployment.
+ */
+async function logoAllowance(client: ServiceClient): Promise<LogoAllowanceHealth | undefined> {
+  try {
+    const { data, error } = await client.rpc("prop_logo_allowance_health");
+    if (error || !data || typeof data !== "object") return undefined;
+    const row = data as Record<string, unknown>;
+    return {
+      claimFunction: row["claimFunction"] === true,
+      anonMayClaim: row["anonMayClaim"] === true,
+      table: row["table"] === true,
+      anonymousShape: row["anonymousShape"] === true,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Everything the engagement half of the panel prints, in one round trip.
  *
  * A FAILURE RETURNS `NOT_RECORDED`, not an empty overview. The distinction is
@@ -81,12 +115,15 @@ export async function loadEngagement(hours: number): Promise<OperatorEngagement>
   try {
     const client = serviceClient(config.url, config.serviceRoleKey);
 
-    const [overview, logos] = await Promise.all([
+    const [overview, logos, allowance] = await Promise.all([
       client.rpc("prop_events_overview", { p_hours: hours }),
       logoSearches(client, hours),
+      logoAllowance(client),
     ]);
 
-    if (overview.error || !overview.data) return { ...NOT_RECORDED, logoSearches: logos };
+    if (overview.error || !overview.data) {
+      return { ...NOT_RECORDED, logoSearches: logos, logoAllowance: allowance };
+    }
 
     const raw = overview.data as {
       total?: number;
@@ -107,6 +144,7 @@ export async function loadEngagement(hours: number): Promise<OperatorEngagement>
       ),
       terms: raw.terms ?? [],
       logoSearches: logos,
+      logoAllowance: allowance,
     };
   } catch {
     return { ...NOT_RECORDED };

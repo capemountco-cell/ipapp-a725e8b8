@@ -19,7 +19,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { supabasePublicConfig } from "../live/credentials.server";
 import { generateVapidKeys } from "./vapid";
-import { problemFor, type WatchOutcome, type WatchProblem } from "./outcome";
+import { problemFor, type StoreOutcome, type StoreProblem } from "../store-outcome";
 
 function client() {
   const config = supabasePublicConfig();
@@ -46,7 +46,7 @@ function client() {
  */
 export async function applicationServerKey(
   origin?: string | undefined,
-): Promise<{ key: string } | { problem: WatchProblem }> {
+): Promise<{ key: string } | { problem: StoreProblem }> {
   const supabase = client();
   // Nothing to ask. Not a bad minute, and not something a retry reaches.
   if (!supabase) return { problem: "no-store" };
@@ -100,7 +100,7 @@ export async function addWatch(input: {
   number: string;
   label?: string | undefined;
   fingerprint?: string | undefined;
-}): Promise<WatchOutcome> {
+}): Promise<StoreOutcome> {
   const supabase = client();
   if (!supabase) return "no-store";
   try {

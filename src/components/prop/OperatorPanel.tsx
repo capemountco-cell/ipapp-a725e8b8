@@ -24,6 +24,7 @@ import { Panel } from "./primitives";
 import {
   KIND_LABEL,
   PERIODS,
+  describeLogoAllowance,
   periodFor,
   seriesBars,
   type EventPeriod,
@@ -126,10 +127,22 @@ function Engagement({
           <Figure value={data?.logoSearches} />
         </p>
         <p className="mt-1 text-xs text-muted-foreground">logo checks {spec.phrase}</p>
+
+        {/*
+          THE COUNT AND THE CLAIM ARE DIFFERENT DOORS, AND THE COUNT IS THE ONE
+          THAT MISLEADS. It is read with the service key straight off the table,
+          so it answers normally on a deployment where the claim function was
+          never created — a healthy figure sitting above a feature that refused
+          every upload. This line is the other door.
+        */}
         <p className="mt-3 border-t border-border pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
           <SourceChip source="prop_logo_searches" reachable={data?.logoSearches !== undefined} />{" "}
-          The one metered search in prop. This is the figure the public screens deliberately never
+          The one metered search in Bird. This is the figure the public screens deliberately never
           show — the ceiling is a runaway-bill backstop, not a ration.
+        </p>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <SourceChip source="claim path" reachable={data?.logoAllowance !== undefined} />{" "}
+          {describeLogoAllowance(data?.logoAllowance)}
         </p>
       </Panel>
 

@@ -126,7 +126,60 @@ export function seriesBars(series: { at: string; n: number }[], height: number):
  * file, and the boundary is worth more than the convenience — the same reason
  * `LandscapeResult` sits in `mark-landscape.ts`.
  */
+/**
+ * Whether a visitor can actually claim a logo search.
+ *
+ * THE COUNT AND THE CLAIM GO THROUGH DIFFERENT DOORS, and that is why this had
+ * to exist. `logoSearches` is read with the service key straight off the table,
+ * so it answers happily on a deployment where `prop_claim_logo_search` was
+ * never created — a healthy figure sitting directly above a feature refusing
+ * every upload with "the allowance could not be checked". Nothing on the panel
+ * could tell those apart.
+ *
+ * Every field is UNDEFINED when the health read itself did not answer, so the
+ * screen prints the question rather than a false negative — the rule
+ * `NOT_RECORDED` already carries for the counts.
+ */
+export interface LogoAllowanceHealth {
+  /** `prop_claim_logo_search` exists. */
+  claimFunction: boolean;
+  /** …and `anon` may execute it, which is the key every visitor holds. */
+  anonMayClaim: boolean;
+  /** The counter table exists. */
+  table: boolean;
+  /**
+   * The table carries `client_key` — the shape 0004 introduced.
+   *
+   * FALSE IS THE SIGNED-IN TABLE 0003 CREATED, which has `user_id not null` and
+   * no `client_key`, so an anonymous claim fails on a NOT NULL every time. From
+   * a browser that is indistinguishable from a missing function.
+   */
+  anonymousShape: boolean;
+}
+
+/** What the panel says about the claim path, in one sentence. */
+export function describeLogoAllowance(health: LogoAllowanceHealth | undefined): string {
+  if (!health) {
+    return "Whether a visitor can claim a search could not be read, which is not the same as their being unable to.";
+  }
+  if (!health.table) {
+    return "There is no counter table, so no visitor can claim a search. Re-running supabase/migrations/0004_prop_logo_allowance_anonymous.sql creates it.";
+  }
+  if (!health.anonymousShape) {
+    return "The counter table is the signed-in shape, which an anonymous claim cannot write to. Re-running supabase/migrations/0004_prop_logo_allowance_anonymous.sql replaces it.";
+  }
+  if (!health.claimFunction) {
+    return "The counter exists and the claim function does not, so every upload refuses while the count beside it reads normally. Re-running supabase/migrations/0005_prop_logo_allowance_unlimited_beta.sql creates it.";
+  }
+  if (!health.anonMayClaim) {
+    return "The claim function exists and anon may not execute it, which refuses every visitor exactly as an absent one would. Re-running supabase/migrations/0005_prop_logo_allowance_unlimited_beta.sql restores the grant.";
+  }
+  return "A visitor can claim a search: the counter, the function and the anon grant are all in place.";
+}
+
 export interface OperatorEngagement extends EngagementOverview {
   /** Undefined when the count could not be read — never 0 for an unread source. */
   logoSearches?: number | undefined;
+  /** Undefined when the health read did not answer. Never a claim about the deployment. */
+  logoAllowance?: LogoAllowanceHealth | undefined;
 }
