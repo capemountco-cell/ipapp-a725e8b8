@@ -21,11 +21,14 @@
  * same screen and a fifth hue that means something else would break the rule
  * this palette holds hardest.
  *
- * FOUR REFUSALS, EACH WITH ITS OWN SENTENCE. Notifications can fail because the
+ * FIVE REFUSALS, EACH WITH ITS OWN SENTENCE. Notifications can fail because the
  * browser has no push at all, because this is an iPhone and Apple requires the
- * site on the Home Screen first, because permission was denied, or because the
- * deployment could not produce a key. Collapsing those into one message is the
- * failure this codebase keeps meeting: a refusal nobody can act on.
+ * site on the Home Screen first, because permission was denied, because a
+ * request did not complete, or because there is no watch store here to write
+ * to. Collapsing those into one message is the failure this codebase keeps
+ * meeting: a refusal nobody can act on — and the last two were collapsed, which
+ * is how the bell spent months telling everybody to try again in a moment about
+ * a store that a rolled-back migration had never created.
  */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -109,15 +112,15 @@ export function WatchButton({
       let live = endpoint;
       if (!live) {
         const key = await getPushKey();
-        if (!key) throw new Error("unavailable");
-        const outcome = await subscribeToPush(key);
+        if (!("key" in key)) throw new Error(key.problem);
+        const outcome = await subscribeToPush(key.key);
         if (outcome.state !== "ready") throw new Error(outcome.state);
         live = outcome.endpoint;
         setEndpoint(live);
       }
 
-      const ok = await addWatch({ data: { endpoint: live, kind, number, label, fingerprint } });
-      if (!ok) throw new Error("unavailable");
+      const wrote = await addWatch({ data: { endpoint: live, kind, number, label, fingerprint } });
+      if (wrote !== "ok") throw new Error(wrote);
       return "on";
     },
     onSuccess: (state) => {
@@ -133,6 +136,13 @@ export function WatchButton({
         NAMED BY WHAT HAPPENED. "Could not enable notifications" is the sentence
         that would have covered all four of these, and it is the one a reader
         can do nothing with — three of the four have a next step.
+
+        AND `no-store` IS THE FIFTH, ADDED BECAUSE THE FALLBACK WAS OFFERING A
+        RETRY THAT COULD NEVER WORK. Bird answered and has nowhere to keep a
+        watch, so tapping again in a moment does nothing at all; saying so is
+        the honest half, and WHY is the operator's to see rather than a
+        reader's — § What a reader is never told keeps the plumbing off this
+        screen, and the panel at `/aaravos` is where it becomes actionable.
       */
       const message =
         error.message === "needs-install"
@@ -141,7 +151,9 @@ export function WatchButton({
             ? "Notifications are blocked for this site. Turn them back on in your browser settings."
             : error.message === "unsupported"
               ? "This browser cannot show notifications."
-              : "Could not set that up just now — try again in a moment.";
+              : error.message === "no-store"
+                ? "Bird cannot watch records here yet."
+                : "Could not set that up just now — try again in a moment.";
       toast.error(message);
     },
   });

@@ -460,7 +460,100 @@ $$;
 revoke all on function public.prop_push_result(text, text, boolean, boolean) from public;
 grant execute on function public.prop_push_result(text, text, boolean, boolean) to anon, authenticated;
 
+/* ---------- what the operator can see ---------- */
+
+/*
+ * The state of the watch store, for the operator panel and nothing else.
+ *
+ * WHY THIS EXISTS: THE WHOLE FEATURE WENT DARK AND NOTHING COULD SAY SO. Every
+ * watch path answers a browser with a boolean or a null, which is right for a
+ * reader — § What a reader is never told keeps prop's plumbing off a customer's
+ * screen — and it left exactly nobody able to tell an empty store from an
+ * absent one. `check-deployment.ts` may not ask either: claiming the keypair is
+ * a WRITE, and a diagnostic that changes the thing it is diagnosing is not one.
+ *
+ * `claimed` is the load-bearing figure. A browser subscribes with the
+ * application-server key from `prop_push_keys`, so until that row exists the
+ * bell cannot work on any device, whatever else is healthy.
+ *
+ * SERVICE-ROLE ONLY. This is the aggregate across every browser, which is not
+ * something a publishable key may reach — the rule `prop_events_overview`
+ * already follows, including that a `revoke from public` does NOT remove
+ * Supabase's own direct grant to `anon`, so both are revoked by name.
+ */
+create or replace function public.prop_watch_overview()
+returns json
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_scheduled boolean;
+begin
+  /*
+    NULL IS "COULD NOT TELL", NEVER "NO JOB". pg_cron may not be installed at
+    all, in which case `cron.job` does not resolve — and reporting that as an
+    unscheduled sweep would be § Live sources rule 6 on the operator's own
+    screen, where it is the figure they would act on.
+  */
+  begin
+    select exists (select 1 from cron.job where jobname = 'prop-watch-sweep') into v_scheduled;
+  exception when others then
+    v_scheduled := null;
+  end;
+
+  return json_build_object(
+    'claimed', exists (select 1 from public.prop_push_keys where id = 1),
+    'origin', (select origin from public.prop_push_keys where id = 1),
+    'endpoints', (select count(*) from public.prop_push_subscriptions),
+    'watches', (select count(*) from public.prop_watches),
+    'unchecked', (select count(*) from public.prop_watches where last_checked_at is null),
+    'changed', (select count(*) from public.prop_watches where change_note is not null),
+    'scheduled', v_scheduled
+  );
+end;
+$$;
+
+revoke all on function public.prop_watch_overview() from public;
+revoke execute on function public.prop_watch_overview() from anon, authenticated;
+grant execute on function public.prop_watch_overview() to service_role;
+
 /* ---------- the schedule ---------- */
+
+/*
+ * THE SCHEDULE MAY NEVER TAKE THE STORE DOWN WITH IT, AND IT DID.
+ *
+ * This file ended with a bare `cron.schedule(...)` and named `net.http_post`
+ * inside `prop_sweep_tick`, and it created NEITHER extension — while
+ * `0011_prop_marks.sql` two files over creates `pg_trgm` the moment it needs
+ * it. On a project without pg_cron enabled, `cron.job` does not resolve, the
+ * statement raises `3F000`, and a migration is ONE TRANSACTION: the tables, the
+ * functions and the grants above all roll back with it. Nothing is left behind
+ * and nothing says so.
+ *
+ * What that looks like from a phone is the whole feature refusing. The browser
+ * asks for an application-server key, `prop_push_claim_keys` does not exist,
+ * `applicationServerKey` returns nothing, and the bell answers "Could not set
+ * that up just now — try again in a moment." on every record, on every device,
+ * for ever. A sweep that cannot be scheduled is a feature that is late; a store
+ * that was never created is a feature that is absent, and the second was
+ * standing in for the first.
+ *
+ * So the extensions are declared, and the whole scheduling half runs inside a
+ * block that CATCHES. A deployment that cannot schedule the sweep still gets a
+ * working bell, a working watch list and a store the operator panel can see —
+ * and `raise notice` says which half was lost rather than leaving it to be
+ * worked out from an empty database.
+ */
+do $$
+begin
+  -- pg_net is what `prop_sweep_tick` posts through. Supabase preloads both, so
+  -- this is ordinarily a no-op on a project that has enabled them already.
+  create extension if not exists pg_net;
+exception when others then
+  raise notice 'prop: pg_net is unavailable (%), so the sweep cannot post. The watch store is unaffected.', sqlerrm;
+end;
+$$;
 
 /*
  * WHAT DRIVES THE SWEEP, and why it lives in Postgres.
@@ -481,6 +574,11 @@ grant execute on function public.prop_push_result(text, text, boolean, boolean) 
  * this deploy target, so a schedule declared there might not survive a publish.
  * NOT A GITHUB ACTION: that would need a credential in GitHub, which is the
  * class of chore § The credential is claimed, not configured exists to remove.
+ *
+ * A plpgsql body is planned when it first RUNS rather than when it is created,
+ * so this compiles on a project with no `net` schema at all. It fails at the
+ * tick instead, which is a sweep that did not post — never a store that was
+ * never built.
  */
 create or replace function public.prop_sweep_tick()
 returns void
@@ -517,5 +615,13 @@ revoke all on function public.prop_sweep_tick() from public, anon, authenticated
  * `sweep.server.ts` — and the queue is ordered by who was checked longest ago,
  * so a backlog drains rather than starving anybody.
  */
-select cron.schedule('prop-watch-sweep', '*/15 * * * *', 'select public.prop_sweep_tick()')
-where not exists (select 1 from cron.job where jobname = 'prop-watch-sweep');
+do $$
+begin
+  create extension if not exists pg_cron;
+  if not exists (select 1 from cron.job where jobname = 'prop-watch-sweep') then
+    perform cron.schedule('prop-watch-sweep', '*/15 * * * *', 'select public.prop_sweep_tick()');
+  end if;
+exception when others then
+  raise notice 'prop: the sweep could not be scheduled (%). Watching still works; nothing re-reads the registers until a schedule exists.', sqlerrm;
+end;
+$$;

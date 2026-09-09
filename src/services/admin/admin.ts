@@ -15,6 +15,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { DEFAULT_SETTINGS, type SiteSettings } from "./settings";
 import { NOT_RECORDED, periodFor, storableTerm, type OperatorEngagement } from "./events";
+import { STORE_NOT_READ, type WatchStoreOverview } from "./watch-store";
 
 export interface AdminStatus {
   /** True only for a session the database still holds. */
@@ -279,6 +280,36 @@ export const recordSearchEvent = createServerFn({ method: "POST" })
  * distinction the whole product turns on: a source that was not searched is
  * not-checked, never 0.
  */
+/**
+ * The state of the watch store, for a signed-in operator only.
+ *
+ * WHY IT IS HERE AT ALL: THE BELL FAILED EVERYWHERE AND NOTHING COULD SAY WHY.
+ * A browser is told a watch did not happen and deliberately not told about
+ * prop's plumbing; `check-deployment.ts` may not ask, because claiming the
+ * keypair is a WRITE and a diagnostic that changes what it diagnoses is not
+ * one; and the three watch tables grant `anon` no select. This screen is the
+ * one place exempt from § What a reader is never told, and until now it was not
+ * asking — a check that never ran, which is the failure this codebase keeps
+ * meeting from new directions.
+ *
+ * The session is checked HERE, before anything that can read is imported —
+ * `watch-store.server.ts` checks no credential of its own.
+ */
+export const getWatchStore = createServerFn({ method: "GET" }).handler(
+  async (): Promise<WatchStoreOverview> => {
+    try {
+      const { isAdminSignedIn } = await import("./session.server");
+      if (!(await isAdminSignedIn())) return { ...STORE_NOT_READ };
+
+      const { loadWatchStore } = await import("./watch-store.server");
+      return await loadWatchStore();
+    } catch (error) {
+      console.error("watch store read failed", error);
+      return { ...STORE_NOT_READ };
+    }
+  },
+);
+
 export const getEngagement = createServerFn({ method: "GET" })
   .inputValidator((period: string) => period)
   .handler(async ({ data: period }): Promise<OperatorEngagement> => {

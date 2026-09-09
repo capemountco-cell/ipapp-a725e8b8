@@ -8,6 +8,9 @@
  * `scripts/server-only.test.ts` guards it.
  */
 import { createServerFn } from "@tanstack/react-start";
+import type { WatchOutcome, WatchProblem } from "./outcome";
+
+export type { WatchOutcome, WatchProblem };
 
 export type WatchKind = "mark" | "patent";
 
@@ -24,11 +27,15 @@ export interface WatchedRecord {
 /**
  * The application-server key this deployment subscribes with.
  *
- * `null` means prop could not produce one — which the screen reports as
- * unavailable rather than as a refusal the reader did something to earn.
+ * IT ANSWERS WITH A PROBLEM RATHER THAN A NULL, because the two ways this fails
+ * are opposite advice. A request that did not complete is worth trying again; a
+ * deployment with no watch store is not, and telling somebody to try again in a
+ * moment is a promise prop cannot keep. `subscribe.ts` already refuses to
+ * collapse the browser's four refusals into one sentence; this is the same rule
+ * on the server's side.
  */
 export const getPushKey = createServerFn({ method: "GET" }).handler(
-  async (): Promise<string | null> => {
+  async (): Promise<{ key: string } | { problem: WatchProblem }> => {
     try {
       const { requestOrigin } = await import("../site-origin.server");
       const { applicationServerKey } = await import("./watch.server");
@@ -38,10 +45,10 @@ export const getPushKey = createServerFn({ method: "GET" }).handler(
         own — the same reason § The picture on the card stopped depending on a
         build-time setting. It is written once and never changed.
       */
-      return (await applicationServerKey(requestOrigin())) ?? null;
+      return await applicationServerKey(requestOrigin());
     } catch (error) {
       console.error("push key failed", error);
-      return null;
+      return { problem: "unreachable" };
     }
   },
 );
@@ -56,13 +63,13 @@ export const addWatch = createServerFn({ method: "POST" })
       fingerprint?: string | undefined;
     }) => input,
   )
-  .handler(async ({ data }): Promise<boolean> => {
+  .handler(async ({ data }): Promise<WatchOutcome> => {
     try {
       const { addWatch: add } = await import("./watch.server");
       return await add(data);
     } catch (error) {
       console.error("watch add failed", error);
-      return false;
+      return "unreachable";
     }
   });
 
