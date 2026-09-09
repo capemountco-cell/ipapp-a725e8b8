@@ -15,7 +15,15 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { EVENT_KINDS, NOT_RECORDED, isEventKind, seriesBars, storableTerm } from "./events";
+import {
+  EVENT_KINDS,
+  NOT_RECORDED,
+  describeLogoAllowance,
+  isEventKind,
+  seriesBars,
+  storableTerm,
+  type LogoAllowanceHealth,
+} from "./events";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -100,5 +108,49 @@ describe("seriesBars", () => {
 
   it("returns a flat row rather than dividing by zero on an empty window", () => {
     expect(seriesBars([{ at: "a", n: 0 }], 40)).toEqual([0]);
+  });
+});
+
+/**
+ * The claim path, which the count beside it cannot speak for.
+ *
+ * The logo search refused every upload while `prop_logo_searches` answered
+ * normally, because the count is read off the table with the service key and
+ * the claim goes through a function with the publishable one. Each of these
+ * four states refuses a visitor identically and needs a different repair, so
+ * the sentence has to tell them apart.
+ */
+describe("describeLogoAllowance", () => {
+  const healthy: LogoAllowanceHealth = {
+    claimFunction: true,
+    anonMayClaim: true,
+    table: true,
+    anonymousShape: true,
+  };
+
+  it("does not report an unread check as an inability to claim", () => {
+    // § Live sources rule 6 on the operator's own screen: the health function
+    // is itself one of the things a half-applied migration leaves out.
+    expect(describeLogoAllowance(undefined)).toMatch(/could not be read/i);
+    expect(describeLogoAllowance(undefined)).not.toMatch(/re-running/i);
+  });
+
+  it("names the migration for each way the claim path can be missing", () => {
+    expect(describeLogoAllowance({ ...healthy, table: false })).toMatch(/0004_/);
+    expect(describeLogoAllowance({ ...healthy, anonymousShape: false })).toMatch(/0004_/);
+    expect(describeLogoAllowance({ ...healthy, claimFunction: false })).toMatch(/0005_/);
+    expect(describeLogoAllowance({ ...healthy, anonMayClaim: false })).toMatch(/0005_/);
+  });
+
+  it("calls out the state where the count looks healthy and every upload refuses", () => {
+    // The one an operator would otherwise chase in the client for a week.
+    expect(describeLogoAllowance({ ...healthy, claimFunction: false })).toMatch(
+      /count beside it reads normally/i,
+    );
+  });
+
+  it("says nothing about a repair when a visitor can claim", () => {
+    expect(describeLogoAllowance(healthy)).not.toMatch(/re-running/i);
+    expect(describeLogoAllowance(healthy)).toMatch(/can claim/i);
   });
 });

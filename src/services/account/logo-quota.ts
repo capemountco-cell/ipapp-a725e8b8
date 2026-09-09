@@ -23,6 +23,7 @@
  * a suggestion.
  */
 import { ensureClient } from "./client";
+import { problemFor } from "../store-outcome";
 
 /**
  * The ceilings, for display only.
@@ -89,13 +90,20 @@ export interface AllowanceState {
    * could not be checked" when the truth was "this build has no Supabase
    * configuration at all". A refusal that cannot say which of those it is sends
    * the reader looking at the wrong system.
+   *
+   * AND `no-counter` IS THE THIRD, ADDED BECAUSE `unavailable` WAS STILL
+   * COVERING TWO THINGS. Postgres answering "there is no such function" and a
+   * request that never completed are opposite facts: one is fixed by trying
+   * again and the other is fixed by applying a migration. `store-outcome.ts`
+   * holds the code list both this and the watch store read it from, so there is
+   * one definition of what an absent store looks like rather than two.
    */
-  reason: "global" | "unavailable" | "unconfigured" | undefined;
+  reason: "global" | "unavailable" | "no-counter" | "unconfigured" | undefined;
   globalUsed: number;
   globalLimit: number;
 }
 
-const refusal = (reason: "unavailable" | "unconfigured"): AllowanceState => ({
+const refusal = (reason: "unavailable" | "no-counter" | "unconfigured"): AllowanceState => ({
   allowed: false,
   reason,
   globalUsed: 0,
@@ -119,6 +127,10 @@ const refusal = (reason: "unavailable" | "unconfigured"): AllowanceState => ({
  */
 const CLAIM_TIMEOUT_MS = 8_000;
 
+/** The PostgREST code, when there is one. A timeout carries none, which is the answer. */
+const errorCode = (error: { code?: string | null } | null | undefined): string =>
+  typeof error?.code === "string" && error.code ? error.code : "no code";
+
 export async function claimSearch(): Promise<AllowanceState> {
   const client = await ensureClient();
   // No project configured in this build — not a failed check. See the note on
@@ -128,15 +140,28 @@ export async function claimSearch(): Promise<AllowanceState> {
   // Only the browser key is sent. The ceilings are the function's — see
   // LOGO_ALLOWANCE for why passing them was a hole rather than a convenience.
   const claim = client.rpc("prop_claim_logo_search", { p_client_key: clientKey() ?? null });
-  const timeout = new Promise<{ data: null; error: { message: string } }>((resolve) =>
-    setTimeout(() => resolve({ data: null, error: { message: "timed out" } }), CLAIM_TIMEOUT_MS),
+  /*
+    THE TIMEOUT CARRIES A NULL CODE, and that is the fact rather than a shape
+    to satisfy the compiler: a request that never completed has no answer from
+    PostgREST, so it can never read as an absent counter.
+  */
+  const timeout = new Promise<{ data: null; error: { code: null; message: string } }>((resolve) =>
+    setTimeout(
+      () => resolve({ data: null, error: { code: null, message: "timed out" } }),
+      CLAIM_TIMEOUT_MS,
+    ),
   );
 
   const { data, error } = await Promise.race([claim, timeout]);
 
   if (error || !data) {
-    console.error("logo allowance check failed", error?.message);
-    return refusal("unavailable");
+    /*
+      THE CODE IS LOGGED BESIDE THE MESSAGE, because the message alone is what
+      sent the last investigation after the wrong system. `PGRST202` names a
+      function that is not in the schema cache and nothing else does.
+    */
+    console.error("logo allowance check failed", errorCode(error), error?.message);
+    return refusal(problemFor(error) === "no-store" ? "no-counter" : "unavailable");
   }
 
   const value = data as Record<string, unknown>;

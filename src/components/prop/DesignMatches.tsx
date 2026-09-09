@@ -216,7 +216,7 @@ export function DesignMatches({ serial, mark }: { serial: string; mark: string |
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               Nothing in the <span className="num">{data.poolSize}</span> marks retrieved from{" "}
               {data.classes.length === 1 ? "this class" : "these classes"} shares a design code with
-              this one. That is a statement about the pool prop compared, not about the register.
+              this one. That is a statement about the pool Bird compared, not about the register.
             </p>
           ) : (
             <ul className="mt-3">

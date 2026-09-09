@@ -134,6 +134,16 @@ const refusalMessage = (reason: AllowanceState["reason"]): string => {
      */
     case "unconfigured":
       return "Not run — the logo search could not start, so nothing was spent. A gap on Bird\u2019s side rather than a finding about the image; try again in a moment.";
+    /*
+     * BIRD ANSWERED AND HAS NO COUNTER TO CLAIM AGAINST, which is not the same
+     * as a check that missed — and the old sentence covered both. This one is
+     * settled: the allowance is claimed before anything is spent, so with no
+     * counter there is nothing to claim and no amount of trying changes that.
+     * Saying so is the honest half; WHY belongs to the operator rather than to
+     * a reader, per § What a reader is never told.
+     */
+    case "no-counter":
+      return "Not run — the logo search is not available here yet, so nothing was spent. Not a finding about the image.";
     default:
       return "Not run — the allowance could not be checked, so nothing was spent. A precaution, not a finding about the image.";
   }

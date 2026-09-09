@@ -1,5 +1,12 @@
 /**
- * Why a watch call did not happen. Pure — no I/O, no Supabase, no browser.
+ * Why a Supabase call did not happen. Pure — no I/O, no client, no browser.
+ *
+ * IT WAS `watch/outcome.ts` AND IT MOVED THE FIRST TIME A SECOND CALLER NEEDED
+ * IT. The logo allowance draws exactly the same distinction for exactly the
+ * same reason — "the counter could not be checked" covered both a request that
+ * missed and a function that is not there — and writing the code list twice is
+ * the defect this codebase has paid for in two logo runners, two saved-record
+ * lists and two PIN pads. One rule, one module, both callers asking it.
  *
  * THE BELL HAD ONE REFUSAL FOR TWO OPPOSITE FACTS, and one of them was a
  * promise it could not keep. `applicationServerKey` and `addWatch` each
@@ -23,7 +30,7 @@
  * offering a retry that cannot help, and it reaches the operator panel intact.
  */
 
-export type WatchProblem =
+export type StoreProblem =
   /**
    * The request did not complete, or Postgres answered with something prop
    * could not use. Trying again may genuinely work.
@@ -37,7 +44,7 @@ export type WatchProblem =
   | "no-store";
 
 /** A write that either happened or says why it did not. */
-export type WatchOutcome = "ok" | WatchProblem;
+export type StoreOutcome = "ok" | StoreProblem;
 
 /**
  * The codes that mean "there is nothing here to call", from PostgREST and from
@@ -59,5 +66,5 @@ export function storeMissing(error: { code?: string | null } | null | undefined)
 }
 
 /** The problem a failed Supabase call reports. */
-export const problemFor = (error: { code?: string | null } | null | undefined): WatchProblem =>
+export const problemFor = (error: { code?: string | null } | null | undefined): StoreProblem =>
   storeMissing(error) ? "no-store" : "unreachable";

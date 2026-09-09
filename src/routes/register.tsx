@@ -644,7 +644,7 @@ function RegisterPage() {
               </strong>{" "}
               You or your attorney log in to the USPTO Trademark Center yourselves, re-enter and
               review every value, sign the declaration under penalty of perjury, pay the government
-              filing fee and submit. prop has no USPTO account, no form automation, no signature
+              filing fee and submit. Bird has no USPTO account, no form automation, no signature
               capability and no payment handling, and it does not refer you to attorneys.
             </p>
 

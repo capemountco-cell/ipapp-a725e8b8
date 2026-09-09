@@ -58,10 +58,21 @@ function renderedText(source: string): string {
     SEMICOLON or an `=`: `useState<Row | undefined>(undefined);` puts a `>` and
     a `<` either side of real code, and reading that as prose is how a guard
     starts failing on clean files, which is how it gets switched off.
+
+    AND A BRACE USED TO DISCARD THE WHOLE NODE, WHICH IS HOW THREE OF THESE
+    REACHED A SCREEN. A paragraph carrying an interpolation is ONE `>`…`<` run
+    from the opening tag to the closing one, so a single `{` anywhere in it made
+    the entire sentence invisible — and a sentence with a value in it is what
+    most real prose on this product looks like. The logo consent notice is
+    exactly that shape, and it said the retired name three times.
+
+    So a run is SPLIT on its braces rather than dropped, and each piece is
+    judged on its own. The `;`/`=` rule still throws out real code, which is
+    what it was actually written for.
   */
   const jsx = [...withoutImports.matchAll(/>([^<>]+)</g)]
-    .map((m) => m[1] ?? "")
-    .filter((text) => !/[;={}]/.test(text));
+    .flatMap((m) => (m[1] ?? "").split(/[{}]/))
+    .filter((text) => !/[;=]/.test(text));
 
   return [...strings, ...jsx].join("\n");
 }
@@ -69,12 +80,19 @@ function renderedText(source: string): string {
 /**
  * The retired name as a WORD.
  *
- * Not followed by a letter, digit, `_`, `.`, `-`, `/` or `:`, which is what
- * keeps every identifier that legitimately holds it — `props`, `prop_marks`,
- * `prop.jobs.v1`, `prop-admin-pin`, `components/prop/`, and the internal DOM
- * event `prop:store` that `store.ts` dispatches — out of the net.
+ * Not followed by a letter, digit, `_`, `-`, `/` or `:`, which is what keeps
+ * every identifier that legitimately holds it — `props`, `prop_marks`,
+ * `prop-admin-pin`, `components/prop/`, and the internal DOM event
+ * `prop:store` that `store.ts` dispatches — out of the net.
+ *
+ * A FULL STOP IS THE ONE THAT HAD TO BE NARROWED. Excluding `.` outright
+ * covered `prop.jobs.v1` and `prop.logo.client`, and it also covered the
+ * commonest shape the name takes in real prose: the END OF A SENTENCE. "It is
+ * not stored by prop." is a sentence about the product and the guard could not
+ * see it. So the stop is excluded only when an identifier FOLLOWS it — a
+ * storage key keeps its exemption, a sentence does not.
  */
-const RETIRED_NAME = /\bprop(?![A-Za-z0-9_.\-/:])/;
+const RETIRED_NAME = /\bprop(?![A-Za-z0-9_\-/:])(?!\.[A-Za-z0-9_])/;
 
 const clientReachable = walk(path.join(root, "src"))
   .map((file) => path.relative(root, file))

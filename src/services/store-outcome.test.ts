@@ -8,7 +8,7 @@
  * not.
  */
 import { describe, expect, it } from "vitest";
-import { problemFor, storeMissing } from "./outcome";
+import { problemFor, storeMissing } from "./store-outcome";
 
 describe("storeMissing", () => {
   it("reads PostgREST's missing-function code as an absent store", () => {

@@ -119,3 +119,47 @@ describe("the operator can see the store", () => {
     expect(overview).toMatch(/v_scheduled\s*:=\s*null/i);
   });
 });
+
+/**
+ * The logo allowance's own operator door.
+ *
+ * Same shape and same reason as `prop_watch_overview` one migration over: the
+ * logo search refused every upload with "the allowance could not be checked",
+ * and the panel's own count could not contradict it — that figure is read off
+ * the table with the service key, while the claim goes through a function with
+ * the publishable one. A deployment missing the function therefore printed a
+ * healthy number above a feature that refused everybody.
+ */
+describe("the operator can see the logo claim path", () => {
+  const allowance = readFileSync(
+    path.join(root, "supabase/migrations/0017_prop_logo_allowance_health.sql"),
+    "utf8",
+  )
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/^\s*--.*$/gm, " ");
+
+  it("exposes prop_logo_allowance_health to the service role and to nobody else", () => {
+    expect(allowance).toMatch(/create or replace function public\.prop_logo_allowance_health\(\)/i);
+    expect(allowance).toMatch(
+      /grant execute on function public\.prop_logo_allowance_health\(\) to service_role/i,
+    );
+    // Revoked BY NAME: Supabase's own default grant to anon survives a
+    // `revoke from public` — the leak § What people did records.
+    expect(allowance).toMatch(
+      /revoke execute on function public\.prop_logo_allowance_health\(\) from anon, authenticated/i,
+    );
+  });
+
+  it("reads the catalogue rather than claiming anything", () => {
+    /*
+      A DIAGNOSTIC MAY NOT SPEND WHAT IT DIAGNOSES. Claiming is a write: it
+      consumes the allowance and records a search nobody ran, which is why
+      `check-deployment.ts` may not call it either. `to_regprocedure` answers
+      null for a name nothing holds instead of throwing, which is what lets the
+      check survive the very absence it exists to report.
+    */
+    expect(allowance).toMatch(/to_regprocedure/i);
+    expect(allowance).not.toMatch(/\binsert\b|\bupdate\b|\bdelete\b/i);
+    expect(allowance).not.toMatch(/prop_claim_logo_search\s*\(\s*[^)]*\)\s*;/i);
+  });
+});

@@ -31,6 +31,31 @@ retired name as a WORD — not followed by a letter, digit, `_`, `.`, `-`, `/` o
 halves: that the two shipped sentences match, and that `props`, `prop_marks`,
 `prop.jobs.v1`, `prop-admin-password` and `prop:store` do not.
 
+**AND THE GUARD HAD TWO HOLES, WHICH LET FIVE MORE SENTENCES ONTO A SCREEN.**
+Found in a screenshot again, months later: the logo consent notice said "sent
+outside prop", "not stored by prop", and three other panels said it too — the
+article citations, the design matches, the filing hand-off. Both holes are in
+how the guard READS rather than in what it forbids.
+
+- **A BRACE DISCARDED THE WHOLE JSX NODE.** A paragraph carrying an
+  interpolation is ONE `>`…`<` run from the opening tag to the closing one, so
+  a single `{` anywhere in it made every sentence in that paragraph invisible —
+  and a sentence with a value in it is what most real prose on this product
+  looks like. The `{}` exclusion was written for `useState<Row | undefined>(…)`,
+  where a `>` and a `<` sit either side of real code; that case is what `;` and
+  `=` already catch. A run is SPLIT on its braces now and each piece judged on
+  its own.
+- **AND A FULL STOP EXEMPTED THE COMMONEST SHAPE IN PROSE.** Excluding `.`
+  outright covers `prop.jobs.v1` and `prop.logo.client` — and it also covers the
+  END OF A SENTENCE, which is exactly where a product name lands. "It is not
+  stored by prop." was unreachable by the pattern. The stop is excluded only
+  when an identifier FOLLOWS it: a storage key keeps its exemption, a sentence
+  does not.
+
+A rename is the sweep that looks complete when it is not, and **a guard written
+against the misses you already found is a guard that has not met the next
+shape.**
+
 One promise: search a company, person, brand, product, trademark or patent, and
 get back a normalized, quantified IP profile where every number is traceable to
 the records behind it.
@@ -3760,6 +3785,37 @@ stays in the function body.
 run as owner and are the only door; granting `anon` direct INSERT would let any
 visitor forge the counter, and SELECT would expose one browser's usage to
 another.
+
+**AND "THE ALLOWANCE COULD NOT BE CHECKED" WAS COVERING TWO OPPOSITE FACTS.**
+Every upload refused with that sentence, and it is what `claimSearch` returns
+for anything at all: a request that never completed, and Postgres answering
+that there is no such function. One is fixed by trying again and the other by
+applying a migration, and the screen could not tell a reader — or an operator —
+which. `no-counter` is its own refusal now, reading the SAME PostgREST code
+list the watch store reads: `store-outcome.ts` moved out of `services/watch/`
+the first time a second caller needed it, because writing that list twice is the
+defect this codebase has already paid for in two logo runners, two saved-record
+lists and two PIN pads.
+
+**AND THE PANEL'S OWN COUNT COULD NOT CONTRADICT IT, WHICH IS WHY IT MISLEADS.**
+`logoSearches` is read with the SERVICE key straight off `prop_logo_searches`,
+while a visitor claims through `prop_claim_logo_search` with the PUBLISHABLE
+one — different doors, and only one of them was broken. So a deployment missing
+the function printed a healthy figure on `/aaravos` directly above a feature
+refusing everybody. `prop_logo_allowance_health()` is the other door: the
+function, the `anon` grant, the table and its SHAPE, each of which refuses a
+visitor identically and needs a different repair. It reads the catalogue through
+`to_regprocedure` — which answers null rather than throwing for a name nothing
+holds, so the check survives the very absence it reports — and it writes
+nothing, because claiming is a WRITE and a diagnostic that spends the allowance
+it is inspecting is not a diagnostic. That is the same rule that keeps
+`check-deployment.ts` away from it.
+
+**THE SHAPE IS THE ONE WORTH KNOWING ABOUT.** `0003` created the signed-in
+table — `user_id not null`, no `client_key` — and `0004` drops and recreates it
+for anonymous use. A project holding the older shape has a table that exists and
+that an anonymous claim can never write to, which from a browser is
+indistinguishable from a function that is missing.
 
 **An unreadable counter refuses, never assumes an allowance.** Reading a failed
 check as "plenty left" turns an outage into an unbounded bill; refusing costs a

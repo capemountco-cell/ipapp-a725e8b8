@@ -8,9 +8,9 @@
  * `scripts/server-only.test.ts` guards it.
  */
 import { createServerFn } from "@tanstack/react-start";
-import type { WatchOutcome, WatchProblem } from "./outcome";
+import type { StoreOutcome, StoreProblem } from "../store-outcome";
 
-export type { WatchOutcome, WatchProblem };
+export type { StoreOutcome, StoreProblem };
 
 export type WatchKind = "mark" | "patent";
 
@@ -35,7 +35,7 @@ export interface WatchedRecord {
  * on the server's side.
  */
 export const getPushKey = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ key: string } | { problem: WatchProblem }> => {
+  async (): Promise<{ key: string } | { problem: StoreProblem }> => {
     try {
       const { requestOrigin } = await import("../site-origin.server");
       const { applicationServerKey } = await import("./watch.server");
@@ -63,7 +63,7 @@ export const addWatch = createServerFn({ method: "POST" })
       fingerprint?: string | undefined;
     }) => input,
   )
-  .handler(async ({ data }): Promise<WatchOutcome> => {
+  .handler(async ({ data }): Promise<StoreOutcome> => {
     try {
       const { addWatch: add } = await import("./watch.server");
       return await add(data);
