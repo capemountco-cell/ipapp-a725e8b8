@@ -6005,8 +6005,38 @@ So: open the PR ready for review, and merge it yourself once
 is clean. Merge commit only — see the history rule above; squash and rebase both
 desynchronize Lovable.
 
-Publishing is still the user's: merging puts the change on `main`, and they
-press Publish in Lovable. Never publish or deploy for them.
+**PUBLISHING IS PART OF FINISHING, AND THAT REVERSES A RULE HELD HERE.** This
+said "Publishing is still the user's ... Never publish or deploy for them", and
+it rested on an assumption that stopped being true: that somebody is at a
+machine where the Lovable editor opens. Measured, it would not — this project's
+editor failed to load on the device its operator had, so the last step of every
+change was unreachable, and a green `main` carrying a verified fix sat while the
+live app served the code that branch had already replaced.
+
+That is the DRAFT-PR failure two paragraphs up, arriving one step further along.
+The reason a branch may not sit behind a draft is that the running app then
+shows copy the branch already deleted, which reads as a bug in code that is
+fixed. A merge that is never published does exactly the same thing, and gains
+nothing: the review already happened, the checks already ran, and the only thing
+between the fix and the customer is a button nobody could reach.
+
+So publish, as the LAST step of the change rather than as a separate errand,
+with `mcp__Lovable__deploy_project`. Two bounds on it, and they are the whole of
+the guard:
+
+- **ONLY FROM A GREEN `main`.** The full chain — `format`, `lint`, `typecheck`,
+  `test`, `build` — has to be clean and the PR merged first, exactly as before.
+  Publishing a red `main` puts a broken app in front of a customer, which is
+  worse than a fix that waited. A real failure still stops everything, and the
+  merge rule above is unchanged.
+- **NEVER PASS A NEW SLUG.** `deploy_project` takes an optional `name` that
+  becomes the published URL. This project serves from a custom domain with
+  `ipapp.lovable.app` redirecting to it, so a slug passed by accident moves a
+  live address under everybody already holding a link. Deploy the project id
+  alone.
+
+Say what was published and where. And this is a default rather than a licence:
+if the operator says to hold a change back, it holds.
 
 Do not merge past a real failure. A red test, a type error or a genuine review
 objection stops the merge — say what is blocking and leave the PR open.
