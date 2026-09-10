@@ -2645,6 +2645,36 @@ separately. Three things about that are worth knowing.
   credential, some events and a few share codes — worth knowing before the
   switch back, and not worth blocking it.
 
+**AND THE `PROP_` PREFIX OUTRANKS THE HOST, WHICH IS THE WHOLE POINT OF IT AND
+WAS THEREFORE THE BUG.** Enabling Cloud changed nothing on its own: the
+deployment still held `PROP_SUPABASE_URL` and `PROP_SUPABASE_PUBLISHABLE_KEY`
+pointing at the paused project, and those are read FIRST — deliberately, because
+the section below explains that Lovable refuses a secret named `SUPABASE_URL`.
+So the app went on querying a database that cannot answer, and the logo search
+refused every upload with "the allowance could not be checked", which is the
+request-did-not-complete branch rather than the missing-function one. Reading
+the two branches apart is what said so, and `getSupabasePublicConfig` on the
+DEPLOYED app is what proved it: an escape hatch that is still set is
+indistinguishable from a host that is misconfigured, and only the running server
+can tell you which. The fix was to DELETE the pair rather than repoint it, so
+the host's own values win; re-adding them is how the switch back happens.
+
+**AND ENABLING CLOUD SCAFFOLDS AN INTEGRATION THIS APP DOES NOT USE.** It
+commits `src/integrations/supabase/` — a client, a server client, an auth
+middleware, a preview storage shim and 800 lines of generated `Database` types.
+Nothing here imports any of it: Bird has had its own client in
+`account/client.ts` and its own credential module since long before. Left in
+place it fails three guards at once, and each one is right to fire —
+`auth-middleware.ts` imports `@tanstack/react-start/server` from a file that is
+not `.server.ts`, which is rule 2 and the documented cause of a full-screen
+"Import denied in client environment"; and both clients throw a message naming
+the variables they could not find, which is § What a reader is never told. So it
+is deleted rather than exempted: carving a hole in three invariants for code
+with no callers is the wrong trade. If a later agent run regenerates it, the
+same three guards fail again and say so. `supabase/config.toml` STAYS — one
+line naming the Cloud project, which is the only place the app records which
+database this deployment's schema was applied to.
+
 **Lovable RESERVES the `SUPABASE_` prefix and will not let you create a secret
 under it.** This is the deployment fact to remember, because it is invisible
 from the code: `SUPABASE_URL` cannot be set, so instructing an operator to add
