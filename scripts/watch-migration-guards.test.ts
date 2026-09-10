@@ -160,6 +160,16 @@ describe("the operator can see the logo claim path", () => {
     */
     expect(allowance).toMatch(/to_regprocedure/i);
     expect(allowance).not.toMatch(/\binsert\b|\bupdate\b|\bdelete\b/i);
+
+    /*
+      AND IT MAY NOT QUERY THE TABLE IT REPORTS ON, which shipped wrong once. A
+      statement naming `prop_logo_searches` is planned when the RETURN runs, so
+      a single `count(*)` threw the whole function on a project with no counter
+      table — and the panel then printed "could not be read" about precisely the
+      state the function exists to name. The catalogue answers null for an
+      absent object; a query against one raises `42P01`.
+    */
+    expect(allowance).not.toMatch(/from\s+public\.prop_logo_searches/i);
     expect(allowance).not.toMatch(/prop_claim_logo_search\s*\(\s*[^)]*\)\s*;/i);
   });
 });
