@@ -2607,10 +2607,43 @@ for the spine and for the same reason.
 
 ### Supabase
 
-Bird shares the **Atom** project (`kbimweolbsmarywdtzqy`) with another
-application by explicit choice. Everything Bird owns is prefixed `prop_` so it
-can never collide, and RLS scopes every row. Identify the project by looking for
-`prop_saved_profiles`, not by its name.
+Bird shared the **Atom** project with another application by explicit choice.
+Everything Bird owns is prefixed `prop_` so it can never collide, and RLS scopes
+every row. Identify the project by looking for `prop_saved_profiles`, never by
+its name or its ref — which is the rule that made the move below survivable.
+
+**AND THE DATABASE HAS MOVED, TEMPORARILY, TO LOVABLE CLOUD.** Atom's
+organisation has unpaid invoices, so the project is PAUSED and cannot be
+restored until they are settled. A paused project answers nothing, and every
+Supabase-backed feature therefore refused at once — the bell on every record,
+the logo allowance on every upload, share links, accounts, the operator panel's
+own figures. None of that was a bug in the app, and two sessions were spent
+proving it: the code fixes those investigations produced are worth keeping and
+were not the cause.
+
+So the seventeen migrations were applied to the project's own Lovable Cloud
+database instead, which is provisioned and billed with the workspace rather than
+separately. Three things about that are worth knowing.
+
+- **NOT ONE LINE OF APPLICATION CODE CHANGED, AND THAT IS `supabasePublicConfig`
+  EARNING ITS KEEP.** It reads eight spellings of the URL and the key, and the
+  names Lovable Cloud injects are already among them. The section below explains
+  why that list is long; this is the first time the length paid for itself.
+- **THE NEW DATABASE IS EMPTY, WHICH IS NOT THE SAME AS BROKEN.** The schema is
+  identical and every visitor path was exercised as `anon` — a logo search
+  claims, a share code mints and resolves, an absolute URL is still refused, the
+  operator credential is unclaimed and claimable, and the sweep is scheduled.
+  What did not come across is the DATA: `prop_design_index` and `prop_marks` are
+  the bulk ingest's output and hold nothing here, so a logo search runs, reads
+  the image and honestly reports that nothing in the indexed set resembles it.
+  That is § Live sources rule 6 behaving correctly and it is still a worse answer
+  than the one Atom could give. Re-run `scripts/ingest-uspto-bulk.ts` against
+  this database to close it.
+- **MOVING BACK IS A CONFIGURATION CHANGE, NOT A MIGRATION.** The schema is in
+  this directory and the code names no project. What would be lost is whatever
+  was written in between, which for a two-person beta is a claimed operator
+  credential, some events and a few share codes — worth knowing before the
+  switch back, and not worth blocking it.
 
 **Lovable RESERVES the `SUPABASE_` prefix and will not let you create a secret
 under it.** This is the deployment fact to remember, because it is invisible
