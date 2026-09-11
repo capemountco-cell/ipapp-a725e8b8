@@ -4308,6 +4308,75 @@ wording rather than about the state the record is in. A record with no dated
 events still has a status, so the control stands on its own there rather than
 disappearing with the timeline.
 
+#### The action the file turns on
+
+`summariseAction`, `replyPeriod` and `parseMadridBasis` in
+`tsdr-prosecution.ts` (pure); `ActionSummary` in `RecordDetail.tsx` renders it
+under the dated list.
+
+**THE PANEL EXPLAINED A STATUS CODE AND SAID NOTHING ABOUT THE LETTER.**
+Reviewed on serial 99648232 — I FRUITZ, pending, "Response after non-final
+action — Entered" — four blocks were on screen and three of them were about
+nothing in particular. A quotation restated the status wording the HEADER
+prints twelve pixels above it, which is § What a screen says twice arriving in
+the one panel built to explain that very phrase. A lead and two paragraphs gave
+a general account of the code, true of every record carrying it. "On this
+record" measured the span between two dates already on screen and then
+explained what a register search returns, which is a fact about Bird's
+plumbing. And "What this does not say" ran to two paragraphs of caveat.
+
+The one block that carried anything was the dated file — and it named an office
+action on 17 June and then said nothing whatever about it.
+
+- **THE SUMMARY RAN ONLY ON A FILE THAT HAD STALLED, WHICH IS THE WHOLE
+  DEFECT.** `unansweredAction` returns nothing once anything moved past the
+  action — correctly, because that is the question an ABANDONED mark raises. So
+  `REPLY_RULES` reached the screen only where a file was in trouble, and an
+  application proceeding perfectly normally got a list of dates with a letter in
+  the middle of it and no account of the letter. `summariseAction` takes the
+  latest action whether or not it was answered, and carries the answer beside it.
+- **IT SUMMARISES THE ACTION, NEVER THE ARGUMENT.** What the letter SAID is the
+  examining attorney's reasoning about this mark; paraphrasing it is a legal
+  conclusion on evidence Bird does not hold, which § Out of scope forbids, and
+  the document sits behind a TSDR credential in any case. What the card carries
+  is the action's KIND, what an action of that kind asks, the period the
+  register set, and what answered it — every one of them published, and every
+  sentence still `REPLY_RULES`', authored against a cited rule.
+- **AND THE PERIOD BRANCHES ON A FIELD NOTHING ELSE IN BIRD READS.** The
+  Trademark Modernization Act cut the response period from six months to three
+  for actions issued on or after 3 December 2022 and left §66(a) applications on
+  six with no extension — so the same letter on the same day sets two deadlines
+  three months apart. `Filed 66A` is a labelled Yes/No on the status view this
+  module already fetches, so `parseMadridBasis` reads it off the page in hand
+  and `madridBasis` rides on the result. **An unread basis prints NO period at
+  all**: two defensible answers a quarter apart, and stating either as exact is
+  the confident wrong answer this codebase keeps paying for.
+- **AND ONLY AN ACTION THAT STARTS A CLOCK GETS A DEADLINE.** A letter of
+  suspension STOPS the clock and an examiner's amendment records a change
+  already agreed, so neither takes a period and neither draws the state chip —
+  "Not answered" over one of those reports a default nobody is in.
+  `expectsReply` holds that judgement in the pure module, so one place decides
+  what the register asked of anybody.
+- **THE ROWS NAME THE EVENT RATHER THAN NARRATING IT.** `plainAction` returned
+  sentence fragments — "an office action", "a response was filed" — in a list
+  with no sentence around them, and the first was the vaguest line on the panel.
+  A row in a dated list is a LABEL: "Non-final office action issued".
+- **THE CAVEAT MOVED INSIDE THE CARD, WHICH IS HOW A WHOLE SECTION CAME OFF.**
+  `limits` is still never empty on the DATA — the rule `PortfolioReading`
+  follows — but a general disclaimer standing as its own section above a panel
+  cut to a list of dates is noise. One line, in the card, answering the question
+  that card raises: the letter is not read here.
+- **AND THE DEADLINE ROWS STAY.** "What the register allows from here" was not
+  on the screen being reviewed — a pending application has no revival window —
+  and dropping it with the rest would have taken the petition-to-revive deadline
+  off every abandoned mark and the renewal window off every registration. Those
+  are the register's own dates and § Why this status calls the closed one the
+  most decision-relevant sentence on the panel.
+
+`record-surface-guards.test.ts` pins the SHAPE and not the sentences — a test
+that named the copy would become the reason the copy could not change, which
+this file already records three times.
+
 #### Who fought over it
 
 `ttab.ts` is pure — the query, the parse, the vocabulary and the sentences;

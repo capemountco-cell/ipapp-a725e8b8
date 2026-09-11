@@ -1,0 +1,47 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 760,
+      "title": "Answered action \u2014 the deliverable"
+    },
+    {
+      "file": "Unanswered.dc.html",
+      "x": 500,
+      "y": 0,
+      "w": 390,
+      "h": 800,
+      "title": "Stress case \u2014 action never answered"
+    },
+    {
+      "file": "SpecTable.dc.html",
+      "x": 1000,
+      "y": 0,
+      "w": 390,
+      "h": 720,
+      "title": "Alternate \u2014 summary as a spec table"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "x": 0,
+      "y": -150,
+      "w": 390,
+      "text": "Why this status, reworked \u2014 and built.\n\nGone: the status-code quote block (the header already prints that wording), the \"On this record\" span, and the \"What this does not say\" section.\n\nReworded: the dated file. Every row now names the event the register named, so \"an office action\" stops being the vaguest line on the panel.\n\nNew: the action summary, anchored to the date in the row above it \u2014 what the action was, the period it set, and what answered it."
+    },
+    {
+      "id": "ceiling",
+      "x": 1000,
+      "y": -150,
+      "w": 390,
+      "text": "The ceiling, stated. Bird cannot summarise what the letter SAID: that is the examining attorney's reasoning, paraphrasing it is a legal conclusion, and the document is credentialed anyway.\n\nWhat the card carries instead is all published: the action's kind, what an action of that kind asks, the period the register set, and what answered it.\n\nThe period branches on Filed 66A \u2014 three months for an ordinary application, six for a Madrid one \u2014 and prints nothing at all when the page does not say which."
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+  <style>
+    body {
+      margin: 0;
+      background: #fcfbf9;
+      font-family: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #57534a; } a:hover { color: #212121; }
+    .eyebrow {
+      font-size: 0.6875rem; line-height: 1rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #636262; font-weight: 500; margin: 0;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="padding: 20px 16px; display: flex; flex-direction: column; gap: 0;">
+
+  <div style="display: flex; gap: 12px;">
+    <div style="display: flex; flex-direction: column; align-items: center; width: 8px; flex-shrink: 0;">
+      <span style="display: block; width: 8px; height: 8px; border-radius: 999px; background: #ffab00; box-shadow: 0 0 0 4px rgba(255,171,0,0.2); margin-top: 5px;"></span>
+      <span style="display: block; width: 1px; flex-grow: 1; background: rgba(255,171,0,0.3); margin-top: 6px;"></span>
+    </div>
+
+    <div style="min-width: 0; flex-grow: 1; display: flex; flex-direction: column; gap: 2px;">
+      <p class="num" style="margin: 0; font-size: 11px; color: #636262;">2026-09-04 · latest</p>
+      <p style="margin: 0; font-size: 15px; font-weight: 500; color: #7a5200; line-height: 1.4;">Response after non-final action — Entered</p>
+
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px;">
+        <span style="font-size: 13px; color: #212121; text-decoration: underline; text-decoration-color: rgba(33,33,33,0.32); text-underline-offset: 3px;">Why this status</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#636262" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10 8 6l-4 4"/></svg>
+      </div>
+
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 20px;">
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <p class="eyebrow">What the file records</p>
+
+          <div style="display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 7px 12px;">
+            <span class="num" style="font-size: 12px; color: #636262; line-height: 1.5;">11 Feb 2026</span>
+            <span style="font-size: 14px; color: #636262; line-height: 1.5;">Application filed</span>
+
+            <span class="num" style="font-size: 12px; color: #212121; line-height: 1.5; font-weight: 500;">17 Jun 2026</span>
+            <span style="font-size: 14px; color: #212121; line-height: 1.5; font-weight: 500;">Non-final office action issued</span>
+
+            <span class="num" style="font-size: 12px; color: #636262; line-height: 1.5;">3 Sep 2026</span>
+            <span style="font-size: 14px; color: #636262; line-height: 1.5;">Response filed</span>
+
+          </div>
+
+          <p style="margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: #636262;">
+            <span class="num">7</span> further entries are the Office&rsquo;s own housekeeping — notifications, filing receipts, changes of correspondence address — and are not shown.
+          </p>
+        </div>
+
+        <!-- ALTERNATE: the same facts as a spec table, no prose lead. Denser and
+             faster to scan; it loses the one sentence that says what a non-final
+             action IS, which is the part a first-time reader needs most. -->
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <p class="eyebrow">The action of 17 June 2026</p>
+
+          <div style="border: 1px solid #e4dfd4; border-radius: 6px; background: #ffffff; overflow: hidden;">
+
+            <div style="display: grid; grid-template-columns: 108px minmax(0, 1fr);">
+              <span style="padding: 10px 0 10px 14px; font-size: 12px; color: #636262; line-height: 1.5; border-bottom: 1px solid #e4dfd4;">Kind</span>
+              <span style="padding: 10px 14px 10px 12px; font-size: 14px; color: #212121; line-height: 1.5; font-weight: 500; border-bottom: 1px solid #e4dfd4;">Non-final office action</span>
+
+              <span style="padding: 10px 0 10px 14px; font-size: 12px; color: #636262; line-height: 1.5; border-bottom: 1px solid #e4dfd4;">Raised</span>
+              <span style="padding: 10px 14px 10px 12px; font-size: 14px; color: #212121; line-height: 1.5; border-bottom: 1px solid #e4dfd4;">A refusal, a requirement, or both</span>
+
+              <span style="padding: 10px 0 10px 14px; font-size: 12px; color: #636262; line-height: 1.5; border-bottom: 1px solid #e4dfd4;">Period</span>
+              <span class="num" style="padding: 10px 14px 10px 12px; font-size: 14px; color: #212121; line-height: 1.5; border-bottom: 1px solid #e4dfd4;">3 months, to 17 Sep 2026</span>
+
+              <span style="padding: 10px 0 10px 14px; font-size: 12px; color: #636262; line-height: 1.5;">Answered</span>
+              <span class="num" style="padding: 10px 14px 10px 12px; font-size: 14px; color: #212121; line-height: 1.5; ">3 Sep 2026 — 14 days spare</span>
+
+            </div>
+
+            <div style="border-top: 1px solid #e4dfd4; padding: 11px 14px; display: flex; flex-direction: column; gap: 5px; background: #f5f2ec;">
+              <p class="num" style="margin: 0; font-size: 11px; line-height: 1.5; color: #636262;">37 CFR 2.62, 2.63(a) · TMEP 711, 718.03</p>
+              <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #636262;">
+                The letter itself is not read here. What it argued, and the evidence behind it, sit in the file&rsquo;s documents rather than on the register&rsquo;s published record.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

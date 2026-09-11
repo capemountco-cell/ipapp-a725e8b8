@@ -155,6 +155,58 @@ describe("every record surface", () => {
     expect(rendered).toBeLessThan(explanation);
   });
 
+  /*
+   * AND THE EXPLANATION IS THE FILE PLUS THE ACTION, NOT A WALL OF GENERAL
+   * PROSE.
+   *
+   * Reviewed on a live record, three of the panel's four blocks said nothing
+   * about the mark in front of the reader: a quotation restating the status
+   * wording the HEADER already prints, a span between two dates already on
+   * screen followed by an account of what a register search returns, and two
+   * paragraphs of caveat. What a reader actually wanted was missing — the
+   * dated list named an office action and then said nothing whatever about it,
+   * because the summary rendered only where a file had stalled.
+   *
+   * This pins the SHAPE rather than the sentences. A test that named the copy
+   * would become the reason the copy could not change, which this codebase has
+   * already paid for three times (`research.test.ts`, `source-status.test.ts`,
+   * `motion-guards`).
+   */
+  it("explains a status with the file and the action, not general prose", () => {
+    const text = source("src/components/prop/RecordDetail.tsx");
+
+    expect(text, "the action the file turns on is summarised").toContain("summariseAction");
+    expect(
+      text,
+      "and on the ordinary answered action too, not only a file that stalled",
+    ).not.toContain("unansweredAction");
+
+    expect(
+      text,
+      "the status wording is not quoted back: the header already prints it",
+    ).not.toContain("explanation.headline");
+    expect(text, "and neither is a general account of the code").not.toContain("explanation.lead");
+    expect(text, "nor the span between two dates the timeline already shows").not.toContain(
+      "explanation.course",
+    );
+    expect(
+      text,
+      "the caveat rides inside the action card rather than standing as a section",
+    ).not.toContain("explanation.limits");
+  });
+
+  /*
+   * AND A DEADLINE IS NEVER COMPUTED WITHOUT THE FIELD IT TURNS ON. The reply
+   * period is three months or six depending on whether the application is a
+   * §66(a), so the component may not reach for a period the pure module
+   * declined to produce.
+   */
+  it("takes the reply period from the one module that knows the rule", () => {
+    const text = readFileSync(path.join(root, "src/services/live/tsdr-prosecution.ts"), "utf8");
+    expect(text, "the period branches on the Madrid basis").toContain("parseMadridBasis");
+    expect(text, "and on the date the Act took effect").toContain("TMA_START");
+  });
+
   it.each(RECORD_SURFACES)("%s states its status once", (relative) => {
     expect(
       source(relative),

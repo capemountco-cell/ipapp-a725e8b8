@@ -13,6 +13,7 @@
 import { requestText } from "./http.server";
 import {
   type ProsecutionResult,
+  parseMadridBasis,
   parseProsecutionHistory,
   readProsecution,
 } from "./tsdr-prosecution";
@@ -42,5 +43,5 @@ export async function fetchProsecution(
 
   const events = parseProsecutionHistory(page);
   if (!events.length) return { outcome: "absent" };
-  return { outcome: "found", ...readProsecution(events) };
+  return { outcome: "found", ...readProsecution(events), madridBasis: parseMadridBasis(page) };
 }
