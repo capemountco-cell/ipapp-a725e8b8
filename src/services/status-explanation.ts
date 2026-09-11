@@ -145,8 +145,13 @@ export function longDate(iso: string | undefined): string | undefined {
  * would put a deadline a reader acts on three days after the real one. USPTO's
  * own rule is that a period ending on a date that does not exist ends on the
  * last day of that month.
+ *
+ * EXPORTED BECAUSE THE ACTION SUMMARY NEEDS THE SAME ARITHMETIC. A reply period
+ * runs in calendar months exactly as a revival window does, and a second copy
+ * of the clamp is a second chance to roll 31 January into 3 March — invariant
+ * 5's rule arriving at a deadline.
  */
-function addMonths(iso: string, months: number): string | undefined {
+export function addMonths(iso: string, months: number): string | undefined {
   const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!parts) return undefined;
   const year = Number(parts[1]);

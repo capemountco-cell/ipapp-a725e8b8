@@ -41,10 +41,10 @@ import {
   limitsOf,
 } from "@/services/live/ttab";
 import {
+  type ActionSummary as ActionSummaryResult,
   type Milestone,
   type ProsecutionResult,
-  REPLY_RULES,
-  unansweredAction,
+  summariseAction,
 } from "@/services/live/tsdr-prosecution";
 import { explainStatus, longDate, windowChip } from "@/services/status-explanation";
 import type { ResolvedWindow } from "@/services/status-explanation";
@@ -527,73 +527,30 @@ function StatusExplanation({
   return (
     <>
       {/*
-        THE REGISTER'S OWN WORDS ARE A QUOTATION, AND THEY WERE SET AS BODY
-        TEXT. "Abandoned — Failure to Respond · USPTO status code 602" ran as
-        one grey sentence with the code trailing off the end of the line, on a
-        panel whose whole subject is that phrase. It is the one thing here Bird
-        did not write, so it is the one block that is quoted: the bone ground
-        makes it the only tinted surface in the panel, and the attribution sets
-        beneath a hairline the way a citation does.
+        THE QUOTE BLOCK, THE LEAD AND THE PARAGRAPHS ARE GONE, AND WHAT WENT
+        WITH THEM IS THE PANEL'S WHOLE MIDDLE.
+
+        Reviewed on a live record, three of the four blocks here said nothing
+        about the mark in front of the reader. The quotation restated the
+        status wording the HEADER already prints twelve pixels up — § What a
+        screen says twice, in the one panel built to explain that very phrase.
+        The lead and the paragraphs were a general account of a status code,
+        true of every record carrying it. "On this record" measured the span
+        between two dates already on screen and then explained what a register
+        search returns, which is a fact about Bird's plumbing. And "What this
+        does not say" ran to two paragraphs of caveat above a panel whose own
+        content had by then been cut to a list of dates.
+
+        What survives is the file itself and, new, an account of the ACTION
+        that file turns on. The one caveat worth keeping — that the letter is
+        not read here — moves inside that card, where it bites, rather than
+        standing as a section of its own.
       */}
-      <figure className="m-0 flex flex-col gap-2.5 rounded-md bg-surface px-4 pb-3 pt-3.5">
-        <blockquote className="m-0 text-[1.1875rem] font-medium leading-tight tracking-tight text-foreground text-pretty">
-          {explanation.headline}
-        </blockquote>
-        <figcaption className="flex items-center gap-2 border-t border-border-strong pt-2.5">
-          <FileText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-          {/*
-            The code is named only when the explanation was keyed on one. A
-            label with nothing after it is the shape this codebase keeps
-            paying for — an unchecked thing printed as an empty one.
-          */}
-          <p className="label-eyebrow tracking-[0.06em]">
-            USPTO&rsquo;s wording
-            {explanation.code ? (
-              <>
-                {" "}
-                &middot; status code <span className="num">{explanation.code}</span>
-              </>
-            ) : null}
-          </p>
-        </figcaption>
-      </figure>
-
-      {/*
-        THE LEAD, AT READING SIZE. Three paragraphs at one weight gave the eye
-        nowhere to land — the finding and the background looked equally
-        important. State the answer, then show the working, which is what
-        `verdictLines` already does one panel over.
-      */}
-      <p className="mt-3 text-[1.0625rem] font-medium leading-snug tracking-tight text-foreground text-pretty">
-        {explanation.lead}
-      </p>
-
-      <div className="mt-2 space-y-2">
-        {explanation.meaning.map((paragraph) => (
-          <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">
-            {paragraph}
-          </p>
-        ))}
-      </div>
-
       {serial ? (
         <ProsecutionSection
           result={prosecution.data}
           pending={prosecution.isPending || prosecution.isFetching}
         />
-      ) : null}
-
-      {explanation.course.length > 0 ? (
-        <div className="mt-3 border-t border-border pt-3">
-          <p className="label-eyebrow">On this record</p>
-          <div className="mt-1 space-y-2">
-            {explanation.course.map((note) => (
-              <p key={note.text} className="text-sm leading-relaxed text-foreground">
-                {note.text}
-              </p>
-            ))}
-          </div>
-        </div>
       ) : null}
 
       {/*
@@ -668,17 +625,6 @@ function StatusExplanation({
           </ul>
         </div>
       ) : null}
-
-      <div className="mt-3 border-t border-border pt-3">
-        <p className="label-eyebrow">What this does not say</p>
-        <ul className="mt-1 space-y-1">
-          {explanation.limits.map((limit) => (
-            <li key={limit} className="text-xs leading-relaxed text-muted-foreground">
-              {limit}
-            </li>
-          ))}
-        </ul>
-      </div>
     </>
   );
 }
@@ -1168,7 +1114,7 @@ function ProsecutionSection({
   if (pending && !result) {
     return (
       <div className="mt-3 border-t border-border pt-3">
-        <p className="label-eyebrow">What the file says was asked</p>
+        <p className="label-eyebrow">What the file records</p>
         <PendingBar label="Reading the register's file for this mark…" />
       </div>
     );
@@ -1177,7 +1123,7 @@ function ProsecutionSection({
   if (!result || result.outcome !== "found") {
     return (
       <div className="mt-3 border-t border-border pt-3">
-        <p className="label-eyebrow">What the file says was asked</p>
+        <p className="label-eyebrow">What the file records</p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
           {result?.outcome === "absent"
             ? "The register holds no prosecution history for this serial number. That is what it published, not a gap in what Bird read."
@@ -1187,53 +1133,37 @@ function ProsecutionSection({
     );
   }
 
-  const unanswered = unansweredAction(result);
-  const rule = unanswered ? REPLY_RULES[unanswered.kind] : undefined;
-  const ended = result.milestones.some(
-    (m) => m.kind === "abandoned" || m.kind === "cancelled" || m.kind === "expired",
-  );
+  const summary = summariseAction(result, result.madridBasis);
 
   return (
     <div className="mt-3 border-t border-border pt-3">
-      <p className="label-eyebrow">What the file says was asked</p>
-
       {/*
-        PAST TENSE ONLY WHEN THE FILE ENDED. An outstanding action on a live
-        application is a clock still running, and "nothing was recorded after
-        that date" reads as a verdict on it — the same difference between a
-        window that has closed and one that is open, which the deadline lines
-        below already draw with weight.
+        THE DATED FILE, AND EVERY ROW NOW NAMES THE EVENT THE REGISTER NAMED.
+        "an office action" was the vaguest line on a panel whose subject is
+        that letter, and it sat directly above the space where an account of
+        it should have been.
       */}
-      {unanswered ? (
-        <p className="mt-1 text-sm leading-relaxed text-foreground">
-          {ended ? (
-            <>
-              The last thing the Office put to this application was{" "}
-              <span className="font-medium">{plainAction(unanswered)}</span>, on{" "}
-              <span className="num">{longDate(unanswered.at)}</span>. Nothing the register
-              recognises as an answer to it is recorded after that date.
-            </>
-          ) : (
-            <>
-              The Office is waiting on an answer to{" "}
-              <span className="font-medium">{plainAction(unanswered)}</span>, issued{" "}
-              <span className="num">{longDate(unanswered.at)}</span>. Nothing the register
-              recognises as a reply to it is recorded yet.
-            </>
-          )}
-        </p>
-      ) : null}
+      <p className="label-eyebrow">What the file records</p>
 
       <ol className="mt-2 space-y-1.5">
         {result.milestones.map((milestone) => (
           <li key={`${milestone.at}-${milestone.kind}`} className="flex gap-3 text-sm">
-            <span className="num w-24 shrink-0 text-xs leading-relaxed text-muted-foreground">
+            <span
+              className={cn(
+                "num w-24 shrink-0 text-xs leading-relaxed",
+                milestone === summary?.action
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
               {longDate(milestone.at)}
             </span>
             <span
               className={cn(
                 "min-w-0 leading-relaxed",
-                milestone === unanswered ? "font-medium text-foreground" : "text-muted-foreground",
+                milestone === summary?.action
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
               )}
             >
               {plainAction(milestone)}
@@ -1246,61 +1176,159 @@ function ProsecutionSection({
         WHAT WAS LEFT OUT IS COUNTED, never silently dropped — the rule the
         landscape's excluded near-misses already follow. A long-lived
         registration carries forty rows and thirty of them are changes of
-        attorney address; showing them would bury the four that answer the
-        question, and hiding them without saying so would make this list look
-        like the whole file.
+        attorney address.
       */}
       {result.administrative + result.unclassified > 0 ? (
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           <span className="num">{result.administrative + result.unclassified}</span> further{" "}
-          {result.administrative + result.unclassified === 1 ? "entry" : "entries"} on this file are
-          the Office&rsquo;s own housekeeping — notifications, filing receipts, changes of
+          {result.administrative + result.unclassified === 1 ? "entry" : "entries"} are the
+          Office&rsquo;s own housekeeping — notifications, filing receipts, changes of
           correspondence address — and are not shown.
         </p>
       ) : null}
 
-      {/*
-        ATTACHED TO THE ROW IT EXPLAINS, NOT FLOATING BESIDE IT. This was a
-        bordered, tinted card sitting under the timeline with nothing tying
-        it to the final refusal above — the same detachment `CollapsiblePanel`
-        had to fix when a disclosure's body was a separate panel beneath its
-        own header. A hairline stem and an indent say "this is a note on that
-        line", and the two questions inside it take labels rather than
-        running together as one block of prose.
+      {summary ? <ActionSummary summary={summary} /> : null}
+    </div>
+  );
+}
 
-        It is also NOT the bone surface: that is the quote box's, and exactly
-        one block on this panel is the register speaking.
-      */}
-      {rule ? (
-        <div className="mt-3 flex gap-3">
-          <div aria-hidden className="w-px shrink-0 rounded-full bg-border-strong" />
-          <div className="flex min-w-0 flex-col gap-2.5">
-            <div className="flex flex-col gap-0.5">
-              <p className="label-eyebrow">What that asked for</p>
-              <p className="text-sm leading-relaxed text-foreground">{rule.asked}</p>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <p className="label-eyebrow">What a reply had to do</p>
-              <p className="text-sm leading-relaxed text-foreground">{rule.reply}</p>
-              <p className="num mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                {rule.authority}
-              </p>
-            </div>
+/** Small numbers read as words in a sentence; a date stays a numeral. */
+const COUNT_WORD: Record<number, string> = { 3: "Three", 6: "Six" };
+
+/**
+ * THE OFFICIAL ACTION, SUMMARISED — the block the dated list above was raising
+ * a question for and leaving unanswered.
+ *
+ * A row saying an office action issued on a date is a category and a date.
+ * What a reader wants is what it put to the applicant, how long they had, and
+ * whether anyone used that time — and all three are published, either on the
+ * register or in its own procedure.
+ *
+ * IT IS ANCHORED BY DATE, so the tie to the row above is explicit rather than
+ * left to be inferred from position. The same attachment rule the explanation
+ * itself follows by hanging off the latest milestone.
+ *
+ * AND IT NEVER READS THE LETTER. What the action argued, and the evidence
+ * behind it, are the examining attorney's reasoning about this mark —
+ * paraphrasing that is a legal conclusion § Out of scope forbids, and the
+ * document is credentialed in any case. The caveat says so in the one place a
+ * reader would otherwise assume otherwise, which is what let a whole "What
+ * this does not say" section come off the panel.
+ */
+function ActionSummary({ summary }: { summary: ActionSummaryResult }) {
+  const { action, label, rule, period, answer, spareDays, expectsReply } = summary;
+  const issued = longDate(action.at);
+  const closed = period ? longDate(period.closesOn) : undefined;
+
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      <p className="label-eyebrow">The action of {issued}</p>
+
+      <div className="flex flex-col rounded-md border border-border bg-card">
+        <div className="flex flex-col gap-2.5 p-3.5">
+          <div className="flex items-start justify-between gap-2.5">
+            <h3 className="min-w-0 text-[0.9375rem] font-semibold leading-snug tracking-tight text-foreground">
+              {label}
+            </h3>
             {/*
-              The document exists and Bird will not read it to you. What it
-              SAYS is the examining attorney's reasoning about this particular
-              mark, and restating that would be Bird asserting a conclusion it
-              took out of somebody's prose — the one thing § What an article
-              cites refuses even where it does retrieve a page.
+              THE CHIP IS THE STATE, AND IT IS DRAWN ONLY WHERE THERE IS ONE.
+              A suspension stops the clock and an examiner's amendment asks for
+              nothing, so "Not answered" over either would report a default
+              nobody is in. Weight rather than hue, per § Design: four colours
+              on this screen already mean four register facts.
             */}
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              The letter itself is a document in USPTO&rsquo;s file under this serial number, and it
-              is what says which refusals and requirements were raised on this mark. Bird reads the
-              register&rsquo;s record of what happened, not the correspondence.
-            </p>
+            {expectsReply ? (
+              <span
+                className={cn(
+                  "num shrink-0 whitespace-nowrap rounded-md border px-2.5 py-0.5 text-[11px]",
+                  answer
+                    ? "border-border-strong bg-surface font-semibold text-foreground"
+                    : "border-border font-medium text-muted-foreground",
+                )}
+              >
+                {answer ? "Answered" : "Not answered"}
+              </span>
+            ) : null}
           </div>
+          <p className="text-sm leading-relaxed text-foreground">{rule.asked}</p>
         </div>
-      ) : null}
+
+        <div className="flex flex-col gap-3 border-t border-border px-3.5 py-3">
+          {/*
+            THE PERIOD IS OMITTED RATHER THAN GUESSED. It turns on whether the
+            application is a §66(a), and when the page does not say so
+            `replyPeriod` returns nothing — a three-month deadline printed over
+            a Madrid application that has six is the confident wrong answer
+            this codebase keeps paying for.
+          */}
+          {period && closed ? (
+            <div className="flex flex-col gap-0.5">
+              <p className="label-eyebrow">Period to reply</p>
+              <p className="text-sm leading-snug text-foreground">
+                {COUNT_WORD[period.months] ?? period.months} months, to{" "}
+                <span className="num">{closed}</span>.
+              </p>
+              {period.extensionMonths ? (
+                <p className="text-xs leading-snug text-muted-foreground">
+                  Extendable once by{" "}
+                  {COUNT_WORD[period.extensionMonths]?.toLowerCase() ?? period.extensionMonths}{" "}
+                  months, on request and fee.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {expectsReply ? (
+            <div className="flex flex-col gap-0.5">
+              <p className="label-eyebrow">What answered it</p>
+              <p className="text-sm leading-snug text-foreground">
+                {answer ? (
+                  <>
+                    {plainAction(answer)} on <span className="num">{longDate(answer.at)}</span>
+                    {spareDays === undefined ? (
+                      "."
+                    ) : spareDays >= 0 ? (
+                      <>
+                        , <span className="num">{spareDays}</span>{" "}
+                        {spareDays === 1 ? "day" : "days"} inside the period.
+                      </>
+                    ) : (
+                      <>
+                        , <span className="num">{Math.abs(spareDays)}</span>{" "}
+                        {spareDays === -1 ? "day" : "days"} after it closed.
+                      </>
+                    )}
+                  </>
+                ) : (
+                  "Nothing the register recognises as an answer is recorded after it."
+                )}
+              </p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{rule.reply}</p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-0.5">
+              <p className="label-eyebrow">What it asks for</p>
+              <p className="text-sm leading-snug text-foreground">{rule.reply}</p>
+            </div>
+          )}
+        </div>
+
+        {/*
+          THE ONE CAVEAT THAT SURVIVED, IN THE PLACE IT BITES. It replaces a
+          whole "What this does not say" section — two paragraphs of general
+          disclaimer standing above the panel's own content. Here it answers
+          the question this card raises and nothing else does.
+        */}
+        <div className="flex flex-col gap-1 border-t border-border px-3.5 py-2.5">
+          <p className="num text-[11px] leading-snug text-muted-foreground">
+            {period ? `${period.authority} · ${rule.authority}` : rule.authority}
+          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            The letter itself is not read here. What it argued, and the evidence behind it, sit in
+            the file&rsquo;s documents rather than on the register&rsquo;s published record.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -1308,49 +1336,55 @@ function ProsecutionSection({
 /**
  * USPTO's event wording, made readable — and NEVER reinterpreted.
  *
- * "NON-FINAL ACTION E-MAILED" is precise and shouts; "an office action" is the
- * same fact in the voice the rest of this panel uses. The kind is what decides
- * the words, so nothing here depends on parsing the register's string twice.
+ * "NON-FINAL ACTION E-MAILED" is precise and shouts; "Non-final office action
+ * issued" is the same fact in the voice the rest of this panel uses. The kind
+ * is what decides the words, so nothing here depends on parsing the register's
+ * string twice.
+ *
+ * THEY NAME THE EVENT RATHER THAN NARRATING IT. These read "an office action"
+ * and "a response was filed" — sentence fragments in a list that has no
+ * sentence around them, and the first of those was the vaguest line on a panel
+ * whose entire subject is that letter. A row in a dated list is a label.
  */
 function plainAction(milestone: Milestone): string {
   switch (milestone.kind) {
     case "filed":
-      return "the application was filed";
+      return "Application filed";
     case "office-action":
-      return "an office action";
+      return "Non-final office action issued";
     case "final-refusal":
-      return "a final refusal";
+      return "Final refusal issued";
     case "priority-action":
-      return "a priority action";
+      return "Priority action issued";
     case "suspended":
-      return "the application was suspended";
+      return "Application suspended";
     case "response":
-      return "a response was filed";
+      return "Response filed";
     case "examiners-amendment":
-      return "an examiner’s amendment, made by agreement";
+      return "Examiner’s amendment, made by agreement";
     case "approved":
-      return "approved for publication";
+      return "Approved for publication";
     case "published":
-      return "published for opposition";
+      return "Published for opposition";
     case "opposed":
-      return `an opposition${milestone.proceedingNumber ? ` (${milestone.proceedingNumber})` : ""}`;
+      return `Opposition filed${milestone.proceedingNumber ? ` (${milestone.proceedingNumber})` : ""}`;
     case "opposition-extension":
-      return "someone asked for more time to oppose";
+      return "Extension of time to oppose";
     case "allowed":
-      return "a Notice of Allowance";
+      return "Notice of Allowance issued";
     case "statement-of-use":
-      return "a Statement of Use, or a request for more time to file one";
+      return "Statement of Use, or a request for more time to file one";
     case "registered":
-      return "the mark registered";
+      return "Mark registered";
     case "maintenance":
-      return "a maintenance filing";
+      return "Maintenance filing";
     case "abandoned":
-      return "the application went abandoned";
+      return "Application abandoned";
     case "cancelled":
-      return "the registration was cancelled";
+      return "Registration cancelled";
     case "expired":
-      return "the registration expired";
+      return "Registration expired";
     case "petition":
-      return "a petition was filed";
+      return "Petition filed";
   }
 }

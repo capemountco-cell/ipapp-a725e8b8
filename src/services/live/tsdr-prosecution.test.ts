@@ -11,12 +11,19 @@
 import { describe, expect, it } from "vitest";
 import {
   REPLY_RULES,
+  parseMadridBasis,
   parseProsecutionHistory,
   readProsecution,
+  replyPeriod,
+  summariseAction,
   toIsoDate,
   unansweredAction,
 } from "./tsdr-prosecution";
-import { TSDR_FINAL_REFUSAL, TSDR_LONG_REGISTRATION } from "./__fixtures__/tsdr-status-view";
+import {
+  TSDR_ANSWERED_ACTION,
+  TSDR_FINAL_REFUSAL,
+  TSDR_LONG_REGISTRATION,
+} from "./__fixtures__/tsdr-status-view";
 
 const course = (page: string) => readProsecution(parseProsecutionHistory(page));
 
@@ -150,5 +157,105 @@ describe("refusals to guess", () => {
         expect(["USPTO", "TMEP", "TEAS"], `shouted: ${word}`).toContain(word);
       }
     }
+  });
+});
+
+/**
+ * THE SUMMARY OF THE ACTION ITSELF — the block the dated list was raising a
+ * question for and leaving unanswered.
+ *
+ * The panel's one piece of substance used to render only where a file had
+ * STALLED, because `unansweredAction` deliberately returns nothing once
+ * anything moved past the action. So an application proceeding perfectly
+ * normally showed a list of dates with an office action in the middle of it
+ * and no account of the letter at all.
+ */
+describe("summarising the action", () => {
+  const answered = () => {
+    const c = course(TSDR_ANSWERED_ACTION);
+    return summariseAction(c, parseMadridBasis(TSDR_ANSWERED_ACTION));
+  };
+
+  it("runs on an action that WAS answered, which is the ordinary case", () => {
+    const summary = answered();
+    expect(summary?.label).toBe("Non-final office action");
+    expect(summary?.action.at).toBe("2026-06-17");
+    expect(summary?.answer?.at).toBe("2026-09-03");
+  });
+
+  it("reads the §66(a) field the period turns on", () => {
+    expect(parseMadridBasis(TSDR_ANSWERED_ACTION)).toBe(false);
+  });
+
+  /*
+   * THE TRADEMARK MODERNIZATION ACT IS THE WHOLE REASON THIS BRANCHES. Three
+   * months for an ordinary application and six for a Madrid one, on actions
+   * issued from 3 December 2022 — and six for everything before it. One rule
+   * remembered as current is right on most records and a hundred days out on
+   * the rest.
+   */
+  it("gives an ordinary application three months, extendable once", () => {
+    const period = replyPeriod("office-action", "2026-06-17", false);
+    expect(period?.months).toBe(3);
+    expect(period?.closesOn).toBe("2026-09-17");
+    expect(period?.extensionMonths).toBe(3);
+  });
+
+  it("gives a §66(a) application six months and no extension", () => {
+    const period = replyPeriod("office-action", "2026-06-17", true);
+    expect(period?.months).toBe(6);
+    expect(period?.closesOn).toBe("2026-12-17");
+    expect(period?.extensionMonths).toBeUndefined();
+  });
+
+  it("gives an action issued before the Act six months, whatever the basis", () => {
+    expect(replyPeriod("final-refusal", "2021-02-16", false)?.closesOn).toBe("2021-08-16");
+    expect(replyPeriod("final-refusal", "2021-02-16", true)?.closesOn).toBe("2021-08-16");
+  });
+
+  /*
+   * A DEADLINE IS OMITTED RATHER THAN GUESSED. With the basis unread there are
+   * two defensible answers three months apart, and printing either as though it
+   * were exact is the confident wrong answer this codebase keeps paying for.
+   */
+  it("states no period at all when the page did not say which basis", () => {
+    expect(replyPeriod("office-action", "2026-06-17", undefined)).toBeUndefined();
+    expect(parseMadridBasis("<html><body>nothing here</body></html>")).toBeUndefined();
+  });
+
+  it("sets no deadline on an action that asks for nothing", () => {
+    expect(replyPeriod("suspended", "2026-06-17", false)).toBeUndefined();
+    expect(replyPeriod("examiners-amendment", "2026-06-17", false)).toBeUndefined();
+  });
+
+  it("counts the days the reply had left, against the register's own close", () => {
+    const summary = answered();
+    expect(summary?.period?.closesOn).toBe("2026-09-17");
+    // Filed 3 September against a period closing on the 17th.
+    expect(summary?.spareDays).toBe(14);
+  });
+
+  /*
+   * THE STALLED FILE STILL READS CORRECTLY, and it is the FINAL refusal the
+   * summary lands on rather than the non-final action the applicant did answer
+   * — the distinction this whole module exists to keep.
+   */
+  it("summarises the final refusal on a file that stalled, not the action before it", () => {
+    const c = course(TSDR_FINAL_REFUSAL);
+    const summary = summariseAction(c, parseMadridBasis(TSDR_FINAL_REFUSAL));
+    expect(summary?.label).toBe("Final refusal");
+    expect(summary?.answer).toBeUndefined();
+    expect(summary?.expectsReply).toBe(true);
+  });
+
+  /*
+   * AND IT NEVER SUMMARISES THE LETTER. Every sentence the card can print
+   * comes from `REPLY_RULES`, which is authored against a cited rule — so a
+   * scan for the vocabulary of a reading is a scan of a closed set.
+   */
+  it("says what an action of that kind is, never what this one argued", () => {
+    const summary = answered();
+    expect(summary?.rule).toBe(REPLY_RULES["office-action"]);
+    expect(summary?.rule.authority).toMatch(/CFR|TMEP|U\.S\.C\./);
   });
 });

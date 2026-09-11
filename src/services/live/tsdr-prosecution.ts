@@ -44,8 +44,11 @@
  *    the rule `matchTerm`'s excluded near-misses already follow.
  *
  * Pure: the parsing, the vocabulary and the reply rules. The one request lives
- * in `tsdr-prosecution.server.ts`.
+ * in `tsdr-prosecution.server.ts`. The single import is `addMonths`, because a
+ * reply period runs in calendar months exactly as a revival window does and a
+ * second copy of that clamp is a second chance to roll 31 January into March.
  */
+import { addMonths } from "@/services/status-explanation";
 
 /** One row of USPTO's prosecution history, exactly as published. */
 export interface ProsecutionEvent {
@@ -315,7 +318,20 @@ export function readProsecution(events: ProsecutionEvent[]): ProsecutionCourse {
  * a `.server` module — an `import type` included.
  */
 export type ProsecutionResult =
-  ({ outcome: "found" } & ProsecutionCourse) | { outcome: "absent" } | { outcome: "unavailable" };
+  | ({ outcome: "found" } & ProsecutionCourse & {
+        /**
+         * Whether the application is a §66(a), read off the same page.
+         *
+         * It rides on the RESULT rather than being looked up again, because the
+         * reply period turns on it and the only page that states it is the one
+         * this request already has in hand. `undefined` is "the page did not
+         * say" — never "no", which would print a three-month deadline on a
+         * Madrid application that has six.
+         */
+        madridBasis?: boolean | undefined;
+      })
+  | { outcome: "absent" }
+  | { outcome: "unavailable" };
 
 /* ---------- what a reply had to do ---------- */
 
@@ -427,4 +443,175 @@ export function unansweredAction(course: ProsecutionCourse): Milestone | undefin
 
   const after = course.milestones.slice(course.milestones.indexOf(last) + 1);
   return after.some((m) => PROGRESS.has(m.kind)) ? undefined : last;
+}
+
+/* ---------- the action itself ---------- */
+
+/**
+ * §66(a) OR NOT, BECAUSE THE REPLY PERIOD TURNS ON IT AND ON NOTHING ELSE
+ * BIRD HOLDS.
+ *
+ * The Trademark Modernization Act cut the response period from six months to
+ * three for office actions issued on or after 3 December 2022 — and left
+ * §66(a) applications, the Madrid-based ones, on six with no extension
+ * available. So the same letter on the same day sets two different deadlines
+ * depending on a field that is not on the record Bird otherwise reads.
+ *
+ * It IS on the status view, as a labelled Yes/No, on the very page this module
+ * already parses. `undefined` when the page does not say so — and the summary
+ * then prints no date at all rather than picking one, because a deadline
+ * computed off the wrong branch is the confident wrong answer this codebase
+ * keeps paying for.
+ */
+export function parseMadridBasis(page: string): boolean | undefined {
+  const text = decodeEntities(page.replace(/<[^>]+>/g, "\n"));
+  const found = /Filed\s*66A\s*:?\s*\n+\s*(Yes|No)\b/i.exec(text);
+  if (!found) return undefined;
+  return (found[1] ?? "").toLowerCase() === "yes";
+}
+
+/** Plain names for the kinds that ask something of an applicant. */
+const ACTION_LABEL: Partial<Record<MilestoneKind, string>> = {
+  "office-action": "Non-final office action",
+  "final-refusal": "Final refusal",
+  "priority-action": "Priority action",
+  suspended: "Letter of suspension",
+  "examiners-amendment": "Examiner's amendment",
+  allowed: "Notice of allowance",
+};
+
+/** The day the Trademark Modernization Act's three-month period took effect. */
+const TMA_START = "2022-12-03";
+
+export interface ReplyPeriod {
+  months: number;
+  /** The day the period closes, in calendar months from the issue date. */
+  closesOn: string;
+  /** A single extension the register publishes for this period, where one exists. */
+  extensionMonths?: number | undefined;
+  authority: string;
+}
+
+/**
+ * How long the register gave, measured from the action's own date.
+ *
+ * AUTHORED AND CITED, NEVER GENERATED, and branched on two facts the register
+ * publishes rather than on one rule remembered as current: the date the action
+ * issued, and whether the application is a §66(a). A period stated without
+ * that branch is right on most records and silently a hundred days out on the
+ * rest.
+ *
+ * Only the kinds that actually START a clock get one. A letter of suspension
+ * stops the clock and an examiner's amendment asks for nothing, so neither
+ * gets a deadline invented for it.
+ */
+export function replyPeriod(
+  kind: MilestoneKind,
+  issuedAt: string,
+  madridBasis: boolean | undefined,
+): ReplyPeriod | undefined {
+  if (kind !== "office-action" && kind !== "final-refusal" && kind !== "priority-action") {
+    return undefined;
+  }
+
+  // Before the Act, every application had six months and no extension.
+  if (issuedAt < TMA_START) {
+    const closesOn = addMonths(issuedAt, 6);
+    return closesOn
+      ? { months: 6, closesOn, authority: "37 CFR 2.62(a) (before 3 December 2022)" }
+      : undefined;
+  }
+
+  if (madridBasis === undefined) return undefined;
+
+  const months = madridBasis ? 6 : 3;
+  const closesOn = addMonths(issuedAt, months);
+  if (!closesOn) return undefined;
+
+  return madridBasis
+    ? { months, closesOn, authority: "37 CFR 2.62(a)(1), 15 U.S.C. §1062(b)(4)" }
+    : { months, closesOn, extensionMonths: 3, authority: "37 CFR 2.62(a)(2), 2.62(a)(3)" };
+}
+
+/** Whole days from one ISO date to another. Both are dates, so no clock is read. */
+export function daysBetween(from: string, to: string): number | undefined {
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  if (Number.isNaN(a) || Number.isNaN(b)) return undefined;
+  return Math.round((b - a) / 86_400_000);
+}
+
+export interface ActionSummary {
+  /** The action itself, as the register recorded it. */
+  action: Milestone;
+  /** Its kind in plain words — "Non-final office action", not "office-action". */
+  label: string;
+  /** What an action of this kind is, and what a reply to it has to do. */
+  rule: ReplyRule;
+  /** The period the register set, where the rule turns on facts Bird holds. */
+  period?: ReplyPeriod | undefined;
+  /** What the register recognises as the answer, when one is on the file. */
+  answer?: Milestone | undefined;
+  /** Days between the answer and the close of the period. Negative is late. */
+  spareDays?: number | undefined;
+  /**
+   * Whether an action of this kind asks for a reply at all.
+   *
+   * A letter of suspension STOPS the clock and an examiner's amendment records
+   * a change already agreed, so neither is waiting on anything — and a chip
+   * reading "Not answered" over one of those would report a default nobody is
+   * in. The judgement lives here rather than in the component, so one module
+   * decides what the register asked of anybody.
+   */
+  expectsReply: boolean;
+}
+
+/**
+ * THE OFFICIAL ACTION, SUMMARISED — which is the question the dated list raises
+ * and could not answer.
+ *
+ * A row reading "an office action" on 17 June is a date and a category. What a
+ * reader wants from it is what the Office put to the applicant, how long they
+ * had, and whether anybody used it — and every one of those is on the register
+ * or in its published procedure.
+ *
+ * WHAT IT NEVER DOES IS READ THE LETTER. The document is the examining
+ * attorney's reasoning about this mark; paraphrasing it is a legal conclusion
+ * on evidence Bird does not hold, which § Out of scope forbids, and the
+ * document sits behind a credential in any case. The summary is of the ACTION,
+ * never of its argument.
+ *
+ * AND IT RUNS ON AN ANSWERED ACTION TOO, WHICH IS THE WHOLE CORRECTION.
+ * `unansweredAction` deliberately returns nothing once the file moved past the
+ * action, so the panel's one piece of substance rendered only on files that
+ * had stalled — an application proceeding normally got a bare list of dates
+ * and no account of the letter sitting in the middle of it.
+ */
+export function summariseAction(
+  course: ProsecutionCourse,
+  madridBasis: boolean | undefined,
+): ActionSummary | undefined {
+  const action = [...course.milestones].reverse().find((m) => ASKING.has(m.kind));
+  if (!action) return undefined;
+
+  const rule = REPLY_RULES[action.kind];
+  const label = ACTION_LABEL[action.kind];
+  if (!rule || !label) return undefined;
+
+  const after = course.milestones.slice(course.milestones.indexOf(action) + 1);
+  const answer = after.find((m) => m.kind === "response" || m.kind === "petition");
+  const period = replyPeriod(action.kind, action.at, madridBasis);
+
+  return {
+    action,
+    label,
+    rule,
+    period,
+    answer,
+    spareDays: answer && period ? daysBetween(answer.at, period.closesOn) : undefined,
+    expectsReply:
+      action.kind === "office-action" ||
+      action.kind === "final-refusal" ||
+      action.kind === "priority-action",
+  };
 }
