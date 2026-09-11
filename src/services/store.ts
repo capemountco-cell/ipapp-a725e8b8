@@ -10,13 +10,16 @@ import type {
   RecentSearch,
   ResearchJob,
   SavedProfile,
+  SavedRecord,
   ShareLink,
 } from "@/domain/types";
+import { savedRecordKey } from "@/domain/types";
 import { readIntent } from "./search-intent";
 
 const KEYS = {
   jobs: "prop.jobs.v1",
   saved: "prop.saved.v1",
+  records: "prop.records.v1",
   recent: "prop.recent.v1",
   checks: "prop.checks.v1",
   shares: "prop.shares.v1",
@@ -108,6 +111,41 @@ export function unsaveProfile(entityId: string) {
   write(
     KEYS.saved,
     listSaved().filter((s) => s.entityId !== entityId),
+  );
+}
+
+/* ---------- saved records ---------- */
+
+/**
+ * ONE RECORD, KEPT — separate from the saved profiles above, because a record
+ * is not an entity. See `SavedRecord` for why it is a kind and a number.
+ */
+export const listSavedRecords = () => read<SavedRecord[]>(KEYS.records, []);
+
+export const isRecordSaved = (kind: SavedRecord["kind"], number: string) =>
+  listSavedRecords().some((r) => savedRecordKey(r.kind, r.number) === savedRecordKey(kind, number));
+
+/**
+ * Keeps one record, or refreshes what is known about one already kept.
+ *
+ * The number is normalized on the way in, so the key the store de-duplicates on
+ * and the key a screen asks with cannot disagree about `RE47533` and `re47533`.
+ */
+export function saveRecord(record: SavedRecord) {
+  const entry: SavedRecord = { ...record, number: record.number.trim().toUpperCase() };
+  const key = savedRecordKey(entry.kind, entry.number);
+  const next = [
+    entry,
+    ...listSavedRecords().filter((r) => savedRecordKey(r.kind, r.number) !== key),
+  ];
+  write(KEYS.records, next);
+}
+
+export function unsaveRecord(kind: SavedRecord["kind"], number: string) {
+  const key = savedRecordKey(kind, number);
+  write(
+    KEYS.records,
+    listSavedRecords().filter((r) => savedRecordKey(r.kind, r.number) !== key),
   );
 }
 

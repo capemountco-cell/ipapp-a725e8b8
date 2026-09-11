@@ -518,6 +518,56 @@ export interface SavedProfile {
 }
 
 /**
+ * ONE REGISTER RECORD, KEPT.
+ *
+ * A `SavedProfile` is an ENTITY — an id, a display name and a count of what
+ * that company holds. A reader looking at UP BY JAWBONE has none of those: a
+ * mark reached from a landscape is canonicalized under the synthetic entity
+ * `tm-landscape`, which has no profile at all, and that dead end is the whole
+ * reason `/mark/$serial` exists. Bending `SavedProfile` around it would put an
+ * empty `entityId` into a type whose entire value is that it is never empty.
+ *
+ * SO A SAVED RECORD IS A KIND AND A NUMBER, exactly as a watch is. Those are
+ * the handles the registers are keyed by and the only things prop can re-ask
+ * with — which is what makes the row a POINTER rather than a copy, the same
+ * promise `/saved` already makes about a profile.
+ *
+ * AND IT DELIBERATELY DOES NOT STORE A STATUS. `assetCount` on a profile is a
+ * count as it stood when it was pinned and reads as one. A status is the fact
+ * that MOVES — it is the entire reason § Watching a record exists — so a stored
+ * "Registered" beside a mark cancelled since would be a wrong answer printed
+ * confidently, on a list whose heading promises nothing here goes stale. The
+ * status is on the record, one tap away, retrieved.
+ */
+export interface SavedRecord {
+  /** Which register keys this number. Decides the destination and the glyph. */
+  kind: "mark" | "patent";
+  /** A US serial number, or a patent application number. Stored upper-cased. */
+  number: string;
+  /** The mark's own words, or the invention's title. Absent on a design-only mark. */
+  label?: string | undefined;
+  /** The register's own spelling of the recorded owner, when the surface had one. */
+  owner?: string | undefined;
+  savedAt: string;
+}
+
+/**
+ * The identity of a saved record.
+ *
+ * ONE DEFINITION, ASKED RATHER THAN REPRODUCED — invariant 5 arriving at a
+ * bookmark list. The store de-duplicates on it, the button asks it whether this
+ * record is already kept, and the remote table's uniqueness constraint is the
+ * same pair of columns. A second spelling in any one of those three is how
+ * pressing Save twice starts accumulating rows.
+ *
+ * Upper-cased because a register number is case-insensitive and `RE47533` is
+ * `re47533` — the rule `WatchButton` already applies when it asks whether a
+ * record is watched.
+ */
+export const savedRecordKey = (kind: SavedRecord["kind"], number: string): string =>
+  `${kind}:${number.trim().toUpperCase()}`;
+
+/**
  * What KIND of IP a search was about.
  *
  * Recorded because the input already decided it and the row threw it away. A

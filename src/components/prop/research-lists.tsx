@@ -23,8 +23,10 @@ import type {
   RecentSearch,
   ResearchJob,
   SavedProfile,
+  SavedRecord,
   SearchSubject,
 } from "@/domain/types";
+import { savedRecordKey } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import {
   DAY_BUCKET_LABEL,
@@ -1313,5 +1315,124 @@ export function SavedProfileList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The records a reader kept, as opposed to the companies.
+ *
+ * A SIBLING OF `SavedProfileList`, NOT A VARIANT OF IT. A profile row leads
+ * with a company and a count of what it holds; a record row leads with the
+ * mark's own words and ends at the number the register is keyed by. The two
+ * carry different facts and go to different routes, and collapsing them into
+ * one component with a discriminator would mean every later fix to one of
+ * those shapes arriving in a branch.
+ *
+ * THERE IS NO STATUS ON A ROW, AND ITS ABSENCE IS THE POINT. A status is the
+ * fact that MOVES — the whole reason § Watching a record exists — so the only
+ * honest place to print one is on the record itself, retrieved. A green
+ * "Registered" cached here beside a mark cancelled six months ago is the
+ * confident wrong answer this product refuses to give, on the one list whose
+ * heading promises that nothing on it goes stale.
+ *
+ * THE NUMBER IS NAMED BY ITS OWN REGISTER'S WORD. A trademark carries a SERIAL
+ * and a patent an APPLICATION number, and they are different series — printing
+ * either as the other is the small lie a reader checking prop against a filing
+ * catches immediately.
+ */
+export function SavedRecordList({
+  records,
+  now,
+  actions,
+}: {
+  records: readonly SavedRecord[];
+  now: Date;
+  actions?: ((entry: SavedRecord) => ReactNode) | undefined;
+}) {
+  return (
+    <ul className="overflow-hidden rounded-xl border border-border bg-card">
+      {records.map((entry) => (
+        <li
+          key={savedRecordKey(entry.kind, entry.number)}
+          className="border-t border-border first:border-t-0"
+        >
+          <div className={actions ? "p-3.5" : ""}>
+            {/*
+              TWO DESTINATIONS, ONE PER REGISTER. Both resolve from the number
+              alone — no owner, no portfolio, no `?from=` — which is exactly
+              what makes a record keepable at all: `/asset/{id}` needs an
+              entity these records do not have.
+            */}
+            {entry.kind === "mark" ? (
+              <Link
+                to="/mark/$serial"
+                params={{ serial: entry.number }}
+                className={cn(
+                  "spring flex items-start justify-between gap-3 transition-[background-color]",
+                  actions ? "" : "px-3.5 py-3 hover:bg-muted/60",
+                )}
+              >
+                <SavedRecordFace entry={entry} now={now} />
+              </Link>
+            ) : (
+              <Link
+                to="/patent/$applicationNumber"
+                params={{ applicationNumber: entry.number }}
+                className={cn(
+                  "spring flex items-start justify-between gap-3 transition-[background-color]",
+                  actions ? "" : "px-3.5 py-3 hover:bg-muted/60",
+                )}
+              >
+                <SavedRecordFace entry={entry} now={now} />
+              </Link>
+            )}
+            {actions ? <div className="mt-3 flex gap-2">{actions(entry)}</div> : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * What a saved record row says, once.
+ *
+ * Pulled out because the two destinations above are two different `Link`
+ * elements — TanStack's params are typed per route, so one element cannot
+ * serve both — and the FACE has no business being written twice for that.
+ *
+ * `min-w-0` is § Design's trap, which this codebase has now hit three times:
+ * a flex item will not shrink below its content, so one long mark name widens
+ * the whole page rather than truncating inside its own column.
+ */
+function SavedRecordFace({ entry, now }: { entry: SavedRecord; now: Date }) {
+  return (
+    <>
+      <span className="flex min-w-0 gap-2">
+        <span className="mt-0.5 text-muted-foreground">
+          <SubjectIcon subject={entry.kind === "mark" ? "marks" : "patents"} />
+        </span>
+        <span className="min-w-0">
+          {/*
+            A DESIGN-ONLY MARK IS REGISTERED AS A PICTURE AND HAS NO WORDS, so
+            the number stands in rather than an invented label. § Live sources
+            rule 9: never supply a value the register did not.
+          */}
+          <span className="block truncate text-sm font-medium text-foreground">
+            {entry.label ?? entry.number}
+          </span>
+          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+            {entry.owner ? `${collapseRepeatedName(entry.owner)} · ` : ""}
+            Saved {relativeTime(entry.savedAt, now)}
+          </span>
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="num block text-[13px] font-medium text-foreground">{entry.number}</span>
+        <span className="block text-[11px] text-muted-foreground">
+          {entry.kind === "mark" ? "Serial" : "Application"}
+        </span>
+      </span>
+    </>
   );
 }

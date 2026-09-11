@@ -39,6 +39,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui
 import { BucketPill, PendingBar, StatusPill } from "./primitives";
 import { statusAdds } from "@/services/display";
 import { BoardProceedingsPanel, RecordedDetail, StatusHistory } from "./RecordDetail";
+import { SaveRecordButton } from "./SaveRecordButton";
 import { ShareButton } from "./ShareButton";
 import { WatchButton } from "./WatchButton";
 import { useMarkRecord } from "@/hooks/use-ip-data";
@@ -143,6 +144,12 @@ export function RecordSheet({
                     rather than waiting on the panels below.
                   */
                   <div className="-mr-1.5 mt-0.5 flex shrink-0 items-center gap-0.5">
+                    <SaveRecordButton
+                      kind="mark"
+                      number={serial}
+                      label={mark.text}
+                      owner={query.data?.owner ?? mark.owner}
+                    />
                     <WatchButton
                       kind="mark"
                       number={serial}

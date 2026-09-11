@@ -40,10 +40,20 @@ describe("every record surface", () => {
     expect(source(relative)).toContain("RecordedDetail");
   });
 
-  it.each(RECORD_SURFACES)("%s offers both watching and sharing", (relative) => {
+  it.each(RECORD_SURFACES)("%s offers watching, sharing and keeping", (relative) => {
     const text = source(relative);
     expect(text, "a record a reader can share is one they can watch").toContain("WatchButton");
     expect(text).toContain("ShareButton");
+    /*
+      AND KEEPING IT, WHICH IS THE CONTROL THIS LIST WAS WRITTEN TO CATCH.
+      `/saved` held profiles, jobs and searches and nothing a reader was
+      actually looking at — a mark reached from a landscape has no profile to
+      pin, so the sheet offered a bell and a share glyph and no way to come
+      back to the record. It goes on this list for the reason the bell did:
+      a control added to some of the surfaces is a control the reader does not
+      meet on whichever one they opened.
+    */
+    expect(text, "and one they can keep").toContain("SaveRecordButton");
   });
 
   /*

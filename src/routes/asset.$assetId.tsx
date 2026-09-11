@@ -22,6 +22,7 @@ import {
   BoardProceedingsPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
+import { SaveRecordButton } from "@/components/prop/SaveRecordButton";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Button } from "@/components/ui/button";
@@ -216,13 +217,28 @@ function AssetPage() {
             watched at all — and no bell is drawn rather than one that could
             only refuse.
           */}
+          {/*
+            AND KEEPING IT TURNS ON THE SAME NUMBER. A saved record is a kind
+            and a number put back to the register whenever the row is opened,
+            so a record carrying neither a serial nor an application number has
+            nothing to re-ask with and draws no bookmark — the same refusal the
+            bell makes one line down, for the same reason.
+          */}
           {asset.applicationNumber ? (
-            <WatchButton
-              kind={asset.type === "trademark" ? "mark" : "patent"}
-              number={asset.applicationNumber}
-              label={asset.title}
-              fingerprint={fingerprintOf(asset, recordedOwner?.name)}
-            />
+            <>
+              <SaveRecordButton
+                kind={asset.type === "trademark" ? "mark" : "patent"}
+                number={asset.applicationNumber}
+                label={asset.title}
+                owner={recordedOwner?.name}
+              />
+              <WatchButton
+                kind={asset.type === "trademark" ? "mark" : "patent"}
+                number={asset.applicationNumber}
+                label={asset.title}
+                fingerprint={fingerprintOf(asset, recordedOwner?.name)}
+              />
+            </>
           ) : null}
           <ShareButton
             path={

@@ -110,6 +110,9 @@ src/services/
   account/identity.ts A username IS the identity. No email is ever collected.
   account/client.ts   The Supabase browser client, and whether one is possible.
   account/pin-vault.ts A PIN seals the session on THIS device. It reaches no server.
+  account/rows.ts     `quietly` and `userId`, shared by every account-scoped table.
+  account/saved-profiles.ts A pinned COMPANY, on the account.
+  account/saved-records.ts  A kept RECORD — a kind and a number. Never a status.
 
 src/services/live/          Live USPTO adapter. `.server.ts` = server-only.
   credentials.server.ts     The ONLY module that reads a secret.
@@ -2936,10 +2939,110 @@ normalizes exactly the fields that move, so it can tell.
   watch is re-checked by putting the number back to the register, so
   `/asset/$assetId` offers one only where a serial or an application number
   exists — the same constraint its share destinations already turn on.
-- **THE FILLED BELL IS THE ONE EARNED HUE.** It is a STATE — a reader coming back
-  to a record has to see whether they already asked — and it takes the ACCENT as
-  ink rather than a status colour, because green, yellow, black and grey already
-  mean registered, pending, dead and undetermined on the same screen.
+- **A FILLED GLYPH IS THE ONE EARNED HUE, AND THE RULE IS ABOUT STATE RATHER
+  THAN ABOUT THE BELL.** This said "the filled bell" and meant the principle: a
+  control whose fill reports whether the reader ALREADY DID THIS is a STATE, not
+  a decoration, and a reader coming back to a record has to see it at a glance.
+  It takes the ACCENT as ink rather than a status colour, because green, yellow,
+  black and grey already mean registered, pending, dead and undetermined on the
+  same screen. § Keeping a record's bookmark is the second one and is the same
+  exception, not a widening of it — anything that is not a two-state control on
+  the record itself still gets no hue.
+
+### Keeping a record
+
+`SavedRecord` and `savedRecordKey` in `domain/types.ts`; the store half in
+`store.ts`; `account/saved-records.ts` syncs it; `use-saved-records.ts` is the
+one hook; `SaveRecordButton.tsx` is the tap; `/saved` lists them.
+
+**`/saved` HELD PROFILES, JOBS AND SEARCHES — EVERYTHING EXCEPT THE THING A
+READER IS LOOKING AT WHEN THEY DECIDE SOMETHING IS WORTH COMING BACK TO.** The
+record sheet for UP BY JAWBONE carried a bell and a share glyph and no way to
+keep the record at all, so the only way back to it was to remember the serial or
+re-run the search that found it.
+
+- **A SAVED RECORD IS A KIND AND A NUMBER, exactly as a watch is**, and for the
+  same reason: those are the handles the registers are keyed by and the only
+  things Bird can re-ask with. Bending `SavedProfile` around it was the obvious
+  alternative and it cannot work — that type is an entity id, a display name
+  and a count of what a company holds, and a mark reached from a landscape is
+  canonicalized under the synthetic entity `tm-landscape`, which has no profile.
+  That dead end is the whole reason `/mark/$serial` exists. It would have put an
+  empty `entityId` into a type whose entire value is that it is never empty —
+  the argument `OpenSearch` already made against being a `ResearchJob`.
+- **AND IT STORES NO STATUS, WHICH IS THE LINE WORTH DEFENDING.** `assetCount`
+  on a profile is a count as it stood when it was pinned and reads as one. A
+  status is the fact that MOVES — it is the entire reason § Watching a record
+  exists — so a cached "Registered" beside a mark cancelled six months later is
+  a confident wrong answer, printed on the one list whose heading promises that
+  nothing on it goes stale. The row carries the label, the owner and the number;
+  the status is on the record, one tap away, retrieved.
+- **`savedRecordKey` IS ONE DEFINITION ASKED IN THREE PLACES.** The store
+  de-duplicates on it, the button asks it whether this record is already kept,
+  and `prop_saved_records`'s uniqueness constraint is the same pair of columns.
+  Invariant 5 arriving at a bookmark list: a second spelling in any one of the
+  three is how pressing Save twice starts accumulating rows. It upper-cases,
+  because a register number is case-insensitive and `RE47533` is `re47533` — the
+  rule `WatchButton` already applies — and it keys on the KIND as well, because
+  a serial and an application number are different series that can collide as
+  strings, so keying on the number alone lets saving a patent silently replace
+  a mark.
+- **IT IS ON THE SURFACE GUARD, WHICH IS WHY IT SHIPPED ON FIVE AND NOT TWO.**
+  The bell went onto two of five and the feature was live, correct and invisible
+  where it mattered most; `record-surface-guards.test.ts` exists so the next
+  control is not discovered months later on whichever surface its author had
+  open. A record with no register number draws no bookmark, the same refusal the
+  bell makes one line down and for the same reason.
+- **THE ROW HAS TWO DESTINATIONS AND NEITHER IS `/asset/{id}`.** A mark opens
+  `/mark/{serial}` and a filing `/patent/{number}`; both resolve from the number
+  alone, with no owner, no portfolio and no `?from=`. And the number is named by
+  its own register's word — a trademark carries a SERIAL and a patent an
+  APPLICATION number, and printing either as the other is the small lie a reader
+  checking Bird against a filing catches immediately.
+- **`SavedRecordList` IS A SIBLING OF `SavedProfileList`, NOT A VARIANT.** A
+  profile row leads with a company and a count of its holdings; a record row
+  leads with the mark's own words and ends at the register number. Two shapes,
+  two routes — collapsing them behind a discriminator would put every later fix
+  to one of them in a branch.
+- **THE SECTION RENDERS ONLY WHEN THERE IS SOMETHING IN IT.** A heading over an
+  empty-state card for a feature a reader may never have used is 100px of the
+  page spent saying nothing, which is the argument that took "What is missing"
+  off the profile overview. Saved profiles keep their empty state, because that
+  is the one this page has always led with.
+
+**AND THE ACCOUNT SYNC IT MIRRORS HAD NEVER ONCE COMPLETED.**
+`saved-profiles.ts` reads and upserts `last_checked_at` — the value the card
+prints as "Verified 3 days ago" — and `0001_prop_saved_profiles.sql` never
+created that column. So every account read answered
+`42703 column ... does not exist`, `quietly` swallowed it exactly as it is
+documented to, and the hook fell back to this browser's own list. Signing in
+carried nothing up and nothing down, silently, for as long as the feature has
+existed: not broken so much as never run. `0018` adds the column.
+
+**AND SUPABASE HAD GRANTED `anon` EVERYTHING ON BOTH TABLES, WHICH NEITHER
+MIGRATION ASKED FOR.** `0001` states in a comment that "`anon` is deliberately
+granted nothing", and reading either file that is exactly what it looks like —
+there is no `grant ... to anon` anywhere in them. Measured on the live project,
+`anon` held SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER and TRUNCATE on
+both. Supabase runs `alter default privileges` over schema `public`, so every
+table created there arrives already granted to `anon` and `authenticated` —
+§ What people did records that trap for FUNCTIONS, where a `revoke from public`
+does not remove Supabase's direct grant, and this is the same trap on TABLES and
+on migrations that never wrote a grant at all. Nothing was exposed, because RLS
+is enabled and every policy is `to authenticated`, so an anonymous caller
+matched none and read no rows. But it means the defence rested ENTIRELY on RLS
+on a table whose own comment claims two layers, and a policy edited later in
+good faith is one mistake away from a publishable key reading everybody's saved
+research. Both are revoked BY NAME now. **A grant nobody wrote is still a grant,
+so check it rather than reading the file.**
+
+**`rows.ts` EXISTS BECAUSE THE SECOND TABLE WOULD OTHERWISE HAVE COPIED THE
+FIRST.** `quietly` and `userId` lived inside `saved-profiles.ts` while it was
+the only module syncing anything. `quietly` in particular encodes a promise its
+own header makes — never throw, so the caller falls back to this browser — and
+it took a real outage to get right; a second spelling of it is a second chance
+to get it wrong silently. § One logo runner, not two, noticed before the copy
+existed rather than after.
 
 ### The credential is claimed, not configured
 

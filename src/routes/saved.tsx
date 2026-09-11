@@ -7,10 +7,12 @@ import {
   OpenJobList,
   RecentResearchList,
   SavedProfileList,
+  SavedRecordList,
 } from "@/components/prop/research-lists";
 import { Button } from "@/components/ui/button";
 import { loadProfile, useRefreshProfile, useSourceStatus } from "@/hooks/use-ip-data";
 import { useSavedProfiles } from "@/hooks/use-saved-profiles";
+import { useSavedRecords } from "@/hooks/use-saved-records";
 import { useStoreSnapshot } from "@/hooks/use-store-snapshot";
 import { exportProfile } from "@/services/export";
 import type { OpenSearch } from "@/domain/types";
@@ -45,6 +47,7 @@ export const Route = createFileRoute("/saved")({
 
 function SavedPage() {
   const { saved, source, unsave } = useSavedProfiles();
+  const { records, unsave: unsaveRecord } = useSavedRecords();
   const jobs = useStoreSnapshot(listJobs, []);
   const recent = useStoreSnapshot(listRecent, []);
   const refresh = useRefreshProfile();
@@ -100,8 +103,8 @@ function SavedPage() {
         <div>
           <h1 className="display text-2xl text-foreground sm:text-3xl">Saved research</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Saved here is a pointer, not a copy: each profile is re-retrieved from the registers
-            when you open it, so a saved entry never goes stale.{" "}
+            Saved here is a pointer, not a copy: every entry is re-retrieved from the registers when
+            you open it, so a saved profile or record never goes stale.{" "}
             {source === "account"
               ? "These follow your account."
               : "These live in this browser — sign in to carry them between devices."}
@@ -175,6 +178,44 @@ function SavedPage() {
           />
         )}
       </section>
+
+      {/*
+        RECORDS SIT UNDER PROFILES, AND THEY ARE A SEPARATE SECTION BECAUSE THEY
+        ARE A SEPARATE THING. A profile is a company and a count of what it
+        holds; a record is one mark or one filing. Merging them into "Saved"
+        would put two shapes and two destinations in one list and leave the
+        heading unable to say what its rows are.
+
+        It renders only when there are any: a heading over an empty-state card
+        for a feature a reader may never have used is 100px of the page spent
+        saying nothing, which is the argument that took "What is missing" off
+        the profile overview. The profiles section keeps its empty state
+        because it is the one this page has always led with.
+      */}
+      {records.length > 0 ? (
+        <section className="mt-6">
+          <SectionHeading
+            title="Saved records"
+            hint="One mark or filing each. The status is on the record, not on the row."
+          />
+          <SavedRecordList
+            records={records}
+            now={now}
+            actions={(entry) => (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  void unsaveRecord(entry.kind, entry.number);
+                  toast("Removed from saved records");
+                }}
+              >
+                Remove
+              </Button>
+            )}
+          />
+        </section>
+      ) : null}
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
         <section>
