@@ -29,6 +29,7 @@ import {
   BoardProceedingsPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
+import { SaveRecordButton } from "@/components/prop/SaveRecordButton";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
@@ -182,6 +183,12 @@ function PatentPage() {
             is the most likely person to send it on.
           */}
           <div className="flex shrink-0 items-center gap-0.5">
+            <SaveRecordButton
+              kind="patent"
+              number={applicationNumber}
+              label={asset?.title}
+              owner={owner}
+            />
             <WatchButton
               kind="patent"
               number={applicationNumber}

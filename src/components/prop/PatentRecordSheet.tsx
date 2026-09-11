@@ -25,6 +25,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui
 import { PatentDrawingPanel } from "./PatentDrawing";
 import { PendingBar, StatusPill } from "./primitives";
 import { BoardProceedingsPanel, RecordedDetail, StatusHistory } from "./RecordDetail";
+import { SaveRecordButton } from "./SaveRecordButton";
 import { ShareButton } from "./ShareButton";
 import { WatchButton } from "./WatchButton";
 import { usePatentRecord } from "@/hooks/use-ip-data";
@@ -103,6 +104,12 @@ export function PatentRecordSheet({
                   // this is the surface somebody reaches from a list of a
                   // hundred filings, and it is the one they stopped on.
                   <div className="-mr-1.5 mt-0.5 flex shrink-0 items-center gap-0.5">
+                    <SaveRecordButton
+                      kind="patent"
+                      number={number}
+                      label={row.title}
+                      owner={query.data?.owner ?? applicant}
+                    />
                     <WatchButton
                       kind="patent"
                       number={number}

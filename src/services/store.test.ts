@@ -15,12 +15,16 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   closeSearches,
+  isRecordSaved,
   listOpenSearches,
   listRecent,
+  listSavedRecords,
   openSearch,
   pushRecent,
   recentIdOf,
   removeRecent,
+  saveRecord,
+  unsaveRecord,
 } from "./store";
 
 /*
@@ -299,5 +303,79 @@ describe("removeRecent", () => {
     const before = listRecent().length;
     removeRecent("q:nothing-like-this");
     expect(listRecent()).toHaveLength(before);
+  });
+});
+
+/**
+ * A SAVED RECORD IS A KIND AND A NUMBER, and both halves of that key matter.
+ *
+ * A serial and a patent application number are different series that can
+ * collide as strings, so keying on the number alone would let saving a patent
+ * silently replace a mark. And a register number is case-insensitive —
+ * `RE47533` is `re47533` — which is the rule `WatchButton` already applies when
+ * it asks whether a record is watched, and the rule the remote table's
+ * uniqueness constraint enforces on the same pair of columns.
+ */
+describe("saved records", () => {
+  const mark = { kind: "mark" as const, number: "85956707", savedAt: "2026-09-11T10:00:00.000Z" };
+
+  it("keeps one row per kind and number, newest first", () => {
+    saveRecord(mark);
+    saveRecord({ kind: "patent", number: "RE47533", savedAt: "2026-09-11T11:00:00.000Z" });
+
+    expect(listSavedRecords().map((r) => r.number)).toEqual(["RE47533", "85956707"]);
+  });
+
+  it("does not let one register's number displace another's", () => {
+    saveRecord({ ...mark, number: "11000000" });
+    saveRecord({ kind: "patent", number: "11000000", savedAt: "2026-09-11T11:00:00.000Z" });
+
+    expect(listSavedRecords()).toHaveLength(2);
+    expect(isRecordSaved("mark", "11000000")).toBe(true);
+    expect(isRecordSaved("patent", "11000000")).toBe(true);
+  });
+
+  it("normalizes the number, so one record cannot be kept twice", () => {
+    saveRecord({ kind: "patent", number: "re47533", savedAt: "2026-09-11T10:00:00.000Z" });
+    saveRecord({
+      kind: "patent",
+      number: "RE47533",
+      label: "Method",
+      savedAt: "2026-09-11T11:00:00.000Z",
+    });
+
+    expect(listSavedRecords()).toHaveLength(1);
+    // Saving again REFRESHES what is known rather than accumulating a row.
+    expect(listSavedRecords()[0]?.label).toBe("Method");
+    expect(isRecordSaved("patent", "re47533")).toBe(true);
+  });
+
+  it("forgets the one asked for and nothing else", () => {
+    saveRecord(mark);
+    saveRecord({ kind: "patent", number: "RE47533", savedAt: "2026-09-11T11:00:00.000Z" });
+
+    unsaveRecord("mark", "85956707");
+
+    expect(listSavedRecords().map((r) => r.number)).toEqual(["RE47533"]);
+    expect(isRecordSaved("mark", "85956707")).toBe(false);
+  });
+
+  /*
+   * A STATUS IS NEVER STORED, and that is a domain rule rather than a shape
+   * detail. It is the fact that MOVES — the entire reason § Watching a record
+   * exists — so a cached "registered" beside a mark cancelled since would be a
+   * confident wrong answer on the one list whose heading promises nothing on
+   * it goes stale. The status is on the record, retrieved.
+   */
+  it("keeps no status", () => {
+    saveRecord({ ...mark, label: "UP BY JAWBONE", owner: "JAWBONE TRADEMARKS LLC" });
+
+    expect(Object.keys(listSavedRecords()[0] ?? {}).sort()).toEqual([
+      "kind",
+      "label",
+      "number",
+      "owner",
+      "savedAt",
+    ]);
   });
 });

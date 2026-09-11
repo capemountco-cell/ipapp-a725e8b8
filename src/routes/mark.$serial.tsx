@@ -23,6 +23,7 @@ import {
   BoardProceedingsPanel,
   StatusHistory,
 } from "@/components/prop/RecordDetail";
+import { SaveRecordButton } from "@/components/prop/SaveRecordButton";
 import { ShareButton } from "@/components/prop/ShareButton";
 import { WatchButton } from "@/components/prop/WatchButton";
 import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
@@ -173,6 +174,12 @@ function MarkPage() {
             means "the action on this surface", and neither of these is that.
           */}
           <div className="flex shrink-0 items-center gap-0.5">
+            <SaveRecordButton
+              kind="mark"
+              number={serial}
+              label={asset?.title}
+              owner={result?.owner}
+            />
             <WatchButton
               kind="mark"
               number={serial}

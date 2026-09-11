@@ -16,6 +16,7 @@
  */
 import type { SavedProfile } from "@/domain/types";
 import { ensureClient } from "./client";
+import { quietly as quietlyRow, userId as accountUserId } from "./rows";
 
 const TABLE = "prop_saved_profiles";
 
@@ -37,31 +38,17 @@ const toSaved = (row: Row): SavedProfile => ({
   savedAt: row.saved_at,
 });
 
-/**
- * Makes the promise this module DOCUMENTS actually true.
+/*
+ * BOTH HELPERS MOVED TO `rows.ts` WHEN A SECOND TABLE NEEDED THEM.
  *
- * The header says every function returns `undefined`/`false` rather than
- * throwing, so a caller can fall back to local storage. That held for a
- * Supabase `{ error }` and not for a transport fault: supabase-js REJECTS when
- * it cannot reach the project, and the rejection escaped into whichever effect
- * called it. A pinned profile is a convenience — losing the sync must never
- * become an error on a screen the user did not ask about.
+ * `quietly` encodes a promise this module's header makes — never throw, so the
+ * caller falls back to this browser — and it took a real outage to get right.
+ * Copying it into `saved-records.ts` would have been the two-logo-runners
+ * defect on the one function whose failure mode is silence.
  */
-async function quietly<T>(run: () => PromiseLike<T>): Promise<T | undefined> {
-  try {
-    return await run();
-  } catch (error) {
-    console.error("saved profiles: request failed", error);
-    return undefined;
-  }
-}
-
-async function userId(): Promise<string | undefined> {
-  const client = await ensureClient();
-  if (!client) return undefined;
-  const session = await quietly(() => client.auth.getSession());
-  return session?.data.session?.user.id;
-}
+const WHAT = "saved profiles";
+const quietly = <T>(run: () => PromiseLike<T>) => quietlyRow(WHAT, run);
+const userId = () => accountUserId(WHAT);
 
 /** `undefined` means "not signed in" — distinct from an empty list. */
 export async function listRemote(): Promise<SavedProfile[] | undefined> {
