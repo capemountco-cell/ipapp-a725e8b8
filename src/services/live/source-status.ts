@@ -12,6 +12,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { ProsecutionResult } from "./tsdr-prosecution";
 import type { OfficeActionResult } from "./office-action";
+import type { ActionReadingOutcome } from "./office-action-reading";
 import type { TtabResult } from "./ttab";
 import { printNumber } from "./patent-drawing";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
@@ -681,6 +682,26 @@ export const getOfficeAction = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<OfficeActionResult> => {
     const { fetchOfficeAction } = await import("./office-action.server");
     return fetchOfficeAction(data.serial, data.issuedOn);
+  });
+
+/**
+ * The office action restated in plain English, when a reader asks for it.
+ *
+ * A POST BECAUSE IT SPENDS SOMETHING. Every other server function on a record
+ * surface reads a public register and costs nothing, so a GET that a browser or
+ * a prefetch could fire again is harmless. This one makes a metered call, which
+ * is the same reason `readLogo` is a mutation and the reason
+ * `check-deployment.ts` is forbidden from touching either.
+ *
+ * The letter's own paragraphs never leave the server — see `fetchActionText`.
+ * What comes back is the restatement, its citations already checked against the
+ * rules the letter itself named.
+ */
+export const getOfficeActionReading = createServerFn({ method: "POST" })
+  .inputValidator((input: { serial: string; issuedOn: string }) => input)
+  .handler(async ({ data }): Promise<ActionReadingOutcome> => {
+    const { readOfficeAction } = await import("./office-action-reading.server");
+    return readOfficeAction(data.serial, data.issuedOn);
   });
 
 /**

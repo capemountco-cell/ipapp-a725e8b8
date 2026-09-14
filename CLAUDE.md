@@ -4741,6 +4741,76 @@ Action`, which says so in its own body: "This email is NOT the Office
   this was built for and the HTML final refusal that broke three rules written
   against it. Re-capture rather than hand-edit.
 
+#### And what it said, in plain words
+
+`office-action-reading.ts` is pure — the digest, the schema, the prompt, the
+validator; `office-action-reading.server.ts` makes the one metered call through
+`askVision`; `ActionInPlainWords` in `RecordDetail.tsx` renders it on request.
+
+**THE QUOTATION WAS ACCURATE AND ALMOST USELESS.** § What the letter set out
+lifts USPTO's own issue list, and on the letter it was built against that is a
+single line — "Disclaimer Required". The letter says WHAT is required of WHICH
+WORDING and ON WHAT GROUND, across four paragraphs of examining-attorney prose,
+and a reader who can work through four paragraphs of that is not the reader
+this product is for.
+
+**AND THE RULE THIS BENDS IS NARROWER THAN IT LOOKED, WHICH IS THE WHOLE
+ARGUMENT.** § Out of scope forbids Bird REACHING a legal conclusion — whether a
+mark is registrable, enforceable, infringing or worth anything. It does not
+forbid Bird REPORTING one the register already reached and published. "The
+examining attorney requires FRUITZ to be disclaimed, on the ground that it
+merely describes the goods — 15 U.S.C. §1052(e)(1)" is the same kind of
+statement as "the register records APPLE INC. on this mark": attributed, dated
+and checkable against a document. **What stays forbidden is the unattributed
+form** — "FRUITZ is descriptive" — which is Bird adopting the conclusion as its
+own. The same words; opposite claims about who decided.
+
+- **THE PROMPT ASKS AND `normalizeActionReading` ENFORCES**, the discipline
+  `selectCodes` applies to a design code and `selectSubject` to an article's
+  names. Each of the three rules below is one a cooperative model follows
+  anyway; they are enforced because the one time a model does not, what reaches
+  the screen is a legal conclusion about somebody's own application.
+- **ATTRIBUTION IS STRUCTURAL.** A point whose text names neither the examining
+  attorney nor the letter is DROPPED, and so is a headline that does not. That
+  is the one check standing between a restatement and a registrability opinion,
+  so it may not be a matter of tone.
+- **A CITATION IS CHECKED AGAINST THE LETTER'S OWN.** Every point carries a rule,
+  and the rule has to be one `readActionOutline` extracted from that document.
+  A model cannot cite a statute the letter never named, however confidently it
+  produced one.
+- **NO ADVICE AND NO PREDICTION, in either grammatical person.** "You should
+  file a disclaimer" and "the application will likely register" are both
+  dropped. `answer` carries only a route THE LETTER states — USPTO writes those
+  out, "submitting a disclaimer in the following format" — and a model's own
+  suggestion in that field is dropped while the point around it survives.
+- **THE LETTER'S PROSE NEVER REACHES THE BROWSER.** `fetchOfficeAction` returns
+  the outline; `fetchActionText` returns the lines too and is server-only by
+  contract rather than by file name. The reading re-reads the document inside
+  its own request, builds the prompt and drops it, so the paragraphs exist for
+  one request and the client only ever holds the restatement.
+- **THE BOILERPLATE IS CUT BEFORE THE MODEL SEES IT.** Everything from the first
+  `RESPONSE GUIDELINES` heading on is identical on every letter USPTO sends —
+  how to file, what abandonment costs, the petition fee. It is most of the token
+  budget and all of it is the general account of the register that § Why this
+  status already carries, authored and cited, one panel up.
+- **THE ENTITY NAME IS NOT WITHHELD, WHICH REVERSES `PortfolioReading`'S FIRST
+  RULE FOR A REASON.** That module hides the company so a model cannot write
+  about the brand from memory. Here the mark's own wording is the SUBJECT of the
+  requirement — a disclaimer is about specific letters — so stripping it leaves
+  a summary that cannot say what was disclaimed. What replaces the guard is the
+  citation check, which is structural where an instruction is not.
+- **ASKED FOR, NEVER AUTOMATIC**, the rule § Portfolio reading already sets for
+  the other reading in Bird. Every other panel on a record surface reads a
+  public register and costs nothing; this one spends a metered call, so it is a
+  button and the hook is a MUTATION. `retry: false`, per the metered-POST rule:
+  a call that reached a vendor and came back unusable has already been paid for.
+- **A FAILURE SAYS SO AND SAYS NOTHING ABOUT THE LETTER.** It names no vendor
+  and no credential — § What a reader is never told — and it never implies the
+  letter was empty, because a reading that did not happen is not evidence about
+  what USPTO wrote. The quoted issue list is still above it.
+- **`limits` IS NEVER EMPTY**, and the disclaimer says "Bird reads" rather than
+  naming the machinery — § vendor anonymity, which `READING_DISCLAIMER` predates.
+
 ## Where a reader is never sent
 
 **PROP NEVER OFFERS TO TAKE SOMEBODY SOMEWHERE ELSE TO SEARCH.** § The record

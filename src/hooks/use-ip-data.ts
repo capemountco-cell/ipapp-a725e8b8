@@ -26,6 +26,7 @@ import type {
 } from "@/services/live/source-status";
 import type { ProsecutionResult } from "@/services/live/tsdr-prosecution";
 import type { OfficeActionResult } from "@/services/live/office-action";
+import type { ActionReadingOutcome } from "@/services/live/office-action-reading";
 import type { TtabResult } from "@/services/live/ttab";
 import {
   UNCONFIGURED_STATUS,
@@ -35,6 +36,7 @@ import {
   getProceedings,
   getProsecution,
   getOfficeAction,
+  getOfficeActionReading,
   getPatentDrawing,
   readArticleIdentifiers,
   getPatentRecord,
@@ -420,6 +422,27 @@ export function useOfficeAction(
     enabled: enabled && !!serial?.trim() && !!issuedOn,
     staleTime: Infinity,
     retry: 1,
+  });
+}
+
+/**
+ * The office action restated in plain English.
+ *
+ * A MUTATION RATHER THAN A QUERY, and that is the whole shape of the feature.
+ * Every other panel on a record surface reads a public register and costs
+ * nothing, so it may run because a component mounted. This one spends a metered
+ * call, so it runs when somebody presses the control and at no other moment —
+ * the rule § Portfolio reading already sets for the one other reading in Bird,
+ * and the same reason `useLogoBatch` is a mutation.
+ *
+ * `retry: false` for the metered-POST rule: a call that reached a vendor and
+ * came back unusable has already been paid for, and asking again pays twice for
+ * one answer.
+ */
+export function useOfficeActionReading() {
+  return useMutation<ActionReadingOutcome, Error, { serial: string; issuedOn: string }>({
+    mutationFn: (input) => getOfficeActionReading({ data: input }),
+    retry: false,
   });
 }
 
