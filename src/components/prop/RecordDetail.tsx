@@ -31,7 +31,13 @@ import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
 import { getRegister } from "@/domain/registers";
 import { Link } from "@tanstack/react-router";
-import { useOfficeAction, useProceedings, useProsecution } from "@/hooks/use-ip-data";
+import {
+  useOfficeAction,
+  useOfficeActionReading,
+  useProceedings,
+  useProsecution,
+} from "@/hooks/use-ip-data";
+import { ACTION_READING_DISCLAIMER } from "@/services/live/office-action-reading";
 import {
   TYPE_LABEL,
   partyRole,
@@ -49,6 +55,7 @@ import {
 import { explainStatus, longDate, windowChip } from "@/services/status-explanation";
 import type { ResolvedWindow } from "@/services/status-explanation";
 import { CollapsiblePanel, KeyValue, Panel, PendingBar, SectionHeading } from "./primitives";
+import { Button } from "@/components/ui/button";
 import { EVENT_TONE_STYLE, statusLabel } from "./asset-view";
 
 /**
@@ -1406,9 +1413,25 @@ function ActionSummary({ serial, summary }: { serial: string; summary: ActionSum
               ) : null}
 
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Quoted from the letter&rsquo;s own summary and headings. What the examining attorney
-                argued from them is not read here.
+                Quoted from the letter&rsquo;s own summary and headings.
               </p>
+
+              {/*
+                AND WHAT THE LETTER ACTUALLY SAID, ON REQUEST.
+
+                The quotation above is USPTO's own issue list, which on a real
+                letter is one line — "Disclaimer Required" — accurate, citable
+                and almost useless to somebody trying to understand their own
+                file. The letter says what is required of WHICH WORDING and on
+                WHAT GROUND, and a reader who can read four paragraphs of
+                examining-attorney prose is not the reader this product is for.
+
+                IT IS A BUTTON BECAUSE IT SPENDS SOMETHING. Every other panel
+                on this surface reads a public register and costs nothing;
+                this one makes a metered call, so it runs on a press — the rule
+                § Portfolio reading already sets for the other reading in Bird.
+              */}
+              <ActionInPlainWords serial={serial} issuedOn={action.at} />
             </>
           ) : (
             /*
@@ -1434,6 +1457,84 @@ function ActionSummary({ serial, summary }: { serial: string; summary: ActionSum
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The letter restated in plain English, on request.
+ *
+ * IT LEADS WITH A BUTTON AND NOT A SUMMARY, which is the metered-call rule
+ * showing on screen. A panel that read every letter it rendered would bill for
+ * answers nobody asked for, on a surface a reader may open twenty times.
+ *
+ * EVERY POINT CARRIES ITS RULE, and that is the citation rather than a
+ * flourish. The restatement is attributed to the examining attorney in its own
+ * words — `normalizeActionReading` refuses a sentence that is not — so a reader
+ * can always tell what USPTO decided from what Bird is reporting, and the rule
+ * beside it is one the letter itself named and this code checked.
+ */
+function ActionInPlainWords({ serial, issuedOn }: { serial: string; issuedOn: string }) {
+  const reading = useOfficeActionReading();
+  const answer = reading.data?.reading;
+
+  if (answer) {
+    return (
+      <div className="flex flex-col gap-2.5 border-t border-border pt-3">
+        <p className="text-sm leading-relaxed text-foreground">{answer.headline}</p>
+
+        <ul className="flex flex-col gap-2.5">
+          {answer.points.map((point) => (
+            <li key={point.authority + point.text} className="flex flex-col gap-1">
+              <p className="text-sm leading-relaxed text-foreground">{point.text}</p>
+              {point.answer ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">{point.answer}</p>
+              ) : null}
+              <p className="num text-[11px] leading-snug text-muted-foreground">
+                {point.authority}
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        {/*
+          THE CAVEAT IS NEVER EMPTY, the rule `PortfolioReading` already holds —
+          it is what keeps a restatement from reading as the letter itself.
+        */}
+        <p className="text-xs leading-relaxed text-muted-foreground">{answer.limits.join(" ")}</p>
+      </div>
+    );
+  }
+
+  if (reading.isPending) {
+    return (
+      <div className="border-t border-border pt-3">
+        <PendingBar label="Reading the letter…" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1.5 border-t border-border pt-3">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => reading.mutate({ serial, issuedOn })}
+        disabled={reading.isPending}
+      >
+        Put this in plain words
+      </Button>
+      {/*
+        A FAILURE SAYS SO RATHER THAN LEAVING THE BUTTON LOOKING UNPRESSED.
+        It names no vendor and no credential — § What a reader is never told —
+        and it says nothing about the letter, because a reading that did not
+        happen is not evidence about what USPTO wrote.
+      */}
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        {reading.isError || reading.data
+          ? "That could not be read just now. The letter's own summary is above, and trying again may work."
+          : ACTION_READING_DISCLAIMER}
+      </p>
     </div>
   );
 }

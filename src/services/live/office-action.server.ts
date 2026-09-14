@@ -49,12 +49,42 @@ const DOCUMENT_HEADERS = {
  *
  * The date is the caller's, taken from the prosecution history already on
  * screen, so the outline can only ever belong to the action being described.
+ *
+ * IT RETURNS THE OUTLINE AND NOT THE LINES, which is the boundary rather than a
+ * convenience. This is what a server function hands to a browser, and the lines
+ * are the examining attorney's own paragraphs — the one thing § What the letter
+ * set out will not put on a screen. `fetchActionText` below is the server-only
+ * door for the one caller that has to read them.
  */
 export async function fetchOfficeAction(
   serial: string,
   issuedOn: string,
   signal?: AbortSignal,
 ): Promise<OfficeActionResult> {
+  const read = await fetchActionText(serial, issuedOn, signal);
+  return read.outcome === "found" ? { outcome: "found", outline: read.outline } : read;
+}
+
+/**
+ * The same retrieval, with the letter's own lines still attached.
+ *
+ * SERVER-ONLY BY CONTRACT, not merely by file name. Every caller of this holds
+ * the examining attorney's prose, and the only one there is uses it to build a
+ * prompt inside the same request and drops it. Nothing may return this shape
+ * from a server function.
+ */
+export async function fetchActionText(
+  serial: string,
+  issuedOn: string,
+  signal?: AbortSignal,
+): Promise<
+  | {
+      outcome: "found";
+      outline: NonNullable<ReturnType<typeof readActionOutline>>;
+      lines: string[];
+    }
+  | Exclude<OfficeActionResult, { outcome: "found" }>
+> {
   const clean = serial.replace(/\D/g, "");
   if (!clean || !/^\d{4}-\d{2}-\d{2}$/.test(issuedOn)) return { outcome: "absent" };
 
@@ -101,5 +131,5 @@ export async function fetchOfficeAction(
   */
   if (!outline) return { outcome: "unreadable" };
 
-  return { outcome: "found", outline };
+  return { outcome: "found", outline, lines };
 }
