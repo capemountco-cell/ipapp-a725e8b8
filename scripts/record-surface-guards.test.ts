@@ -196,6 +196,43 @@ describe("every record surface", () => {
   });
 
   /*
+   * AND THE LETTER IS READ, WHICH THIS CARD ONCE SAID IT COULD NOT BE.
+   *
+   * The action card carried "The letter itself is not read here. What it
+   * argued, and the evidence behind it, sit in the file's documents rather
+   * than on the register's published record." The second sentence rested on a
+   * claim nobody had measured — that TSDR's documents need a credential — and
+   * probed live it is false: the document viewer and the proxy serving the
+   * PDFs both answer with no credential at all. So a sentence on five record
+   * surfaces told readers a thing was unreachable that was one request away.
+   *
+   * What it may never do is carry the ARGUMENT. USPTO writes its own issue
+   * summary, its own headings and its own citations; the examining attorney's
+   * reasoning about this particular mark is a conclusion § Out of scope
+   * forbids Bird from adopting. This pins both halves.
+   */
+  it("reads the office action, and quotes it rather than paraphrasing it", () => {
+    const text = source("src/components/prop/RecordDetail.tsx");
+
+    expect(text, "the letter itself is retrieved for the action on screen").toContain(
+      "useOfficeAction",
+    );
+    expect(text, "and the card no longer claims the letter cannot be read").not.toContain(
+      "The letter itself is not read here",
+    );
+
+    const outline = source("src/services/live/office-action.ts");
+    expect(
+      outline,
+      "the document is matched to the action by DATE, never taken as the latest",
+    ).toContain("issuedOn: string");
+    expect(
+      outline,
+      "an unread document is its own outcome, never an outline with empty fields",
+    ).toContain("unreadable");
+  });
+
+  /*
    * AND A DEADLINE IS NEVER COMPUTED WITHOUT THE FIELD IT TURNS ON. The reply
    * period is three months or six depending on whether the application is a
    * §66(a), so the component may not reach for a period the pure module

@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 import { statusEventTone } from "@/services/normalize";
 import { getRegister } from "@/domain/registers";
 import { Link } from "@tanstack/react-router";
-import { useProceedings, useProsecution } from "@/hooks/use-ip-data";
+import { useOfficeAction, useProceedings, useProsecution } from "@/hooks/use-ip-data";
 import {
   TYPE_LABEL,
   partyRole,
@@ -548,6 +548,7 @@ function StatusExplanation({
       */}
       {serial ? (
         <ProsecutionSection
+          serial={serial}
           result={prosecution.data}
           pending={prosecution.isPending || prosecution.isFetching}
         />
@@ -1105,9 +1106,11 @@ function ProceedingRow({
 }
 
 function ProsecutionSection({
+  serial,
   result,
   pending,
 }: {
+  serial: string;
   result: ProsecutionResult | undefined;
   pending: boolean;
 }) {
@@ -1187,7 +1190,7 @@ function ProsecutionSection({
         </p>
       ) : null}
 
-      {summary ? <ActionSummary summary={summary} /> : null}
+      {summary ? <ActionSummary serial={serial} summary={summary} /> : null}
     </div>
   );
 }
@@ -1215,10 +1218,20 @@ const COUNT_WORD: Record<number, string> = { 3: "Three", 6: "Six" };
  * reader would otherwise assume otherwise, which is what let a whole "What
  * this does not say" section come off the panel.
  */
-function ActionSummary({ summary }: { summary: ActionSummaryResult }) {
+function ActionSummary({ serial, summary }: { serial: string; summary: ActionSummaryResult }) {
   const { action, label, rule, period, answer, spareDays, expectsReply } = summary;
   const issued = longDate(action.at);
   const closed = period ? longDate(period.closesOn) : undefined;
+
+  /*
+    THE LETTER ITSELF, which this card used to say could not be read.
+
+    It rides on the same tap that fetched the file, and only once the history
+    has named an action — so the date is the one the card is describing and the
+    document can only ever be that letter.
+  */
+  const letter = useOfficeAction(serial, action.at, true);
+  const outline = letter.data?.outcome === "found" ? letter.data.outline : undefined;
 
   return (
     <div className="mt-4 flex flex-col gap-2">
@@ -1314,18 +1327,110 @@ function ActionSummary({ summary }: { summary: ActionSummaryResult }) {
         </div>
 
         {/*
-          THE ONE CAVEAT THAT SURVIVED, IN THE PLACE IT BITES. It replaces a
-          whole "What this does not say" section — two paragraphs of general
-          disclaimer standing above the panel's own content. Here it answers
-          the question this card raises and nothing else does.
+          WHAT THE LETTER SET OUT, IN USPTO'S OWN WORDS.
+
+          THIS CARD USED TO SAY THE LETTER WAS NOT READ, and the sentence
+          rested on two claims. One was that reading it would be a legal
+          conclusion § Out of scope forbids. The other was that the document
+          sits behind a credential — probed live, simply false: the document
+          viewer and the proxy that serves the PDFs both answer with no
+          credential at all.
+
+          WHAT IS QUOTED IS USPTO'S OWN STRUCTURE and never the argument under
+          it. The register writes its own `SUMMARY OF ISSUES:` list, its own
+          section headings and the statutes it cites; lifting those is a
+          citation, which is what this product does everywhere. The examining
+          attorney's reasoning about THIS mark is never read, never shortened
+          and never shown — so the caveat under the block is a true statement
+          of what the card carries rather than an apology for what it could not
+          reach.
         */}
+        <div className="flex flex-col gap-2.5 border-t border-border px-3.5 py-3">
+          <p className="label-eyebrow">What it asked for, in the letter&rsquo;s words</p>
+
+          {letter.isPending ? (
+            <PendingBar label="Reading the letter’s own summary…" />
+          ) : outline ? (
+            <>
+              {/*
+                THE REGISTER SPEAKING IS THE ONE QUOTED BLOCK, set on the bone
+                ground exactly as the status wording is one panel up — the
+                single tinted surface, and the thing on this card Bird did not
+                write.
+              */}
+              {/*
+                THE ISSUE LIST IS USPTO'S OWN AND IS NOT RESTYLED. The headings
+                are the FALLBACK rather than a second line, for two reasons:
+                on every letter measured they restate the issue list one case
+                up — § What a screen says twice — and printing them as they are
+                written would shout on a panel where nothing else does, while
+                re-casing them would be restyling a value Bird did not write,
+                which `statusAdds` refuses one panel over.
+              */}
+              <ul className="flex flex-col gap-1.5 rounded-md bg-surface px-3 py-2.5">
+                {(outline.issues.length ? outline.issues : outline.sections).map((asked) => (
+                  <li key={asked} className="flex gap-2 text-sm leading-snug text-foreground">
+                    <span aria-hidden className="text-muted-foreground">
+                      —
+                    </span>
+                    <span className="min-w-0">{asked}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/*
+                THE PERIOD THE LETTER STATES, WHICH IS NOT A GUESS. `period`
+                above is derived — it turns on whether the application is a
+                §66(a), and is omitted entirely when the status view does not
+                say. The letter states the number outright, so where Bird has
+                read one it says so and names the source of the difference.
+              */}
+              {outline.statedMonths ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  The letter sets{" "}
+                  <span className="text-foreground">
+                    {COUNT_WORD[outline.statedMonths]?.toLowerCase() ?? outline.statedMonths} months
+                  </span>{" "}
+                  to reply
+                  {outline.statedExtensionMonths
+                    ? `, extendable once by ${COUNT_WORD[outline.statedExtensionMonths]?.toLowerCase() ?? outline.statedExtensionMonths} months`
+                    : ", with no extension"}
+                  .
+                </p>
+              ) : null}
+
+              {outline.authorities.length ? (
+                <p className="num text-[11px] leading-relaxed text-muted-foreground">
+                  {outline.authorities.join(" · ")}
+                </p>
+              ) : null}
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Quoted from the letter&rsquo;s own summary and headings. What the examining attorney
+                argued from them is not read here.
+              </p>
+            </>
+          ) : (
+            /*
+              THREE REASONS AND ONE SENTENCE EACH, because they are different
+              facts and § Live sources rule 6 is the rule that they are never
+              printed as one. "The file lists no letter" and "the request did
+              not complete" would otherwise both read as the letter saying
+              nothing.
+            */
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {letter.data?.outcome === "absent"
+                ? "The register lists no document for this letter, so what it set out is not on the file Bird can read."
+                : letter.data?.outcome === "unreadable"
+                  ? "The letter is on the file and could not be read — it carries no text Bird can lift, only an image of the page."
+                  : "The letter could not be retrieved just now. Trying again may work, and until it does nothing here says what it asked for."}
+            </p>
+          )}
+        </div>
+
         <div className="flex flex-col gap-1 border-t border-border px-3.5 py-2.5">
           <p className="num text-[11px] leading-snug text-muted-foreground">
             {period ? `${period.authority} · ${rule.authority}` : rule.authority}
-          </p>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            The letter itself is not read here. What it argued, and the evidence behind it, sit in
-            the file&rsquo;s documents rather than on the register&rsquo;s published record.
           </p>
         </div>
       </div>
