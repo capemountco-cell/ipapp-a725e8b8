@@ -4005,12 +4005,18 @@ happened.
 International adapters are **not** implemented — EUIPO, UKIPO and WIPO. Every
 screen that would otherwise imply coverage says so instead. `ports.ts` defines
 the interfaces; `README.md § Integrations` records what each one needs. Do not
-add API keys to client code, and do not add scraping — with two bounded
-exceptions, both of which take STRUCTURED FACTS out of a page and never a
+add API keys to client code, and do not add scraping — with three bounded
+exceptions, every one of which takes STRUCTURED FACTS out of a page and never a
 sentence: § What an article cites, which retrieves a page the reader pasted and
-takes register identifiers out of it, and § What the file says was asked, which
+takes register identifiers out of it; § What the file says was asked, which
 retrieves USPTO's own status view for a serial Bird already cites and takes the
-prosecution-history table out of it.
+prosecution-history table out of it; and § What the letter set out, which
+retrieves USPTO's own office action for an action that file already names and
+takes the register's own issue list, section headings and statutory citations
+out of it. **The third is the one that most looks like an exception and is not:
+what it reads is a controlled structure the register wrote about itself, and
+the paragraph of argument sitting between those headings is never read,
+shortened or shown.**
 
 Also deferred: a production database. A server-side share store and
 authentication were both on this list and are now built — see § Sharing a result
@@ -4335,13 +4341,26 @@ action on 17 June and then said nothing whatever about it.
   application proceeding perfectly normally got a list of dates with a letter in
   the middle of it and no account of the letter. `summariseAction` takes the
   latest action whether or not it was answered, and carries the answer beside it.
-- **IT SUMMARISES THE ACTION, NEVER THE ARGUMENT.** What the letter SAID is the
-  examining attorney's reasoning about this mark; paraphrasing it is a legal
-  conclusion on evidence Bird does not hold, which § Out of scope forbids, and
-  the document sits behind a TSDR credential in any case. What the card carries
-  is the action's KIND, what an action of that kind asks, the period the
-  register set, and what answered it — every one of them published, and every
-  sentence still `REPLY_RULES`', authored against a cited rule.
+- **IT SUMMARISES THE ACTION, NEVER THE ARGUMENT.** What the letter ARGUED is
+  the examining attorney's reasoning about this mark; paraphrasing it is a
+  legal conclusion on evidence Bird does not hold, which § Out of scope
+  forbids. What the card carries is the action's KIND, what an action of that
+  kind asks, the period the register set, and what answered it — every one of
+  them published, and every sentence still `REPLY_RULES`', authored against a
+  cited rule.
+- **AND "THE DOCUMENT SITS BEHIND A TSDR CREDENTIAL IN ANY CASE" WAS A SECOND
+  REASON THAT WAS SIMPLY FALSE.** It stood in this paragraph and in
+  `tsdr-prosecution.server.ts`'s own header, and nobody had measured it: the
+  rule generalised `tsdrapi.uspto.gov` answering `401` into "every document
+  route", when `tsdr.uspto.gov/documentviewer?caseId=sn…` answers `200`
+  carrying the whole file manifest inline and the `tsdrsec.uspto.gov` proxy it
+  names serves the letter itself, both keyless. So a card on five record
+  surfaces told readers the letter could not be read while it was one request
+  away — § A patent subject search's lesson exactly, one register over: **a
+  documented limit that is really a description of one's own code is the worst
+  kind, because it stops anyone looking.** The letter IS read now — see § What
+  the letter set out — and the half of the argument that was true is what
+  shapes the reading.
 - **AND THE PERIOD BRANCHES ON A FIELD NOTHING ELSE IN BIRD READS.** The
   Trademark Modernization Act cut the response period from six months to three
   for actions issued on or after 3 December 2022 and left §66(a) applications on
@@ -4588,14 +4607,16 @@ Bird was filling that in.
   party. The page is fetched, parsed and dropped.
 - **NO CREDENTIAL, WHICH IS THE ONLY REASON IT IS POSSIBLE.** Probed live:
   `tsdrapi.uspto.gov/ts/cd/casestatus/…` answers `401` without a TSDR key and so
-  does every document route under it, while `tsdr.uspto.gov/statusview/sn{n}` is
-  server-rendered and public — the same keyless surface a mark's drawing comes
-  from.
-- **THE DOCUMENTS ARE NAMED, NEVER READ.** The office action exists in the file
-  and what it SAYS is the examining attorney's reasoning about this mark.
-  Summarising that is a legal conclusion Bird would be paraphrasing, which
-  § Out of scope forbids. What is stated is that a letter of that kind issued,
-  when, and what a reply to one has to do — a rule, not a reading.
+  does every document route ON THAT HOST, while `tsdr.uspto.gov/statusview/sn{n}`
+  is server-rendered and public — the same keyless surface a mark's drawing
+  comes from.
+- **THE DOCUMENTS WERE NAMED AND NOT READ, AND THE REASON GIVEN WAS HALF FALSE.**
+  This said the office action is the examining attorney's reasoning, that
+  summarising it is a legal conclusion § Out of scope forbids — true, and still
+  true — and that the document sits behind a credential anyway, which was NOT
+  measured and is wrong. The letter is read now, and what is quoted out of it is
+  USPTO's own structure rather than anybody's argument: see § What the letter
+  set out.
 - **`REPLY_RULES` IS KEYED ON THE KIND OF ACTION AND CITES THE RULE.** "A final
   refusal is answered by a request for reconsideration, an appeal to the Board,
   or both, within the response period" is 37 CFR 2.63(b) and anybody can check
@@ -4644,6 +4665,81 @@ Bird was filling that in.
   view is a page, and it still has to time out, back off and redact exactly as
   every other live request does. A second copy of that loop is the defect this
   codebase has paid for in two logo runners and two saved-record lists.
+
+#### What the letter set out
+
+`office-action.ts` is pure — the file manifest, the document choice, the
+outline; `pdf-text.ts` reads a PDF without a renderer; `office-action.server.ts`
+makes the two requests; the block sits inside § The action the file turns on.
+
+**THE CARD SAID THE LETTER WAS NOT READ, AND ONE OF ITS TWO REASONS WAS FALSE.**
+"What it argued, and the evidence behind it, sit in the file's documents rather
+than on the register's published record" shipped on five record surfaces. The
+legal half is right and is kept. The reachability half was never measured:
+`tsdr.uspto.gov/documentviewer?caseId=sn{n}` answers `200` carrying the whole
+file manifest INLINE — no second request — and the `tsdrsec.uspto.gov`
+downloadproxy it names serves the letter itself. Both keyless.
+
+- **WHAT IS QUOTED IS USPTO'S STRUCTURE; WHAT IS NEVER READ IS THE ARGUMENT.**
+  The register writes its own `SUMMARY OF ISSUES:` list, its own section
+  headings and its own statutory citations, and lifting those is a CITATION —
+  the bargain § What an article cites already strikes, against the authority
+  rather than a third party. "The wording merely describes to the consuming
+  public that applicant is providing fruit" is the examining attorney's
+  reasoning about one mark, and Bird adopting it would be the legal conclusion
+  § Out of scope forbids. Nothing here shortens a sentence; the test scans the
+  whole outline for that very wording.
+- **THE DOCUMENT IS MATCHED BY DATE, NEVER TAKEN AS THE LATEST.** A file can
+  hold several office actions and the card is about one of them, so the caller
+  passes the date it is already describing. "The newest letter" would print the
+  wrong one under the right heading, which is a wrong answer that reads exactly
+  like a right one.
+- **TWO ERAS, TWO FORMATS, AND THE OLDER ONE IS THE EASIER READ.** A recent
+  letter is a PDF (`source: "cms"`); an older filing's is served page by page
+  as HTML (`source: "ticrs"`). Page ONE is the letter — measured on serial
+  88867949, page two is the covering email. So is `Notice of Non-Final Office
+Action`, which says so in its own body: "This email is NOT the Office
+  action." Neither is ever mistaken for the letter.
+- **`pdf-text.ts` IS NOT A PDF LIBRARY AND MUST NOT BECOME ONE**, the bargain
+  `patent-drawing.ts` already strikes against a different shape. It reads a
+  FlateDecode content stream whose text is shown through the ordinary operators
+  with a simple encoding, and returns nothing for anything else — which the
+  caller states as unread. `DecompressionStream("deflate")` is the inflate, the
+  zlib-wrapped variant `image/png.ts` already documents.
+- **LINE STRUCTURE IS THE WHOLE POINT, AND CONCATENATING THE OPERATORS LOSES
+  IT.** A heading is only a heading because it is on a line of its own, so the
+  reader tracks the position `Td`/`TD`/`Tm`/`T*` set and breaks wherever the
+  baseline moves. Without that, "SUMMARY OF ISSUES:" is unfindable in a run of
+  words — which is exactly how the first extraction of this letter read back.
+- **AND WinAnsi's OWN RANGE HAS TO BE RE-ENCODED.** USPTO's composer writes a
+  right single quote at `0x92` and an em dash at `0x97`; read as latin-1 those
+  land on C1 controls and vanish, so "applicant's" comes back as "applicants"
+  and a section heading silently loses its dash.
+- **A CITATION WRAPS, AND THE FIRST RULE LOST EVERY STATUTE TO IT.** The letter
+  is set justified, so `15` ends one line and `U.S.C.` opens the next —
+  measured, that dropped BOTH statutes and kept only the TMEP sections, which
+  is a citation list quietly missing the law.
+- **A BULLET IS OPTIONAL, WHICH COST THE WHOLE OLDER CORPUS.** The PDF writes
+  `• Disclaimer Required`; the HTML era writes a bare `Specimen Required` with
+  the bullet in the markup. A rule keyed on the glyph reported every letter of
+  that era as having raised nothing. What bounds the list instead is the shape
+  of a LABEL — a short line — against the argument that follows it.
+- **THE PERIOD THE LETTER STATES IS NOT A GUESS, and it is the better answer.**
+  `replyPeriod` has to infer three months or six from the issue date and the
+  §66(a) basis, and correctly omits the period entirely when the status view
+  does not say. The letter states the number outright. Measured across both
+  eras: three months extendable by three on the 2026 letter, six with no
+  extension on the 2021 one — the Trademark Modernization Act branch, confirmed
+  against the register's own words rather than against Bird's arithmetic.
+- **`unreadable` IS NOT `absent` IS NOT `unavailable`.** The document exists and
+  carries no text Bird can lift; the file lists no letter on that date; the
+  request did not complete. § Live sources rule 6, and here the first is where
+  it would do real damage — Bird has the document in hand, so "the letter
+  raised no issues" about a letter that raised two is worse than saying
+  nothing. An outline with empty fields is never returned.
+- **The fixtures are LIVE CAPTURES of both eras**, per § Test fixtures: the PDF
+  this was built for and the HTML final refusal that broke three rules written
+  against it. Re-capture rather than hand-edit.
 
 ## Where a reader is never sent
 

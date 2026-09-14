@@ -25,6 +25,7 @@ import type {
   SourceStatus,
 } from "@/services/live/source-status";
 import type { ProsecutionResult } from "@/services/live/tsdr-prosecution";
+import type { OfficeActionResult } from "@/services/live/office-action";
 import type { TtabResult } from "@/services/live/ttab";
 import {
   UNCONFIGURED_STATUS,
@@ -33,6 +34,7 @@ import {
   getMarkRecord,
   getProceedings,
   getProsecution,
+  getOfficeAction,
   getPatentDrawing,
   readArticleIdentifiers,
   getPatentRecord,
@@ -390,6 +392,32 @@ export function useProsecution(serial: string | undefined, enabled: boolean) {
     queryKey: ["prosecution", serial ?? ""],
     queryFn: () => getProsecution({ data: serial ?? "" }),
     enabled: enabled && !!serial?.trim(),
+    staleTime: Infinity,
+    retry: 1,
+  });
+}
+
+/**
+ * The office action itself — what USPTO set out that it wanted.
+ *
+ * IT ONLY RUNS ONCE THERE IS A LETTER TO READ. `issuedOn` is the date of the
+ * action the panel is already describing, taken from the history above it, so
+ * this asks for that letter and no other — and while there is no action it is
+ * simply not enabled, rather than making two requests to discover there was
+ * nothing to fetch.
+ *
+ * `staleTime: Infinity` because a letter that has issued cannot change. It is
+ * a document with a date on it, not a status.
+ */
+export function useOfficeAction(
+  serial: string | undefined,
+  issuedOn: string | undefined,
+  enabled: boolean,
+) {
+  return useQuery<OfficeActionResult>({
+    queryKey: ["office-action", serial ?? "", issuedOn ?? ""],
+    queryFn: () => getOfficeAction({ data: { serial: serial ?? "", issuedOn: issuedOn ?? "" } }),
+    enabled: enabled && !!serial?.trim() && !!issuedOn,
     staleTime: Infinity,
     retry: 1,
   });

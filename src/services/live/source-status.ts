@@ -11,6 +11,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import type { ProsecutionResult } from "./tsdr-prosecution";
+import type { OfficeActionResult } from "./office-action";
 import type { TtabResult } from "./ttab";
 import { printNumber } from "./patent-drawing";
 import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
@@ -659,6 +660,27 @@ export const getProsecution = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<ProsecutionResult> => {
     const { fetchProsecution } = await import("./tsdr-prosecution.server");
     return fetchProsecution(data);
+  });
+
+/**
+ * The office action itself, for the one action the panel is describing.
+ *
+ * TWO ARGUMENTS, AND THE DATE IS NOT OPTIONAL. A file can hold several office
+ * actions and the card is about one of them; asking for "the latest" would
+ * quietly print the wrong letter under the right heading. The caller passes
+ * the date it already has from the prosecution history on screen.
+ *
+ * IT RIDES ON THE SAME TAP as `getProsecution`, and it costs two more requests
+ * — the file manifest, then the document. That is affordable because a record
+ * surface mounts at most one of these and only asks once the history it has
+ * already read names a letter to go and look at; it would not be affordable on
+ * a landscape row, which is why nothing there calls it.
+ */
+export const getOfficeAction = createServerFn({ method: "GET" })
+  .inputValidator((input: { serial: string; issuedOn: string }) => input)
+  .handler(async ({ data }): Promise<OfficeActionResult> => {
+    const { fetchOfficeAction } = await import("./office-action.server");
+    return fetchOfficeAction(data.serial, data.issuedOn);
   });
 
 /**

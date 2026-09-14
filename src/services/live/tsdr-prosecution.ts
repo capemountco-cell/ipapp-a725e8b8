@@ -200,10 +200,18 @@ const MONTHS: Record<string, string> = {
   dec: "12",
 };
 
+/*
+  THE MONTH MAY BE SPELLED IN FULL, because the register spells it both ways.
+  The status view's table writes `Jun. 17, 2026` and the office action's own
+  letterhead writes `June 17, 2026` — so a rule that took exactly three letters
+  read one and silently returned nothing for the other. Widened here rather
+  than copied: invariant 5, and a second date parser is how the two would come
+  to disagree about what the same day is.
+*/
 export function toIsoDate(value: string): string | undefined {
-  const parts = /^([A-Za-z]{3})\.?\s+(\d{1,2}),\s*(\d{4})$/.exec(value.trim());
+  const parts = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})$/.exec(value.trim());
   if (!parts) return undefined;
-  const month = MONTHS[(parts[1] ?? "").toLowerCase()];
+  const month = MONTHS[(parts[1] ?? "").slice(0, 3).toLowerCase()];
   if (!month) return undefined;
   return `${parts[3]}-${month}-${(parts[2] ?? "").padStart(2, "0")}`;
 }
@@ -241,14 +249,28 @@ export function parseProsecutionHistory(page: string): ProsecutionEvent[] {
   return events.sort((a, b) => a.at.localeCompare(b.at));
 }
 
-function decodeEntities(value: string): string {
+/*
+  EXPORTED, AND IT TAKES THE NUMERIC FORMS NOW. The office action USPTO serves
+  for an older filing is HTML rather than a PDF, and it is composed out of Word
+  — so it is full of `&#8217;` and `&#8212;` where this table had only the five
+  named entities a status table ever carries. A second decoder living beside
+  this one is the defect this codebase has paid for in two logo runners and two
+  PIN pads, so it is widened here and shared rather than copied.
+*/
+export function decodeEntities(value: string): string {
   return value
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, " ");
+    .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&(?:rsquo|lsquo);/g, "’")
+    .replace(/&(?:rdquo|ldquo);/g, "”")
+    .replace(/&(?:mdash|ndash);/g, "—")
+    .replace(/&sect;/g, "§");
 }
 
 export interface ProsecutionCourse {
