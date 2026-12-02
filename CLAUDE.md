@@ -162,6 +162,8 @@ File-based (TanStack Router). `src/routeTree.gen.ts` is generated — never edit
 | `profile.$entityId.tsx`    | `/profile/$entityId`    |
 | `asset.$assetId.tsx`       | `/asset/$assetId`       |
 | `mark.$serial.tsx`         | `/mark/$serial`         |
+| `mark.$serial_.$slug.tsx`  | `/mark/$serial/$slug`   |
+| `owner.$slug.tsx`          | `/owner/$slug`          |
 | `s.$code.tsx`              | `/s/$code`              |
 | `saved.tsx`                | `/saved`                |
 | `share.$token.tsx`         | `/share/$token`         |
@@ -4810,6 +4812,59 @@ own. The same words; opposite claims about who decided.
   what USPTO wrote. The quoted issue list is still above it.
 - **`limits` IS NEVER EMPTY**, and the disclaimer says "Bird reads" rather than
   naming the machinery — § vendor anonymity, which `READING_DISCLAIMER` predates.
+
+## Search engines
+
+`services/seo/policy.ts` is pure — titles, descriptions, slugs, which paths are
+indexable, robots and sitemap XML; `lib/seo-endpoints.server.ts` serves
+`/robots.txt`, `/sitemap.xml` and `/sitemaps/*.xml` before the router;
+`owner.$slug.tsx` is the portfolio page; `MarkRecordPage.tsx` is the record page
+both mark routes render.
+
+**JUSTIA RANKS BECAUSE IT HAS A PAGE PER SERIAL, AND BIRD ALREADY HAD THE PAGE.**
+`/mark/$serial` loaded on the server; what it lacked was everything that lets a
+crawler find it and quote it: no sitemap, a title missing the serial, a
+description that was a dot-separated list, and no link from one record to the
+rest of a portfolio.
+
+- **THE TITLE IS THE TWO WAYS ANYBODY SEARCHES**: `MANIA Trademark · US Serial
+Number 87392677`. The description is ONE SENTENCE carrying the goods and
+  services, because Google keeps a sentence and rewrites a list, and the goods
+  are the text that keeps twelve million pages from reading as duplicates. It
+  says "whose recorded owner is", never "is a trademark of" — § Language.
+- **THE CANONICAL ADDRESS CARRIES THE WORDS**: `/mark/87392677/mania`. The
+  serial resolves it and the slug is never trusted, so `/mark/{serial}` — which
+  every link and share inside Bird still uses — and a wrong slug render the same
+  page, whose `rel=canonical` names the right one. No redirect, so no extra hop
+  for a person.
+- **A SEARCH RESULT IS NEVER A PAGE.** `/?q=` is disallowed and `noindex`;
+  sessions (`/saved`, `/account`, `/watching`, `/research`, `/aaravos`) are
+  disallowed; `/asset` and `/profile` are `noindex, follow` because the first
+  duplicates `/mark` and the second is assembled in the browser. A record that
+  was not found is `noindex` — the page is a sentence about a lookup.
+- **THE SITEMAP READS THE REGISTER SPINE, NEVER THE INDEX.** One file per
+  four-digit serial prefix, at most 10,000 URLs, walked by KEYSET because
+  PostgREST's `max_rows` cannot be read from here. `prop_sitemap_prefixes()`
+  (0019) lists the prefixes with a loose index scan; without it the range
+  between the lowest and highest serial is listed, because an empty sitemap is
+  valid and a missing one hides records. An unreadable spine yields the static
+  pages alone and a 503 per file — never a short file that reads as complete.
+- **A CRAWL MUST NOT SPEND THE INDEX'S QUOTA.** A record page resolves through
+  Markbase, metered and rate-limited, so a found record's route sends
+  `s-maxage=21600` and `src/server.ts` serves it from the Workers Cache API.
+  Anything not found sends `no-store`, so a failed lookup is never what the next
+  crawler gets. A response that sets a cookie is never cached.
+- **AN OWNER PAGE IS A SPELLING, NOT A COMPANY.** `ownerSlug` folds case and
+  punctuation and KEEPS the legal form, unlike `normalizeOwnerName`: "Apple
+  Inc." and "Apple LLC" are two companies and invariant 8 keeps them on two
+  pages. Retrieval is an anchored `ilike` superset with no ORDER BY (ordering
+  would walk the primary key past an anonymous statement timeout), capped at
+  1,000 with the cap stated, and the slug decides. Resolution across spellings
+  is offered as a link into `/?q=`, never asserted.
+- **THE PRODUCT NAME IS `SITE_NAME`**, in one place, because it is not final.
+  Origins already come from the request, so canonicals, sitemaps and robots
+  follow whatever domain the app is served on. A domain move needs per-path 301s
+  and Search Console's Change of Address; nothing in the code names a host.
 
 ## Where a reader is never sent
 

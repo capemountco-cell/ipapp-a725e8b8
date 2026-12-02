@@ -17,11 +17,13 @@ import { Route as SavedRouteImport } from './routes/saved'
 import { Route as WatchingRouteImport } from './routes/watching'
 import { Route as AssetAssetIdRouteImport } from './routes/asset.$assetId'
 import { Route as MarkSerialRouteImport } from './routes/mark.$serial'
+import { Route as OwnerSlugRouteImport } from './routes/owner.$slug'
 import { Route as PatentApplicationNumberRouteImport } from './routes/patent.$applicationNumber'
 import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
 import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
 import { Route as SCodeRouteImport } from './routes/s.$code'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
+import { Route as MarkSerialSlugRouteImport } from './routes/mark.$serial_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,6 +65,11 @@ const MarkSerialRoute = MarkSerialRouteImport.update({
   path: '/mark/$serial',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OwnerSlugRoute = OwnerSlugRouteImport.update({
+  id: '/owner/$slug',
+  path: '/owner/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatentApplicationNumberRoute = PatentApplicationNumberRouteImport.update({
   id: '/patent/$applicationNumber',
   path: '/patent/$applicationNumber',
@@ -88,6 +95,11 @@ const ShareTokenRoute = ShareTokenRouteImport.update({
   path: '/share/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarkSerialSlugRoute = MarkSerialSlugRouteImport.update({
+  id: '/mark/$serial_/$slug',
+  path: '/mark/$serial/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,11 +110,13 @@ export interface FileRoutesByFullPath {
   '/watching': typeof WatchingRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
+  '/owner/$slug': typeof OwnerSlugRoute
   '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
+  '/mark/$serial/$slug': typeof MarkSerialSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -113,11 +127,13 @@ export interface FileRoutesByTo {
   '/watching': typeof WatchingRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
+  '/owner/$slug': typeof OwnerSlugRoute
   '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
+  '/mark/$serial/$slug': typeof MarkSerialSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,11 +145,13 @@ export interface FileRoutesById {
   '/watching': typeof WatchingRoute
   '/asset/$assetId': typeof AssetAssetIdRoute
   '/mark/$serial': typeof MarkSerialRoute
+  '/owner/$slug': typeof OwnerSlugRoute
   '/patent/$applicationNumber': typeof PatentApplicationNumberRoute
   '/profile/$entityId': typeof ProfileEntityIdRoute
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
+  '/mark/$serial_/$slug': typeof MarkSerialSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,11 +164,13 @@ export interface FileRouteTypes {
     | '/watching'
     | '/asset/$assetId'
     | '/mark/$serial'
+    | '/owner/$slug'
     | '/patent/$applicationNumber'
     | '/profile/$entityId'
     | '/research/$researchId'
     | '/s/$code'
     | '/share/$token'
+    | '/mark/$serial/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,11 +181,13 @@ export interface FileRouteTypes {
     | '/watching'
     | '/asset/$assetId'
     | '/mark/$serial'
+    | '/owner/$slug'
     | '/patent/$applicationNumber'
     | '/profile/$entityId'
     | '/research/$researchId'
     | '/s/$code'
     | '/share/$token'
+    | '/mark/$serial/$slug'
   id:
     | '__root__'
     | '/'
@@ -176,11 +198,13 @@ export interface FileRouteTypes {
     | '/watching'
     | '/asset/$assetId'
     | '/mark/$serial'
+    | '/owner/$slug'
     | '/patent/$applicationNumber'
     | '/profile/$entityId'
     | '/research/$researchId'
     | '/s/$code'
     | '/share/$token'
+    | '/mark/$serial_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -192,11 +216,13 @@ export interface RootRouteChildren {
   WatchingRoute: typeof WatchingRoute
   AssetAssetIdRoute: typeof AssetAssetIdRoute
   MarkSerialRoute: typeof MarkSerialRoute
+  OwnerSlugRoute: typeof OwnerSlugRoute
   PatentApplicationNumberRoute: typeof PatentApplicationNumberRoute
   ProfileEntityIdRoute: typeof ProfileEntityIdRoute
   ResearchResearchIdRoute: typeof ResearchResearchIdRoute
   SCodeRoute: typeof SCodeRoute
   ShareTokenRoute: typeof ShareTokenRoute
+  MarkSerialSlugRoute: typeof MarkSerialSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -257,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarkSerialRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/owner/$slug': {
+      id: '/owner/$slug'
+      path: '/owner/$slug'
+      fullPath: '/owner/$slug'
+      preLoaderRoute: typeof OwnerSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patent/$applicationNumber': {
       id: '/patent/$applicationNumber'
       path: '/patent/$applicationNumber'
@@ -292,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShareTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mark/$serial_/$slug': {
+      id: '/mark/$serial_/$slug'
+      path: '/mark/$serial/$slug'
+      fullPath: '/mark/$serial/$slug'
+      preLoaderRoute: typeof MarkSerialSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -304,11 +344,13 @@ const rootRouteChildren: RootRouteChildren = {
   WatchingRoute: WatchingRoute,
   AssetAssetIdRoute: AssetAssetIdRoute,
   MarkSerialRoute: MarkSerialRoute,
+  OwnerSlugRoute: OwnerSlugRoute,
   PatentApplicationNumberRoute: PatentApplicationNumberRoute,
   ProfileEntityIdRoute: ProfileEntityIdRoute,
   ResearchResearchIdRoute: ResearchResearchIdRoute,
   SCodeRoute: SCodeRoute,
   ShareTokenRoute: ShareTokenRoute,
+  MarkSerialSlugRoute: MarkSerialSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

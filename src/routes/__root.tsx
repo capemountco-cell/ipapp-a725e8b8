@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { resolveOriginAndPath } from "@/services/og/origin";
+import { isIndexable, jsonLd, website } from "@/services/seo/policy";
 
 function NotFoundComponent() {
   return (
@@ -115,7 +116,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     client-reachable and a static import would pull the request API into the
     browser bundle.
   */
-  loader: (): Promise<{ origin: string; path: string }> => resolveOriginAndPath(),
+  loader: async ({ location }): Promise<{ origin: string; path: string; indexable: boolean }> => {
+    const { origin, path } = await resolveOriginAndPath();
+    const search = (location?.search ?? {}) as Record<string, unknown>;
+    const hasQuery = search["q"] !== undefined && search["q"] !== "";
+    return { origin, path, indexable: isIndexable(path, hasQuery) };
+  },
 
   head: ({ loaderData }) => {
     const origin = loaderData?.origin ?? "";
@@ -154,6 +160,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
 
         // summary_large_image requires an image; without one the card renders bare.
+        /*
+          A SEARCH RESULT, A SESSION OR A PORTFOLIO SHELL IS NOT A PAGE TO
+          OFFER AN INDEX. `isIndexable` holds the list; a route that knows more
+          — a record that was not found — sets its own `robots`, which replaces
+          this one because meta is de-duplicated by name.
+        */
+        ...(loaderData && !loaderData.indexable
+          ? [{ name: "robots", content: "noindex, follow" }]
+          : []),
+
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: TITLE },
         { name: "twitter:description", content: DESCRIPTION },
@@ -163,7 +179,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content: "Bird — research and quantify intellectual property",
         },
       ],
+      /*
+        THE SITE'S NAME, AS DATA. Google takes the name it prints above a result
+        from `WebSite` structured data before it guesses from the title.
+      */
+      scripts: origin ? [{ type: "application/ld+json", children: jsonLd(website(origin)) }] : [],
       links: [
+        /*
+          ONE ADDRESS PER PAGE. The query string is dropped, so `/register?x=1`
+          is not a second copy of `/register`. A record page states its own,
+          with its slug, so the root leaves `/mark/` alone rather than emit a
+          second, conflicting canonical.
+        */
+        ...(origin && loaderData?.indexable && !loaderData.path.startsWith("/mark/")
+          ? [{ rel: "canonical", href: `${origin}${loaderData.path}` }]
+          : []),
         { rel: "stylesheet", href: appCss },
         /*
           THE TWO FACES, AND THE PRECONNECTS THAT MAKE THEM ARRIVE IN TIME.

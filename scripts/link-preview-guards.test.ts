@@ -52,21 +52,31 @@ describe("a short link", () => {
 });
 
 describe("a shared record", () => {
-  it("loads on the server so its card can name the mark", () => {
-    const source = read("src/routes/mark.$serial.tsx");
+  /*
+   * TWO ADDRESSES, ONE PAGE. `/mark/{serial}` is what every link inside Bird
+   * uses and `/mark/{serial}/{slug}` is the canonical one a search engine is
+   * told about; both routes hand the same loader, head and component the
+   * serial, so every guarantee below is asserted of both.
+   */
+  const MARK_ROUTES = ["src/routes/mark.$serial.tsx", "src/routes/mark.$serial_.$slug.tsx"];
+  const PAGE = "src/components/prop/MarkRecordPage.tsx";
 
-    expect(source, "the record must be fetched before the head is written").toContain("loader:");
-    expect(source, "and the head must actually read it").toContain("loaderData");
-    expect(source, "og:title is what a card shows — a bare title is not enough").toContain(
+  it.each(MARK_ROUTES)("%s loads on the server so its card can name the mark", (route) => {
+    const source = read(route);
+    expect(source, "the record must be fetched before the head is written").toContain(
+      "loader: markLoader",
+    );
+    expect(source, "and the head must actually read it").toContain("head: markHead");
+    expect(read(PAGE), "og:title is what a card shows — a bare title is not enough").toContain(
       "og:title",
     );
   });
 
   it("names the mark where there is one and the serial where there is not", () => {
-    const source = read("src/routes/mark.$serial.tsx");
+    const source = read(PAGE);
     const head = source.slice(
-      source.indexOf("head: ({ params, loaderData })"),
-      source.indexOf("component: MarkPage"),
+      source.indexOf("export function markHead("),
+      source.indexOf("export function markHeaders("),
     );
 
     expect(head, "the mark's own words lead").toContain("asset?.title");
@@ -75,12 +85,11 @@ describe("a shared record", () => {
     );
   });
 
-  it("does not fetch the record twice", () => {
+  it.each(MARK_ROUTES)("%s does not fetch the record twice", (route) => {
     // The loader already has it; hydrating and asking again is one wasted round
     // trip on the one page built to be opened from a message.
-    const source = read("src/routes/mark.$serial.tsx");
-    expect(source).toContain("Route.useLoaderData()");
-    expect(source).toMatch(/useMarkRecord\(serial, true, loaded\.record\)/);
+    expect(read(route)).toContain("Route.useLoaderData()");
+    expect(read(PAGE)).toMatch(/useMarkRecord\(serial, true, loaded\.record\)/);
   });
 });
 

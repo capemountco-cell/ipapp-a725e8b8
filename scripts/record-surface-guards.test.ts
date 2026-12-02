@@ -28,7 +28,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RECORD_SURFACES = [
   "src/components/prop/RecordSheet.tsx",
   "src/components/prop/PatentRecordSheet.tsx",
-  "src/routes/mark.$serial.tsx",
+  // Both `/mark/$serial` and `/mark/$serial/$slug` render this one component.
+  "src/components/prop/MarkRecordPage.tsx",
   "src/routes/patent.$applicationNumber.tsx",
   "src/routes/asset.$assetId.tsx",
 ];
