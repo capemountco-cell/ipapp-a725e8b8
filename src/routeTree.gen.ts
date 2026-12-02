@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AaravosRouteImport } from './routes/aaravos'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as CasesRouteImport } from './routes/cases'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as WatchingRouteImport } from './routes/watching'
@@ -23,7 +24,11 @@ import { Route as ProfileEntityIdRouteImport } from './routes/profile.$entityId'
 import { Route as ResearchResearchIdRouteImport } from './routes/research.$researchId'
 import { Route as SCodeRouteImport } from './routes/s.$code'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
+import { Route as CaseCourtDocketRouteImport } from './routes/case.$court.$docket'
+import { Route as CaseTtabNumberRouteImport } from './routes/case.ttab.$number'
 import { Route as MarkSerialSlugRouteImport } from './routes/mark.$serial_.$slug'
+import { Route as CaseCourtDocketSlugRouteImport } from './routes/case.$court.$docket_.$slug'
+import { Route as CaseTtabNumberSlugRouteImport } from './routes/case.ttab.$number_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +43,11 @@ const AaravosRoute = AaravosRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesRoute = CasesRouteImport.update({
+  id: '/cases',
+  path: '/cases',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -95,9 +105,29 @@ const ShareTokenRoute = ShareTokenRouteImport.update({
   path: '/share/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaseCourtDocketRoute = CaseCourtDocketRouteImport.update({
+  id: '/case/$court/$docket',
+  path: '/case/$court/$docket',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseTtabNumberRoute = CaseTtabNumberRouteImport.update({
+  id: '/case/ttab/$number',
+  path: '/case/ttab/$number',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarkSerialSlugRoute = MarkSerialSlugRouteImport.update({
   id: '/mark/$serial_/$slug',
   path: '/mark/$serial/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseCourtDocketSlugRoute = CaseCourtDocketSlugRouteImport.update({
+  id: '/case/$court/$docket_/$slug',
+  path: '/case/$court/$docket/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseTtabNumberSlugRoute = CaseTtabNumberSlugRouteImport.update({
+  id: '/case/ttab/$number_/$slug',
+  path: '/case/ttab/$number/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -105,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aaravos': typeof AaravosRoute
   '/account': typeof AccountRoute
+  '/cases': typeof CasesRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
   '/watching': typeof WatchingRoute
@@ -116,12 +147,17 @@ export interface FileRoutesByFullPath {
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
+  '/case/$court/$docket': typeof CaseCourtDocketRoute
+  '/case/ttab/$number': typeof CaseTtabNumberRoute
   '/mark/$serial/$slug': typeof MarkSerialSlugRoute
+  '/case/$court/$docket/$slug': typeof CaseCourtDocketSlugRoute
+  '/case/ttab/$number/$slug': typeof CaseTtabNumberSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aaravos': typeof AaravosRoute
   '/account': typeof AccountRoute
+  '/cases': typeof CasesRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
   '/watching': typeof WatchingRoute
@@ -133,13 +169,18 @@ export interface FileRoutesByTo {
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
+  '/case/$court/$docket': typeof CaseCourtDocketRoute
+  '/case/ttab/$number': typeof CaseTtabNumberRoute
   '/mark/$serial/$slug': typeof MarkSerialSlugRoute
+  '/case/$court/$docket/$slug': typeof CaseCourtDocketSlugRoute
+  '/case/ttab/$number/$slug': typeof CaseTtabNumberSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/aaravos': typeof AaravosRoute
   '/account': typeof AccountRoute
+  '/cases': typeof CasesRoute
   '/register': typeof RegisterRoute
   '/saved': typeof SavedRoute
   '/watching': typeof WatchingRoute
@@ -151,7 +192,11 @@ export interface FileRoutesById {
   '/research/$researchId': typeof ResearchResearchIdRoute
   '/s/$code': typeof SCodeRoute
   '/share/$token': typeof ShareTokenRoute
+  '/case/$court/$docket': typeof CaseCourtDocketRoute
+  '/case/ttab/$number': typeof CaseTtabNumberRoute
   '/mark/$serial_/$slug': typeof MarkSerialSlugRoute
+  '/case/$court/$docket_/$slug': typeof CaseCourtDocketSlugRoute
+  '/case/ttab/$number_/$slug': typeof CaseTtabNumberSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,6 +204,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aaravos'
     | '/account'
+    | '/cases'
     | '/register'
     | '/saved'
     | '/watching'
@@ -170,12 +216,17 @@ export interface FileRouteTypes {
     | '/research/$researchId'
     | '/s/$code'
     | '/share/$token'
+    | '/case/$court/$docket'
+    | '/case/ttab/$number'
     | '/mark/$serial/$slug'
+    | '/case/$court/$docket/$slug'
+    | '/case/ttab/$number/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/aaravos'
     | '/account'
+    | '/cases'
     | '/register'
     | '/saved'
     | '/watching'
@@ -187,12 +238,17 @@ export interface FileRouteTypes {
     | '/research/$researchId'
     | '/s/$code'
     | '/share/$token'
+    | '/case/$court/$docket'
+    | '/case/ttab/$number'
     | '/mark/$serial/$slug'
+    | '/case/$court/$docket/$slug'
+    | '/case/ttab/$number/$slug'
   id:
     | '__root__'
     | '/'
     | '/aaravos'
     | '/account'
+    | '/cases'
     | '/register'
     | '/saved'
     | '/watching'
@@ -204,13 +260,18 @@ export interface FileRouteTypes {
     | '/research/$researchId'
     | '/s/$code'
     | '/share/$token'
+    | '/case/$court/$docket'
+    | '/case/ttab/$number'
     | '/mark/$serial_/$slug'
+    | '/case/$court/$docket_/$slug'
+    | '/case/ttab/$number_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AaravosRoute: typeof AaravosRoute
   AccountRoute: typeof AccountRoute
+  CasesRoute: typeof CasesRoute
   RegisterRoute: typeof RegisterRoute
   SavedRoute: typeof SavedRoute
   WatchingRoute: typeof WatchingRoute
@@ -222,7 +283,11 @@ export interface RootRouteChildren {
   ResearchResearchIdRoute: typeof ResearchResearchIdRoute
   SCodeRoute: typeof SCodeRoute
   ShareTokenRoute: typeof ShareTokenRoute
+  CaseCourtDocketRoute: typeof CaseCourtDocketRoute
+  CaseTtabNumberRoute: typeof CaseTtabNumberRoute
   MarkSerialSlugRoute: typeof MarkSerialSlugRoute
+  CaseCourtDocketSlugRoute: typeof CaseCourtDocketSlugRoute
+  CaseTtabNumberSlugRoute: typeof CaseTtabNumberSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +311,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases': {
+      id: '/cases'
+      path: '/cases'
+      fullPath: '/cases'
+      preLoaderRoute: typeof CasesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -325,11 +397,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShareTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/case/$court/$docket': {
+      id: '/case/$court/$docket'
+      path: '/case/$court/$docket'
+      fullPath: '/case/$court/$docket'
+      preLoaderRoute: typeof CaseCourtDocketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case/ttab/$number': {
+      id: '/case/ttab/$number'
+      path: '/case/ttab/$number'
+      fullPath: '/case/ttab/$number'
+      preLoaderRoute: typeof CaseTtabNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mark/$serial_/$slug': {
       id: '/mark/$serial_/$slug'
       path: '/mark/$serial/$slug'
       fullPath: '/mark/$serial/$slug'
       preLoaderRoute: typeof MarkSerialSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case/$court/$docket_/$slug': {
+      id: '/case/$court/$docket_/$slug'
+      path: '/case/$court/$docket/$slug'
+      fullPath: '/case/$court/$docket/$slug'
+      preLoaderRoute: typeof CaseCourtDocketSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case/ttab/$number_/$slug': {
+      id: '/case/ttab/$number_/$slug'
+      path: '/case/ttab/$number/$slug'
+      fullPath: '/case/ttab/$number/$slug'
+      preLoaderRoute: typeof CaseTtabNumberSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -339,6 +439,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AaravosRoute: AaravosRoute,
   AccountRoute: AccountRoute,
+  CasesRoute: CasesRoute,
   RegisterRoute: RegisterRoute,
   SavedRoute: SavedRoute,
   WatchingRoute: WatchingRoute,
@@ -350,7 +451,11 @@ const rootRouteChildren: RootRouteChildren = {
   ResearchResearchIdRoute: ResearchResearchIdRoute,
   SCodeRoute: SCodeRoute,
   ShareTokenRoute: ShareTokenRoute,
+  CaseCourtDocketRoute: CaseCourtDocketRoute,
+  CaseTtabNumberRoute: CaseTtabNumberRoute,
   MarkSerialSlugRoute: MarkSerialSlugRoute,
+  CaseCourtDocketSlugRoute: CaseCourtDocketSlugRoute,
+  CaseTtabNumberSlugRoute: CaseTtabNumberSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

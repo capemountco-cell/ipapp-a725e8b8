@@ -190,11 +190,11 @@ export const searchUrl = (serial: string, status: "All" | "Pending"): string =>
  * The page is therefore FINGERPRINTED first. Only a page that is recognisably
  * TTABVUE's may be read as an answer at all; anything else is unavailable.
  */
-const isTtabvuePage = (html: string): boolean => /TTABVUE/i.test(html);
+export const isTtabvuePage = (html: string): boolean => /TTABVUE/i.test(html);
 
 const RESULTS_MARKER = "Number of results";
 
-const stripTags = (html: string): string =>
+export const stripTags = (html: string): string =>
   html
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
@@ -205,7 +205,7 @@ const stripTags = (html: string): string =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
-const tidy = (text: string): string =>
+export const tidy = (text: string): string =>
   text
     .split("\n")
     .map((line) => line.replace(/\s+/g, " ").trim())
@@ -213,7 +213,7 @@ const tidy = (text: string): string =>
     .join("\n");
 
 /** TTABVUE prints `MM/DD/YYYY`; everything downstream compares ISO strings. */
-const isoDate = (text: string): string | undefined => {
+export const isoDate = (text: string): string | undefined => {
   const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(text);
   if (!m?.[1] || !m[2] || !m[3]) return undefined;
   return `${m[3]}-${m[1]}-${m[2]}`;

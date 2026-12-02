@@ -309,10 +309,26 @@ export function sitemapIndex(origin: string, paths: string[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
 }
 
-export function urlSet(origin: string, paths: string[]): string {
-  const body = paths.map((p) => `  <url><loc>${escapeXml(`${origin}${p}`)}</loc></url>`).join("\n");
+/**
+ * A URL set. An entry may carry `lastmod` — a DATE the page's content last
+ * changed — and only when Bird knows one; a guessed lastmod teaches a crawler
+ * to ignore the field on every page.
+ */
+export function urlSet(
+  origin: string,
+  paths: Array<string | { path: string; lastmod?: string | undefined }>,
+): string {
+  const body = paths
+    .map((entry) => {
+      const { path, lastmod } =
+        typeof entry === "string" ? { path: entry, lastmod: undefined } : entry;
+      const mod =
+        lastmod && /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? `<lastmod>${lastmod}</lastmod>` : "";
+      return `  <url><loc>${escapeXml(`${origin}${path}`)}</loc>${mod}</url>`;
+    })
+    .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
-/** The pages that are not records: the front door and the filing preparation. */
-export const STATIC_PAGES = ["/", "/register"];
+/** The pages that are not records: the front door, the litigation hub and the filing preparation. */
+export const STATIC_PAGES = ["/", "/cases", "/register"];

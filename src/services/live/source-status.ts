@@ -79,6 +79,8 @@ export interface SourceStatus {
    * which points at the picture rather than at the deployment.
    */
   logoVision: boolean;
+  /** Whether federal court dockets (CourtListener) can be searched. */
+  federalCourts: boolean;
   /*
     THERE IS NO `visionProviders` HERE, AND ITS ABSENCE IS THE ENFORCEMENT.
 
@@ -111,6 +113,7 @@ export const UNCONFIGURED_STATUS: SourceStatus = {
   trademarkIndexKeyed: false,
   euTrademarks: false,
   logoVision: false,
+  federalCourts: false,
   notes: ["Source availability could not be checked."],
 };
 
@@ -276,6 +279,7 @@ export const getSourceStatus = createServerFn({ method: "GET" }).handler(
       */
       euTrademarks: caps.euTrademarks,
       logoVision: caps.logoVision,
+      federalCourts: caps.federalCourts,
       notes: sourceNotes(caps),
     };
   },

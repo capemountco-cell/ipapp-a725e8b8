@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Bookmark, FilePlus2, Search, User, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, FilePlus2, Gavel, Search, User, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -23,7 +23,7 @@ import { CoverageNote, ResearchDisclaimer, BirdGlyph, Wordmark } from "./primiti
  * checking these paths against the generated route tree.
  */
 type NavItem = {
-  to: "/" | "/saved" | "/watching" | "/register";
+  to: "/" | "/saved" | "/watching" | "/cases" | "/register";
   label: string;
   icon: LucideIcon;
   /**
@@ -60,6 +60,12 @@ const navGroups: ReadonlyArray<{ label: string; items: readonly NavItem[] }> = [
         about.
       */
       { to: "/watching", label: "Watching", icon: Bell },
+      /*
+        Recent IP litigation — federal trademark, patent and copyright cases,
+        each linked to its parties' register records. A reader's way into the
+        case pages, and a crawler's.
+      */
+      { to: "/cases", label: "Litigation", icon: Gavel },
     ],
   },
   {
