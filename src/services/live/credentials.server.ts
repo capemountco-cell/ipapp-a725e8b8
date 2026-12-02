@@ -71,6 +71,11 @@ export interface SourceCapabilities {
    * runs rather than treating this boolean as permission.
    */
   logoVision: boolean;
+  /**
+   * Federal court dockets, through CourtListener's RECAP archive. Free, but
+   * every search needs a token — anonymous calls answer `401`.
+   */
+  federalCourts: boolean;
 }
 
 export function capabilities(): SourceCapabilities {
@@ -95,6 +100,7 @@ export function capabilities(): SourceCapabilities {
      * could not run.
      */
     logoVision: visionConfigured(),
+    federalCourts: !!env("COURTLISTENER_API_TOKEN"),
   };
 }
 
@@ -113,6 +119,15 @@ export const hasAnyLiveSource = (): boolean => Object.values(capabilities()).som
 export function usptoOdpHeaders(): Record<string, string> | undefined {
   const key = env("USPTO_ODP_API_KEY");
   return key ? { "X-API-KEY": key } : undefined;
+}
+
+/**
+ * CourtListener (Free Law Project). The token travels as `Token <key>` on
+ * `Authorization`, which is the scheme its API documents.
+ */
+export function courtListenerHeaders(): Record<string, string> | undefined {
+  const key = env("COURTLISTENER_API_TOKEN");
+  return key ? { Authorization: `Token ${key}` } : undefined;
 }
 
 /** USPTO TSDR (trademark status by number). */

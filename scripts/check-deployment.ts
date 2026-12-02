@@ -194,6 +194,8 @@ interface SourceStatusShape {
   trademarkIndexKeyed: boolean;
   euTrademarks: boolean;
   logoVision: boolean;
+  /** Optional: a deployment published before it existed does not send it. */
+  federalCourts?: boolean;
   /*
     NO `visionProviders`. It was here, and it was read as
     `status.visionProviders.join(", ")` — which threw on every real deployment
@@ -232,6 +234,9 @@ export function capabilityReport(
     `  ${mark(status.euTrademarks)}  EU trade marks          EUIPO_CLIENT_ID + EUIPO_CLIENT_SECRET`,
     `  ${mark(status.logoVision)}  logo vision             ${
       status.logoVision ? "a vendor key reached the server" : "no vendor configured"
+    }`,
+    `  ${mark(status.federalCourts === true)}  federal court dockets   ${
+      status.federalCourts === undefined ? "not reported by this build" : "COURTLISTENER_API_TOKEN"
     }`,
     `  ${mark(supabaseUrl !== undefined)}  Supabase                ${
       supabaseUrl ?? "PROP_SUPABASE_URL + PROP_SUPABASE_PUBLISHABLE_KEY"

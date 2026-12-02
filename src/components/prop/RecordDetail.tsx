@@ -38,6 +38,7 @@ import {
   useProsecution,
 } from "@/hooks/use-ip-data";
 import { ACTION_READING_DISCLAIMER } from "@/services/live/office-action-reading";
+import { boardCaseKind } from "@/services/live/ttab-proceeding";
 import {
   TYPE_LABEL,
   partyRole,
@@ -1028,7 +1029,22 @@ function ProceedingRow({
   return (
     <li className="py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <span className="text-sm font-medium text-foreground">{TYPE_LABEL[proceeding.type]}</span>
+        {/*
+          AN OPPOSITION OR A CANCELLATION HAS A PAGE OF ITS OWN — the parties,
+          every mark each side put in issue, and the Board's docket. An extension
+          of time does not: it is keyed by a serial, not a proceeding number.
+        */}
+        {boardCaseKind(proceeding.number) ? (
+          <Link
+            to="/case/ttab/$number"
+            params={{ number: proceeding.number }}
+            className="link text-sm font-medium"
+          >
+            {TYPE_LABEL[proceeding.type]}
+          </Link>
+        ) : (
+          <span className="text-sm font-medium text-foreground">{TYPE_LABEL[proceeding.type]}</span>
+        )}
         {/*
           PENDING IS A WORD, NOT A HUE. Green, amber, black and grey already
           mean registered, pending, dead and undetermined on this same screen,

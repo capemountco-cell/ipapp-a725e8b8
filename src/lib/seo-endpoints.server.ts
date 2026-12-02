@@ -17,6 +17,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { supabasePublicConfig } from "@/services/live/credentials.server";
+import { courtCasePath } from "@/services/live/court-cases";
 import {
   SITEMAP_PREFIX,
   STATIC_PAGES,
@@ -153,12 +154,39 @@ export async function serveSeo(request: Request): Promise<Response | undefined> 
   if (pathname === "/sitemap.xml") {
     const origin = originOf(request);
     const held = await prefixes().catch(() => undefined);
-    const files = ["/sitemaps/pages.xml", ...(held ?? []).map((p) => `/sitemaps/marks/${p}.xml`)];
+    const files = [
+      "/sitemaps/pages.xml",
+      "/sitemaps/cases.xml",
+      ...(held ?? []).map((p) => `/sitemaps/marks/${p}.xml`),
+    ];
     return text(sitemapIndex(origin, files), "application/xml", held ? LONG : SHORT);
   }
 
   if (pathname === "/sitemaps/pages.xml") {
     return text(urlSet(originOf(request), STATIC_PAGES), "application/xml", LONG);
+  }
+
+  /*
+    FEDERAL CASES, FROM BIRD'S COPY ONLY. A crawler fetching this file daily is
+    also what keeps the copy fresh: the refresh is claimed in Postgres and runs
+    at most every six hours, whoever triggers it. `lastmod` is the docket's own
+    last change where CourtListener stated one, else the filing date.
+  */
+  if (pathname === "/sitemaps/cases.xml") {
+    const { refreshRecent } = await import("@/services/live/court-cases.server");
+    const { readSitemapCases } = await import("@/services/live/court-store.server");
+    await refreshRecent(new Date()).catch(() => false);
+    const cases = await readSitemapCases().catch(() => undefined);
+    if (!cases)
+      return new Response("Not available", { status: 503, headers: { "retry-after": "300" } });
+    return text(
+      urlSet(
+        originOf(request),
+        cases.map((c) => ({ path: courtCasePath(c), lastmod: c.modified ?? c.filed })),
+      ),
+      "application/xml",
+      LONG,
+    );
   }
 
   const match = MARKS_FILE.exec(pathname);

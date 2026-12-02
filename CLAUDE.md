@@ -164,6 +164,9 @@ File-based (TanStack Router). `src/routeTree.gen.ts` is generated — never edit
 | `mark.$serial.tsx`         | `/mark/$serial`         |
 | `mark.$serial_.$slug.tsx`  | `/mark/$serial/$slug`   |
 | `owner.$slug.tsx`          | `/owner/$slug`          |
+| `case.ttab.$number.tsx`    | `/case/ttab/$number`    |
+| `case.$court.$docket.tsx`  | `/case/$court/$docket`  |
+| `cases.tsx`                | `/cases`                |
 | `s.$code.tsx`              | `/s/$code`              |
 | `saved.tsx`                | `/saved`                |
 | `share.$token.tsx`         | `/share/$token`         |
@@ -4883,6 +4886,62 @@ Number 87392677`. The description is ONE SENTENCE carrying the goods and
   Origins already come from the request, so canonicals, sitemaps and robots
   follow whatever domain the app is served on. A domain move needs per-path 301s
   and Search Console's Change of Address; nothing in the code names a host.
+
+## Litigation pages
+
+`ttab-proceeding.ts` (pure) and `.server.ts` read one Trademark Board
+proceeding; `court-cases.ts` (pure), `court-cases.server.ts` and
+`court-store.server.ts` hold federal IP dockets from CourtListener;
+`CasePages.tsx` renders both; `/cases` is the hub. Each slug route has a
+`_.$slug` twin that renders the same page, the rule `/mark/$serial` follows.
+
+- **A CAPTION IS WHAT PEOPLE SEARCH WHEN A BRAND IS IN THE NEWS**, so each case
+  is a server-rendered page titled `Fizz v. Instacart — Trademark Lawsuit,
+N.D. Cal. 2025` or `Maplebear Inc. v. InQuest LLC — Trademark Opposition No.
+91304933 (INSTAPROMPT)`, and each party links to its own register record and
+  owner page. That cross-link is the half no court site has.
+- **THE DOCKET'S STRUCTURE, NEVER THE PLEADINGS.** Caption, tribunal, numbers,
+  dates, status, nature of suit and parties with the roles the tribunal gave
+  them; for the Board, its own controlled docket lines. No complaint is opened,
+  summarised or quoted, and nothing says who is right or will win — § Out of
+  scope. `ttab-proceeding.test.ts` and `court-cases.test.ts` scan the sentences.
+- **CORRESPONDENCE IS NEVER READ.** TTABVUE prints each party's attorney,
+  address, email and phone; none of it is about the dispute and an indexed page
+  must not republish an inbox. The fixtures are redacted and say so.
+- **TTABVUE answers a number it does not hold with the same page, emptied** —
+  the header still reads `Number: 91999999`. `isEmptyBoardCase` is what makes
+  that `absent`; a page that is not TTABVUE's is `unavailable`.
+- **ONLY OPPOSITIONS (91) AND CANCELLATIONS (92) GET A PAGE.** An extension of
+  time is keyed by a serial and is somebody reserving a right, not a dispute.
+  The Board panel on every mark record links its proceedings here, which is how
+  a crawler reaches them: TTABVUE has no "filed recently" query, so there is no
+  Board list to put in a sitemap.
+- **COURTLISTENER'S FREE TOKEN IS 5 REQUESTS A MINUTE, 50 AN HOUR, 125 A DAY,
+  AND THAT IS THE WHOLE DESIGN.** A case page read live costs three requests, so
+  one crawl would spend the day. `prop_court_cases` (0020) is a copy: recent
+  filings are pulled at most every six hours, claimed by a conditional update
+  on `prop_court_sync` so concurrent requests refresh once, triggered by the
+  hub or the sitemap; a page reads the copy and asks only for what it lacks —
+  parties on first open (one request), or a whole case Bird never held (three).
+  Nothing retries: a 429's Retry-After would stall a render for an allowance
+  that refills hourly.
+- **`parties` IS NULL UNTIL RETRIEVED.** A search hit's bare name list has no
+  roles, so it is never stored as the party list. A page whose parties could
+  not be retrieved says so and is not edge-cached, so the gap is not served for
+  six hours.
+- **WRITES TAKE THE SERVICE-ROLE KEY.** A publishable key that could insert
+  would let anybody put a lawsuit nobody filed under somebody's name. With no
+  `PROP_SUPABASE_SERVICE_ROLE_KEY` the copy never fills and the hub says federal
+  dockets were not reached — never "no cases this month".
+- **THE QUERY IS ALL IN `q`** — `suitNature:(820 OR 830 OR 835 OR 840) AND
+dateFiled:[… TO *]` — because CourtListener's v4 docs route filtering through
+  query operators rather than named parameters. **Unverified against the live
+  API** until a token reaches a session: re-check it, and replace the
+  documentation-shaped fixtures in `court-cases.test.ts` with live captures.
+- `COURTLISTENER_API_TOKEN` is read only in `credentials.server.ts`, sent as
+  `Authorization: Token …`, and reported as `federalCourts` on `SourceStatus`
+  and in `check-deployment.ts`. The token lives at
+  courtlistener.com/profile/api-token/.
 
 ## Where a reader is never sent
 
