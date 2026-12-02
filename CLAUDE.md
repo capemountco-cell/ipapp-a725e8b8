@@ -2650,6 +2650,24 @@ separately. Three things about that are worth knowing.
   credential, some events and a few share codes — worth knowing before the
   switch back, and not worth blocking it.
 
+**AND THEN THE CLOUD DATABASE STOPPED ANSWERING TOO, SO THE PROJECT IS PINNED
+IN SOURCE.** On 2 December 2026 Lovable's own query tool answered "Database is
+possibly not accessible" and the deployed app could not read `prop_marks`. The
+eighteen migrations plus `0019` were applied to the `fillsign` project, shared
+with other applications by explicit choice — everything here is `prop_` and
+nothing collided — and `services/supabase-project.ts` names it. It is pinned in
+SOURCE rather than as a secret because the host injects the dead project in two
+places: runtime `SUPABASE_*` for the server and build-time `VITE_SUPABASE_*` for
+the browser, and a secret reaches only the first. Both pinned values are public
+by design. `PROP_SUPABASE_URL` + `PROP_SUPABASE_PUBLISHABLE_KEY` still override
+on the server; the service-role key for the pinned project must be set as
+`PROP_SUPABASE_SERVICE_ROLE_KEY`, because the host's own service key belongs to
+the old project and pairing it with the pinned URL would fail every read.
+**That project is on the FREE tier, 500 MB**, so the register spine cannot hold
+all twelve million marks — a partition is roughly 155,000. Two consequences:
+new accounts need "Confirm email" OFF on that project, and the old database's
+accounts, shares and operator credential did not come across.
+
 **AND THE `PROP_` PREFIX OUTRANKS THE HOST, WHICH IS THE WHOLE POINT OF IT AND
 WAS THEREFORE THE BUG.** Enabling Cloud changed nothing on its own: the
 deployment still held `PROP_SUPABASE_URL` and `PROP_SUPABASE_PUBLISHABLE_KEY`

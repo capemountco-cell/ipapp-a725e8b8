@@ -14,6 +14,9 @@
  * host application's tables, and RLS scopes every row to its owner.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+// Pinned ahead of the build-time values, which name the project that stopped
+// answering. See `services/supabase-project.ts`.
+import { PINNED_SUPABASE } from "../supabase-project";
 
 /*
  * DOT ACCESS, NOT BRACKETS, and the difference is the whole feature working.
@@ -30,7 +33,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * `src/vite-env.d.ts` for why the brackets were there and what makes the dots
  * typecheck now.
  */
-const url = import.meta.env.VITE_SUPABASE_URL ?? "";
+const url = PINNED_SUPABASE?.url ?? import.meta.env.VITE_SUPABASE_URL ?? "";
 
 /**
  * The key, under either name Supabase has used for it.
@@ -48,7 +51,10 @@ const url = import.meta.env.VITE_SUPABASE_URL ?? "";
  * and cannot see a name assembled at runtime.
  */
 const publishableKey =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
+  PINNED_SUPABASE?.publishableKey ??
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+  import.meta.env.VITE_SUPABASE_ANON_KEY ??
+  "";
 
 /**
  * Accounts are optional. With no project configured prop still runs — search,
