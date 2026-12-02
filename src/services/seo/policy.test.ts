@@ -9,6 +9,7 @@ import {
   markDescription,
   markPath,
   markTitle,
+  ownsCanonical,
   ownerPattern,
   ownerSlug,
   prefixRange,
@@ -123,6 +124,13 @@ describe("which pages are offered to an index", () => {
     }
     expect(isIndexable("/asset/x", false)).toBe(false);
     expect(isIndexable("/profile/usp:x", false)).toBe(false);
+  });
+
+  it("leaves the canonical to a record or a case, which carry a slug", () => {
+    expect(ownsCanonical("/mark/87392677")).toBe(true);
+    expect(ownsCanonical("/case/ttab/91304933")).toBe(true);
+    expect(ownsCanonical("/cases")).toBe(false);
+    expect(ownsCanonical("/owner/apple-inc")).toBe(false);
   });
 
   it("does not mistake a path that merely starts with the same letters", () => {

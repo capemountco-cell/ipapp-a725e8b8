@@ -13,7 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { resolveOriginAndPath } from "@/services/og/origin";
-import { isIndexable, jsonLd, website } from "@/services/seo/policy";
+import { isIndexable, jsonLd, ownsCanonical, website } from "@/services/seo/policy";
 
 function NotFoundComponent() {
   return (
@@ -188,10 +188,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         /*
           ONE ADDRESS PER PAGE. The query string is dropped, so `/register?x=1`
           is not a second copy of `/register`. A record page states its own,
-          with its slug, so the root leaves `/mark/` alone rather than emit a
-          second, conflicting canonical.
+          with its slug, so the root leaves `/mark/` and `/case/` alone rather
+          than emit a second, conflicting canonical — which it did, on the
+          first deploy of the case pages.
         */
-        ...(origin && loaderData?.indexable && !loaderData.path.startsWith("/mark/")
+        ...(origin && loaderData?.indexable && !ownsCanonical(loaderData.path)
           ? [{ rel: "canonical", href: `${origin}${loaderData.path}` }]
           : []),
         { rel: "stylesheet", href: appCss },
