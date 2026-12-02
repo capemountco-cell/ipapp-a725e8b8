@@ -11,6 +11,7 @@
  * reaches the client bundle is readable by every visitor. Nothing in this file
  * may be imported from a component.
  */
+import { PINNED_SUPABASE } from "../supabase-project";
 import { DEFAULT_VISION_MODEL, parseVisionOrder, type VisionProvider } from "./vision";
 
 /** Reads an env var from whichever runtime this is executing under. */
@@ -383,6 +384,13 @@ export interface SupabasePublicConfig {
  * at all — the same rule the vision vendors follow.
  */
 export function supabasePublicConfig(): SupabasePublicConfig | undefined {
+  // An operator override first, then the project pinned in source, then the
+  // host's own injection — see `services/supabase-project.ts`.
+  const override = env("PROP_SUPABASE_URL");
+  const overrideKey = env("PROP_SUPABASE_PUBLISHABLE_KEY") ?? env("PROP_SUPABASE_ANON_KEY");
+  if (override && overrideKey) return { url: override, publishableKey: overrideKey };
+  if (PINNED_SUPABASE) return PINNED_SUPABASE;
+
   const url =
     env("PROP_SUPABASE_URL") ??
     env("SUPABASE_URL") ??
@@ -461,6 +469,19 @@ export interface SupabaseServiceConfig {
  * `.server.ts`; it would fail the build in any client-reachable module.
  */
 export function supabaseServiceConfig(): SupabaseServiceConfig | undefined {
+  /*
+    A SERVICE KEY BELONGS TO ONE PROJECT. With the project pinned in source and
+    no operator override, the host's own `SUPABASE_SERVICE_ROLE_KEY` is the key
+    for the project that stopped answering, and pairing it with the pinned URL
+    would fail every read as a bad credential. So only the operator's `PROP_`
+    key is accepted for the pinned project; without one the panel's
+    service-role reads are honestly unavailable rather than wrongly keyed.
+  */
+  if (PINNED_SUPABASE && !env("PROP_SUPABASE_URL")) {
+    const pinnedKey = env("PROP_SUPABASE_SERVICE_ROLE_KEY") ?? env("PROP_SUPABASE_SECRET_KEY");
+    return pinnedKey ? { url: PINNED_SUPABASE.url, serviceRoleKey: pinnedKey } : undefined;
+  }
+
   const url =
     env("PROP_SUPABASE_URL") ??
     env("SUPABASE_URL") ??

@@ -19,6 +19,10 @@ vi.mock("@/services/live/source-status", () => ({
   },
 }));
 
+// These cases are about a build that carries NO configuration; a pinned
+// project would answer every one of them before the server is asked.
+vi.mock("../supabase-project", () => ({ PINNED_SUPABASE: undefined }));
+
 vi.mock("@supabase/supabase-js", () => ({
   createClient: (url: string, key: string) => ({ url, key }),
 }));
