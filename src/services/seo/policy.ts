@@ -62,6 +62,14 @@ export function isIndexable(path: string, hasQuery: boolean): boolean {
 }
 
 /**
+ * Whether a route states its OWN canonical — a record or a case, whose address
+ * carries a slug the root cannot know. The root emits one for every other
+ * indexable page; two canonicals on one page tell a crawler nothing.
+ */
+export const ownsCanonical = (path: string): boolean =>
+  path.startsWith("/mark/") || path.startsWith("/case/");
+
+/**
  * `/robots.txt`. Served by the worker rather than from `public/`, because the
  * Sitemap line has to be an ABSOLUTE URL and the host is not known until a
  * request arrives — the same reason `og:image` stopped being relative.
