@@ -5935,7 +5935,31 @@ Two layout traps this codebase has already hit twice — see
 Recharts is used **only** for the filing-activity time series, where axes and
 hover detail materially help. Ranked breakdowns use compact CSS bars.
 
-### One ground, and the dark that is gone
+### The Oura redesign: dark is the app now
+
+**THIS REVERSES "NOTHING ELSE IS EVER DARK", ON THE OPERATOR'S ASK.** The
+operator asked for the whole app in Oura's register — a misty dark ground,
+bone ink, soft cards, thin numerals over a serif display — and the canvas at
+`design/` (published as the "Bird — Oura-style redesign" artifact) is the spec.
+`<html>` carries `className="dark"` and the `.dark` block is where the palette
+lives; `:root` is kept intact because `card.test.ts` pins the share card to it
+and the card is still painted on bone.
+
+- **The mist is two radial glows over the slate, never a photograph.** Oura
+  sets every screen over a picture; Bird has none that is a register fact and
+  does not invent decoration that looks like one.
+- **Cards stay OPAQUE.** Glass would be the closer copy, but a swipe card has
+  a "Clear" panel behind it — § Motion records that a translucent card printed
+  "Clear" through every row.
+- **Status hues are still the only colour**, re-derived for the slate: deep
+  green and amber became light ones because on a dark ground the readable end
+  of a hue is the light one.
+- **Radius is 16px inside `.dark`.** The 6px ceiling below was argued for a
+  warm paper ground; on the mist a cut edge reads as a slab.
+- **Still to build from the canvas:** the landing hero (eyebrow, serif
+  headline, glass segmented control), the landscape verdict as an arc over a
+  thin numeral, the record header centred over its status pill, and the
+  bottom navigation pill. The tokens are done; those are component changes.
 
 **LIGHT IS WHERE A NUMBER IS. PAPER IS WHERE A SENTENCE IS.** That rule held a
 third surface up for months — `.instrument`, a dark FIELD a region opted into
