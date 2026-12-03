@@ -51,7 +51,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   only decides whether the edge is asked at all. Where there is no Cache API
   (any runtime but a Worker) it is simply skipped.
 */
-const CACHEABLE_PAGE = /^\/(mark|owner)\//;
+const CACHEABLE_PAGE = /^\/(mark|owner|case)\//;
 
 type EdgeCache = {
   match(r: Request): Promise<Response | undefined>;
@@ -74,7 +74,7 @@ async function withEdgeCache(
   const key = new Request(url.toString(), { method: "GET" });
   try {
     const hit = await cache.match(key);
-    if (hit) return hit;
+    if (hit) return marked(hit, "hit");
   } catch {
     // An unreadable cache is a miss, never a failure of the page.
   }
@@ -89,8 +89,22 @@ async function withEdgeCache(
   ) {
     const stored = cache.put(key, response.clone()).catch(() => undefined);
     (ctx as WaitUntil | undefined)?.waitUntil?.(stored);
+    return marked(response, "stored");
   }
-  return response;
+  return response && marked(response, "bypass");
+}
+
+/*
+  WHETHER THE EDGE ANSWERED IS SAID ON THE RESPONSE, because nothing else can
+  tell. The host rewrites `cache-control` on its way out, so the header a
+  crawler sees says nothing about whether this Worker kept the page — and a
+  cache nobody can observe is one nobody can tell is broken. `hit`, `stored`
+  (rendered and kept) or `bypass` (rendered, not cacheable). Names no secret.
+*/
+function marked(response: Response, state: "hit" | "stored" | "bypass"): Response {
+  const out = new Response(response.body, response);
+  out.headers.set("x-prop-edge", state);
+  return out;
 }
 
 function isH3SwallowedErrorBody(body: string): boolean {
