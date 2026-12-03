@@ -15,7 +15,7 @@ import type { OfficeActionResult } from "./office-action";
 import type { ActionReadingOutcome } from "./office-action-reading";
 import type { TtabResult } from "./ttab";
 import { printNumber } from "./patent-drawing";
-import type { Candidate, IpAsset, IpProfile } from "@/domain/types";
+import type { Candidate, IpAsset, IpProfile, SourceRecord } from "@/domain/types";
 import type { AdvancedFilters, DesignSearchResult, MarkSuggestion } from "./markbase";
 import type { LogoReadingOutcome, VisualVerdictResult } from "./logo-vision";
 import type { PortfolioDigest, ReadingOutcome } from "./portfolio-reading";
@@ -648,6 +648,12 @@ export interface MarkRecordResult {
    * exactly what invariant 6 says to preserve.
    */
   owner?: string | undefined;
+  /**
+   * True when this came from Bird's stored copy rather than a request made
+   * now. The page then prints `retrievedAt`, because a copy is a claim about
+   * the day it was taken (§ Live sources rule 4).
+   */
+  fromCopy?: true | undefined;
   /** When the index was asked. Absent when it was never reached. */
   retrievedAt?: string | undefined;
 }
@@ -723,41 +729,78 @@ export const getProceedings = createServerFn({ method: "GET" })
     return fetchProceedings(data);
   });
 
+/**
+ * One mark by serial, LIVE: the record sheet and every client fetch. A found
+ * answer refreshes Bird's stored copy, so a reader's own lookup also keeps the
+ * crawler's page current.
+ */
 export const getMarkRecord = createServerFn({ method: "GET" })
   .inputValidator((serial: string) => serial)
-  .handler(async ({ data: serial }): Promise<MarkRecordResult> => {
-    const id = serial.trim();
-    if (!id) return { outcome: "absent", serial: id };
+  .handler(async ({ data: serial }): Promise<MarkRecordResult> => resolveMark(serial, false));
 
-    const retrievedAt = new Date().toISOString();
-    try {
-      const { lookupSerial } = await import("./markbase.server");
-      const { canonicalize } = await import("../canonicalize");
+/**
+ * One mark by serial for the PAGE at `/mark/{serial}` — the one a crawler opens.
+ *
+ * A COPY UNDER A WEEK OLD IS SERVED WITHOUT ASKING THE INDEX. The index is
+ * metered and the host keeps no rendered page at the edge, so a crawl walking a
+ * portfolio would otherwise spend the month's requests in days. The page prints
+ * the retrieval date whenever it serves a copy (§ Live sources rule 4), and a
+ * copy of ANY age stands in when the index cannot be reached — dated, which is
+ * a better answer than "could not be retrieved" about a record Bird holds.
+ */
+export const getMarkRecordPage = createServerFn({ method: "GET" })
+  .inputValidator((serial: string) => serial)
+  .handler(async ({ data: serial }): Promise<MarkRecordResult> => resolveMark(serial, true));
 
-      const found = await lookupSerial(id, retrievedAt);
-      if (found.outcome !== "found") return { outcome: found.outcome, serial: id };
+async function resolveMark(serial: string, preferCopy: boolean): Promise<MarkRecordResult> {
+  const id = serial.trim();
+  if (!id) return { outcome: "absent", serial: id };
 
-      const { assets } = canonicalize({
-        sourceRecords: [found.record],
-        owners: [],
-        assignments: [],
-      });
-      const asset = assets[0];
-      return asset
-        ? {
-            outcome: "found",
-            serial: id,
-            asset,
-            owner: found.record.nativeOwnerName || undefined,
-            retrievedAt,
-          }
-        : { outcome: "unpresentable", serial: id };
-    } catch (error) {
-      console.error("mark record lookup failed", error);
-      // A throw is the request not completing. It is never an empty register.
-      return { outcome: "unavailable", serial: id };
+  const { readStoredMark, storeMark, isFresh } = await import("./mark-store.server");
+  const stored = preferCopy ? await readStoredMark(id) : undefined;
+  if (stored && isFresh(stored, Date.now()))
+    return present(id, stored.record, stored.retrievedAt, true);
+
+  const retrievedAt = new Date().toISOString();
+  try {
+    const { lookupSerial } = await import("./markbase.server");
+    const found = await lookupSerial(id, retrievedAt);
+    if (found.outcome === "found") {
+      await storeMark(id, { record: found.record, retrievedAt });
+      return present(id, found.record, retrievedAt, false);
     }
-  });
+    if (found.outcome === "unavailable" && stored) {
+      return present(id, stored.record, stored.retrievedAt, true);
+    }
+    return { outcome: found.outcome, serial: id };
+  } catch (error) {
+    console.error("mark record lookup failed", error);
+    if (stored) return present(id, stored.record, stored.retrievedAt, true);
+    // A throw is the request not completing. It is never an empty register.
+    return { outcome: "unavailable", serial: id };
+  }
+}
+
+async function present(
+  id: string,
+  record: SourceRecord,
+  retrievedAt: string,
+  fromCopy: boolean,
+): Promise<MarkRecordResult> {
+  const { canonicalize } = await import("../canonicalize");
+  const { assets } = canonicalize({ sourceRecords: [record], owners: [], assignments: [] });
+  const asset = assets[0];
+  return asset
+    ? {
+        outcome: "found",
+        serial: id,
+        asset,
+        owner: record.nativeOwnerName || undefined,
+        retrievedAt,
+        ...(fromCopy ? { fromCopy: true } : {}),
+      }
+    : { outcome: "unpresentable", serial: id };
+}
 
 /**
  * One patent record, resolved from its application number alone.
