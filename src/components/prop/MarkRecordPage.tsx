@@ -30,11 +30,12 @@ import { Panel, PendingBar, StatusPill } from "@/components/prop/primitives";
 import { statusLabel } from "@/components/prop/asset-view";
 import { statusAdds } from "@/services/display";
 import { useMarkRecord } from "@/hooks/use-ip-data";
-import { getMarkRecord } from "@/services/live/source-status";
+import { getMarkRecordPage } from "@/services/live/source-status";
 import { cardUrl, resolveOrigin } from "@/services/og/origin";
 import {
   SITE_NAME,
   breadcrumbs,
+  longDate,
   jsonLd,
   markDescription,
   markPath,
@@ -63,7 +64,7 @@ import { fingerprintOf } from "@/services/watch/fingerprint";
   browser makes no second request for the record it was served with.
 */
 export const markLoader = async ({ params }: { params: { serial: string } }) => ({
-  record: await getMarkRecord({ data: params.serial }),
+  record: await getMarkRecordPage({ data: params.serial }),
   // Resolved here, not read off the root match: a child route's `matches`
   // carries no loader data — see `services/og/origin.ts`.
   origin: await resolveOrigin(),
@@ -278,6 +279,14 @@ export function MarkPage({ serial, loaded }: { serial: string; loaded: MarkLoade
                 </>
               ) : null}
               <span className="num">serial {serial}</span>
+              {/*
+                A STORED COPY SAYS WHEN IT WAS TAKEN. The page a crawler opens is
+                served from Bird's copy when one is under a week old, and a copy
+                is a claim about the day it was retrieved, not about today.
+              */}
+              {result?.fromCopy && result.retrievedAt ? (
+                <> · as retrieved {longDate(result.retrievedAt.slice(0, 10))}</>
+              ) : null}
               {/*
                 EVERY OTHER MARK ON THE SAME RECORDED OWNER. The name above hands
                 off to entity resolution; this is the narrower, exact fact — the

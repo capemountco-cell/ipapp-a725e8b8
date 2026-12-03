@@ -4882,6 +4882,18 @@ Number 87392677`. The description is ONE SENTENCE carrying the goods and
   would walk the primary key past an anonymous statement timeout), capped at
   1,000 with the cap stated, and the slug decides. Resolution across spellings
   is offered as a link into `/?q=`, never asserted.
+- **A MARK PAGE IS SERVED FROM BIRD'S COPY WHEN ONE IS UNDER A WEEK OLD.** The
+  host rewrites `cache-control` on every HTML page, so the Workers cache above
+  never holds a rendered record, and every crawler fetch was a metered index
+  request. `prop_mark_records` (0021) keeps each FOUND record by serial;
+  `getMarkRecordPage` — the route loader's lookup — reads it first, asks the
+  index on a miss, and stores the answer. `getMarkRecord`, the live lookup the
+  sheet and client use, refreshes the copy as a side effect. A copy of any age
+  stands in when the index cannot be reached. Whenever a copy is served the page
+  prints "as retrieved {date}" — § Live sources rule 4, stated as a date rather
+  than through `isDemo`, whose labels describe a demo rather than a dated copy.
+  Absent and unreachable answers are never stored. With no service key or no
+  table, every page asks the index exactly as before.
 - **THE PRODUCT NAME IS `SITE_NAME`**, in one place, because it is not final.
   Origins already come from the request, so canonicals, sitemaps and robots
   follow whatever domain the app is served on. A domain move needs per-path 301s
