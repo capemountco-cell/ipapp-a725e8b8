@@ -448,6 +448,14 @@
 
 .dark {
   /*
+   * THE OURA REDESIGN: dark is the app now, not a reader's option. A misty
+   * slate ground with a cool atmosphere behind it, bone ink, and cards that
+   * stand off the ground by value. Radius grows to 16px so a panel reads as a
+   * soft card rather than a cut sheet. Status hues stay the only colour.
+   */
+  --radius: 1rem;
+  color-scheme: dark;
+  /*
    * DARK IS A READER'S CHOICE, AND IT IS THE ONLY DARK LEFT.
    *
    * This used to be a forest so deep it read as ground — the right answer while
@@ -463,20 +471,20 @@
    * 18:1 and 21:1, and worst of all in low light. The bright end is reserved
    * for display figures, which are mostly negative space.
    */
-  --background: oklch(0.2478 0 89.9); /* #0e1013 — the void */
-  --foreground: oklch(0.915 0.004 85); /* #d0d5dd — 13.3:1 on the ground */
-  --surface: oklch(0.3 0.002 85);
-  --surface-foreground: oklch(0.915 0.004 85);
+  --background: oklch(0.185 0.014 255); /* #0f1318 — the slate under the mist */
+  --foreground: oklch(0.94 0.006 95); /* #ecebe6 — warm bone ink */
+  --surface: oklch(0.235 0.014 255);
+  --surface-foreground: oklch(0.94 0.006 95);
   /*
    * The same correction inverted, and it holds here too. On the void, "lighter
    * than the ground" is the whole separation; a panel at 0.2336 stands off a
    * 0.1722 ground by 1.35:1, which reads without needing a heavy border —
    * though the hairline stays, because on a dark surface it is structural.
    */
-  --card: oklch(0.315 0.003 85); /* #1a1e24 */
-  --card-foreground: oklch(0.915 0.004 85);
-  --popover: oklch(0.315 0.003 85);
-  --popover-foreground: oklch(0.915 0.004 85);
+  --card: oklch(0.235 0.014 255); /* #1a1f27 — opaque: a swipe panel sits behind it */
+  --card-foreground: oklch(0.94 0.006 95);
+  --popover: oklch(0.25 0.014 255);
+  --popover-foreground: oklch(0.94 0.006 95);
   /*
    * The same ladder inverted, and the same refusal: a hue here encodes a
    * register fact or nothing, so the accent is a VALUE. It sits above body ink
@@ -484,17 +492,17 @@
    * toward the light, and `.link` draws the underline that carries the
    * affordance.
    */
-  --primary: oklch(0.955 0.003 85); /* #e5e8ec — 15.9:1 on the ground */
-  --primary-foreground: oklch(0.2478 0 89.9);
-  --secondary: oklch(0.27 0.004 95);
-  --secondary-foreground: oklch(0.965 0.003 85);
-  --muted: oklch(0.27 0.004 95);
-  --muted-foreground: oklch(0.72 0.005 85); /* #98a1ae — 7.5:1 */
-  --accent: oklch(0.375 0.004 85);
-  --accent-foreground: oklch(0.965 0.003 85);
+  --primary: oklch(0.94 0.006 95);
+  --primary-foreground: oklch(0.185 0.014 255);
+  --secondary: oklch(0.28 0.014 255);
+  --secondary-foreground: oklch(0.94 0.006 95);
+  --muted: oklch(0.28 0.014 255);
+  --muted-foreground: oklch(0.76 0.008 95); /* 7:1 on the card */
+  --accent: oklch(0.32 0.014 255);
+  --accent-foreground: oklch(0.94 0.006 95);
   /* Lit from above here too, so the lighter end is still the top. */
-  --control: oklch(0.375 0.004 85);
-  --control-edge: oklch(0.315 0.003 85);
+  --control: oklch(0.33 0.014 255);
+  --control-edge: oklch(0.28 0.014 255);
   --destructive: oklch(0.7 0.13 44); /* the terracotta, lifted to read on the void */
   --destructive-foreground: oklch(0.2478 0 89.9);
   /*
@@ -503,21 +511,21 @@
    * both modes, which would have put #422200 on a near-black panel — 1.4:1,
    * and invisible.
    */
-  --warning: oklch(0.803 0.1704 73.8); /* #ffab00 — 10.3:1, the same amber */
-  --warning-foreground: oklch(0.8574 0.1416 79);
-  --positive: oklch(0.6831 0.1597 154.6); /* #25b56b — 7.4:1 */
-  --positive-foreground: oklch(0.7551 0.1584 156);
+  --warning: oklch(0.84 0.13 85); /* #f3c45a */
+  --warning-foreground: oklch(0.88 0.11 88);
+  --positive: oklch(0.78 0.14 155); /* #63d297 */
+  --positive-foreground: oklch(0.84 0.12 155);
   /*
    * DEAD INVERTS, AND THAT IS THE WHOLE POINT OF IT BEING ITS OWN TOKEN. On
    * silver it is a near-black; on the void a near-black is the GROUND, so the
    * settled fact has to be the strongest LIGHT value instead. A bone.
    */
   --brand: oklch(1 0 0); /* the mark is a value mark in either theme */
-  --dead: oklch(0.95 0.005 85); /* #dfe3ea — 15.2:1 */
-  --dead-foreground: oklch(0.95 0.005 85);
+  --dead: oklch(0.93 0.006 95);
+  --dead-foreground: oklch(0.93 0.006 95);
   /* Inverted like the rest: on the void the neutral that reads is the LIGHT end. */
-  --undetermined: oklch(0.542 0.006 85); /* #716f6b — 3.00:1 on the dark track */
-  --undetermined-foreground: oklch(0.72 0.005 85);
+  --undetermined: oklch(0.6 0.008 255);
+  --undetermined-foreground: oklch(0.76 0.008 95);
   /*
    * The ring flips with everything else: on the void an INK hairline would
    * disappear into the ground, so the edge is drawn in the light.
@@ -534,15 +542,15 @@
   --highlight: oklch(0.42 0.06 83); /* the sand inverts to a deep tan */
   --trim: oklch(0.656 0.085 82);
   --trim-wash: oklch(0.656 0.085 82 / 8%);
-  --border: oklch(1 0 0 / 14%);
-  --border-strong: oklch(1 0 0 / 26%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.955 0.003 85);
-  --sidebar: oklch(0.2478 0 89.9);
-  --sidebar-foreground: oklch(0.915 0.004 85);
-  --sidebar-muted: oklch(0.72 0.005 85);
-  --sidebar-accent: oklch(0.315 0.003 85);
-  --sidebar-border: oklch(1 0 0 / 14%);
+  --border: oklch(1 0 0 / 10%);
+  --border-strong: oklch(1 0 0 / 22%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.94 0.006 95);
+  --sidebar: oklch(0.16 0.014 255);
+  --sidebar-foreground: oklch(0.94 0.006 95);
+  --sidebar-muted: oklch(0.76 0.008 95);
+  --sidebar-accent: oklch(0.235 0.014 255);
+  --sidebar-border: oklch(1 0 0 / 10%);
   /*
    * The ramp inverted: the heaviest series is the LIGHTEST value on a dark
    * ground, and it stays a neutral ramp — only two series are ever drawn and
@@ -583,6 +591,18 @@
 
   ::selection {
     background-color: var(--accent);
+  }
+
+  /*
+   * THE MIST. Oura sets every screen over a soft photograph; Bird has no
+   * photograph to show and will not invent one, so the atmosphere is two
+   * slow radial glows over the slate, fixed so content scrolls through it.
+   */
+  .dark body {
+    background-image:
+      radial-gradient(110% 60% at 15% 0%, oklch(0.42 0.045 245 / 80%) 0%, transparent 62%),
+      radial-gradient(90% 55% at 100% 35%, oklch(0.36 0.035 225 / 60%) 0%, transparent 65%);
+    background-attachment: fixed;
   }
 }
 

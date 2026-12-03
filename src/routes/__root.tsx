@@ -225,7 +225,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         {/*
           Both theme-colors are written here rather than through `head.meta`:
@@ -233,8 +233,8 @@ function RootShell({ children }: { children: ReactNode }) {
           media-scoped tags into one and leaves light-mode browsers wearing the
           dark chrome colour.
         */}
-        <meta name="theme-color" content="#fcfbf9" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#212121" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#0f1318" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f1318" media="(prefers-color-scheme: dark)" />
         <HeadContent />
       </head>
       <body>
