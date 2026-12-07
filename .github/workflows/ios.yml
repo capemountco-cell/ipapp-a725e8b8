@@ -2,10 +2,11 @@ name: iOS app
 
 # Builds and tests the native app in ios/, then packages an UNSIGNED Release
 # .ipa (Payload/Bird.app zipped) for sideloading. No secrets are used or needed.
+# Push only: every push to a PR branch already runs here and reports on the
+# PR's head commit, and a second pull_request run was being cancelled
+# unstarted, leaving a red check for a build that never ran.
 on:
   push:
-    paths: ["ios/**", ".github/workflows/ios.yml"]
-  pull_request:
     paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
