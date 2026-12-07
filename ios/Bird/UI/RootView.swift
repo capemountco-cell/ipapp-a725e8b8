@@ -74,7 +74,7 @@ struct TabPill: View {
                     selection = t
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: selection == t ? "\(t.icon).fill" : t.icon)
+                        Image(systemName: selection == t && t != .search ? "\(t.icon).fill" : t.icon)
                             .font(.system(size: 19))
                         Text(t.title).font(.body(11, selection == t ? .semibold : .regular))
                     }
