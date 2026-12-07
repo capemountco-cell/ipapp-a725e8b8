@@ -1,22 +1,19 @@
 import SwiftUI
 
-/// The canvas tokens ("Bird — Oura-style redesign"), resolved to sRGB.
+/// Plain, readable tokens. Neutral greys for the chrome; the four status hues
+/// are the only colour, and each one carries a register fact.
 enum Theme {
-    static let ground = Color(red: 0.059, green: 0.075, blue: 0.094)      // #0f1318
-    static let ink = Color(red: 0.925, green: 0.922, blue: 0.902)         // #ecebe6
-    static let muted = ink.opacity(0.66)
-    static let faint = ink.opacity(0.5)
-    static let card = Color.white.opacity(0.055)
-    static let cardBorder = Color.white.opacity(0.09)
-    static let hairline = Color.white.opacity(0.09)
+    static let ground = Color(red: 0.067, green: 0.078, blue: 0.094)      // #111418
+    static let cell = Color(red: 0.110, green: 0.125, blue: 0.149)        // #1c2026
+    static let field = Color(red: 0.137, green: 0.153, blue: 0.180)       // #23272e
+    static let ink = Color(red: 0.949, green: 0.953, blue: 0.961)         // #f2f3f5
+    static let secondary = Color(red: 0.639, green: 0.663, blue: 0.698)   // #a3a9b2
+    static let accent = Color(red: 0.561, green: 0.722, blue: 1.0)        // #8fb8ff
 
-    // Status hues are the only colour, and each carries a register fact.
-    static let registered = Color(red: 0.388, green: 0.824, blue: 0.592)  // #63d297
-    static let registeredInk = Color(red: 0.498, green: 0.863, blue: 0.667)
+    static let registered = Color(red: 0.435, green: 0.831, blue: 0.612)  // #6fd49c
     static let pending = Color(red: 0.953, green: 0.769, blue: 0.353)     // #f3c45a
-    static let pendingInk = Color(red: 0.961, green: 0.812, blue: 0.459)
-    static let dead = ink.opacity(0.85)
-    static let undetermined = Color(red: 0.549, green: 0.549, blue: 0.529) // #8c8c87
+    static let dead = Color(red: 0.788, green: 0.800, blue: 0.820)        // #c9ccd1
+    static let undetermined = Color(red: 0.490, green: 0.510, blue: 0.541) // #7d828a
 
     static func swatch(_ b: StatusBucket) -> Color {
         switch b {
@@ -26,106 +23,27 @@ enum Theme {
         case .undetermined: return undetermined
         }
     }
-
-    static func label(_ b: StatusBucket) -> Color {
-        switch b {
-        case .active: return registeredInk
-        case .pending: return pendingInk
-        case .inactive: return ink.opacity(0.8)
-        case .undetermined: return ink.opacity(0.7)
-        }
-    }
-
-    static let radius: CGFloat = 24
 }
 
-extension Font {
-    /// Instrument Serif for marks and titles only.
-    static func display(_ size: CGFloat) -> Font { .custom("InstrumentSerif-Regular", size: size, relativeTo: .largeTitle) }
-    /// Hanken Grotesk for everything else (a variable font; weight applies).
-    static func body(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .custom("Hanken Grotesk", size: size, relativeTo: .body).weight(weight)
-    }
-}
-
-/// The mist: two radial glows over the slate, never a photograph.
-struct MistBackground: View {
-    var tint: Color = Color(red: 0.23, green: 0.29, blue: 0.37)
-    var body: some View {
-        ZStack {
-            Theme.ground
-            RadialGradient(colors: [tint.opacity(0.85), .clear], center: UnitPoint(x: 0.2, y: 0.0), startRadius: 0, endRadius: 520)
-            RadialGradient(colors: [Color(red: 0.16, green: 0.2, blue: 0.25).opacity(0.7), .clear], center: UnitPoint(x: 1.0, y: 0.4), startRadius: 0, endRadius: 420)
-        }
-        .ignoresSafeArea()
-    }
-}
-
-struct GlassCard<Content: View>: View {
-    var tint: Color? = nil
-    var padding: CGFloat = 20
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: Theme.radius, style: .continuous).fill(Theme.card)
-                    if let tint {
-                        RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
-                            .fill(RadialGradient(colors: [tint.opacity(0.18), .clear], center: .topTrailing, startRadius: 0, endRadius: 260))
-                    }
-                }
-            }
-            .overlay(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous).stroke(Theme.cardBorder, lineWidth: 1))
-    }
-}
-
-/// Small letter-spaced capitals: an eyebrow, or a status word in its hue.
-struct Caps: View {
-    let text: String
-    var color: Color = Theme.muted
-    var size: CGFloat = 11
-    var body: some View {
-        Text(text.uppercased())
-            .font(.body(size, .semibold))
-            .tracking(size * 0.14)
-            .foregroundStyle(color)
-    }
-}
-
-struct IconCircle: View {
-    let systemName: String
-    var size: CGFloat = 36
-    var body: some View {
-        Image(systemName: systemName)
-            .font(.system(size: size * 0.42, weight: .regular))
-            .foregroundStyle(Theme.ink)
-            .frame(width: size, height: size)
-            .background(Circle().fill(Color.white.opacity(0.1)))
-            .accessibilityHidden(true)
-    }
-}
-
+/// A status as a coloured dot and the register's words. The words carry the
+/// meaning; the dot is a second channel, never the only one.
 struct StatusPill: View {
     let record: MarkRecord
+    var font: Font = .subheadline
+
     var body: some View {
-        let b = record.bucket
-        let label = record.resolved.label
-        let word = record.resolved.status.word
-        let adds = Self.statusAdds(label, pill: word)
-        HStack(spacing: 8) {
-            Circle().fill(Theme.swatch(b)).frame(width: 8, height: 8)
-            Text(word).font(.body(13, .semibold))
-            if let adds { Text(adds).font(.body(13)).foregroundStyle(Theme.muted).lineLimit(1) }
+        HStack(spacing: 6) {
+            Circle().fill(Theme.swatch(record.bucket)).frame(width: 8, height: 8)
+            Text(Self.readable(record.resolved.label))
+                .font(font)
+                .foregroundStyle(Theme.secondary)
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 32)
-        .background(Capsule().fill(Theme.card))
-        .overlay(Capsule().stroke(Theme.cardBorder))
         .accessibilityElement(children: .combine)
+    }
+
+    /// "Abandoned — Failure to Respond" reads better as "Abandoned · Failure to Respond".
+    static func readable(_ label: String) -> String {
+        label.replacingOccurrences(of: " — ", with: " · ")
     }
 
     /// What the register's own wording ADDS to the pill: nothing when it is the
@@ -143,73 +61,55 @@ struct StatusPill: View {
     }
 }
 
-/// The share of the count that is live, drawn as an arc. A proportion of the
-/// marks counted, never a score.
-struct ArcGauge: View {
-    let value: Int
-    let total: Int
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let fraction = total > 0 ? Double(value) / Double(total) : 0
-            ZStack {
-                ArcShape(fraction: 1).stroke(Theme.ink.opacity(0.18), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                ArcShape(fraction: fraction).stroke(Theme.ink, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                Text("0").font(.body(11)).foregroundStyle(Theme.faint).position(x: 8, y: geo.size.height + 6)
-                Text("\(total)").font(.body(11)).foregroundStyle(Theme.faint).position(x: w - 8, y: geo.size.height + 6)
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel("\(value) of \(total) live")
-    }
-}
-
-struct ArcShape: Shape {
-    var fraction: Double
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let r = min(rect.width / 2, rect.height) - 4
-        let c = CGPoint(x: rect.midX, y: rect.maxY)
-        p.addArc(center: c, radius: r, startAngle: .degrees(180), endAngle: .degrees(180 + 180 * max(0, min(1, fraction))), clockwise: false)
-        return p
-    }
-}
-
-/// The status split: a proportion bar plus a legend carrying the numbers. The
-/// buckets sum to the count exactly.
+/// The status split as one bar with a legend of counts beneath it.
 struct StatusSplit: View {
     let landscape: Landscape
+
     var body: some View {
-        let buckets = StatusBucket.allCases
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Status").font(.body(16, .medium))
-                Spacer()
-                Text("\(landscape.marks.count) marks").font(.body(13)).foregroundStyle(Theme.muted)
-            }
+        let total = max(landscape.marks.count, 1)
+        VStack(alignment: .leading, spacing: 14) {
             GeometryReader { geo in
-                HStack(spacing: 3) {
-                    ForEach(buckets, id: \.self) { b in
+                HStack(spacing: 2) {
+                    ForEach(StatusBucket.allCases, id: \.self) { b in
                         let n = landscape.count(b)
                         if n > 0 {
-                            Capsule().fill(Theme.swatch(b))
-                                .frame(width: max(6, (geo.size.width - 9) * CGFloat(n) / CGFloat(max(1, landscape.marks.count))))
+                            Rectangle().fill(Theme.swatch(b))
+                                .frame(width: max(4, (geo.size.width - 6) * CGFloat(n) / CGFloat(total)))
                         }
                     }
+                    Spacer(minLength: 0)
                 }
             }
-            .frame(height: 6)
+            .frame(height: 10)
+            .background(Color.white.opacity(0.08))
+            .clipShape(Capsule())
             .accessibilityHidden(true)
-            HStack(alignment: .top) {
-                ForEach(buckets, id: \.self) { b in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(landscape.count(b))").font(.body(22, .light)).foregroundStyle(Theme.ink).monospacedDigit()
-                        Text(b.label).font(.body(12)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible())], alignment: .leading, spacing: 10) {
+                ForEach(StatusBucket.allCases, id: \.self) { b in
+                    HStack(spacing: 8) {
+                        Circle().fill(Theme.swatch(b)).frame(width: 10, height: 10)
+                        Text(b.label).foregroundStyle(Theme.ink)
+                        Spacer(minLength: 4)
+                        Text("\(landscape.count(b))").fontWeight(.semibold).monospacedDigit()
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.subheadline)
                     .accessibilityElement(children: .combine)
                 }
             }
         }
     }
+}
+
+extension View {
+    /// The grouped list look used on every screen.
+    func birdList() -> some View {
+        self.listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.ground)
+    }
+}
+
+extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }

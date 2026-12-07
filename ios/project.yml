@@ -38,7 +38,6 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Dark
-        UIAppFonts: [InstrumentSerif-Regular.ttf, HankenGrotesk.ttf]
         UIBackgroundModes: [fetch, remote-notification]
         BGTaskSchedulerPermittedIdentifiers: [co.capemount.bird.refresh]
         ITSAppUsesNonExemptEncryption: false

@@ -4,37 +4,39 @@ struct SavedView: View {
     @Environment(Store.self) private var store
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                libraryHeader("Saved", "Records you kept. Each opens the live record — Bird stores the number, never a status that could go stale.")
-                if store.saved.isEmpty {
-                    emptyCard("Nothing saved yet", "Tap the bookmark on any record to keep it here.", icon: "bookmark")
+        Group {
+            if store.saved.isEmpty {
+                ContentUnavailableView {
+                    Label("Nothing saved yet", systemImage: "bookmark")
+                } description: {
+                    Text("Tap the bookmark on any record to keep it here.")
                 }
-                ForEach(store.saved) { item in
-                    NavigationLink(value: Route.record(item.serial)) {
-                        GlassCard {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(item.mark).font(.display(24)).lineLimit(2)
-                                    Text([item.owner, "serial \(item.serial)"].compactMap { $0 }.joined(separator: " · "))
-                                        .font(.body(13)).foregroundStyle(Theme.muted)
+                .background(Theme.ground)
+            } else {
+                List {
+                    Section {
+                        ForEach(store.saved) { item in
+                            NavigationLink(value: Route.record(item.serial)) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.mark).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+                                    Text([item.owner, "Serial \(item.serial)"].compactMap { $0 }.joined(separator: " · "))
+                                        .font(.subheadline).foregroundStyle(Theme.secondary).lineLimit(2)
                                 }
-                                Spacer()
-                                Image(systemName: "chevron.right").foregroundStyle(Theme.muted).accessibilityHidden(true)
+                                .padding(.vertical, 4)
+                            }
+                            .swipeActions {
+                                Button("Remove", role: .destructive) { store.removeSaved(item.serial) }
                             }
                         }
+                    } footer: {
+                        Text("Each opens the live record. Bird keeps the number, never a status that could go out of date.")
                     }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button("Remove", role: .destructive) { store.removeSaved(item.serial) }
-                    }
+                    .listRowBackground(Theme.cell)
                 }
-                PillClearance()
+                .birdList()
             }
-            .padding(.horizontal, 16)
         }
-        .background(MistBackground())
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationTitle("Saved")
     }
 }
 
@@ -45,112 +47,102 @@ struct WatchingView: View {
     @State private var lastResult: WatchMonitor.Result?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                libraryHeader("Watching", "Bird re-checks these records in the background and tells you when the register records a change.")
-
-                if app.notificationsAllowed == false {
-                    GlassCard(tint: Theme.pending) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Notifications are off for Bird").font(.body(15, .medium))
-                            Text("Changes still appear here. Turn notifications on in Settings to be told without opening the app.")
-                                .font(.body(13)).foregroundStyle(Theme.muted)
-                            Button("Open Settings") {
-                                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                            }
-                            .font(.body(14, .semibold)).frame(minHeight: 44)
-                        }
-                    }
+        Group {
+            if store.watches.isEmpty {
+                ContentUnavailableView {
+                    Label("Nothing watched yet", systemImage: "bell")
+                } description: {
+                    Text("Turn on “Watch for changes” on any record. Bird notes what the register says today and tells you when that changes.")
                 }
-
-                if store.watches.isEmpty {
-                    emptyCard("Nothing watched yet", "Tap the bell on any record. Bird notes what the register says today and tells you when that changes.", icon: "bell")
-                } else {
-                    Button {
-                        Task {
-                            checking = true
-                            lastResult = await app.checkWatches()
-                            checking = false
-                        }
-                    } label: {
-                        HStack {
-                            if checking { ProgressView().tint(Theme.ink) } else { Image(systemName: "arrow.clockwise") }
-                            Text(checking ? "Checking the register…" : "Check now").font(.body(15, .medium))
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(Color.white.opacity(0.12)))
-                        .overlay(Capsule().stroke(Theme.cardBorder))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(checking)
-
-                    if let r = lastResult {
-                        Text(summary(r)).font(.body(13)).foregroundStyle(Theme.muted)
-                    }
-                }
-
-                ForEach(store.watches) { w in
-                    NavigationLink(value: Route.record(w.serial)) {
-                        GlassCard(tint: w.lastChange != nil ? Theme.pending : nil) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Text(w.mark).font(.display(24)).lineLimit(2)
-                                    Spacer()
-                                    Image(systemName: "bell.fill").foregroundStyle(Theme.ink).accessibilityHidden(true)
-                                }
-                                if let b = w.baseline {
-                                    Caps(text: b.statusLabel, color: Theme.label(b.bucket), size: 10)
-                                }
-                                if let change = w.lastChange, let at = w.lastChangeAt {
-                                    Text("\(change) (\(at.formatted(.relative(presentation: .named))))")
-                                        .font(.body(13)).foregroundStyle(Theme.ink)
-                                }
-                                Text(["serial \(w.serial)", w.lastChecked.map { "checked \($0.formatted(.relative(presentation: .named)))" }]
-                                    .compactMap { $0 }.joined(separator: " · "))
-                                    .font(.body(12)).foregroundStyle(Theme.faint)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button("Stop watching", role: .destructive) { store.unwatch(w.serial) }
-                    }
-                }
-                PillClearance()
+                .background(Theme.ground)
+            } else {
+                list
             }
-            .padding(.horizontal, 16)
         }
-        .background(MistBackground(tint: Color(red: 0.2, green: 0.24, blue: 0.33)))
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationTitle("Watching")
         .task { await app.refreshNotificationState() }
+    }
+
+    private var list: some View {
+        List {
+            if app.notificationsAllowed == false {
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Notifications are off").font(.body.weight(.semibold)).foregroundStyle(Theme.pending)
+                        Text("Changes still show here.").font(.subheadline).foregroundStyle(Theme.secondary)
+                    }
+                    Button("Turn on in Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .listRowBackground(Theme.cell)
+            }
+
+            Section {
+                ForEach(store.watches) { w in
+                    NavigationLink(value: Route.record(w.serial)) { WatchRow(watch: w) }
+                        .swipeActions {
+                            Button("Stop watching", role: .destructive) { store.unwatch(w.serial) }
+                        }
+                }
+            } footer: {
+                Text("Bird re-checks these in the background, a few times a day. Swipe left to stop watching one.")
+            }
+            .listRowBackground(Theme.cell)
+
+            Section {
+                Button {
+                    Task {
+                        checking = true
+                        lastResult = await app.checkWatches()
+                        checking = false
+                    }
+                } label: {
+                    HStack {
+                        Text(checking ? "Checking…" : "Check now")
+                        Spacer()
+                        if checking { ProgressView() }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .disabled(checking)
+            } footer: {
+                if let r = lastResult { Text(summary(r)) }
+            }
+            .listRowBackground(Theme.cell)
+        }
+        .birdList()
     }
 
     private func summary(_ r: WatchMonitor.Result) -> String {
         var s = "Checked \(r.checked) \(r.checked == 1 ? "record" : "records")"
         s += r.changed == 0 ? " — nothing changed." : " — \(r.changed) changed."
-        if r.unreachable > 0 { s += " \(r.unreachable) could not be reached and kept their last reading." }
+        if r.unreachable > 0 { s += " \(r.unreachable) couldn’t be reached and kept their last reading." }
         return s
     }
 }
 
-@ViewBuilder func libraryHeader(_ title: String, _ subtitle: String) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-        Text("Bird").font(.display(30)).frame(maxWidth: .infinity)
-        Text(title).font(.display(44)).padding(.top, 18)
-        Text(subtitle).font(.body(14)).foregroundStyle(Theme.muted)
-    }
-    .padding(.top, 8)
-    .padding(.bottom, 8)
-}
+struct WatchRow: View {
+    let watch: Watch
 
-func emptyCard(_ title: String, _ body: String, icon: String) -> some View {
-    GlassCard {
-        HStack(alignment: .top, spacing: 12) {
-            IconCircle(systemName: icon)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.body(16, .medium))
-                Text(body).font(.body(14)).foregroundStyle(Theme.muted)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(watch.mark).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+            if let change = watch.lastChange, let at = watch.lastChangeAt {
+                Text("\(change) · \(at.formatted(.relative(presentation: .named)))")
+                    .font(.subheadline).foregroundStyle(Theme.pending)
+            } else if let b = watch.baseline {
+                HStack(spacing: 6) {
+                    Circle().fill(Theme.swatch(b.bucket)).frame(width: 8, height: 8)
+                    Text("\(StatusPill.readable(b.statusLabel)) · no change").font(.subheadline).foregroundStyle(Theme.secondary)
+                }
             }
+            Text(["Serial \(watch.serial)", watch.lastChecked.map { "checked \($0.formatted(.relative(presentation: .named)))" }]
+                .compactMap { $0 }.joined(separator: " · "))
+                .font(.footnote).foregroundStyle(Theme.secondary)
         }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 }
