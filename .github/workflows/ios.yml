@@ -39,14 +39,16 @@ jobs:
           set -o pipefail
           xcodebuild test -project Bird.xcodeproj -scheme Bird \
             -destination "id=$UDID" -derivedDataPath build/test \
-            CODE_SIGNING_ALLOWED=NO | tail -n 120
+            CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E 'error:|failed \(|XCTAssert' test.log | sort -u; tail -n 60 test.log; exit 1; }
+          grep -E 'Executed|passed|failed' test.log | tail -n 40
 
       - name: Build unsigned Release .ipa
         run: |
           set -o pipefail
           xcodebuild build -project Bird.xcodeproj -scheme Bird -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/release \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 40
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > build.log 2>&1 || { grep -E 'error:' build.log | sort -u; tail -n 60 build.log; exit 1; }
+          tail -n 5 build.log
           rm -rf Payload && mkdir Payload
           cp -R build/release/Build/Products/Release-iphoneos/Bird.app Payload/
           zip -qry Bird.ipa Payload

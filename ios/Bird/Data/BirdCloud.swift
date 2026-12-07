@@ -45,7 +45,8 @@ struct BirdCloud: Sendable {
         var req = request("rest/v1/rpc/prop_record_event")
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try? JSONSerialization.data(withJSONObject: ["p_kind": kind, "p_term": term ?? NSNull()])
+        let body: [String: Any] = ["p_kind": kind, "p_term": term.map { $0 as Any } ?? NSNull()]
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
         _ = try? await http.send(req)
     }
 
