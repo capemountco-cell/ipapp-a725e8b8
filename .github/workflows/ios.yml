@@ -1,0 +1,59 @@
+name: iOS app
+
+# Builds and tests the native app in ios/, then packages an UNSIGNED Release
+# .ipa (Payload/Bird.app zipped) for sideloading. No secrets are used or needed.
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Test
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "Simulator $UDID"
+          set -o pipefail
+          xcodebuild test -project Bird.xcodeproj -scheme Bird \
+            -destination "id=$UDID" -derivedDataPath build/test \
+            CODE_SIGNING_ALLOWED=NO | tail -n 120
+
+      - name: Build unsigned Release .ipa
+        run: |
+          set -o pipefail
+          xcodebuild build -project Bird.xcodeproj -scheme Bird -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 40
+          rm -rf Payload && mkdir Payload
+          cp -R build/release/Build/Products/Release-iphoneos/Bird.app Payload/
+          zip -qry Bird.ipa Payload
+          ls -la Bird.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bird-ipa
+          path: ios/Bird.ipa
+          if-no-files-found: error
