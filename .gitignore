@@ -54,3 +54,7 @@ design/*.html
 !design/*.dc.html
 /*.html
 !index.html
+ios/*.xcodeproj/
+ios/build/
+ios/Payload/
+ios/*.ipa

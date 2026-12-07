@@ -1,0 +1,65 @@
+name: Bird
+options:
+  bundleIdPrefix: co.capemount
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+targets:
+  Bird:
+    type: application
+    platform: iOS
+    sources:
+      - path: Bird
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.capemount.bird
+        PRODUCT_NAME: Bird
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Bird/Info.plist
+        ENABLE_PREVIEWS: YES
+    info:
+      path: Bird/Info.plist
+      properties:
+        CFBundleDisplayName: Bird
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [fetch, remote-notification]
+        BGTaskSchedulerPermittedIdentifiers: [co.capemount.bird.refresh]
+        ITSAppUsesNonExemptEncryption: false
+  BirdTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BirdTests
+    dependencies:
+      - target: Bird
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.capemount.bird.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Bird.app/Bird
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  Bird:
+    build:
+      targets:
+        Bird: all
+        BirdTests: [test]
+    test:
+      targets: [BirdTests]
+      gatherCoverageData: false
